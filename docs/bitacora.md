@@ -14,6 +14,7 @@ Documentos relacionados:
   reserva y hoja de ruta de automatización con IA.
 - `docs/plan-editor.md`: plan del módulo Editor (limpieza de fondos con IA).
 - `docs/plan-superadmin.md`: panel de superadmin (fases, cómo dar acceso).
+- `docs/plan-turnos.md`: plan del módulo Turnos y pagos (sin código todavía).
 - `.interface-design/system.md`: estilo visual y patrones de pantalla.
 
 ---
@@ -53,6 +54,10 @@ Configuración:
 ## Pendientes
 
 Del usuario:
+- [ ] **Turnos y pagos · antes de programarlo** (`docs/plan-turnos.md`):
+      pasar la tabla de tarifas real (cada oferta: cuánto cobra la
+      fotógrafa y cuánto la ayudante), confirmar si la propina va mitad y
+      mitad y si la semana es de lunes a domingo pagada el lunes siguiente.
 - [ ] **Galerías · revisar Ajustes → Galerías** (v0.11.0): dejé Lente Libre
       con el libro 6×6 sin contraportada y el 8×8 y el 8×11 con ella, y la
       galería completa sin editar a $100. Confirmar con la dueña que el 8×8
@@ -183,6 +188,31 @@ editar, paquetes y pagos.
 ---
 
 ## Historial
+
+### 13 nov 2026 · Plan del módulo Turnos y pagos (sin código)
+**Qué pidió el usuario**: un módulo para contar los turnos de las empleadas
+(y de Eliza, la dueña) por semana, como fotógrafa o como ayudante, para
+pagarles sin confusiones; que sirva también a otros estudios.
+
+**Respuestas de la dueña**: se paga por turno según la oferta (12 fotos no es
+lo mismo que 20); una fotógrafa y una ayudante por sesión; Eliza también se
+paga sus turnos; la propina se reparte entre las dos; pago semanal, se cierra
+y se paga el lunes; casi no hay turnos fuera del tablero; las empleadas
+tendrán usuario.
+
+**Decisiones** (detalle en `docs/plan-turnos.md`)
+- Los turnos salen de la tarjeta («Equipo de la sesión»: fotógrafa,
+  ayudante, tarifa reconocida en la oferta y propina), no de una hoja aparte.
+- La función va en el turno, no en el rol de la app; el importe se congela
+  al guardar; una semana pagada queda cerrada (se puede reabrir).
+- Tarifario configurable por estudio con palabras para reconocer la oferta
+  (no mira el precio, que cambia); reparto de propina configurable.
+- Módulo `payroll` encendible por estudio; permisos `payroll.shifts` y
+  `payroll.manage`; cada persona ve solo lo suyo en «Mis turnos».
+- Descartado: hoja manual y fichaje por horas.
+
+**Comprobado**: solo documentación; revisado contra el esquema actual
+(`cards.assigned_to`, `session_at`, catálogo de permisos y módulos).
 
 ### 3 nov 2026 · v0.11.0 · Ajustes de galerías: contraportadas y galería completa
 **Qué pidió el usuario**: la dueña aclaró que el libro 6×6 no lleva
