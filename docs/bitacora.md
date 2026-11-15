@@ -243,6 +243,9 @@ errores):
   registrado.
 - Capturas en escritorio y móvil.
 
+Publicado (app y API en READY, etiqueta `v0.12.0`) y la misma prueba pasó en
+`https://uphotox-app.vercel.app` (16 de 16, estudio temporal borrado).
+
 ### 13 nov 2026 · Plan del módulo Turnos y pagos (sin código)
 **Qué pidió el usuario**: un módulo para contar los turnos de las empleadas
 (y de Eliza, la dueña) por semana, como fotógrafa o como ayudante, para
