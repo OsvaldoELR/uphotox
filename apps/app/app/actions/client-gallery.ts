@@ -5,7 +5,10 @@ import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { z } from "zod";
 import { galleryState } from "@/lib/gallery";
-import { notifyGallerySubmitted } from "@/lib/gallery-notify";
+import {
+  notifyFullGalleryRequested,
+  notifyGallerySubmitted,
+} from "@/lib/gallery-notify";
 import {
   type ChoicePhoto,
   type ChoiceSlot,
@@ -256,5 +259,65 @@ export const confirmSelection = async (
   revalidatePath(`/galerias/${gallery.galleryId}`);
   revalidatePath("/tableros", "layout");
   revalidatePath("/");
+  return { ok: true };
+};
+
+/**
+ * «La quiero»: the client asks for the full unedited gallery after
+ * confirming. Recorded once (later taps change nothing), logged in the card
+ * history and the team gets an email. Only while the studio offers it.
+ */
+export const requestFullGallery = async (token: string): Promise<Result> => {
+  if (!TOKEN.test(token)) {
+    return { error: CLOSED };
+  }
+
+  const admin = createAdminClient();
+  const { data: gallery } = await admin
+    .from("galleries")
+    .select(
+      "id, studio_id, card_id, status, purged_at, full_gallery_requested_at, studio:studios(modules, suspended_at, full_gallery_price)"
+    )
+    .eq("token", token)
+    .maybeSingle();
+
+  if (
+    !gallery?.studio ||
+    gallery.purged_at ||
+    gallery.status !== "submitted" ||
+    gallery.studio.full_gallery_price === null ||
+    !moduleAvailable(gallery.studio, "galleries")
+  ) {
+    return { error: CLOSED };
+  }
+
+  if (gallery.full_gallery_requested_at) {
+    return { ok: true };
+  }
+
+  const { data: updated, error } = await admin
+    .from("galleries")
+    .update({ full_gallery_requested_at: new Date().toISOString() })
+    .eq("id", gallery.id)
+    .is("full_gallery_requested_at", null)
+    .select("id");
+
+  if (error) {
+    return { error: OFFLINE };
+  }
+
+  // Another tap may have got there first: only the first one logs.
+  if (updated?.length) {
+    await admin.from("card_events").insert({
+      studio_id: gallery.studio_id,
+      card_id: gallery.card_id,
+      kind: "full_gallery_requested",
+    });
+    after(() => notifyFullGalleryRequested(gallery.id));
+  }
+
+  revalidatePath(`/g/${token}`);
+  revalidatePath("/galerias");
+  revalidatePath(`/galerias/${gallery.id}`);
   return { ok: true };
 };

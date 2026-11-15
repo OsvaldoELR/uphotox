@@ -539,6 +539,8 @@ export type Database = {
           created_by: string | null
           expires_at: string | null
           extra_price: number
+          full_gallery_delivered_at: string | null
+          full_gallery_requested_at: string | null
           id: number
           included_count: number | null
           purged_at: string | null
@@ -556,6 +558,8 @@ export type Database = {
           created_by?: string | null
           expires_at?: string | null
           extra_price: number
+          full_gallery_delivered_at?: string | null
+          full_gallery_requested_at?: string | null
           id?: never
           included_count?: number | null
           purged_at?: string | null
@@ -573,6 +577,8 @@ export type Database = {
           created_by?: string | null
           expires_at?: string | null
           extra_price?: number
+          full_gallery_delivered_at?: string | null
+          full_gallery_requested_at?: string | null
           id?: never
           included_count?: number | null
           purged_at?: string | null

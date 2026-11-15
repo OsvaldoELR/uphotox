@@ -7,6 +7,30 @@ en `docs/bitacora.md`.
 Numeración: el primer número cambia con cambios grandes que rompen la forma de
 trabajar, el segundo con funciones nuevas y el tercero con arreglos.
 
+## [0.12.0] · 15 nov 2026 · Quién pidió la galería completa y filtros en Galerías
+
+**Añadido**
+- Cuando el cliente pulsa «La quiero» en la oferta de la galería completa,
+  queda anotado:
+  - Se ve en la galería y en el historial de la tarjeta.
+  - Llega un correo a la dueña y a la responsable de la tarjeta.
+  - El cliente ve «¡Anotado!». Si el estudio no tiene WhatsApp, el botón
+    sirve igual.
+- En cada galería, bloque «Galería completa» para marcarla como pedida (si
+  el cliente la pidió por WhatsApp), como entregada, o deshacerlo.
+- **Filtros en Galerías**: sin enviar, esperando al cliente, caducan
+  pronto (en 7 días), caducadas, selección recibida, con extras, con libro
+  o canvas, galería completa por entregar y galería completa entregada.
+  Además:
+  - Cada filtro muestra cuántas hay.
+  - Buscador por cliente o sesión.
+  - Etiquetas en cada fila.
+  - El filtro elegido queda en la dirección, para recargar o compartirla.
+
+**Cambiado**
+- La lista de Galerías se ve bien en el móvil: los filtros van en una fila
+  que se desliza de lado y el estado va debajo del nombre.
+
 ## [0.11.0] · 3 nov 2026 · Ajustes de galerías: contraportadas y galería completa
 
 **Añadido**

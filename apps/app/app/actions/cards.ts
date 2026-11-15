@@ -347,7 +347,9 @@ export interface CardHistoryEntry {
     | "email_failed"
     | "gallery_sent"
     | "gallery_submitted"
-    | "gallery_reopened";
+    | "gallery_reopened"
+    | "full_gallery_requested"
+    | "full_gallery_delivered";
   readonly to: string | null;
 }
 

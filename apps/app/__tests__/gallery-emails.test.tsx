@@ -1,4 +1,5 @@
 import { render } from "@react-email/components";
+import { FullGalleryRequestedTemplate } from "@repo/email/templates/full-gallery-requested";
 import { GalleryReadyTemplate } from "@repo/email/templates/gallery-ready";
 import { SelectionReceivedTemplate } from "@repo/email/templates/selection-received";
 import { StageUpdateTemplate } from "@repo/email/templates/stage-update";
@@ -80,5 +81,22 @@ describe("gallery emails with a book and a canvas", () => {
     expect(html).toContain("¿Quieres todas las fotos de tu sesión?");
     expect(html).toContain("Precio: $100");
     expect(html).toContain("https://wa.me/13055550123?text=galeria");
+  });
+
+  test("the team hears when a client wants the full gallery", async () => {
+    const html = await render(
+      <FullGalleryRequestedTemplate
+        cardTitle="Mateo"
+        clientName="Ana García"
+        galleryUrl="https://example.com/galerias/7"
+        price="$100"
+        studioName="Estudio"
+      />
+    );
+
+    expect(html).toContain(
+      "Ana García pidió la galería completa sin editar ($100)"
+    );
+    expect(html).toContain("https://example.com/galerias/7");
   });
 });

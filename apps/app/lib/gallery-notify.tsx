@@ -1,6 +1,7 @@
 import "server-only";
 
 import { createAdminClient } from "@repo/database/admin";
+import { FullGalleryRequestedTemplate } from "@repo/email/templates/full-gallery-requested";
 import { GalleryReadyTemplate } from "@repo/email/templates/gallery-ready";
 import { SelectionReceivedTemplate } from "@repo/email/templates/selection-received";
 import { StageUpdateTemplate } from "@repo/email/templates/stage-update";
@@ -424,6 +425,76 @@ export const notifyGallerySubmitted = async (input: SubmittedInput) => {
   } catch (error) {
     log.error("Gallery submitted notification failed", {
       galleryId: input.galleryId,
+      error: String(error),
+    });
+  }
+};
+
+/**
+ * A client asked for the full unedited gallery («La quiero»): tell the
+ * owner and the card's assignee. Errors are logged, never shown to the
+ * client.
+ */
+export const notifyFullGalleryRequested = async (galleryId: number) => {
+  if (!isEmailEnabled()) {
+    return;
+  }
+
+  try {
+    const admin = createAdminClient();
+    const { data: gallery } = await admin
+      .from("galleries")
+      .select(
+        "id, studio_id, card_id, full_gallery_requested_at, studio:studios(name, full_gallery_price, owner:profiles!studios_owner_id_fkey(id, email)), card:cards!galleries_card_id_studio_id_fkey(title, assigned_to, client:clients(full_name))"
+      )
+      .eq("id", galleryId)
+      .single();
+
+    if (
+      !(gallery?.studio && gallery.card && gallery.full_gallery_requested_at)
+    ) {
+      return;
+    }
+
+    const { data: assignee } = gallery.card.assigned_to
+      ? await admin
+          .from("profiles")
+          .select("id, email")
+          .eq("id", gallery.card.assigned_to)
+          .single()
+      : { data: null };
+    const team = new Map<string, string>();
+
+    for (const person of [gallery.studio.owner, assignee]) {
+      if (person?.email) {
+        team.set(person.id, person.email);
+      }
+    }
+
+    const clientName = gallery.card.client?.full_name ?? "El cliente";
+    const event = { cardId: gallery.card_id, studioId: gallery.studio_id };
+
+    for (const [personId, email] of team) {
+      const result = await sendEmail({
+        fromName: "Uphotox",
+        to: email,
+        subject: `${clientName} quiere la galería completa · ${gallery.card.title}`,
+        idempotencyKey: `full-gallery-requested/${gallery.id}/${gallery.full_gallery_requested_at}/${personId}`,
+        react: (
+          <FullGalleryRequestedTemplate
+            cardTitle={gallery.card.title}
+            clientName={clientName}
+            galleryUrl={`${env.NEXT_PUBLIC_APP_URL}/galerias/${gallery.id}`}
+            price={formatMoney(Number(gallery.studio.full_gallery_price ?? 0))}
+            studioName={gallery.studio.name}
+          />
+        ),
+      });
+      await logEmail(admin, event, `Equipo ${email}`, result);
+    }
+  } catch (error) {
+    log.error("Full gallery request notification failed", {
+      galleryId,
       error: String(error),
     });
   }

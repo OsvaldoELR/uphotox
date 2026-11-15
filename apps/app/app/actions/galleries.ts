@@ -845,3 +845,83 @@ export const reopenGallery = async (
 
   return { ok: true };
 };
+
+// --- Full unedited gallery -------------------------------------------------------
+
+const fullGallerySchema = z.object({
+  galleryId: id,
+  status: z.enum(["none", "requested", "delivered"]),
+});
+
+/**
+ * The studio marks the full unedited gallery as asked for (e.g. the client
+ * wrote on WhatsApp), delivered, or neither. The card history records asks
+ * and deliveries.
+ */
+export const setFullGalleryStatus = async (
+  galleryId: number,
+  status: "none" | "requested" | "delivered"
+): Promise<ActionResult> => {
+  const context = await requireManager();
+  const parsed = fullGallerySchema.safeParse({ galleryId, status });
+
+  if (!(context && parsed.success)) {
+    return { error: NO_ACCESS };
+  }
+
+  const supabase = await createClient();
+  const { data: gallery } = await supabase
+    .from("galleries")
+    .select("id, card_id, full_gallery_requested_at, full_gallery_delivered_at")
+    .eq("id", galleryId)
+    .maybeSingle();
+
+  if (!gallery) {
+    return { error: NOT_FOUND };
+  }
+
+  const now = new Date().toISOString();
+  const requestedAt =
+    parsed.data.status === "none"
+      ? null
+      : (gallery.full_gallery_requested_at ?? now);
+  const deliveredAt =
+    parsed.data.status === "delivered"
+      ? (gallery.full_gallery_delivered_at ?? now)
+      : null;
+  const { data, error } = await supabase
+    .from("galleries")
+    .update({
+      full_gallery_requested_at: requestedAt,
+      full_gallery_delivered_at: deliveredAt,
+    })
+    .eq("id", galleryId)
+    .select("id");
+
+  if (error || !data?.length) {
+    return { error: "No se pudo guardar." };
+  }
+
+  // History: a new ask or a new delivery (undoing logs nothing).
+  const newlyRequested =
+    parsed.data.status !== "none" && !gallery.full_gallery_requested_at;
+  const newlyDelivered =
+    parsed.data.status === "delivered" && !gallery.full_gallery_delivered_at;
+  const events = [
+    newlyRequested ? "full_gallery_requested" : null,
+    newlyDelivered ? "full_gallery_delivered" : null,
+  ].filter((kind): kind is string => kind !== null);
+
+  if (events.length > 0) {
+    await supabase.from("card_events").insert(
+      events.map((kind) => ({
+        studio_id: context.studio.id,
+        card_id: gallery.card_id,
+        kind,
+      }))
+    );
+  }
+
+  revalidateGallery(galleryId);
+  return { ok: true };
+};

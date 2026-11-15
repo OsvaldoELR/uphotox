@@ -19,9 +19,9 @@ Documentos relacionados:
 
 ---
 
-## Estado actual (3 nov 2026 · versión 0.11.0)
+## Estado actual (15 nov 2026 · versión 0.12.0)
 
-Versión publicada: **v0.11.0** (historial de versiones en `CHANGELOG.md`).
+Versión publicada: **v0.12.0** (historial de versiones en `CHANGELOG.md`).
 
 | Módulo | Estado | Dónde |
 | --- | --- | --- |
@@ -32,7 +32,7 @@ Versión publicada: **v0.11.0** (historial de versiones en `CHANGELOG.md`).
 | Equipo | Hecho: usuarios con rol y permisos tipo GoHighLevel | `/equipo` |
 | Ajustes | Hecho: nombre, WhatsApp, entrada de clientes (webhook), Galerías (precio de extras, libros con o sin contraportada, galería completa sin editar), Editor | `/ajustes` |
 | Entrada de clientes (Make/Typeform) | Hecho y publicado | `apps/api` |
-| Galerías (selección, sustituye a Pixieset) | Publicado (v0.4.0): subir fotos a Cloudflare R2, enviar al cliente, página del cliente con guía de primera visita, confirmar, lista para Lightroom, reabrir. v0.10.0: el cliente elige portada y contraportada del libro y la foto del canvas. Falta el borrado automático diario | `/galerias`, `/g/<código>` |
+| Galerías (selección, sustituye a Pixieset) | Publicado (v0.4.0): subir fotos a Cloudflare R2, enviar al cliente, página del cliente con guía de primera visita, confirmar, lista para Lightroom, reabrir. v0.10.0: el cliente elige portada y contraportada del libro y la foto del canvas. v0.12.0: quién pidió la galería completa y filtros en la lista. Falta el borrado automático diario | `/galerias`, `/g/<código>` |
 | Editor de imágenes | Publicado (v0.7.0): limpieza de fondos o edición completa (todo menos las caras) en Cloudflare, exigencia 1–3 y elección de modelo, subida, revisión, visor, descarga, correo, ajustes y consumo | `/editor`, `/galerias/<id>/limpieza`, `services/editor` |
 | Superadmin (plataforma) | Publicado (v0.9.0): ver todos los estudios; apagar Galerías o Editor, tope de IA y pausar cada estudio, con registro de cambios | `/admin`, `docs/plan-superadmin.md` |
 
@@ -188,6 +188,60 @@ editar, paquetes y pagos.
 ---
 
 ## Historial
+
+### 15 nov 2026 · v0.12.0 · Quién pidió la galería completa y filtros en Galerías
+**Qué pidió el usuario**: saber en el programa qué clientes pidieron la
+galería completa sin editar (antes «La quiero» solo abría WhatsApp y no
+quedaba nada) y más filtros en Galerías, con los criterios a mi elección.
+
+**Qué se hizo**
+- Migración `20261115230816_full_gallery_requests`:
+  - `galleries.full_gallery_requested_at` y `full_gallery_delivered_at`
+    (no se puede entregar sin haberla pedido).
+  - Permiso de escritura para el estudio y un índice para el filtro.
+  - Dos tipos nuevos en el historial: `full_gallery_requested` y
+    `full_gallery_delivered`.
+- Cliente: «La quiero» llama a `requestFullGallery`
+  (`app/actions/client-gallery.ts`, con el cliente administrador y solo si
+  la selección está confirmada y el estudio la ofrece). Se anota una sola
+  vez, queda en el historial («El cliente pidió la galería completa sin
+  editar») y avisa por correo a la dueña y a la responsable (plantilla
+  `full-gallery-requested`, `notifyFullGalleryRequested`). El cliente ve
+  «¡Anotado!…»; sin WhatsApp, el botón «La quiero» también funciona.
+- Estudio: bloque «Galería completa» en cada galería
+  (`components/full-gallery-status.tsx`, acción `setFullGalleryStatus`).
+  Sale cuando el cliente ya pudo pedirla o si alguien la pidió. Permite
+  «Marcar como pedida» (si la pidió por WhatsApp), «Marcar como entregada»,
+  «Quitar» y «Deshacer entrega». Las fechas se escriben en el navegador,
+  para evitar el desfase de día del servidor en UTC.
+- **Filtros en Galerías** (`galerias/components/gallery-list.tsx`, reglas en
+  `lib/gallery-list.ts` con pruebas): Todas, Sin enviar, Esperando al
+  cliente, Caducan pronto (7 días), Caducadas, Selección recibida, Con
+  extras, Con libro o canvas, Galería completa por entregar y Galería
+  completa entregada.
+  - Cada filtro con su número (los vacíos, atenuados).
+  - Buscador por cliente o sesión, sin acentos ni mayúsculas.
+  - Etiquetas en cada fila («Galería completa · por entregar», «+2
+    extras», «Libro o canvas»).
+  - El filtro queda en la dirección (`?filtro=full-requested`).
+  - Las filas se calculan en el servidor y el navegador solo filtra.
+- Móvil: los filtros van en una fila deslizable y el estado debajo del
+  nombre (antes las filas se apretaban).
+
+**Comprobado**: Biome, tipos y 101 pruebas (6 nuevas). Prueba completa en el
+navegador con un estudio temporal de 5 galerías, ya borrado (16 de 16, sin
+errores):
+- El cliente pulsa «La quiero» → queda anotado, ve «¡Anotado!» y sigue así
+  al recargar.
+- Los números de cada filtro son correctos.
+- «Galería completa por entregar» muestra la suya y el filtro queda en la
+  dirección.
+- La búsqueda «carla» encuentra su galería.
+- En otra galería, «Marcar como pedida» y «Marcar como entregada» → sale en
+  «Galería completa entregada» (también abriendo `?filtro=full-delivered`).
+- El historial de la tarjeta lo muestra y el correo al equipo quedó
+  registrado.
+- Capturas en escritorio y móvil.
 
 ### 13 nov 2026 · Plan del módulo Turnos y pagos (sin código)
 **Qué pidió el usuario**: un módulo para contar los turnos de las empleadas

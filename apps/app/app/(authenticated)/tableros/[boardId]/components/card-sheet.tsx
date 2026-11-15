@@ -82,6 +82,13 @@ const describeEvent = (event: CardHistoryEntry) => {
       return `${who} envió la galería al cliente`;
     case "gallery_submitted":
       return `El cliente confirmó su selección · ${event.detail ?? ""}`;
+    case "full_gallery_requested":
+      // No actor: the client asked from the gallery page.
+      return event.actor
+        ? `${who} anotó que el cliente quiere la galería completa`
+        : "El cliente pidió la galería completa sin editar";
+    case "full_gallery_delivered":
+      return `${who} entregó la galería completa`;
     default:
       return `${who} reabrió la selección`;
   }

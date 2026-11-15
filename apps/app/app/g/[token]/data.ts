@@ -41,6 +41,8 @@ export interface ClientGallery {
   readonly fullGallery: {
     readonly note: string;
     readonly price: number;
+    /** The client already asked for it («La quiero»). */
+    readonly requested: boolean;
     readonly whatsappUrl: string | null;
   } | null;
   readonly includedCount: number | null;
@@ -68,7 +70,8 @@ const fullGalleryFor = (
     readonly whatsapp: string | null;
   },
   clientName: string,
-  cardTitle: string
+  cardTitle: string,
+  requested: boolean
 ): ClientGallery["fullGallery"] => {
   const offer = fullGalleryOffer({
     price:
@@ -84,6 +87,7 @@ const fullGalleryFor = (
 
   return {
     ...offer,
+    requested,
     whatsappUrl: studio.whatsapp
       ? whatsappUrl(
           studio.whatsapp,
@@ -108,7 +112,7 @@ export const loadClientGallery = cache(
     const { data: gallery } = await admin
       .from("galleries")
       .select(
-        "id, studio_id, status, expires_at, submitted_at, purged_at, included_count, extra_price, studio:studios(name, whatsapp, modules, suspended_at, full_gallery_price, full_gallery_note), card:cards!galleries_card_id_studio_id_fkey(title, client:clients(full_name))"
+        "id, studio_id, status, expires_at, submitted_at, purged_at, included_count, extra_price, full_gallery_requested_at, studio:studios(name, whatsapp, modules, suspended_at, full_gallery_price, full_gallery_note), card:cards!galleries_card_id_studio_id_fkey(title, client:clients(full_name))"
       )
       .eq("token", token)
       .maybeSingle();
@@ -196,7 +200,8 @@ export const loadClientGallery = cache(
       fullGallery: fullGalleryFor(
         gallery.studio,
         clientName,
-        gallery.card.title
+        gallery.card.title,
+        Boolean(gallery.full_gallery_requested_at)
       ),
       whatsappUrl: gallery.studio.whatsapp
         ? whatsappUrl(

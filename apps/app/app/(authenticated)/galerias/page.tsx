@@ -2,14 +2,19 @@ import { createClient } from "@repo/database/server";
 import { HudLabel } from "@repo/design-system/components/hud/hud-label";
 import { Panel } from "@repo/design-system/components/hud/panel";
 import { isStorageConfigured } from "@repo/storage";
-import { ChevronRightIcon, ImagesIcon } from "lucide-react";
+import { ImagesIcon } from "lucide-react";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { GalleryStateChip } from "@/components/gallery-state-chip";
 import { type GalleryState, galleryState } from "@/lib/gallery";
+import {
+  fullGalleryStatus,
+  isExpiringSoon,
+  isGalleryFilter,
+  searchKey,
+} from "@/lib/gallery-list";
 import { requireStudio } from "@/lib/studio";
 import { Header } from "../components/header";
+import { GalleryList, type GalleryRow } from "./components/gallery-list";
 import { StorageNotice } from "./components/storage-notice";
 
 export const metadata: Metadata = {
@@ -47,7 +52,11 @@ const dateLine = (
 
 const countOf = (value: { count: number }[] | null) => value?.[0]?.count ?? 0;
 
-const GalleriesPage = async () => {
+interface GalleriesPageProperties {
+  readonly searchParams: Promise<{ filtro?: string }>;
+}
+
+const GalleriesPage = async ({ searchParams }: GalleriesPageProperties) => {
   const context = await requireStudio();
 
   if (!(context.can("galleries.view") || context.can("galleries.manage"))) {
@@ -58,7 +67,7 @@ const GalleriesPage = async () => {
   const { data } = await supabase
     .from("galleries")
     .select(
-      "id, status, created_at, expires_at, submitted_at, photos:gallery_photos(count), picked:gallery_photos(count), card:cards!galleries_card_id_studio_id_fkey(title, client:clients(full_name))"
+      "id, status, created_at, expires_at, submitted_at, included_count, full_gallery_requested_at, full_gallery_delivered_at, photos:gallery_photos(count), picked:gallery_photos(count), products:gallery_products(count), card:cards!galleries_card_id_studio_id_fkey(title, client:clients(full_name))"
     )
     .not("photos.uploaded_at", "is", null)
     .not("picked.picked_at", "is", null)
@@ -66,6 +75,38 @@ const GalleriesPage = async () => {
     .limit(500);
 
   const galleries = data ?? [];
+  const { filtro } = await searchParams;
+  const now = new Date();
+  const rows: GalleryRow[] = galleries.map((gallery) => {
+    const state = galleryState(
+      { status: gallery.status, expiresAt: gallery.expires_at },
+      now
+    );
+    const picked = countOf(gallery.picked);
+    const title = gallery.card?.title ?? "Sin tarjeta";
+    const clientName = gallery.card?.client?.full_name ?? "Sin cliente";
+
+    return {
+      id: gallery.id,
+      title,
+      clientName,
+      state,
+      photos: countOf(gallery.photos),
+      picked,
+      dateLine: dateLine(state, gallery),
+      expiringSoon: isExpiringSoon(state, gallery.expires_at, now),
+      extras:
+        gallery.included_count === null
+          ? 0
+          : Math.max(0, picked - gallery.included_count),
+      hasProducts: countOf(gallery.products) > 0,
+      fullGallery: fullGalleryStatus({
+        requestedAt: gallery.full_gallery_requested_at,
+        deliveredAt: gallery.full_gallery_delivered_at,
+      }),
+      searchText: searchKey(`${title} ${clientName}`),
+    };
+  });
 
   return (
     <>
@@ -84,43 +125,10 @@ const GalleriesPage = async () => {
         {!isStorageConfigured() && <StorageNotice />}
 
         {galleries.length > 0 ? (
-          <ul className="divide-y border bg-card">
-            {galleries.map((gallery) => {
-              const state = galleryState({
-                status: gallery.status,
-                expiresAt: gallery.expires_at,
-              });
-              const photos = countOf(gallery.photos);
-              const picked = countOf(gallery.picked);
-
-              return (
-                <li key={gallery.id}>
-                  <Link
-                    className="flex w-full items-center gap-4 px-4 py-3 transition-colors hover:bg-accent"
-                    href={`/galerias/${gallery.id}`}
-                  >
-                    <span className="flex min-w-0 flex-1 flex-col">
-                      <span className="truncate font-medium text-sm">
-                        {gallery.card?.title ?? "Sin tarjeta"}
-                      </span>
-                      <span className="truncate text-muted-foreground text-xs">
-                        {gallery.card?.client?.full_name ?? "Sin cliente"}
-                      </span>
-                    </span>
-                    <span className="flex shrink-0 flex-col items-end gap-1 text-right">
-                      <GalleryStateChip state={state} />
-                      <span className="font-mono text-[10px] text-muted-foreground uppercase tabular-nums tracking-[0.12em]">
-                        {photos} fotos
-                        {picked > 0 && ` · ${picked} elegidas`} ·{" "}
-                        {dateLine(state, gallery)}
-                      </span>
-                    </span>
-                    <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" />
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
+          <GalleryList
+            initialFilter={isGalleryFilter(filtro) ? filtro : "all"}
+            rows={rows}
+          />
         ) : (
           <Panel className="flex flex-col items-center gap-3 border-dashed px-6 py-16 text-center">
             <ImagesIcon className="size-8 text-signal-ink/60" />

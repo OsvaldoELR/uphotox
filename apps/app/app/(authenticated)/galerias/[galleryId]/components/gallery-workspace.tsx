@@ -28,6 +28,7 @@ import { GalleryStateChip } from "@/components/gallery-state-chip";
 import { formatMoney, type GalleryState, selectionTotals } from "@/lib/gallery";
 import type { ProductChoice, ProductSpec } from "@/lib/gallery-products";
 import { ClientShare, type ClientShareProperties } from "./client-share";
+import { FullGalleryStatus } from "./full-gallery-status";
 import { type GalleryPhotoItem, PhotoGrid } from "./photo-grid";
 import { PhotoUploader } from "./photo-uploader";
 import { ProductChoices, ProductsEditor } from "./product-panel";
@@ -48,6 +49,12 @@ export interface GalleryWorkspaceProperties {
   readonly gallery: {
     readonly clientNote: string | null;
     readonly extraPrice: number;
+    /** The full unedited gallery: offered by the studio, asked, delivered. */
+    readonly fullGallery: {
+      readonly deliveredAt: string | null;
+      readonly offered: boolean;
+      readonly requestedAt: string | null;
+    };
     readonly id: number;
     readonly includedCount: number | null;
     /** Read from the card notes (e.g. «12 FOTOS»), as a hint. */
@@ -335,6 +342,15 @@ export const GalleryWorkspace = ({
           state={gallery.state}
         />
       )}
+
+      <FullGalleryStatus
+        canManage={access.canManage}
+        deliveredAt={gallery.fullGallery.deliveredAt}
+        galleryId={gallery.id}
+        offered={gallery.fullGallery.offered}
+        requestedAt={gallery.fullGallery.requestedAt}
+        submitted={gallery.state === "submitted"}
+      />
 
       {access.canManage && !gallery.purged && (
         <section className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">

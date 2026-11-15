@@ -46,7 +46,7 @@ const GalleryPage = async ({ params }: GalleryPageProperties) => {
       supabase
         .from("galleries")
         .select(
-          "id, studio_id, token, status, included_count, extra_price, expires_at, submitted_at, client_note, purged_at, card:cards!galleries_card_id_studio_id_fkey(id, title, board_id, notes, client:clients(full_name, email, phone))"
+          "id, studio_id, token, status, included_count, extra_price, expires_at, submitted_at, client_note, purged_at, full_gallery_requested_at, full_gallery_delivered_at, studio:studios(full_gallery_price), card:cards!galleries_card_id_studio_id_fkey(id, title, board_id, notes, client:clients(full_name, email, phone))"
         )
         .eq("id", galleryId)
         .maybeSingle(),
@@ -145,6 +145,11 @@ const GalleryPage = async ({ params }: GalleryPageProperties) => {
           includedCount: gallery.included_count,
           extraPrice: gallery.extra_price,
           clientNote: gallery.client_note,
+          fullGallery: {
+            offered: gallery.studio?.full_gallery_price != null,
+            requestedAt: gallery.full_gallery_requested_at,
+            deliveredAt: gallery.full_gallery_delivered_at,
+          },
           packageHint: packageCountFromNotes(gallery.card.notes),
           purged: Boolean(gallery.purged_at),
         }}

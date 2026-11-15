@@ -196,6 +196,12 @@ export const describeActivity = (event: ActivityEvent) => {
       return `El cliente de ${card} confirmó su selección${detail}`;
     case "gallery_reopened":
       return `${who} reabrió la selección de ${card}`;
+    case "full_gallery_requested":
+      return event.actor
+        ? `${who} anotó la galería completa de ${card}`
+        : `El cliente de ${card} pidió la galería completa`;
+    case "full_gallery_delivered":
+      return `${who} entregó la galería completa de ${card}`;
     default:
       return `${who} · ${event.kind} en ${card}`;
   }

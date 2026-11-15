@@ -25,6 +25,7 @@ import {
 import { toast } from "sonner";
 import {
   confirmSelection,
+  requestFullGallery,
   setPhotoPicked,
   setProductPhoto,
 } from "@/app/actions/client-gallery";
@@ -624,36 +625,83 @@ const SubmittedNotice = ({
 const FullGalleryCard = ({
   offer,
   studioName,
+  token,
 }: {
   readonly offer: NonNullable<ClientGallery["fullGallery"]>;
   readonly studioName: string;
-}) => (
-  <section className="mx-2.5 mb-6 grid gap-3 border bg-card p-5 md:mx-0">
-    <p className="font-mono text-[10px] text-signal-ink uppercase tracking-[0.3em]">
-      Galería completa
-    </p>
-    <div className="flex flex-wrap items-end justify-between gap-4">
-      <div className="grid max-w-prose gap-1">
-        <p className="font-bold font-mono text-sm uppercase tracking-[0.12em]">
-          ¿Quieres todas las fotos de tu sesión?
-        </p>
-        <p className="text-muted-foreground text-sm">{offer.note}</p>
-      </div>
-      <p className="font-black font-mono text-2xl tabular-nums">
-        {formatMoney(offer.price)}
+  readonly token: string;
+}) => {
+  const [requested, setRequested] = useState(offer.requested);
+  const [pending, startTransition] = useTransition();
+
+  // Recorded for the studio before (or while) WhatsApp opens.
+  const request = () => {
+    if (requested) {
+      return;
+    }
+
+    startTransition(async () => {
+      const result = await requestFullGallery(token);
+
+      if ("error" in result) {
+        toast.error(result.error);
+        return;
+      }
+
+      setRequested(true);
+    });
+  };
+
+  return (
+    <section className="mx-2.5 mb-6 grid gap-3 border bg-card p-5 md:mx-0">
+      <p className="font-mono text-[10px] text-signal-ink uppercase tracking-[0.3em]">
+        Galería completa
       </p>
-    </div>
-    {offer.whatsappUrl ? (
-      <Button asChild className="justify-self-start">
-        <a href={offer.whatsappUrl} rel="noopener" target="_blank">
-          La quiero: escribir por WhatsApp
-        </a>
-      </Button>
-    ) : (
-      <p className="text-sm">Si te interesa, pídesela a {studioName}.</p>
-    )}
-  </section>
-);
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="grid max-w-prose gap-1">
+          <p className="font-bold font-mono text-sm uppercase tracking-[0.12em]">
+            ¿Quieres todas las fotos de tu sesión?
+          </p>
+          <p className="text-muted-foreground text-sm">{offer.note}</p>
+        </div>
+        <p className="font-black font-mono text-2xl tabular-nums">
+          {formatMoney(offer.price)}
+        </p>
+      </div>
+      {requested ? (
+        <p className="text-signal-ink text-sm">
+          ¡Anotado! {studioName} ya sabe que la quieres
+          {offer.whatsappUrl
+            ? "; escríbenos por WhatsApp para coordinarla."
+            : " y se pondrá en contacto contigo."}
+        </p>
+      ) : null}
+      {offer.whatsappUrl ? (
+        <Button asChild className="justify-self-start">
+          <a
+            href={offer.whatsappUrl}
+            onClick={request}
+            rel="noopener"
+            target="_blank"
+          >
+            {requested
+              ? "Escribir por WhatsApp"
+              : "La quiero: escribir por WhatsApp"}
+          </a>
+        </Button>
+      ) : null}
+      {offer.whatsappUrl || requested ? null : (
+        <Button
+          className="justify-self-start"
+          disabled={pending}
+          onClick={request}
+        >
+          {pending ? "Enviando…" : "La quiero"}
+        </Button>
+      )}
+    </section>
+  );
+};
 
 const SelectionBar = ({
   extras,
@@ -805,6 +853,7 @@ export const ClientGalleryView = ({
               <FullGalleryCard
                 offer={gallery.fullGallery}
                 studioName={gallery.studioName}
+                token={gallery.token}
               />
             ) : null}
           </>

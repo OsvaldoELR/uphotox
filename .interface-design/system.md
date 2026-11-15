@@ -175,6 +175,16 @@ Patrones de la app:
   Derecha, «Libros»: filas `border bg-card` «Libro 6×6» + interruptor «Lleva contraportada»
   + quitar (×); alta con medida + interruptor + «Añadir medida». Los interruptores de la lista
   se guardan al instante.
+- **Lista de Galerías**: buscador `max-w-sm` con lupa; filtros como pestañas mono 10px con
+  número («Galería completa por entregar · 2»), los de 0 al 50 % de opacidad, en una fila que
+  se desliza de lado en el móvil (`overflow-x-auto`, `shrink-0`) y con salto de línea desde
+  `sm`. Filas `divide-y border bg-card`: título, cliente y etiquetas mono 9px (flare =
+  galería completa por entregar; signal-ink = entregada; muted = extras, libro o canvas); a la
+  derecha el chip de estado y la línea de fotos y fecha, que en el móvil van debajo del nombre.
+- **Galería completa (estudio)**: sección «Galería completa» en la galería con una caja
+  `border bg-card p-4`: chip de estado («Pedida el 3 nov · por entregar» en flare, «Entregada
+  el 5 nov» en signal-ink) y, a la derecha, los botones que tocan (outline «Marcar como
+  pedida», principal «Marcar como entregada», ghost «Quitar» / «Deshacer entrega»).
 - **Galería completa (cliente)**: tras confirmar, debajo de «¡Listo! Recibimos tu selección»,
   tarjeta `border bg-card p-5` con etiqueta mono signal-ink «Galería completa», título mono
   bold «¿Quieres todas las fotos de tu sesión?», descripción muted, precio mono black `text-2xl`
