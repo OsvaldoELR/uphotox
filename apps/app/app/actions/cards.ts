@@ -40,6 +40,9 @@ const createCardSchema = z.object({
     .trim()
     .min(1, "Escribe el nombre del cliente.")
     .max(120, "Máximo 120 caracteres."),
+  clientPhone: optional(
+    z.string().trim().max(40, "El teléfono admite hasta 40 caracteres.")
+  ),
   clientEmail,
   title: optional(z.string().trim().max(120, "Máximo 120 caracteres.")),
   /** "start" puts the card on top of the stage (header «+» button). */
@@ -69,6 +72,7 @@ export const createCard = async (
     .insert({
       studio_id: context.studio.id,
       full_name: clientName,
+      phone: parsed.data.clientPhone,
       email: parsed.data.clientEmail,
     })
     .select("id")

@@ -48,6 +48,7 @@ export const QuickAddForm = ({
         stageId,
         placement,
         clientName: String(data.get("clientName") ?? ""),
+        clientPhone: String(data.get("clientPhone") ?? ""),
         clientEmail: String(data.get("clientEmail") ?? ""),
         title: String(data.get("title") ?? ""),
       });
@@ -78,11 +79,21 @@ export const QuickAddForm = ({
         required
       />
       <Input
+        aria-label="Teléfono del cliente"
+        autoComplete="tel"
+        inputMode="tel"
+        maxLength={40}
+        name="clientPhone"
+        onKeyDown={closeOnEscape}
+        placeholder="Teléfono / WhatsApp (con código de país)"
+        type="tel"
+      />
+      <Input
         aria-label="Correo del cliente"
         maxLength={320}
         name="clientEmail"
         onKeyDown={closeOnEscape}
-        placeholder="Correo (para los avisos)"
+        placeholder="Correo (opcional, para los avisos)"
         type="email"
       />
       <Input

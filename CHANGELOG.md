@@ -7,6 +7,13 @@ en `docs/bitacora.md`.
 Numeración: el primer número cambia con cambios grandes que rompen la forma de
 trabajar, el segundo con funciones nuevas y el tercero con arreglos.
 
+## [0.12.1] · 27 nov 2026 · Teléfono al añadir un cliente
+
+**Cambiado**
+- «Añadir cliente» en el tablero pide también el teléfono / WhatsApp. El
+  correo pasa a ser opcional, para los estudios que trabajan solo por
+  WhatsApp (sin correo, el cliente no recibe los avisos automáticos).
+
 ## [0.12.0] · 15 nov 2026 · Quién pidió la galería completa y filtros en Galerías
 
 **Añadido**

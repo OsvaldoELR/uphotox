@@ -44,7 +44,7 @@ catálogo sirve después para pagos y para el módulo Turnos y pagos.
 
 | Fase | Qué incluye | Tamaño aproximado |
 | --- | --- | --- |
-| 0 | Teléfono en «Añadir cliente» y clientes sin correo (avisos solo por WhatsApp) | Horas |
+| 0 | ✅ Hecho (v0.12.1): teléfono en «Añadir cliente» y clientes sin correo (avisos solo por WhatsApp) | Horas |
 | 1 | **Catálogo** en Ajustes: tipos de sesión, paquetes y extras. Elegir paquete en la tarjeta; la galería lo usa en vez de leer las notas | 1–2 sesiones |
 | 2 | **Formulario con plantilla**: datos de contacto fijos (nombre, WhatsApp, correo), elegir sesión → sus paquetes, extras y preguntas, y preguntas comunes. Enlace público, página de «¡Reserva recibida!» con botón de WhatsApp, aviso al estudio y tarjeta en la etapa elegida (lo mismo que hoy hace la entrada por Make). Marca del estudio (logo, color, foto) y protección contra spam (Cloudflare Turnstile, gratis) | 2–3 sesiones |
 | 3 | **Editor libre**: preguntas propias de cualquier tipo, reordenar arrastrando, condiciones («si responde X, pregunta Y»), varios formularios, código para insertarlo en la web del estudio y QR | 3–5 sesiones |
@@ -59,7 +59,7 @@ apaga Make.
 
 - **Ahora**: `uphotox-app.vercel.app/reservar/lente-libre`. Cada estudio
   elige su nombre corto (único) en Ajustes.
-- **Con dominio propio de Uphotox** (pendiente: `uphotox.com`):
+- **Con dominio propio de Uphotox** (`uphotox.com`, ya comprado):
   `reservar.uphotox.com/lente-libre`, más corto y profesional.
 - **Dominio del estudio** (más adelante, opción de pago):
   `reservas.lentelibre.com`. Vercel permite añadir dominios de clientes por
@@ -67,12 +67,28 @@ apaga Make.
 - Para vender a otros estudios ya está pendiente pasar Vercel a Pro (el plan
   gratuito no es para uso comercial).
 
+## Preguntas que cambian según el camino
+
+Ejemplo del usuario: en la ruta de embarazada no se pregunta «nombre del
+niño» sino «tu nombre» / «nombre de la embarazada». En este modelo cada tipo
+de sesión tiene sus propias preguntas y sus propios textos, así que la
+pregunta que da el título de la tarjeta («¿Cómo se llama el niño o la
+niña?», «¿Cuál es tu nombre?», «Nombre de los novios») se escribe por tipo
+de sesión. Lo que no encaje en «tipo de sesión + sus preguntas» lo cubre el
+editor libre de la fase 3 (condiciones por respuesta).
+
+Para estar seguros antes de programar: repasar el Typeform real de Lente
+Libre (35 preguntas, 6 textos y 2 finales, con muchas rutas). Desde el
+enlace público no se ve la lógica; hace falta un token de Typeform de solo
+lectura o exportar el formulario, y se clasifica cada pregunta en «cabe en
+plantilla» o «necesita el editor libre».
+
 ## Lo que hay que decidir
 
-1. ¿Hacemos ya la fase 0 (teléfono al añadir cliente)?
+1. ✅ Fase 0 hecha.
 2. ¿Empezamos por el catálogo (fase 1), que es la base, o se prefiere ver
    antes un formulario aunque sea con plantilla?
 3. Orden frente al módulo Turnos y pagos (`docs/plan-turnos.md`), que
    también está planeado.
-4. ¿Uphotox comprará su dominio (`uphotox.com`) para las direcciones
-   públicas?
+4. ✅ `uphotox.com` comprado. Falta decidir la dirección de la app y pasar
+   todo a ese dominio (ver Pendientes de la bitácora).

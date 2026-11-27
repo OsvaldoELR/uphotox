@@ -20,9 +20,9 @@ Documentos relacionados:
 
 ---
 
-## Estado actual (15 nov 2026 · versión 0.12.0)
+## Estado actual (27 nov 2026 · versión 0.12.1)
 
-Versión publicada: **v0.12.0** (historial de versiones en `CHANGELOG.md`).
+Versión publicada: **v0.12.1** (historial de versiones en `CHANGELOG.md`).
 
 | Módulo | Estado | Dónde |
 | --- | --- | --- |
@@ -56,9 +56,18 @@ Configuración:
 
 Del usuario:
 - [ ] **Formularios de reserva · decidir** (`docs/plan-formularios.md`):
-      fase 0 (teléfono al añadir cliente), empezar por el catálogo de
-      paquetes o por el formulario, orden frente a Turnos y pagos, y si se
-      compra `uphotox.com`.
+      empezar por el catálogo de paquetes o por el formulario, y el orden
+      frente a Turnos y pagos. Para confirmar que el modelo cubre el
+      Typeform de Lente Libre (35 preguntas con muchas rutas), pasar un
+      token de Typeform de solo lectura (o exportar el formulario) y lo
+      repasamos pregunta por pregunta.
+- [ ] **Pasar la app a `uphotox.com`**: el dominio ya está comprado y
+      `www.uphotox.com` abre la app (`app.uphotox.com` da 404), pero los
+      enlaces de los correos, Supabase (Site URL y Redirect URLs), el CORS
+      de R2 (las fotos de las galerías no se subirían desde ese dominio) y
+      la imagen al compartir siguen en `uphotox-app.vercel.app`. Decidir
+      la dirección (`www.uphotox.com` o `app.uphotox.com`, dejando
+      `uphotox.com` para la web) y cambiarlo todo a la vez.
 - [ ] **Turnos y pagos · antes de programarlo** (`docs/plan-turnos.md`):
       pasar la tabla de tarifas real (cada oferta: cuánto cobra la
       fotógrafa y cuánto la ayudante), confirmar si la propina va mitad y
@@ -193,6 +202,24 @@ editar, paquetes y pagos.
 ---
 
 ## Historial
+
+### 27 nov 2026 · v0.12.1 · Teléfono al añadir un cliente (fase 0 de formularios)
+**Qué se hizo**: el formulario rápido «Añadir cliente» del tablero
+(`quick-add.tsx`) pide nombre, teléfono / WhatsApp, correo (ahora dice
+«opcional») y título. `createCard` (`app/actions/cards.ts`) guarda el
+teléfono del cliente (máx. 40 caracteres, como la ficha). Un cliente puede
+quedar sin correo: no recibe los avisos automáticos (la tarjeta sigue
+mostrando el icono de «sin correo») y se le escribe por WhatsApp desde la
+ficha.
+
+**Comprobado**: Biome, tipos y 101 pruebas. En el navegador, con un estudio
+temporal ya borrado: añadir «Rosa Solo WhatsApp» con solo el teléfono crea
+el cliente con su teléfono y sin correo, y su tarjeta.
+
+**Otros datos del día**: `uphotox.com` ya está comprado; `uphotox.com`
+redirige a `www.uphotox.com`, que abre la app. Queda pendiente pasar todo
+a ese dominio (ver Pendientes). Había un servidor de desarrollo en el
+puerto 3000 que no era mío; la prueba se hizo contra él sin tocarlo.
 
 ### 27 nov 2026 · Plan de formularios de reserva propios (sin código)
 El usuario confirmó que Typeform → Make → Uphotox funciona (78 clientes de
