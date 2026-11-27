@@ -1,11 +1,23 @@
 # Versiones de Uphotox
 
-Cada versión publicada en producción (https://uphotox-app.vercel.app) tiene
+Cada versión publicada en producción (https://app.uphotox.com) tiene
 aquí su entrada y una etiqueta en Git (`vX.Y.Z`). El detalle de cada tarea está
 en `docs/bitacora.md`.
 
 Numeración: el primer número cambia con cambios grandes que rompen la forma de
 trabajar, el segundo con funciones nuevas y el tercero con arreglos.
+
+## [0.13.0] · 27 nov 2026 · Nueva dirección: app.uphotox.com
+
+**Cambiado**
+- La app vive ahora en **https://app.uphotox.com**. Los correos (avisos de
+  etapa, «Tu galería está lista», «Selección recibida», confirmar registro,
+  restablecer contraseña, invitaciones del equipo) y la vista previa al
+  compartir enlaces usan la nueva dirección.
+- `uphotox.com` y `www.uphotox.com` llevan a `app.uphotox.com`.
+- `https://uphotox-app.vercel.app` sigue funcionando igual (sesión, galerías
+  ya enviadas a clientes, subida de fotos y la entrada de clientes por Make
+  no cambian).
 
 ## [0.12.1] · 27 nov 2026 · Teléfono al añadir un cliente
 

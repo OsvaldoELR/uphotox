@@ -57,7 +57,7 @@ apaga Make.
 
 ## La dirección (URL)
 
-- **Ahora**: `uphotox-app.vercel.app/reservar/lente-libre`. Cada estudio
+- **Ahora**: `app.uphotox.com/reservar/lente-libre`. Cada estudio
   elige su nombre corto (único) en Ajustes.
 - **Con dominio propio de Uphotox** (`uphotox.com`, ya comprado):
   `reservar.uphotox.com/lente-libre`, más corto y profesional.
@@ -90,5 +90,4 @@ plantilla» o «necesita el editor libre».
    antes un formulario aunque sea con plantilla?
 3. Orden frente al módulo Turnos y pagos (`docs/plan-turnos.md`), que
    también está planeado.
-4. ✅ `uphotox.com` comprado. Falta decidir la dirección de la app y pasar
-   todo a ese dominio (ver Pendientes de la bitácora).
+4. ✅ `uphotox.com` comprado y la app en `app.uphotox.com` (v0.13.0).

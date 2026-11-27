@@ -21,7 +21,7 @@ los 60 días) cuesta $0. Las fotos de las tarjetas siguen en Supabase.
    ```json
    [
      {
-       "AllowedOrigins": ["https://uphotox-app.vercel.app", "http://localhost:3000"],
+       "AllowedOrigins": ["https://uphotox-app.vercel.app", "https://app.uphotox.com", "http://localhost:3000"],
        "AllowedMethods": ["GET", "PUT", "HEAD"],
        "AllowedHeaders": ["content-type"],
        "ExposeHeaders": ["ETag"],
@@ -31,8 +31,10 @@ los 60 días) cuesta $0. Las fotos de las tarjetas siguen en Supabase.
    ```
 
    La app envía `Cross-Origin-Embedder-Policy: require-corp`, así que sin
-   esta regla el navegador bloquea las fotos. **Si la app cambia de dominio**
-   (p. ej. `app.uphotox.com`), hay que añadirlo aquí.
+   esta regla el navegador bloquea las fotos. **Si la app suma un dominio**,
+   hay que añadirlo aquí (así se añadió `app.uphotox.com` el 27 nov 2026;
+   la clave de la app no puede cambiar el CORS, lo hace el dueño de la
+   cuenta en el panel).
 5. **Clave**: portada de R2 → *Manage API tokens* → *Create Account API
    token*: nombre `uphotox-app`, permiso **Object Read & Write** (no
    *Admin*), *Apply to specific buckets only* → `uphotox-galerias`, TTL

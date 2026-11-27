@@ -8,11 +8,11 @@ Guía paso a paso para poner la app en internet. Se hace una vez; después,
 
 | Paso | Estado |
 | --- | --- |
-| 1. Proyecto de la app | ✅ `uphotox-app` → https://uphotox-app.vercel.app |
+| 1. Proyecto de la app | ✅ `uphotox-app` → https://app.uphotox.com (y https://uphotox-app.vercel.app, que sigue funcionando) |
 | 2. Direcciones en Supabase | ✅ Hecho y comprobado (9 oct) |
 | 3. Correo de registro con Resend | ✅ Hecho y comprobado (9 oct) |
 | 4. Proyecto de la API | ✅ `uphotox-api` → https://uphotox-api.vercel.app |
-| 5. Dominio propio | — No por ahora |
+| 5. Dominio propio | ✅ `app.uphotox.com` (27 nov 2026); la API sigue en `uphotox-api.vercel.app` |
 
 Ambos proyectos están en el equipo «Upgradix's projects» de Vercel y
 conectados a `OsvaldoELR/uphotox` (rama `main`). Las variables ya están
@@ -79,9 +79,11 @@ contraseña?» llevarían a `localhost`.
 En https://supabase.com/dashboard/project/cdkosqookglkyrjazmho/auth/url-configuration
 (Authentication → URL Configuration):
 
-- **Site URL**: la dirección de la app, p. ej. `https://uphotox-app.vercel.app`.
-- **Redirect URLs**: añade `https://uphotox-app.vercel.app/**` y deja también
-  `http://localhost:3000/**` para seguir trabajando en local.
+- **Site URL**: la dirección principal de la app, hoy `https://app.uphotox.com`
+  (los correos de acceso la usan en sus enlaces).
+- **Redirect URLs**: `https://app.uphotox.com/**`,
+  `https://uphotox-app.vercel.app/**` y `http://localhost:3000/**` (para
+  seguir trabajando en local).
 
 ## 3. Supabase: enviar los correos de acceso con Resend
 
@@ -127,9 +129,13 @@ Supabase gratuito no se pause** tras una semana sin uso.
    dirección de la API y haz **Redeploy**. En Ajustes → Entrada de clientes
    aparecerá la URL definitiva para pegarla en Make.
 
-## 5. Dominio propio (opcional)
+## 5. Dominio propio
 
-Si quieres `app.uphotox.com` y `api.uphotox.com` en lugar de `*.vercel.app`:
+Hecho para la app el 27 nov 2026: `app.uphotox.com` (el DNS de
+`uphotox.com` lo lleva Vercel, así que el subdominio se activó solo);
+`uphotox.com` y `www.uphotox.com` redirigen a él. Además de lo de abajo,
+hubo que añadir el dominio al **CORS del bucket de R2**
+(`docs/cloudflare-r2.md`). Para otro dominio (p. ej. `api.uphotox.com`):
 
 1. En cada proyecto: *Settings → Domains → Add* y escribe el subdominio.
 2. Vercel te dice qué registro DNS crear (normalmente un `CNAME` a

@@ -22,7 +22,7 @@ Documentos relacionados:
 
 ## Estado actual (27 nov 2026 · versión 0.12.1)
 
-Versión publicada: **v0.12.1** (historial de versiones en `CHANGELOG.md`).
+Versión publicada: **v0.13.0** (historial de versiones en `CHANGELOG.md`).
 
 | Módulo | Estado | Dónde |
 | --- | --- | --- |
@@ -38,15 +38,17 @@ Versión publicada: **v0.12.1** (historial de versiones en `CHANGELOG.md`).
 | Superadmin (plataforma) | Publicado (v0.9.0): ver todos los estudios; apagar Galerías o Editor, tope de IA y pausar cada estudio, con registro de cambios | `/admin`, `docs/plan-superadmin.md` |
 
 Publicado en Vercel (equipo «Upgradix's projects», plan Hobby):
-- **App**: https://uphotox-app.vercel.app (proyecto `uphotox-app`, carpeta `apps/app`).
+- **App**: https://app.uphotox.com (proyecto `uphotox-app`, carpeta `apps/app`).
+  https://uphotox-app.vercel.app sigue funcionando igual; `uphotox.com` y
+  `www.uphotox.com` llevan a `app.uphotox.com`.
 - **API**: https://uphotox-api.vercel.app (proyecto `uphotox-api`, carpeta `apps/api`).
 - Cada `git push` a `main` publica solo; los proyectos sin cambios se saltan y
   un commit con `[skip ci]` en el mensaje no publica nada.
 
 Configuración:
 - **Supabase**: proyecto enlazado (`cdkosqookglkyrjazmho`), migraciones al día.
-- **Cloudflare R2**: bucket privado `uphotox-galerias` con CORS para la app y
-  localhost; claves `R2_*` en `apps/app/.env.local` y en Vercel (`uphotox-app`).
+- **Cloudflare R2**: bucket privado `uphotox-galerias` con CORS para
+  `app.uphotox.com`, `uphotox-app.vercel.app` y localhost; claves `R2_*` en `apps/app/.env.local` y en Vercel (`uphotox-app`).
   Guía: `docs/cloudflare-r2.md`.
 - **Resend**: configurado en `apps/app/.env.local`, así que **los correos salen
   de verdad** al mover tarjetas. Para probar, usar solo `delivered+algo@resend.dev`.
@@ -61,19 +63,11 @@ Del usuario:
       Typeform de Lente Libre (35 preguntas con muchas rutas), pasar un
       token de Typeform de solo lectura (o exportar el formulario) y lo
       repasamos pregunta por pregunta.
-- [ ] **Pasar la app a `app.uphotox.com`** (decidido el 27 nov; `uphotox-app.vercel.app`
-      sigue funcionando). Hecho: dominio en Vercel (responde con
-      certificado) y añadido a las direcciones permitidas de Supabase.
-      Falta: **el usuario** añade `https://app.uphotox.com` al CORS del bucket
-      `uphotox-galerias` en Cloudflare; después cambiar `NEXT_PUBLIC_APP_URL`,
-      la Site URL de Supabase y redirigir `uphotox.com`/`www` a la app.
-      Antes: el dominio ya está comprado y
-      `www.uphotox.com` abre la app (`app.uphotox.com` da 404), pero los
-      enlaces de los correos, Supabase (Site URL y Redirect URLs), el CORS
-      de R2 (las fotos de las galerías no se subirían desde ese dominio) y
-      la imagen al compartir siguen en `uphotox-app.vercel.app`. Decidir
-      la dirección (`www.uphotox.com` o `app.uphotox.com`, dejando
-      `uphotox.com` para la web) y cambiarlo todo a la vez.
+- [ ] **Avisar al equipo y a la otra fotógrafa** de la nueva dirección
+      https://app.uphotox.com (la vieja sigue valiendo, pero la sesión es
+      por dirección: en la nueva hay que entrar una vez con correo y
+      contraseña). Si alguien tiene la app instalada en el móvil, puede
+      instalarla de nuevo desde la nueva dirección.
 - [ ] **Turnos y pagos · antes de programarlo** (`docs/plan-turnos.md`):
       pasar la tabla de tarifas real (cada oferta: cuánto cobra la
       fotógrafa y cuánto la ayudante), confirmar si la propina va mitad y
@@ -89,7 +83,7 @@ Del usuario:
       mano) antes de enviarlas.
 - [ ] **Superadmin · poner tu contraseña**: en una ventana de incógnito
       (con tu cuenta del estudio abierta, esa página te devuelve al panel),
-      abre https://uphotox-app.vercel.app/forgot-password, escribe
+      abre https://app.uphotox.com/forgot-password, escribe
       `osvaldo+admin@upgradixagency.com`, abre el correo (llega a tu buzón de
       siempre) y elige una contraseña. Desde entonces, entrando con ese
       correo vas directo a `/admin`.
@@ -208,6 +202,42 @@ editar, paquetes y pagos.
 ---
 
 ## Historial
+
+### 27 nov 2026 · v0.13.0 · La app pasa a app.uphotox.com
+**Qué se hizo** (sin tocar código; todo es configuración):
+- **Vercel** (proyecto `uphotox-app`): dominio `app.uphotox.com` añadido
+  (el DNS de `uphotox.com` ya lo lleva Vercel, así que se activó solo con
+  certificado). `NEXT_PUBLIC_APP_URL` y `NEXT_PUBLIC_WEB_URL` (producción y
+  preview) = `https://app.uphotox.com`, y se volvió a publicar.
+  `uphotox.com` y `www.uphotox.com` redirigen (308, conservando la ruta) a
+  `app.uphotox.com`. `uphotox-app.vercel.app` sigue sirviendo la app.
+- **Supabase Auth**: Site URL = `https://app.uphotox.com` (los correos de
+  confirmar registro y restablecer contraseña enlazan ahí); Redirect URLs
+  con `app.uphotox.com`, `uphotox-app.vercel.app` y `localhost:3000`.
+- **Cloudflare R2**: el usuario añadió `https://app.uphotox.com` al CORS del
+  bucket `uphotox-galerias` (la clave de la app no puede cambiarlo).
+- **Sin cambiar**: la API (`uphotox-api.vercel.app`, la dirección que usa
+  Make), el `APP_CALLBACK_URL` del Editor (sigue en `uphotox-app.vercel.app`,
+  que funciona) y el logo de los correos de Supabase.
+- Con `NEXT_PUBLIC_APP_URL` nuevo, todos los enlaces que genera la app
+  (correos de etapa, galería lista, selección recibida, invitaciones del
+  equipo, enlace de la galería para el cliente, vista previa al compartir)
+  usan `app.uphotox.com`, también si el estudio trabaja desde la dirección
+  vieja. Los enlaces ya enviados con la dirección vieja siguen valiendo.
+
+**Comprobado en producción** (estudio temporal ya borrado, galerías borradas
+desde la app para vaciar R2): en **cada** dirección, entrar, crear galería,
+subir 3 fotos directo a R2, ver miniaturas, enviar al cliente; la página del
+cliente carga las fotos en **las dos** direcciones y la selección se confirma
+desde la otra. El enlace «Ver como cliente» usa `app.uphotox.com` desde las
+dos. El enlace de restablecer contraseña (como lo arma el correo) abre
+`app.uphotox.com/update-password` con sesión. La vista previa al compartir
+(og:image) apunta a `app.uphotox.com` en ambas. CORS de R2 comprobado con
+una consulta previa (PUT y GET) para las tres direcciones.
+
+**A tener en cuenta**: la sesión va por dirección; quien entre por primera
+vez en `app.uphotox.com` tiene que iniciar sesión. Para sumar otro dominio:
+Vercel, Redirect URLs de Supabase y CORS de R2 a la vez (ver CLAUDE.md).
 
 ### 27 nov 2026 · v0.12.1 · Teléfono al añadir un cliente (fase 0 de formularios)
 **Qué se hizo**: el formulario rápido «Añadir cliente» del tablero

@@ -28,7 +28,7 @@ desde cualquier dispositivo. El token caduca en 1 hora y solo sirve una vez.
   `/onboarding`).
 - Restablecer contraseña: `type=recovery&next=/update-password`.
 
-`{{ .SiteURL }}` es la dirección publicada (https://uphotox-app.vercel.app),
+`{{ .SiteURL }}` es la dirección principal publicada (https://app.uphotox.com),
 también para las cuentas creadas en local. Para probar en local, cambia el
 dominio del enlace por `http://localhost:3000`.
 
