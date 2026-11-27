@@ -215,6 +215,8 @@ ficha.
 **Comprobado**: Biome, tipos y 101 pruebas. En el navegador, con un estudio
 temporal ya borrado: añadir «Rosa Solo WhatsApp» con solo el teléfono crea
 el cliente con su teléfono y sin correo, y su tarjeta.
+Publicado (app y API en READY, etiqueta `v0.12.1`) y la misma prueba pasó en
+`https://uphotox-app.vercel.app`.
 
 **Otros datos del día**: `uphotox.com` ya está comprado; `uphotox.com`
 redirige a `www.uphotox.com`, que abre la app. Queda pendiente pasar todo
