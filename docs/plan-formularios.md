@@ -1,0 +1,78 @@
+# Plan: formularios de reserva propios (sin código todavía)
+
+Planteado el 27 nov 2026. Hoy Lente Libre usa Typeform → Make → la dirección
+secreta de Uphotox (78 clientes entrados, funcionando). El otro estudio que
+prueba la app agenda por WhatsApp, no tiene formulario y al añadir un
+cliente a mano no encontró dónde poner el teléfono (solo está dentro de la
+tarjeta). La idea: que cada estudio cree en Uphotox su propio formulario de
+reserva, guiado y fácil, con su enlace público.
+
+## Las opciones
+
+| | Qué es | A favor | En contra |
+| --- | --- | --- | --- |
+| A | Seguir con formularios de fuera (Typeform, Tally, Google Forms) y hacer más fácil conectarlos (guía paso a paso; Tally manda los datos sin Make) | Casi nada que programar | Cada estudio tiene que montarlo y pagarlo; no es «todo en uno»; los paquetes siguen llegando como texto suelto |
+| B | Formulario propio de Uphotox, construido sobre un **catálogo de servicios y paquetes** del estudio, con plantillas | Integral; los datos llegan ordenados; una sola cuenta; base para galerías, pagos y agenda | Más trabajo (por fases) |
+| C | B + **IA que arma el formulario**: el estudio describe sus servicios o pega su lista de precios (o una captura de su post de precios) y la IA propone el catálogo y el formulario, que luego se retoca | Arrancar en minutos | No sustituye al editor: la IA propone y el estudio corrige |
+| D | Reservar conversando por WhatsApp (bot) | Muy natural para estudios pequeños | Otro proyecto entero (API de WhatsApp Business, plantillas, costes); para más adelante |
+
+**Recomendación: B por fases, con C como acelerador.** A no da el servicio
+integral que se busca, y D es otro producto.
+
+## La idea clave: el catálogo hace las «rutas»
+
+En el Typeform de Lente Libre casi todas las rutas existen porque cada tipo
+de sesión tiene su propia lista de ofertas («Qué oferta desea?» repetida por
+niños, smash cake, embarazadas, bodas…). Si el estudio define una vez su
+catálogo:
+
+- **Tipos de sesión** (Niños y familia, Smash Cake, Embarazada, Boda…), cada
+  uno con sus preguntas propias (edad, cumpleaños, semanas, temática…).
+- **Paquetes** de cada tipo: precio, fotos incluidas, digital o impreso,
+  libro (medida) y canvas.
+- **Extras** (decoración smash cake, milk bath, maquillaje…) con precio.
+
+…el formulario se arma solo: «¿Qué sesión quieres?» → enseña los paquetes y
+preguntas de esa sesión. No hace falta un editor de lógica complicado para
+el 90 % de los casos.
+
+Y lo más valioso: al reservar, Uphotox ya **sabe** el paquete (12 fotos,
+libro 8×11, canvas 16×20). La galería se crea con eso sin leer notas, y el
+catálogo sirve después para pagos y para el módulo Turnos y pagos.
+
+## Fases
+
+| Fase | Qué incluye | Tamaño aproximado |
+| --- | --- | --- |
+| 0 | Teléfono en «Añadir cliente» y clientes sin correo (avisos solo por WhatsApp) | Horas |
+| 1 | **Catálogo** en Ajustes: tipos de sesión, paquetes y extras. Elegir paquete en la tarjeta; la galería lo usa en vez de leer las notas | 1–2 sesiones |
+| 2 | **Formulario con plantilla**: datos de contacto fijos (nombre, WhatsApp, correo), elegir sesión → sus paquetes, extras y preguntas, y preguntas comunes. Enlace público, página de «¡Reserva recibida!» con botón de WhatsApp, aviso al estudio y tarjeta en la etapa elegida (lo mismo que hoy hace la entrada por Make). Marca del estudio (logo, color, foto) y protección contra spam (Cloudflare Turnstile, gratis) | 2–3 sesiones |
+| 3 | **Editor libre**: preguntas propias de cualquier tipo, reordenar arrastrando, condiciones («si responde X, pregunta Y»), varios formularios, código para insertarlo en la web del estudio y QR | 3–5 sesiones |
+| 4 | **IA**: «créame el catálogo y el formulario» a partir de una descripción, lista de precios o captura; importar un Typeform existente con su API | 1–2 sesiones |
+| Después | Elegir fecha con la agenda real (Google Calendar), depósito al reservar (cuando haya pagos), bot de WhatsApp | — |
+
+Lente Libre puede seguir con Typeform hasta que la fase 2 tenga todo lo que
+pregunta hoy; entonces se cambia el enlace de la bio de Instagram y se
+apaga Make.
+
+## La dirección (URL)
+
+- **Ahora**: `uphotox-app.vercel.app/reservar/lente-libre`. Cada estudio
+  elige su nombre corto (único) en Ajustes.
+- **Con dominio propio de Uphotox** (pendiente: `uphotox.com`):
+  `reservar.uphotox.com/lente-libre`, más corto y profesional.
+- **Dominio del estudio** (más adelante, opción de pago):
+  `reservas.lentelibre.com`. Vercel permite añadir dominios de clientes por
+  API.
+- Para vender a otros estudios ya está pendiente pasar Vercel a Pro (el plan
+  gratuito no es para uso comercial).
+
+## Lo que hay que decidir
+
+1. ¿Hacemos ya la fase 0 (teléfono al añadir cliente)?
+2. ¿Empezamos por el catálogo (fase 1), que es la base, o se prefiere ver
+   antes un formulario aunque sea con plantilla?
+3. Orden frente al módulo Turnos y pagos (`docs/plan-turnos.md`), que
+   también está planeado.
+4. ¿Uphotox comprará su dominio (`uphotox.com`) para las direcciones
+   públicas?

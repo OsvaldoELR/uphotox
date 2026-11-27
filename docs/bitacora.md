@@ -15,6 +15,7 @@ Documentos relacionados:
 - `docs/plan-editor.md`: plan del módulo Editor (limpieza de fondos con IA).
 - `docs/plan-superadmin.md`: panel de superadmin (fases, cómo dar acceso).
 - `docs/plan-turnos.md`: plan del módulo Turnos y pagos (sin código todavía).
+- `docs/plan-formularios.md`: plan de formularios de reserva propios (sin código todavía).
 - `.interface-design/system.md`: estilo visual y patrones de pantalla.
 
 ---
@@ -54,6 +55,10 @@ Configuración:
 ## Pendientes
 
 Del usuario:
+- [ ] **Formularios de reserva · decidir** (`docs/plan-formularios.md`):
+      fase 0 (teléfono al añadir cliente), empezar por el catálogo de
+      paquetes o por el formulario, orden frente a Turnos y pagos, y si se
+      compra `uphotox.com`.
 - [ ] **Turnos y pagos · antes de programarlo** (`docs/plan-turnos.md`):
       pasar la tabla de tarifas real (cada oferta: cuánto cobra la
       fotógrafa y cuánto la ayudante), confirmar si la propina va mitad y
@@ -188,6 +193,18 @@ editar, paquetes y pagos.
 ---
 
 ## Historial
+
+### 27 nov 2026 · Plan de formularios de reserva propios (sin código)
+El usuario confirmó que Typeform → Make → Uphotox funciona (78 clientes de
+Lente Libre, el último el 26 nov, sin errores). El otro estudio de prueba
+agenda por WhatsApp y no encontró dónde poner el teléfono al añadir un
+cliente (el formulario rápido solo pide nombre, correo y título; el
+teléfono está dentro de la tarjeta). Pidió analizar un módulo para que cada
+estudio cree su formulario de reserva. Quedó el plan en
+`docs/plan-formularios.md`: opciones (formularios de fuera, propio, propio
+con IA, bot de WhatsApp), recomendación (propio por fases sobre un catálogo
+de servicios y paquetes, con la IA como acelerador), fases y direcciones
+públicas. Pendiente de que el usuario decida.
 
 ### 15 nov 2026 · v0.12.0 · Quién pidió la galería completa y filtros en Galerías
 **Qué pidió el usuario**: saber en el programa qué clientes pidieron la
