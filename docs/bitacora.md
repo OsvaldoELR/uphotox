@@ -61,7 +61,13 @@ Del usuario:
       Typeform de Lente Libre (35 preguntas con muchas rutas), pasar un
       token de Typeform de solo lectura (o exportar el formulario) y lo
       repasamos pregunta por pregunta.
-- [ ] **Pasar la app a `uphotox.com`**: el dominio ya está comprado y
+- [ ] **Pasar la app a `app.uphotox.com`** (decidido el 27 nov; `uphotox-app.vercel.app`
+      sigue funcionando). Hecho: dominio en Vercel (responde con
+      certificado) y añadido a las direcciones permitidas de Supabase.
+      Falta: **el usuario** añade `https://app.uphotox.com` al CORS del bucket
+      `uphotox-galerias` en Cloudflare; después cambiar `NEXT_PUBLIC_APP_URL`,
+      la Site URL de Supabase y redirigir `uphotox.com`/`www` a la app.
+      Antes: el dominio ya está comprado y
       `www.uphotox.com` abre la app (`app.uphotox.com` da 404), pero los
       enlaces de los correos, Supabase (Site URL y Redirect URLs), el CORS
       de R2 (las fotos de las galerías no se subirían desde ese dominio) y
