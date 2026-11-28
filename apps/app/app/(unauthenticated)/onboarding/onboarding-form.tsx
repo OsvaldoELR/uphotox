@@ -13,7 +13,18 @@ export const OnboardingForm = () => {
   >(createStudio, {});
 
   return (
-    <form action={formAction} className="grid gap-4">
+    <form
+      action={(data: FormData) => {
+        // The owner's zone, read at submit time (never during render, so
+        // the server and the browser render the same form).
+        data.set(
+          "timezone",
+          Intl.DateTimeFormat().resolvedOptions().timeZone ?? ""
+        );
+        formAction(data);
+      }}
+      className="grid gap-4"
+    >
       <div className="grid gap-2">
         <Label htmlFor="name">Nombre del estudio</Label>
         <Input

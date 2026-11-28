@@ -29,6 +29,7 @@ import {
   setPhotoPicked,
   setProductPhoto,
 } from "@/app/actions/client-gallery";
+import { formatInZone } from "@/lib/dates";
 import { formatMoney, selectionTotals } from "@/lib/gallery";
 import {
   type ChoicePhoto,
@@ -45,10 +46,10 @@ import { choiceRules, ProductPicker } from "./product-picker";
 const OFFLINE = "No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.";
 const NAME_SPLIT = /\s+/;
 
-const shortDate = new Intl.DateTimeFormat("es", {
+const SHORT_DATE: Intl.DateTimeFormatOptions = {
   day: "numeric",
   month: "short",
-});
+};
 
 const chip =
   "border px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.16em]";
@@ -526,7 +527,8 @@ const GalleryHeader = ({
           ))}
           {gallery.expiresAt ? (
             <li className={cn(chip, "text-muted-foreground")}>
-              Hasta el {shortDate.format(new Date(gallery.expiresAt))}
+              Hasta el{" "}
+              {formatInZone(gallery.expiresAt, gallery.timeZone, SHORT_DATE)}
             </li>
           ) : null}
         </ul>

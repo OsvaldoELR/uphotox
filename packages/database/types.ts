@@ -1217,6 +1217,7 @@ export type Database = {
           owner_id: string
           suspended_at: string | null
           suspended_reason: string | null
+          timezone: string
           updated_at: string
           whatsapp: string | null
         }
@@ -1239,6 +1240,7 @@ export type Database = {
           owner_id: string
           suspended_at?: string | null
           suspended_reason?: string | null
+          timezone?: string
           updated_at?: string
           whatsapp?: string | null
         }
@@ -1261,6 +1263,7 @@ export type Database = {
           owner_id?: string
           suspended_at?: string | null
           suspended_reason?: string | null
+          timezone?: string
           updated_at?: string
           whatsapp?: string | null
         }

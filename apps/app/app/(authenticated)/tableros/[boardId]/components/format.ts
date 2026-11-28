@@ -1,28 +1,31 @@
-import { isDayOnly } from "@/lib/session-date";
+import {
+  formatInZone,
+  isDayOnly,
+  toZonedInput,
+  zonedTimeToIso,
+} from "@/lib/dates";
 
-const dateTime = new Intl.DateTimeFormat("es", {
+const DATE_TIME: Intl.DateTimeFormatOptions = {
   day: "numeric",
   month: "short",
   hour: "2-digit",
   minute: "2-digit",
-});
+};
 
-const dateOnly = new Intl.DateTimeFormat("es", {
+const DATE_ONLY: Intl.DateTimeFormatOptions = {
   day: "numeric",
   month: "short",
-});
+};
 
 const DAY = 86_400_000;
 const NAME_SEPARATORS = /[\s@._-]+/;
 
 /**
- * Local time; render inside suppressHydrationWarning (server is UTC).
+ * In the studio's time zone (same text on the server and in the browser).
  * Midnight shows only the day (imported sessions without a time).
  */
-export const formatDateTime = (iso: string) => {
-  const date = new Date(iso);
-  return (isDayOnly(date) ? dateOnly : dateTime).format(date);
-};
+export const formatDateTime = (iso: string, timeZone: string) =>
+  formatInZone(iso, timeZone, isDayOnly(iso, timeZone) ? DATE_ONLY : DATE_TIME);
 
 export const timeInStage = (iso: string) => {
   const days = Math.floor((Date.now() - Date.parse(iso)) / DAY);
@@ -37,20 +40,13 @@ export const initials = (name: string) =>
     .map((part) => part[0]?.toUpperCase())
     .join("");
 
-/** ISO timestamp → value for <input type="datetime-local"> in local time. */
-export const toLocalInput = (iso: string | null) => {
-  if (!iso) {
-    return "";
-  }
+/** ISO timestamp → <input type="datetime-local"> value in the studio's zone. */
+export const toLocalInput = (iso: string | null, timeZone: string) =>
+  toZonedInput(iso, timeZone);
 
-  const date = new Date(iso);
-  const local = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
-  return local.toISOString().slice(0, 16);
-};
-
-/** datetime-local value → ISO timestamp (the browser knows the timezone). */
-export const fromLocalInput = (value: string) =>
-  value ? new Date(value).toISOString() : null;
+/** datetime-local value (studio's wall clock) → ISO timestamp. */
+export const fromLocalInput = (value: string, timeZone: string) =>
+  value ? zonedTimeToIso(value, timeZone) : null;
 
 /** Halfway between the neighbours a card is dropped between. */
 export const positionBetween = (

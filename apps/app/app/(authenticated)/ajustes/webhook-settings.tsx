@@ -32,6 +32,8 @@ import {
   regenerateWebhookToken,
   updateWebhook,
 } from "@/app/actions/integrations";
+import { useTimeZone } from "@/components/time-zone";
+import { formatInZone } from "@/lib/dates";
 
 export interface WebhookBoard {
   readonly id: number;
@@ -68,10 +70,10 @@ const EXAMPLE = `{
   }
 }`;
 
-const dateTime = new Intl.DateTimeFormat("es", {
+const DATE_TIME: Intl.DateTimeFormatOptions = {
   dateStyle: "medium",
   timeStyle: "short",
-});
+};
 
 const copy = async (text: string, label: string) => {
   try {
@@ -143,6 +145,7 @@ export const WebhookSettings = ({
   boards,
   webhook,
 }: WebhookSettingsProperties) => {
+  const timeZone = useTimeZone();
   const [pending, startTransition] = useTransition();
   const [boardId, setBoardId] = useState(webhook?.boardId ?? null);
   const [stageId, setStageId] = useState(webhook?.stageId ?? null);
@@ -297,7 +300,7 @@ export const WebhookSettings = ({
 
       <p className="font-mono text-[11px] text-muted-foreground uppercase tracking-[0.12em]">
         {webhook.lastReceivedAt
-          ? `Último cliente recibido: ${dateTime.format(new Date(webhook.lastReceivedAt))}`
+          ? `Último cliente recibido: ${formatInZone(webhook.lastReceivedAt, timeZone, DATE_TIME)}`
           : "Todavía no ha llegado ningún cliente"}
       </p>
       {webhook.lastError && (

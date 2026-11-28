@@ -3,6 +3,7 @@ import { SidebarProvider } from "@repo/design-system/components/ui/sidebar";
 import { secure } from "@repo/security";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
+import { TimeZoneProvider } from "@/components/time-zone";
 import { env } from "@/env";
 import { requireStudio } from "@/lib/studio";
 import { GlobalSidebar } from "./components/sidebar";
@@ -36,7 +37,9 @@ const AppLayout = async ({ children }: AppLayoutProperties) => {
           avatarUrl: user.user_metadata.avatar_url ?? null,
         }}
       >
-        {children}
+        <TimeZoneProvider timeZone={context.studio.timeZone}>
+          {children}
+        </TimeZoneProvider>
       </GlobalSidebar>
     </SidebarProvider>
   );

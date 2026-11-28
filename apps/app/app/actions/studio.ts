@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createBoardFromTemplate } from "@/lib/boards";
+import { isTimeZone } from "@/lib/dates";
 import { requireStudio } from "@/lib/studio";
 import { whatsappField } from "@/lib/whatsapp";
 
@@ -14,6 +15,8 @@ export interface StudioFormState {
   readonly name?: string;
   /** Set after a successful settings save. */
   readonly saved?: boolean;
+  /** IANA zone dates are shown in (lib/dates.ts). */
+  readonly timeZone?: string;
   readonly whatsapp?: string;
 }
 
@@ -24,12 +27,20 @@ const studioSchema = z.object({
     .min(1, "Ponle un nombre a tu estudio.")
     .max(120, "Máximo 120 caracteres."),
   whatsapp: whatsappField,
+  timeZone: z.string().optional(),
 });
 
-const readForm = (formData: FormData) => ({
-  name: String(formData.get("name") ?? ""),
-  whatsapp: String(formData.get("whatsapp") ?? ""),
-});
+// An unknown zone is dropped (never blocks creating the studio): the
+// current one, or the default, stays.
+const readForm = (formData: FormData) => {
+  const timeZone = formData.get("timezone");
+
+  return {
+    name: String(formData.get("name") ?? ""),
+    whatsapp: String(formData.get("whatsapp") ?? ""),
+    ...(typeof timeZone === "string" && isTimeZone(timeZone) && { timeZone }),
+  };
+};
 
 /** Onboarding: creates the studio, its owner row and a first board. */
 export const createStudio = async (
@@ -66,11 +77,20 @@ export const createStudio = async (
     };
   }
 
+  // Optional details: if they fail the owner can set them later in Ajustes.
   if (parsed.data.whatsapp) {
-    // Optional detail: if it fails the owner can add it later in Ajustes.
     await supabase
       .from("studios")
       .update({ whatsapp: parsed.data.whatsapp })
+      .eq("id", studioId);
+  }
+
+  // The owner's browser zone (sent by the onboarding form); a zone the
+  // database does not know is refused and the default stays.
+  if (parsed.data.timeZone) {
+    await supabase
+      .from("studios")
+      .update({ timezone: parsed.data.timeZone })
       .eq("id", studioId);
   }
 
@@ -108,7 +128,11 @@ export const updateStudioSettings = async (
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("studios")
-    .update({ name: parsed.data.name, whatsapp: parsed.data.whatsapp })
+    .update({
+      name: parsed.data.name,
+      whatsapp: parsed.data.whatsapp,
+      ...(parsed.data.timeZone && { timezone: parsed.data.timeZone }),
+    })
     .eq("id", context.studio.id)
     .select("id");
 

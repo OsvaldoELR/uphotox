@@ -8,6 +8,7 @@ import { StageUpdateTemplate } from "@repo/email/templates/stage-update";
 import { log } from "@repo/observability/log";
 import { env } from "@/env";
 import { defaultStageMessage } from "./board-templates";
+import { formatInZone, safeTimeZone } from "./dates";
 import { isEmailEnabled, type SendEmailResult, sendEmail } from "./email";
 import {
   baseName,
@@ -32,10 +33,7 @@ type AdminClient = ReturnType<typeof createAdminClient>;
 export const clientGalleryUrl = (token: string) =>
   `${env.NEXT_PUBLIC_APP_URL}/g/${token}`;
 
-const longDate = new Intl.DateTimeFormat("es", {
-  day: "numeric",
-  month: "long",
-});
+const LONG_DATE: Intl.DateTimeFormatOptions = { day: "numeric", month: "long" };
 
 const NAME_SPLIT = /\s+/;
 
@@ -177,7 +175,7 @@ const sendGalleryReady = async (galleryId: number, sendId: string) => {
   const { data: gallery } = await admin
     .from("galleries")
     .select(
-      "id, studio_id, card_id, token, status, expires_at, included_count, extra_price, studio:studios(name, whatsapp, owner:profiles!studios_owner_id_fkey(email)), card:cards!galleries_card_id_studio_id_fkey(title, client:clients(full_name, email))"
+      "id, studio_id, card_id, token, status, expires_at, included_count, extra_price, studio:studios(name, whatsapp, timezone, owner:profiles!studios_owner_id_fkey(email)), card:cards!galleries_card_id_studio_id_fkey(title, client:clients(full_name, email))"
     )
     .eq("id", galleryId)
     .single();
@@ -201,7 +199,11 @@ const sendGalleryReady = async (galleryId: number, sendId: string) => {
         clientName={firstName(client.full_name)}
         deadline={
           gallery.expires_at
-            ? longDate.format(new Date(gallery.expires_at))
+            ? formatInZone(
+                gallery.expires_at,
+                safeTimeZone(gallery.studio.timezone),
+                LONG_DATE
+              )
             : "—"
         }
         extraPrice={formatMoney(gallery.extra_price)}

@@ -109,6 +109,7 @@ const SettingsPage = async () => {
           <Panel className="max-w-xl p-6">
             <SettingsForm
               name={context.studio.name}
+              timeZone={context.studio.timeZone}
               whatsapp={
                 context.studio.whatsapp
                   ? formatWhatsapp(context.studio.whatsapp)

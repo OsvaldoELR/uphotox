@@ -27,6 +27,8 @@ import Link from "next/link";
 import { type FormEvent, useTransition } from "react";
 import { toast } from "sonner";
 import { deleteClient, updateClient } from "@/app/actions/clients";
+import { useTimeZone } from "@/components/time-zone";
+import { formatInZone } from "@/lib/dates";
 import { formatSessionDate } from "@/lib/session-date";
 import { normalizeWhatsapp, whatsappUrl } from "@/lib/whatsapp";
 import type { ClientListItem, ClientsAccess } from "./types";
@@ -37,7 +39,7 @@ const INTERNATIONAL_NUMBER = /^[1-9]\d{10,14}$/;
 const sectionLabel =
   "font-mono text-[10px] text-signal-ink uppercase tracking-[0.3em]";
 
-const since = new Intl.DateTimeFormat("es", { month: "long", year: "numeric" });
+const SINCE: Intl.DateTimeFormatOptions = { month: "long", year: "numeric" };
 
 const ContactLinks = ({ client }: { readonly client: ClientListItem }) => {
   const digits = client.phone ? normalizeWhatsapp(client.phone) : "";
@@ -77,6 +79,8 @@ const ContactLinks = ({ client }: { readonly client: ClientListItem }) => {
 };
 
 const Sessions = ({ client }: { readonly client: ClientListItem }) => {
+  const timeZone = useTimeZone();
+
   if (client.sessions.length === 0) {
     return (
       <p className="text-muted-foreground text-sm">
@@ -100,12 +104,9 @@ const Sessions = ({ client }: { readonly client: ClientListItem }) => {
               {session.boardName} ·{" "}
               <span className="text-signal-ink">{session.stageName}</span>
             </span>
-            <span
-              className="font-mono text-[10px] uppercase tracking-[0.12em]"
-              suppressHydrationWarning
-            >
+            <span className="font-mono text-[10px] uppercase tracking-[0.12em]">
               {session.sessionAt
-                ? formatSessionDate(session.sessionAt)
+                ? formatSessionDate(session.sessionAt, timeZone)
                 : "Sin fecha"}
             </span>
           </div>
@@ -131,6 +132,7 @@ export const ClientSheet = ({
   client,
   onClose,
 }: ClientSheetProperties) => {
+  const timeZone = useTimeZone();
   const [pending, startTransition] = useTransition();
   const cardCount = client.sessions.length;
   const canDelete =
@@ -184,7 +186,7 @@ export const ClientSheet = ({
             {client.fullName}
           </SheetTitle>
           <SheetDescription className="font-mono text-[11px] uppercase tracking-[0.16em]">
-            Cliente desde {since.format(new Date(client.createdAt))} ·{" "}
+            Cliente desde {formatInZone(client.createdAt, timeZone, SINCE)} ·{" "}
             <span className="text-signal-ink">
               {cardCount} {cardCount === 1 ? "sesión" : "sesiones"}
             </span>

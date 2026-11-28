@@ -7,6 +7,23 @@ en `docs/bitacora.md`.
 Numeración: el primer número cambia con cambios grandes que rompen la forma de
 trabajar, el segundo con funciones nuevas y el tercero con arreglos.
 
+## [0.15.0] · 27 nov 2026 · Fechas y horas en la zona horaria del estudio
+
+**Arreglado**
+- Las horas de las sesiones en el tablero salían 5 horas adelantadas (en
+  hora UTC): una sesión a las 20:00 se veía como «28 nov, 01:00». Por la
+  misma causa, por la noche algunas fechas salían con un día de más (lista
+  de clientes, lista de galerías, galería del estudio, «Hasta el …» de la
+  página del cliente y del correo «Tus fotos están listas», último cliente
+  recibido en Ajustes), y la consola mostraba el error #418.
+
+**Añadido**
+- **Zona horaria del estudio** (Ajustes → Ajustes del estudio; por defecto
+  Miami / Nueva York). Todas las fechas y horas de la app y de los correos
+  se muestran en esa zona, estés donde estés, y la fecha de la tarjeta se
+  escribe en hora del estudio. Un estudio nuevo toma la zona del navegador
+  de quien lo crea.
+
 ## [0.14.1] · 27 nov 2026 · Sugerencias de paquete que siempre se pueden guardar
 
 **Arreglado**

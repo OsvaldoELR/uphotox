@@ -12,7 +12,9 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { useTimeZone } from "@/components/time-zone";
 import { normalizeText, phoneDigits } from "@/lib/client-import";
+import { startOfDay } from "@/lib/dates";
 import { formatShortDate } from "@/lib/session-date";
 import { ClientSheet } from "./client-sheet";
 import type { ClientListItem, ClientSession, ClientsAccess } from "./types";
@@ -36,11 +38,6 @@ const initials = (name: string) =>
     .filter(Boolean)
     .slice(0, 2)
     .join("");
-
-const todayStart = () => {
-  const now = new Date();
-  return new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-};
 
 /** Soonest session from today on, if any. */
 const nextSession = (client: ClientListItem, from: number) =>
@@ -97,6 +94,7 @@ const SessionSummary = ({
   readonly session: ClientSession | undefined;
   readonly upcoming: boolean;
 }) => {
+  const timeZone = useTimeZone();
   if (!session) {
     return (
       <span className="font-mono text-[10px] text-muted-foreground uppercase tracking-[0.12em]">
@@ -110,11 +108,8 @@ const SessionSummary = ({
       <span className="max-w-full truncate text-sm">{session.title}</span>
       <span className="max-w-full truncate font-mono text-[10px] text-muted-foreground uppercase tracking-[0.12em]">
         {session.sessionAt && (
-          <span
-            className={cn(upcoming && "font-bold text-foreground")}
-            suppressHydrationWarning
-          >
-            {formatShortDate(session.sessionAt)} ·{" "}
+          <span className={cn(upcoming && "font-bold text-foreground")}>
+            {formatShortDate(session.sessionAt, timeZone)} ·{" "}
           </span>
         )}
         <span className="text-signal-ink">{session.stageName}</span>
@@ -132,7 +127,9 @@ export const ClientList = ({ access, clients }: ClientListProperties) => {
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<SortMode>("upcoming");
   const [openId, setOpenId] = useState<number | null>(null);
-  const from = useMemo(todayStart, []);
+  const timeZone = useTimeZone();
+  // Start of today in the studio's zone (same on the server and here).
+  const from = useMemo(() => startOfDay(new Date(), timeZone), [timeZone]);
 
   const indexed = useMemo(
     () =>

@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import type { SyntheticEvent } from "react";
+import { useTimeZone } from "@/components/time-zone";
 import { formatDateTime, initials, timeInStage } from "./format";
 import type {
   BoardCard as BoardCardData,
@@ -95,6 +96,7 @@ export const BoardCard = ({
   onOpen,
   stages,
 }: BoardCardProperties) => {
+  const timeZone = useTimeZone();
   const client = card.client;
 
   return (
@@ -148,8 +150,8 @@ export const BoardCard = ({
               {card.session_at && (
                 <span className="inline-flex items-center gap-1 font-mono text-[10px] uppercase">
                   <CalendarIcon className="size-3" />
-                  <time dateTime={card.session_at} suppressHydrationWarning>
-                    {formatDateTime(card.session_at)}
+                  <time dateTime={card.session_at}>
+                    {formatDateTime(card.session_at, timeZone)}
                   </time>
                 </span>
               )}

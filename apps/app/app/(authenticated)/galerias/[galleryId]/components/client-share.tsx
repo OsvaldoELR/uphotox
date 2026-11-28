@@ -22,6 +22,8 @@ import {
 import { useTransition } from "react";
 import { toast } from "sonner";
 import { reopenGallery, sendGallery } from "@/app/actions/galleries";
+import { useTimeZone } from "@/components/time-zone";
+import { formatInZone } from "@/lib/dates";
 import { type GalleryState, lightroomFilter } from "@/lib/gallery";
 
 export interface ClientShareProperties {
@@ -45,10 +47,10 @@ export interface ClientShareProperties {
   readonly submittedAt: string | null;
 }
 
-const longDate = new Intl.DateTimeFormat("es", {
+const LONG_DATE: Intl.DateTimeFormatOptions = {
   day: "numeric",
   month: "long",
-});
+};
 
 const copy = async (text: string, done: string) => {
   try {
@@ -224,8 +226,9 @@ const ReopenButton = ({ galleryId }: { readonly galleryId: number }) => {
 /** What the studio does with the client, depending on the gallery state. */
 export const ClientShare = (props: ClientShareProperties) => {
   const { canManage, expiresAt, state, submittedAt } = props;
+  const timeZone = useTimeZone();
   const date = (iso: string | null) =>
-    iso ? longDate.format(new Date(iso)) : "—";
+    iso ? formatInZone(iso, timeZone, LONG_DATE) : "—";
 
   return (
     <section className="grid gap-4 border bg-card p-4">

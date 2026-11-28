@@ -20,9 +20,9 @@ Documentos relacionados:
 
 ---
 
-## Estado actual (27 nov 2026 · versión 0.14.1)
+## Estado actual (27 nov 2026 · versión 0.15.0)
 
-Versión publicada: **v0.14.1** (historial de versiones en `CHANGELOG.md`).
+Versión publicada: **v0.15.0** (historial de versiones en `CHANGELOG.md`).
 
 | Módulo | Estado | Dónde |
 | --- | --- | --- |
@@ -32,7 +32,7 @@ Versión publicada: **v0.14.1** (historial de versiones en `CHANGELOG.md`).
 | Clientes | Hecho: lista, ficha, importación CSV | `/clientes`, `/clientes/importar` |
 | Equipo | Hecho: usuarios con rol y permisos tipo GoHighLevel | `/equipo` |
 | Catálogo | Publicado (v0.14.0): tipos de sesión, paquetes (precio, fotos, libro/canvas) y extras; el paquete se elige en la tarjeta (propone el que lee en las notas) y la galería lo usa | `/ajustes/catalogo` |
-| Ajustes | Hecho: nombre, WhatsApp, catálogo, entrada de clientes (webhook), Galerías (precio de extras, libros con o sin contraportada, galería completa sin editar), Editor | `/ajustes` |
+| Ajustes | Hecho: nombre, WhatsApp, zona horaria, catálogo, entrada de clientes (webhook), Galerías (precio de extras, libros con o sin contraportada, galería completa sin editar), Editor | `/ajustes` |
 | Entrada de clientes (Make/Typeform) | Hecho y publicado | `apps/api` |
 | Galerías (selección, sustituye a Pixieset) | Publicado (v0.4.0): subir fotos a Cloudflare R2, enviar al cliente, página del cliente con guía de primera visita, confirmar, lista para Lightroom, reabrir. v0.10.0: el cliente elige portada y contraportada del libro y la foto del canvas. v0.12.0: quién pidió la galería completa y filtros en la lista. Falta el borrado automático diario | `/galerias`, `/g/<código>` |
 | Editor de imágenes | Publicado (v0.7.0): limpieza de fondos o edición completa (todo menos las caras) en Cloudflare, exigencia 1–3 y elección de modelo, subida, revisión, visor, descarga, correo, ajustes y consumo | `/editor`, `/galerias/<id>/limpieza`, `services/editor` |
@@ -168,15 +168,6 @@ Del superadmin (detalle en `docs/plan-superadmin.md`):
       superadmin y «entrar como el estudio».
 
 Detectado al probar (no es de Galerías):
-- [ ] Fechas de la galería desfasadas entre servidor y navegador: Vercel
-      formatea en UTC y el navegador en hora local, así que de 8 de la noche
-      a medianoche (Miami) «Hasta el 24 dic» de la página del cliente y las
-      fechas del bloque «Cliente» de la galería del estudio salen con un día
-      de diferencia y React avisa (error #418, se corrige solo y el cliente ve
-      su fecha local). Arreglo: formatear esas fechas solo en el navegador o
-      con la zona horaria del estudio (`shortDate` en `client-gallery.tsx`,
-      `longDate` en `client-share.tsx`). Visto el 25 oct al probar la v0.10.0;
-      ya pasaba antes.
 - [ ] Si se borra un usuario con la sesión abierta (p. ej. un miembro del
       equipo), su navegador entra en un bucle de redirecciones hasta que caduca
       la sesión (≈1 h): el proxy ve la sesión válida, la página no encuentra el
@@ -208,6 +199,52 @@ editar, paquetes y pagos.
 ---
 
 ## Historial
+
+### 27 nov 2026 · v0.15.0 · Fechas y horas en la zona horaria del estudio
+**El problema** (más grande de lo apuntado en Pendientes): Vercel genera
+las páginas en hora UTC y el navegador en hora local. Comprobado en
+producción con una sesión a las 20:00 del 27 nov (Miami):
+- el tablero la mostraba como **«28 nov, 01:00»** a cualquier hora del día
+  (las `suppressHydrationWarning` ocultaban el aviso y React se quedaba con
+  el texto del servidor);
+- la lista de clientes, «28 nov 2027»;
+- la lista de galerías, la galería del estudio (con error #418), «Hasta el
+  …» del cliente y del correo «Tus fotos están listas», y el último cliente
+  recibido en Ajustes salían con un día de más por la noche.
+
+**Qué se hizo**
+- Migración `20261128010855_studio_timezone.sql`: `studios.timezone`
+  (por defecto `America/New_York`, los dos estudios están en Miami), con
+  un disparador que rechaza nombres que Postgres no conoce.
+- `apps/app/lib/dates.ts` (12 pruebas): `formatInZone`, `dayKey`,
+  `isDayOnly`, `startOfDay` y la conversión del campo de fecha
+  (`toZonedInput` / `zonedTimeToIso`, con los cambios de horario: la hora
+  que no existe al adelantar el reloj pasa a la siguiente). `session-date.ts`
+  recibe la zona.
+- La zona llega a los componentes con `useTimeZone()` (`components/time-zone.tsx`,
+  puesto en el layout de la app), a las páginas del servidor con
+  `getStudioContext().studio.timeZone`, a la página del cliente en sus datos
+  y al correo de la galería desde `studios.timezone`.
+- Cambiados: tarjeta del tablero (y se quitó `suppressHydrationWarning`),
+  historial y campo de fecha de la tarjeta, lista y ficha de clientes,
+  revisión de la importación, lista de galerías, galería del estudio
+  (cliente y galería completa), página del cliente, correo «Tus fotos están
+  listas», Ajustes (último cliente recibido).
+- **Ajustes → Ajustes del estudio**: selector «Zona horaria». El alta
+  (`/onboarding`) manda la zona del navegador al crear el estudio.
+- Se dejan igual a propósito: el panel de superadmin (ya formateaba en UTC),
+  el consumo mensual del Editor (mes UTC, igual que la facturación) y la
+  importación CSV (lee las fechas en la zona del navegador).
+
+**Comprobado**: tipos, Biome en los archivos tocados, 136 pruebas. En local,
+con el navegador en hora de Madrid (servidor en Miami), 19 de 19: tablero
+«27 nov, 20:00», clientes, galería del estudio, lista de galerías, Ajustes y
+página del cliente sin error de hidratación; el campo de fecha muestra
+20:00, guardar sin tocarlo no mueve la hora y escribir 10:30 guarda 15:30
+UTC; cambiar la zona a España en Ajustes hace que el tablero muestre la hora
+de Madrid; la base rechaza una zona inventada. Alta de un estudio desde un
+navegador en Chicago → `America/Chicago`. La prueba del catálogo (39 de 39)
+sigue pasando. Estudios temporales borrados.
 
 ### 27 nov 2026 · v0.14.1 · Catálogo de Lente Libre y arreglo de sugerencias
 **Catálogo de Lente Libre** (no tenía ninguno; datos del estudio, sin

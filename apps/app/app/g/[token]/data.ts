@@ -4,6 +4,7 @@ import { createAdminClient } from "@repo/database/admin";
 import { isStorageConfigured, signedGetUrls } from "@repo/storage";
 import { galleryPhotoKeys } from "@repo/storage/gallery";
 import { cache } from "react";
+import { safeTimeZone } from "@/lib/dates";
 import {
   baseName,
   compareFileNames,
@@ -56,6 +57,8 @@ export interface ClientGallery {
   readonly state: GalleryState | "purged" | "paused";
   readonly studioName: string;
   readonly submittedAt: string | null;
+  /** The studio's zone: dates are shown in it (lib/dates.ts). */
+  readonly timeZone: string;
   readonly token: string;
   /** wa.me link to the studio with a prefilled message, if it has one. */
   readonly whatsappUrl: string | null;
@@ -112,7 +115,7 @@ export const loadClientGallery = cache(
     const { data: gallery } = await admin
       .from("galleries")
       .select(
-        "id, studio_id, status, expires_at, submitted_at, purged_at, included_count, extra_price, full_gallery_requested_at, studio:studios(name, whatsapp, modules, suspended_at, full_gallery_price, full_gallery_note), card:cards!galleries_card_id_studio_id_fkey(title, client:clients(full_name))"
+        "id, studio_id, status, expires_at, submitted_at, purged_at, included_count, extra_price, full_gallery_requested_at, studio:studios(name, whatsapp, timezone, modules, suspended_at, full_gallery_price, full_gallery_note), card:cards!galleries_card_id_studio_id_fkey(title, client:clients(full_name))"
       )
       .eq("token", token)
       .maybeSingle();
@@ -195,6 +198,7 @@ export const loadClientGallery = cache(
       extraPrice: gallery.extra_price,
       expiresAt: gallery.expires_at,
       submittedAt: gallery.submitted_at,
+      timeZone: safeTimeZone(gallery.studio.timezone),
       photos,
       products,
       fullGallery: fullGalleryFor(

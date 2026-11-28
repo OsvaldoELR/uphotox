@@ -3,25 +3,43 @@
 import { Button } from "@repo/design-system/components/ui/button";
 import { Input } from "@repo/design-system/components/ui/input";
 import { Label } from "@repo/design-system/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@repo/design-system/components/ui/select";
 import { ExternalLinkIcon } from "lucide-react";
 import { useActionState } from "react";
 import {
   type StudioFormState,
   updateStudioSettings,
 } from "@/app/actions/studio";
+import { TIME_ZONES } from "@/lib/dates";
 import { normalizeWhatsapp, whatsappUrl } from "@/lib/whatsapp";
 
 interface SettingsFormProperties {
   readonly name: string;
+  /** IANA zone, e.g. America/New_York. */
+  readonly timeZone: string;
   /** "+34612345678" or "" when not set. */
   readonly whatsapp: string;
 }
 
-export const SettingsForm = ({ name, whatsapp }: SettingsFormProperties) => {
+export const SettingsForm = ({
+  name,
+  timeZone,
+  whatsapp,
+}: SettingsFormProperties) => {
   const [state, formAction, pending] = useActionState<
     StudioFormState,
     FormData
-  >(updateStudioSettings, { name, whatsapp });
+  >(updateStudioSettings, { name, whatsapp, timeZone });
+  // A zone set elsewhere (e.g. from the owner's browser) stays selectable.
+  const zones = TIME_ZONES.some((zone) => zone.id === timeZone)
+    ? TIME_ZONES
+    : [{ id: timeZone, label: timeZone }, ...TIME_ZONES];
   const savedDigits = state.saved
     ? normalizeWhatsapp(state.whatsapp ?? "")
     : normalizeWhatsapp(whatsapp);
@@ -69,6 +87,25 @@ export const SettingsForm = ({ name, whatsapp }: SettingsFormProperties) => {
             <ExternalLinkIcon className="size-3" />
           </a>
         )}
+      </div>
+      <div className="grid gap-2">
+        <Label htmlFor="studio-timezone">Zona horaria</Label>
+        <Select defaultValue={state.timeZone ?? timeZone} name="timezone">
+          <SelectTrigger className="w-full" id="studio-timezone">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {zones.map((zone) => (
+              <SelectItem key={zone.id} value={zone.id}>
+                {zone.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <p className="text-muted-foreground text-xs">
+          Las fechas y horas de las sesiones, las galerías y los correos se
+          muestran en esta zona, estés donde estés.
+        </p>
       </div>
       {state.error && (
         <p className="text-destructive text-sm" role="alert">

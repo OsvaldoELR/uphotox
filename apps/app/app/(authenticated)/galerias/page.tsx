@@ -5,6 +5,7 @@ import { isStorageConfigured } from "@repo/storage";
 import { ImagesIcon } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { formatInZone } from "@/lib/dates";
 import { type GalleryState, galleryState } from "@/lib/gallery";
 import {
   fullGalleryStatus,
@@ -22,32 +23,36 @@ export const metadata: Metadata = {
   description: "Galerías de selección de los clientes.",
 };
 
-const shortDate = new Intl.DateTimeFormat("es", {
+const SHORT_DATE: Intl.DateTimeFormatOptions = {
   day: "numeric",
   month: "short",
-});
+};
 
+/** In the studio's time zone (the server runs in UTC). */
 const dateLine = (
   state: GalleryState,
   gallery: {
     readonly created_at: string;
     readonly expires_at: string | null;
     readonly submitted_at: string | null;
-  }
+  },
+  timeZone: string
 ) => {
+  const day = (iso: string) => formatInZone(iso, timeZone, SHORT_DATE);
+
   if (state === "submitted" && gallery.submitted_at) {
-    return `Elegida el ${shortDate.format(new Date(gallery.submitted_at))}`;
+    return `Elegida el ${day(gallery.submitted_at)}`;
   }
 
   if (state === "open" && gallery.expires_at) {
-    return `Caduca el ${shortDate.format(new Date(gallery.expires_at))}`;
+    return `Caduca el ${day(gallery.expires_at)}`;
   }
 
   if (state === "expired" && gallery.expires_at) {
-    return `Caducó el ${shortDate.format(new Date(gallery.expires_at))}`;
+    return `Caducó el ${day(gallery.expires_at)}`;
   }
 
-  return `Creada el ${shortDate.format(new Date(gallery.created_at))}`;
+  return `Creada el ${day(gallery.created_at)}`;
 };
 
 const countOf = (value: { count: number }[] | null) => value?.[0]?.count ?? 0;
@@ -93,7 +98,7 @@ const GalleriesPage = async ({ searchParams }: GalleriesPageProperties) => {
       state,
       photos: countOf(gallery.photos),
       picked,
-      dateLine: dateLine(state, gallery),
+      dateLine: dateLine(state, gallery, context.studio.timeZone),
       expiringSoon: isExpiringSoon(state, gallery.expires_at, now),
       extras:
         gallery.included_count === null

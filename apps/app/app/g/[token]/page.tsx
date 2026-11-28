@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { formatInZone } from "@/lib/dates";
 import { ClientGalleryView } from "./components/client-gallery";
 import { GalleryUnavailable } from "./components/gallery-unavailable";
 import { loadClientGallery } from "./data";
@@ -11,10 +12,7 @@ interface ClientGalleryPageProperties {
   readonly params: Promise<{ token: string }>;
 }
 
-const longDate = new Intl.DateTimeFormat("es", {
-  day: "numeric",
-  month: "long",
-});
+const LONG_DATE: Intl.DateTimeFormatOptions = { day: "numeric", month: "long" };
 
 /**
  * Client page: studio-branded (no Uphotox share image) and kept out of
@@ -69,7 +67,7 @@ const ClientGalleryPage = async ({ params }: ClientGalleryPageProperties) => {
     return (
       <GalleryUnavailable
         {...studio}
-        message={`El plazo terminó el ${gallery.expiresAt ? longDate.format(new Date(gallery.expiresAt)) : "día acordado"}. Escríbenos y te lo abrimos de nuevo.`}
+        message={`El plazo terminó el ${gallery.expiresAt ? formatInZone(gallery.expiresAt, gallery.timeZone, LONG_DATE) : "día acordado"}. Escríbenos y te lo abrimos de nuevo.`}
         title="El plazo para elegir terminó"
       />
     );

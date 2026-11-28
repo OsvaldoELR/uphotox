@@ -38,6 +38,7 @@ import {
   getCardHistory,
   updateCard,
 } from "@/app/actions/cards";
+import { useTimeZone } from "@/components/time-zone";
 import type { Catalog } from "@/lib/catalog";
 import { ROLES } from "@/lib/permissions";
 import { CardGallery } from "./card-gallery";
@@ -98,6 +99,7 @@ const describeEvent = (event: CardHistoryEntry) => {
 };
 
 const History = ({ cardId }: { readonly cardId: number }) => {
+  const timeZone = useTimeZone();
   const [events, setEvents] = useState<CardHistoryEntry[] | null>(null);
 
   useEffect(() => {
@@ -136,7 +138,7 @@ const History = ({ cardId }: { readonly cardId: number }) => {
             className="font-mono text-[10px] text-muted-foreground uppercase tracking-[0.12em]"
             dateTime={event.at}
           >
-            {formatDateTime(event.at)}
+            {formatDateTime(event.at, timeZone)}
           </time>
         </li>
       ))}
@@ -155,6 +157,7 @@ export const CardSheet = ({
   stage,
   stages,
 }: CardSheetProperties) => {
+  const timeZone = useTimeZone();
   const [pending, startTransition] = useTransition();
   const [assignee, setAssignee] = useState(UNASSIGNED);
 
@@ -178,7 +181,7 @@ export const CardSheet = ({
         clientName: field("clientName"),
         clientEmail: field("clientEmail"),
         clientPhone: field("clientPhone"),
-        sessionAt: fromLocalInput(field("sessionAt")),
+        sessionAt: fromLocalInput(field("sessionAt"), timeZone),
         galleryUrl: field("galleryUrl"),
         notes: field("notes"),
         assignedTo: assignee === UNASSIGNED ? null : assignee,
@@ -351,7 +354,7 @@ export const CardSheet = ({
                   <div className="grid gap-2">
                     <Label htmlFor="card-session">Fecha de la sesión</Label>
                     <Input
-                      defaultValue={toLocalInput(card.session_at)}
+                      defaultValue={toLocalInput(card.session_at, timeZone)}
                       id="card-session"
                       name="sessionAt"
                       type="datetime-local"

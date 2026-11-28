@@ -10,6 +10,7 @@ import {
 } from "@repo/design-system/components/ui/select";
 import { cn } from "@repo/design-system/lib/utils";
 import { useState } from "react";
+import { useTimeZone } from "@/components/time-zone";
 import type { PreparedRow, RowStatus } from "@/lib/client-import";
 import { formatSessionDate } from "@/lib/session-date";
 import type { ImportBoard } from "./client-importer";
@@ -85,6 +86,12 @@ export const Destination = ({
   );
 };
 
+/** In the studio's zone, like the board will show it. */
+const RowDate = ({ iso }: { readonly iso: string | null }) => {
+  const timeZone = useTimeZone();
+  return iso ? formatSessionDate(iso, timeZone) : "Sin fecha";
+};
+
 const RowItem = ({ row }: { readonly row: PreparedRow }) => (
   <li className="grid gap-1 px-4 py-3 sm:grid-cols-[3.5rem_minmax(0,1fr)_13rem_5.5rem] sm:items-start sm:gap-3">
     <span className="font-mono text-[10px] text-muted-foreground uppercase tracking-[0.12em] sm:pt-0.5">
@@ -119,7 +126,7 @@ const RowItem = ({ row }: { readonly row: PreparedRow }) => (
       )}
     </span>
     <span className="font-mono text-[10px] uppercase tracking-[0.12em] sm:pt-0.5">
-      {row.sessionAt ? formatSessionDate(row.sessionAt) : "Sin fecha"}
+      <RowDate iso={row.sessionAt} />
     </span>
     <span
       className={cn(

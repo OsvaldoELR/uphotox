@@ -1,3 +1,4 @@
+import { safeTimeZone } from "./dates";
 import "server-only";
 
 import { auth } from "@repo/auth/server";
@@ -39,6 +40,8 @@ export interface StudioContext {
       readonly at: string;
       readonly reason: string | null;
     } | null;
+    /** IANA zone every date is shown in (lib/dates.ts). */
+    readonly timeZone: string;
     /** Digits only (international format), or null when not set. */
     readonly whatsapp: string | null;
   };
@@ -61,7 +64,7 @@ export const getStudioContext = cache(
     const { data } = await supabase
       .from("studio_members")
       .select(
-        "role, permissions, only_assigned, studios(id, name, whatsapp, modules, suspended_at, suspended_reason), profiles(full_name, email)"
+        "role, permissions, only_assigned, studios(id, name, whatsapp, timezone, modules, suspended_at, suspended_reason), profiles(full_name, email)"
       )
       .eq("user_id", userId)
       .maybeSingle();
@@ -84,6 +87,7 @@ export const getStudioContext = cache(
         id: studio.id,
         name: studio.name,
         whatsapp: studio.whatsapp,
+        timeZone: safeTimeZone(studio.timezone),
         modules,
         paused: suspended_at
           ? { at: suspended_at, reason: suspended_reason }

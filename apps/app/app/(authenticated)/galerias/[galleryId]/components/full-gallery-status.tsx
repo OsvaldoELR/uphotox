@@ -5,6 +5,8 @@ import { cn } from "@repo/design-system/lib/utils";
 import { useTransition } from "react";
 import { toast } from "sonner";
 import { setFullGalleryStatus } from "@/app/actions/galleries";
+import { useTimeZone } from "@/components/time-zone";
+import { formatInZone } from "@/lib/dates";
 
 const sectionLabel =
   "font-bold font-mono text-sm uppercase tracking-[0.12em] flex items-baseline gap-2";
@@ -12,12 +14,13 @@ const sectionLabel =
 const chip =
   "border px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.16em]";
 
-const day = new Intl.DateTimeFormat("es", { day: "numeric", month: "short" });
+const DAY: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" };
 
-/** Formatted in the browser's time zone (the server runs in UTC). */
-const DateText = ({ iso }: { readonly iso: string }) => (
-  <span suppressHydrationWarning>{day.format(new Date(iso))}</span>
-);
+/** In the studio's time zone (same text on the server and in the browser). */
+const DateText = ({ iso }: { readonly iso: string }) => {
+  const timeZone = useTimeZone();
+  return <span>{formatInZone(iso, timeZone, DAY)}</span>;
+};
 
 /**
  * Whether the client asked for the full unedited gallery, and whether the
