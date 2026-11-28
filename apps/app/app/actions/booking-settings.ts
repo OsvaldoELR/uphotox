@@ -15,6 +15,7 @@ import {
   slugProblem,
   templateQuestions,
 } from "@/lib/booking";
+import { removeBrandFile, storeBrandFile } from "@/lib/brand-files";
 import { normalizeText } from "@/lib/catalog";
 import { requireStudio } from "@/lib/studio";
 import type { ActionResult } from "./boards";
@@ -550,4 +551,95 @@ export const addSuggestedQuestions = async (
 
   revalidate();
   return { ok: true, added: missing.length };
+};
+
+// --- Cover photo -------------------------------------------------------------------
+
+/**
+ * The form's cover photo (top of the first step and link preview), stored in
+ * the studio's brand folder. The old file goes when it is replaced.
+ */
+export const uploadFormCover = async (
+  formId: number,
+  formData: FormData
+): Promise<ActionResult> => {
+  const context = await requireSettings();
+
+  if (!context) {
+    return { error: NO_ACCESS };
+  }
+
+  const supabase = await createClient();
+  const { data: form } = await supabase
+    .from("booking_forms")
+    .select("id, cover_path")
+    .eq("id", formId)
+    .maybeSingle();
+
+  if (!form) {
+    return { error: NO_FORM };
+  }
+
+  const stored = await storeBrandFile(
+    supabase,
+    context.studio.id,
+    "cover",
+    formData.get("image")
+  );
+
+  if ("error" in stored) {
+    return stored;
+  }
+
+  const { data, error } = await supabase
+    .from("booking_forms")
+    .update({ cover_path: stored.path })
+    .eq("id", form.id)
+    .select("id");
+
+  if (error || !data?.length) {
+    await removeBrandFile(supabase, stored.path);
+    return { error: "No se pudo guardar la portada." };
+  }
+
+  await removeBrandFile(supabase, form.cover_path);
+  revalidate();
+  revalidatePath("/ajustes/marca");
+  return { ok: true };
+};
+
+export const removeFormCover = async (
+  formId: number
+): Promise<ActionResult> => {
+  const context = await requireSettings();
+
+  if (!context) {
+    return { error: NO_ACCESS };
+  }
+
+  const supabase = await createClient();
+  const { data: form } = await supabase
+    .from("booking_forms")
+    .select("id, cover_path")
+    .eq("id", formId)
+    .maybeSingle();
+
+  if (!form?.cover_path) {
+    return { ok: true };
+  }
+
+  const { data, error } = await supabase
+    .from("booking_forms")
+    .update({ cover_path: null })
+    .eq("id", form.id)
+    .select("id");
+
+  if (error || !data?.length) {
+    return { error: "No se pudo quitar la portada." };
+  }
+
+  await removeBrandFile(supabase, form.cover_path);
+  revalidate();
+  revalidatePath("/ajustes/marca");
+  return { ok: true };
 };

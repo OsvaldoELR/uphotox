@@ -20,9 +20,9 @@ Documentos relacionados:
 
 ---
 
-## Estado actual (28 nov 2026 · versión 0.18.0)
+## Estado actual (28 nov 2026 · versión 0.18.1)
 
-Versión publicada: **v0.18.0** (historial de versiones en `CHANGELOG.md`).
+Versión publicada: **v0.18.1** (historial de versiones en `CHANGELOG.md`).
 
 | Módulo | Estado | Dónde |
 | --- | --- | --- |
@@ -32,8 +32,8 @@ Versión publicada: **v0.18.0** (historial de versiones en `CHANGELOG.md`).
 | Clientes | Hecho: lista, ficha, importación CSV | `/clientes`, `/clientes/importar` |
 | Equipo | Hecho: usuarios con rol y permisos tipo GoHighLevel | `/equipo` |
 | Catálogo | Publicado (v0.14.0): tipos de sesión, paquetes (precio, fotos, libro/canvas) y extras; el paquete se elige en la tarjeta (propone el que lee en las notas) y la galería lo usa | `/ajustes/catalogo` |
-| Formulario de reserva | Publicado (v0.16.0): enlace propio por estudio, sesión → paquete y extras → preguntas → datos, tarjeta con el paquete puesto y correo «Nueva reserva». v0.18.0: con el logo, el color y la foto de portada del estudio. Faltan las claves de Turnstile | `/ajustes/formulario`, `/reservar/<dirección>` |
-| Ajustes | Hecho, por apartados (v0.17.0: cada uno con su página y submenú en el menú lateral): nombre, WhatsApp, zona horaria, marca (logo, color, portada), catálogo, formulario de reserva, entrada de clientes (webhook), Galerías (precio de extras, libros con o sin contraportada, galería completa sin editar), Editor | `/ajustes` |
+| Formulario de reserva | Publicado (v0.16.0): enlace propio por estudio, sesión → paquete y extras → preguntas → datos, tarjeta con el paquete puesto y correo «Nueva reserva». v0.18.0: con el logo y el color del estudio; v0.18.1: la portada es del formulario («Apariencia»). Faltan las claves de Turnstile | `/ajustes/formulario`, `/reservar/<dirección>` |
+| Ajustes | Hecho, por apartados (v0.17.0: cada uno con su página y submenú en el menú lateral): nombre, WhatsApp, zona horaria, marca (logo y color), catálogo, formulario de reserva, entrada de clientes (webhook), Galerías (precio de extras, libros con o sin contraportada, galería completa sin editar), Editor | `/ajustes` |
 | Entrada de clientes (Make/Typeform) | Hecho y publicado | `apps/api` |
 | Galerías (selección, sustituye a Pixieset) | Publicado (v0.4.0): subir fotos a Cloudflare R2, enviar al cliente, página del cliente con guía de primera visita, confirmar, lista para Lightroom, reabrir. v0.10.0: el cliente elige portada y contraportada del libro y la foto del canvas. v0.12.0: quién pidió la galería completa y filtros en la lista. Falta el borrado automático diario | `/galerias`, `/g/<código>` |
 | Editor de imágenes | Publicado (v0.7.0): limpieza de fondos o edición completa (todo menos las caras) en Cloudflare, exigencia 1–3 y elección de modelo, subida, revisión, visor, descarga, correo, ajustes y consumo | `/editor`, `/galerias/<id>/limpieza`, `services/editor` |
@@ -60,9 +60,18 @@ Configuración:
 
 De desarrollo:
 - [ ] **Pasada final en producción** al terminar este bloque: repetir en
-      https://app.uphotox.com todas las pruebas del navegador (marca v0.18.0,
-      formulario, Ajustes, arrastrar preguntas, catálogo, fechas). La v0.18.0
-      solo está probada en local.
+      https://app.uphotox.com todas las pruebas del navegador (marca y
+      portada, formulario, Ajustes, arrastrar preguntas, catálogo, fechas).
+      La v0.18.0 y la v0.18.1 solo están probadas en local.
+- [ ] **Borrar la columna vieja `studios.brand_cover_path`** (vacía, ya no
+      se usa) en una migración de la próxima versión, cuando la v0.18.1 esté
+      publicada.
+- [ ] **Aviso de hidratación intermitente** (en local, ~1 de cada 15 cargas
+      de página): los dos menús del pie de la barra lateral (usuario y tema)
+      reciben de Radix un identificador distinto en el servidor y en el
+      navegador. Solo en desarrollo: en producción, 36 cargas sin ningún
+      aviso. No rompe nada (el menú funciona); baja prioridad. Prueba que lo
+      reproduce: `hydr2.mjs` (carga 36 páginas).
 
 Del usuario:
 - [ ] **Catálogo · revisar el de Lente Libre** (Ajustes → Catálogo): lo
@@ -85,8 +94,9 @@ Del usuario:
       `NEXT_PUBLIC_TURNSTILE_SITE_KEY` y `TURNSTILE_SECRET_KEY`) y lo
       pruebo. Mientras tanto protegen el campo trampa y el límite de envíos.
 - [ ] **Marca · ponerla** (v0.18.0): Ajustes → Marca. Subir el logo de
-      Lente Libre (mejor PNG con fondo transparente), elegir su color y una
-      foto de portada horizontal. Abrir después el formulario y una galería
+      Lente Libre (mejor PNG con fondo transparente) y elegir su color; la
+      foto de portada horizontal se pone en Ajustes → Formulario de reserva
+      → «Apariencia». Abrir después el formulario y una galería
       desde el móvil para verlo.
 - [ ] **Formulario · comparar con Typeform** (`docs/plan-formularios.md`):
       para confirmar que cubre el Typeform de Lente Libre (35 preguntas con
@@ -222,6 +232,46 @@ editar, paquetes y pagos.
 ---
 
 ## Historial
+
+### 28 nov 2026 · v0.18.1 · La portada pasa al formulario
+**Pedido**: el usuario preguntó si, en términos de ingeniería, estaba bien
+que la marca fuera un apartado aparte, cuando todo parecía del formulario.
+Respuesta: el logo y el color sí son del estudio (los usan el formulario,
+la galería y los correos; un estudio sin formulario también los necesita),
+pero la portada solo se usa en el formulario, así que es de cada
+formulario. Pidió hacerlo así.
+
+**Qué se hizo**:
+- Columna `booking_forms.cover_path` (la portada ya puesta del estudio de
+  prueba se copió a su formulario). El archivo sigue en el mismo almacén.
+- Ajustes → Formulario de reserva: bloque «Apariencia» a todo el ancho con
+  la portada (subir, cambiar, quitar), la vista previa del formulario con
+  el logo y el color del estudio, y el enlace «cambiar logo o color».
+- Ajustes → Marca: solo logo y color; vista previa de los tres sitios
+  (formulario, galería, correo) y aviso de que la portada está en el
+  formulario. La tarjeta de Ajustes ya no dice «Portada».
+- Código común: `lib/brand-files.ts` (comprobar y subir),
+  `components/brand-image-field.tsx`, `components/brand-previews.tsx`.
+
+**Incidente (10:36–10:41)**: la primera migración borraba
+`studios.brand_cover_path`, pero el código publicado (v0.18.0) todavía la
+leía, así que la galería del cliente y el formulario público fallaron unos
+5 minutos. Se volvió a crear la columna (vacía) con otra migración y
+producción se recuperó (comprobado). Regla nueva en CLAUDE.md: nunca borrar
+ni renombrar algo que lee el código publicado; primero se publica el código
+nuevo y después se borra (la columna se borrará en la próxima versión).
+
+**Aviso de hidratación**: se reprodujo cargando 36 páginas seguidas (3
+veces). Viene de los identificadores de Radix de los menús del pie de la
+barra lateral; no tiene que ver con la marca y no rompe nada. En
+producción la misma prueba dio 36 de 36 sin aviso: solo pasa en el modo de
+desarrollo. Queda en Pendientes con baja prioridad.
+
+**Comprobado en local**: tipos, Biome, 171 pruebas; navegador: marca y
+portada 68 de 68 (logo y color en Marca con sus tres vistas previas,
+portada en el formulario con su vista previa, que también sale en Marca,
+quitar la portada borra el archivo y el formulario público deja de
+mostrarla); repetidas las del formulario, el arrastre y Ajustes.
 
 ### 28 nov 2026 · v0.18.0 · La marca del estudio
 **Pedido**: seguir con la fase 2 del formulario: la marca del estudio

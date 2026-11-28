@@ -32,7 +32,7 @@ export const generateMetadata = async ({
     (form
       ? `Reserva tu sesión con ${form.studioName}.`
       : "Este enlace no existe.");
-  const cover = form?.brand.coverUrl;
+  const cover = form?.coverUrl;
 
   return {
     title: { absolute: title },
@@ -112,7 +112,7 @@ const BookingPage = async ({ params, searchParams }: BookingPageProperties) => {
       <BrandStyle color={form.brand.color} />
       <BookingFormView
         form={{
-          brand: { coverUrl: form.brand.coverUrl, logoUrl: form.brand.logoUrl },
+          brand: { coverUrl: form.coverUrl, logoUrl: form.brand.logoUrl },
           catalog: form.catalog,
           countryCode: form.countryCode,
           emailRequired: form.emailRequired,

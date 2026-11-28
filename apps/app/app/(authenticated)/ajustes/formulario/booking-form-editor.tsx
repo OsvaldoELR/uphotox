@@ -62,10 +62,14 @@ import {
   addSuggestedQuestions,
   createBookingForm,
   removeBookingQuestion,
+  removeFormCover,
   reorderBookingQuestions,
   saveBookingQuestion,
   updateBookingForm,
+  uploadFormCover,
 } from "@/app/actions/booking-settings";
+import { BrandImageField } from "@/components/brand-image-field";
+import { FormPreview, type PreviewBrand } from "@/components/brand-previews";
 import { useTimeZone } from "@/components/time-zone";
 import {
   type BookingQuestion,
@@ -894,15 +898,62 @@ const Questions = ({
   );
 };
 
+// --- Appearance ------------------------------------------------------------------------------
+
+/**
+ * The form's own cover photo, and a sketch of how it looks with the studio's
+ * logo and colour (those belong to the studio: Ajustes → Marca).
+ */
+const Appearance = ({
+  brand,
+  form,
+}: {
+  readonly brand: PreviewBrand;
+  readonly form: StudioBookingForm;
+}) => (
+  <div className="grid gap-6 md:grid-cols-[minmax(0,26rem)_minmax(0,20rem)] md:gap-10">
+    <div className="grid content-start gap-4">
+      <BrandImageField
+        hint="Una foto horizontal de tu trabajo. Sale arriba del primer paso y como imagen al compartir el enlace por WhatsApp o Instagram."
+        kind="cover"
+        label="Foto de portada"
+        onRemove={() => removeFormCover(form.id)}
+        onUpload={(data) => uploadFormCover(form.id, data)}
+        url={form.coverUrl}
+      />
+      <p className="text-muted-foreground text-sm">
+        El logo y el color son de tu estudio (también salen en la galería y en
+        los correos):{" "}
+        <Link
+          className="text-signal-ink underline underline-offset-2"
+          href="/ajustes/marca"
+        >
+          cambiar logo o color
+        </Link>
+        .
+      </p>
+    </div>
+    <FormPreview
+      brand={brand}
+      coverUrl={form.coverUrl}
+      label="Así lo verán tus clientes"
+      title={form.title}
+    />
+  </div>
+);
+
 // --- Page body ------------------------------------------------------------------------------
 
 export const BookingFormEditor = ({
   appUrl,
   boards,
+  brand,
   form,
   types,
 }: {
   readonly appUrl: string;
+  /** Studio logo and colour, for the appearance sketch. */
+  readonly brand: PreviewBrand;
   readonly boards: readonly FormBoard[];
   readonly form: StudioBookingForm | null;
   readonly types: readonly FormSessionType[];
@@ -939,6 +990,10 @@ export const BookingFormEditor = ({
           </p>
         ) : null}
         <Questions form={form} types={types} />
+      </Panel>
+      <Panel className="flex flex-col gap-4 p-6 lg:col-span-2">
+        <h2 className={sectionTitle}>Apariencia</h2>
+        <Appearance brand={brand} form={form} />
       </Panel>
     </div>
   );

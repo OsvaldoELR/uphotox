@@ -5,204 +5,29 @@ import { Button } from "@repo/design-system/components/ui/button";
 import { Input } from "@repo/design-system/components/ui/input";
 import { Label } from "@repo/design-system/components/ui/label";
 import { cn } from "@repo/design-system/lib/utils";
-import { CheckIcon, ImagePlusIcon } from "lucide-react";
-import Image from "next/image";
-import {
-  type ChangeEvent,
-  type CSSProperties,
-  useRef,
-  useState,
-  useTransition,
-} from "react";
+import { CheckIcon } from "lucide-react";
+import Link from "next/link";
+import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import {
-  type BrandImage,
-  removeBrandImage,
+  removeStudioLogo,
   updateBrandColor,
-  uploadBrandImage,
+  uploadStudioLogo,
 } from "@/app/actions/brand";
-import { StudioMark } from "@/components/studio-brand";
+import { BrandImageField } from "@/components/brand-image-field";
 import {
-  BRAND_SWATCHES,
-  brandPalette,
-  brandVariables,
-  normalizeBrandColor,
-} from "@/lib/brand";
+  EmailPreview,
+  FormPreview,
+  GalleryPreview,
+} from "@/components/brand-previews";
+import { BRAND_SWATCHES, brandPalette, normalizeBrandColor } from "@/lib/brand";
 import type { StudioBrand } from "@/lib/brand-assets";
-import { compressImage } from "@/lib/compress-image";
 
 /** The Uphotox cyan, shown for «sin color propio». */
 const UPHOTOX_SWATCH = "#22d3ee";
-/** Under the server action's 1 MB body limit, with room to spare. */
-const MAX_UPLOAD = 950 * 1024;
 
 const sectionLabel =
   "font-mono text-[10px] text-signal-ink uppercase tracking-[0.3em]";
-
-const kilobytes = (bytes: number) =>
-  `${Math.max(1, Math.round(bytes / 1024))} KB`;
-
-/** Logo keeps transparency; the cover is a JPEG (link previews read it). */
-const shrink = async (kind: BrandImage, file: File) => {
-  if (kind === "logo") {
-    return compressImage(file, {
-      alpha: true,
-      maxSide: 600,
-      name: "logo",
-      quality: 0.9,
-    });
-  }
-
-  const cover = await compressImage(file, {
-    jpeg: true,
-    maxSide: 1600,
-    name: "portada",
-    quality: 0.8,
-  });
-
-  return cover.size <= MAX_UPLOAD
-    ? cover
-    : compressImage(file, {
-        jpeg: true,
-        maxSide: 1280,
-        name: "portada",
-        quality: 0.7,
-      });
-};
-
-const ImageField = ({
-  hint,
-  kind,
-  label,
-  url,
-}: {
-  readonly hint: string;
-  readonly kind: BrandImage;
-  readonly label: string;
-  readonly url: string | null;
-}) => {
-  const inputRef = useRef<HTMLInputElement>(null);
-  const [pending, startTransition] = useTransition();
-  const choose = () => inputRef.current?.click();
-
-  const upload = (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    event.target.value = "";
-
-    if (!file) {
-      return;
-    }
-
-    startTransition(async () => {
-      let image: File;
-
-      try {
-        image = await shrink(kind, file);
-      } catch {
-        toast.error("No se pudo leer esa imagen. Prueba con un JPG o PNG.");
-        return;
-      }
-
-      const data = new FormData();
-      data.set("image", image);
-      const result = await uploadBrandImage(kind, data);
-
-      if ("error" in result) {
-        toast.error(result.error);
-        return;
-      }
-
-      toast.success(kind === "logo" ? "Logo guardado" : "Portada guardada", {
-        description: `${kilobytes(file.size)} → ${kilobytes(image.size)}`,
-      });
-    });
-  };
-
-  const remove = () =>
-    startTransition(async () => {
-      const result = await removeBrandImage(kind);
-
-      if ("error" in result) {
-        toast.error(result.error);
-      }
-    });
-
-  return (
-    <section className="grid gap-3">
-      <span className={sectionLabel}>{label}</span>
-      <input
-        accept="image/png,image/jpeg,image/webp"
-        className="hidden"
-        data-brand-input={kind}
-        onChange={upload}
-        ref={inputRef}
-        type="file"
-      />
-      {url ? (
-        <div
-          className={cn(
-            "flex items-center justify-center border bg-background",
-            kind === "logo" ? "h-28 p-4" : "aspect-[2/1] overflow-hidden"
-          )}
-        >
-          <Image
-            alt={label}
-            className={
-              kind === "logo"
-                ? "h-full w-auto max-w-full object-contain"
-                : "size-full object-cover"
-            }
-            crossOrigin="anonymous"
-            height={kind === "logo" ? 160 : 400}
-            src={url}
-            unoptimized
-            width={kind === "logo" ? 480 : 800}
-          />
-        </div>
-      ) : (
-        <button
-          className={cn(
-            "flex w-full flex-col items-center justify-center gap-2 border border-dashed text-muted-foreground transition-colors hover:border-signal-ink/40 hover:text-signal-ink disabled:opacity-60",
-            kind === "logo" ? "h-28" : "aspect-[2/1]"
-          )}
-          disabled={pending}
-          onClick={choose}
-          type="button"
-        >
-          <ImagePlusIcon className="size-6" />
-          <span className="font-mono text-[11px] uppercase tracking-[0.14em]">
-            {pending
-              ? "Comprimiendo y subiendo..."
-              : `Añadir ${kind === "logo" ? "logo" : "portada"}`}
-          </span>
-        </button>
-      )}
-      <p className="text-muted-foreground text-xs">{hint}</p>
-      {url ? (
-        <div className="flex gap-2">
-          <Button
-            disabled={pending}
-            onClick={choose}
-            size="sm"
-            type="button"
-            variant="outline"
-          >
-            {pending ? "Subiendo..." : "Cambiar"}
-          </Button>
-          <Button
-            disabled={pending}
-            onClick={remove}
-            size="sm"
-            type="button"
-            variant="ghost"
-          >
-            Quitar
-          </Button>
-        </div>
-      ) : null}
-    </section>
-  );
-};
 
 const Swatch = ({
   color,
@@ -347,119 +172,60 @@ const ColorField = ({
   );
 };
 
-/** What the client sees: a phone-sized sketch of the booking form. */
-const Preview = ({
-  brand,
-  color,
-  formTitle,
-  studioName,
-}: {
-  readonly brand: StudioBrand;
-  readonly color: string | null;
-  readonly formTitle: string;
-  readonly studioName: string;
-}) => {
-  const style = (
-    color ? brandVariables(brandPalette(color)) : {}
-  ) as CSSProperties;
-
-  return (
-    <div className="grid gap-3 lg:sticky lg:top-4">
-      <span className={sectionLabel}>Así lo verán tus clientes</span>
-      <div
-        className="mx-auto w-full max-w-[320px] overflow-hidden border bg-background shadow-sm"
-        data-brand-preview
-        style={style}
-      >
-        {brand.coverUrl ? (
-          <Image
-            alt=""
-            className="aspect-[2/1] w-full object-cover"
-            crossOrigin="anonymous"
-            height={400}
-            src={brand.coverUrl}
-            unoptimized
-            width={800}
-          />
-        ) : null}
-        <div className="flex flex-col gap-3 p-4">
-          <StudioMark
-            logoUrl={brand.logoUrl}
-            size="sm"
-            studioName={studioName}
-          />
-          <p className="font-black font-mono text-lg uppercase leading-tight">
-            {formTitle}
-          </p>
-          <div aria-hidden className="flex gap-1">
-            {[0, 1, 2, 3].map((step) => (
-              <span
-                className={cn(
-                  "h-1 flex-1",
-                  step === 0 ? "bg-signal" : "bg-border"
-                )}
-                key={step}
-              />
-            ))}
-          </div>
-          <div className="flex items-center gap-2 border border-signal-ink bg-signal/10 p-2.5 text-sm">
-            <span className="grid size-4 place-content-center border border-signal-ink bg-signal text-primary-foreground">
-              <CheckIcon className="size-3" />
-            </span>
-            Sesión de niños
-          </div>
-          <div className="flex items-center gap-2 border border-border p-2.5 text-sm">
-            <span className="size-4 border border-border bg-field" />
-            Smash Cake
-          </div>
-          <p className="font-mono text-[10px] text-signal-ink uppercase tracking-[0.12em]">
-            12 fotos · Libro 8×11
-          </p>
-          <div className="flex justify-end pt-1">
-            <Button size="sm" tabIndex={-1} type="button">
-              Continuar
-            </Button>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-};
-
+/**
+ * Ajustes → Marca: the studio's logo and colour, with sketches of the three
+ * places its clients see them. The booking form's cover photo is set in the
+ * form's own page (each form has its own).
+ */
 export const BrandEditor = ({
   brand,
-  formTitle,
+  form,
   studioName,
 }: {
   readonly brand: StudioBrand;
-  readonly formTitle: string;
+  /** The studio's booking form, if it has one (its title and cover). */
+  readonly form: {
+    readonly coverUrl: string | null;
+    readonly title: string;
+  } | null;
   readonly studioName: string;
 }) => {
   const [color, setColor] = useState(brand.color);
+  const preview = { color, logoUrl: brand.logoUrl, studioName };
 
   return (
     <div className="grid max-w-5xl gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
       <Panel className="flex flex-col gap-8 p-6">
-        <ImageField
-          hint="Mejor un PNG con fondo transparente. Sale arriba del formulario de reserva, en la galería y en los correos a tus clientes; sin logo se muestra el nombre del estudio."
+        <BrandImageField
+          hint="Mejor un PNG con fondo transparente. Sin logo se muestra el nombre del estudio."
           kind="logo"
           label="Logo"
+          onRemove={removeStudioLogo}
+          onUpload={uploadStudioLogo}
           url={brand.logoUrl}
         />
         <ColorField onChange={setColor} saved={brand.color} value={color} />
-        <ImageField
-          hint="Una foto horizontal de tu trabajo. Sale arriba del formulario de reserva y como imagen al compartir el enlace por WhatsApp o Instagram."
-          kind="cover"
-          label="Foto de portada"
-          url={brand.coverUrl}
-        />
+        <p className="border-t pt-5 text-muted-foreground text-sm">
+          La foto de portada es de cada formulario: se pone en{" "}
+          <Link
+            className="text-signal-ink underline underline-offset-2"
+            href="/ajustes/formulario"
+          >
+            Ajustes → Formulario de reserva
+          </Link>
+          .
+        </p>
       </Panel>
-      <Preview
-        brand={brand}
-        color={color}
-        formTitle={formTitle}
-        studioName={studioName}
-      />
+      <div className="grid content-start gap-5 lg:sticky lg:top-4">
+        <span className={sectionLabel}>Así lo verán tus clientes</span>
+        <FormPreview
+          brand={preview}
+          coverUrl={form?.coverUrl ?? null}
+          title={form?.title ?? "Reserva tu sesión"}
+        />
+        <GalleryPreview brand={preview} />
+        <EmailPreview brand={preview} />
+      </div>
     </div>
   );
 };

@@ -33,14 +33,12 @@ const formStatus = (form: { readonly enabled: boolean } | null) => {
 const brandStatus = (
   studio: {
     readonly brand_color: string | null;
-    readonly brand_cover_path: string | null;
     readonly brand_logo_path: string | null;
   } | null
 ) => {
   const parts = [
     studio?.brand_logo_path ? "Logo" : null,
     studio?.brand_color ? "Color propio" : null,
-    studio?.brand_cover_path ? "Portada" : null,
   ].filter(Boolean);
 
   return parts.length > 0 ? parts.join(" · ") : "Sin logo ni color propio";
@@ -84,9 +82,7 @@ const SettingsPage = async () => {
       .maybeSingle(),
     supabase
       .from("studios")
-      .select(
-        "extra_photo_price, brand_color, brand_logo_path, brand_cover_path"
-      )
+      .select("extra_photo_price, brand_color, brand_logo_path")
       .eq("id", context.studio.id)
       .maybeSingle(),
   ]);

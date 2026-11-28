@@ -147,6 +147,7 @@ export type Database = {
       booking_forms: {
         Row: {
           board_id: number | null
+          cover_path: string | null
           created_at: string
           email_required: boolean
           enabled: boolean
@@ -162,6 +163,7 @@ export type Database = {
         }
         Insert: {
           board_id?: number | null
+          cover_path?: string | null
           created_at?: string
           email_required?: boolean
           enabled?: boolean
@@ -177,6 +179,7 @@ export type Database = {
         }
         Update: {
           board_id?: number | null
+          cover_path?: string | null
           created_at?: string
           email_required?: boolean
           enabled?: boolean

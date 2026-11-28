@@ -7,6 +7,18 @@ en `docs/bitacora.md`.
 Numeración: el primer número cambia con cambios grandes que rompen la forma de
 trabajar, el segundo con funciones nuevas y el tercero con arreglos.
 
+## [0.18.1] · 28 nov 2026 · La portada pasa al formulario
+
+**Cambiado**
+- **La foto de portada es del formulario**, no del estudio: se pone en
+  Ajustes → Formulario de reserva, en el nuevo bloque «Apariencia», con una
+  vista previa del formulario tal como lo verá el cliente y un enlace para
+  cambiar el logo o el color. Cuando haya varios formularios, cada uno
+  tendrá su propia portada. La portada ya puesta se pasó sola al formulario.
+- **Ajustes → Marca** queda con el logo y el color, y su vista previa
+  enseña los tres sitios donde se ven: el formulario, la galería del
+  cliente y el correo.
+
 ## [0.18.0] · 28 nov 2026 · La marca del estudio
 
 **Nuevo**

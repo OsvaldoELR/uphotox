@@ -3,6 +3,7 @@ import { HudLabel } from "@repo/design-system/components/hud/hud-label";
 import type { Metadata } from "next";
 import { env } from "@/env";
 import { loadStudioBookingForm } from "@/lib/booking-data";
+import { studioBrand } from "@/lib/brand-assets";
 import { requirePermission } from "@/lib/studio";
 import { Header } from "../../components/header";
 import {
@@ -17,26 +18,33 @@ export const metadata: Metadata = {
 };
 
 const BookingFormPage = async () => {
-  await requirePermission("settings.manage");
+  const context = await requirePermission("settings.manage");
   const supabase = await createClient();
-  const [form, { data: boardRows }, { data: typeRows }, { data: packageRows }] =
-    await Promise.all([
-      loadStudioBookingForm(supabase),
-      supabase
-        .from("boards")
-        .select("id, name, board_stages(id, name, position)")
-        .order("created_at"),
-      supabase
-        .from("session_types")
-        .select("id, name")
-        .is("archived_at", null)
-        .order("position")
-        .order("id"),
-      supabase
-        .from("packages")
-        .select("session_type_id")
-        .is("archived_at", null),
-    ]);
+  const [
+    form,
+    { data: boardRows },
+    { data: typeRows },
+    { data: packageRows },
+    { data: studio },
+  ] = await Promise.all([
+    loadStudioBookingForm(supabase),
+    supabase
+      .from("boards")
+      .select("id, name, board_stages(id, name, position)")
+      .order("created_at"),
+    supabase
+      .from("session_types")
+      .select("id, name")
+      .is("archived_at", null)
+      .order("position")
+      .order("id"),
+    supabase.from("packages").select("session_type_id").is("archived_at", null),
+    supabase
+      .from("studios")
+      .select("brand_color, brand_logo_path")
+      .eq("id", context.studio.id)
+      .maybeSingle(),
+  ]);
 
   const boards: FormBoard[] = (boardRows ?? []).map((board) => ({
     id: board.id,
@@ -76,6 +84,7 @@ const BookingFormPage = async () => {
         <BookingFormEditor
           appUrl={env.NEXT_PUBLIC_APP_URL}
           boards={boards}
+          brand={{ ...studioBrand(studio), studioName: context.studio.name }}
           form={form}
           types={types}
         />

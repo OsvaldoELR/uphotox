@@ -21,7 +21,7 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
   {
     href: "/ajustes/marca",
     title: "Marca",
-    description: "Logo, color y foto de portada que ven tus clientes.",
+    description: "Logo y color que ven tus clientes.",
   },
   {
     href: "/ajustes/catalogo",

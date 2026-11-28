@@ -9,7 +9,7 @@ import {
   isQuestionKind,
   slugProblem,
 } from "./booking";
-import { type StudioBrand, studioBrand } from "./brand-assets";
+import { brandAssetUrl, type StudioBrand, studioBrand } from "./brand-assets";
 import type { Catalog } from "./catalog";
 import { loadCatalog } from "./catalog-data";
 import { safeTimeZone } from "./dates";
@@ -62,6 +62,8 @@ const loadQuestions = async (
 
 export interface StudioBookingForm {
   readonly boardId: number | null;
+  /** Cover photo (public URL), or null. */
+  readonly coverUrl: string | null;
   readonly emailRequired: boolean;
   readonly enabled: boolean;
   readonly id: number;
@@ -81,7 +83,7 @@ export const loadStudioBookingForm = async (
   const { data } = await supabase
     .from("booking_forms")
     .select(
-      "id, slug, enabled, board_id, stage_id, title, intro, thanks, email_required, last_received_at"
+      "id, slug, enabled, board_id, stage_id, title, intro, thanks, email_required, last_received_at, cover_path"
     )
     .maybeSingle();
 
@@ -100,6 +102,7 @@ export const loadStudioBookingForm = async (
     thanks: data.thanks,
     emailRequired: data.email_required,
     lastReceivedAt: data.last_received_at,
+    coverUrl: brandAssetUrl(data.cover_path),
     questions: await loadQuestions(supabase, data.id),
   };
 };
@@ -107,11 +110,13 @@ export const loadStudioBookingForm = async (
 // --- The public page --------------------------------------------------------------------
 
 export interface PublicBookingForm {
-  /** Logo, colour and cover photo (Ajustes → Marca). */
+  /** Studio logo and colour (Ajustes → Marca). */
   readonly brand: StudioBrand;
   /** What the client can pick: active types, packages and extras only. */
   readonly catalog: Catalog;
   readonly countryCode: string;
+  /** The form's cover photo (public URL), or null. */
+  readonly coverUrl: string | null;
   readonly emailRequired: boolean;
   readonly formId: number;
   readonly intro: string | null;
@@ -160,7 +165,7 @@ export const loadPublicBookingForm = cache(
     const { data: form } = await admin
       .from("booking_forms")
       .select(
-        "id, studio_id, slug, enabled, board_id, title, intro, thanks, email_required, studio:studios(name, whatsapp, timezone, suspended_at, brand_color, brand_logo_path, brand_cover_path)"
+        "id, studio_id, slug, enabled, board_id, title, intro, thanks, email_required, cover_path, studio:studios(name, whatsapp, timezone, suspended_at, brand_color, brand_logo_path)"
       )
       .eq("slug", slug)
       .maybeSingle();
@@ -185,6 +190,7 @@ export const loadPublicBookingForm = cache(
       emailRequired: form.email_required,
       studioName: form.studio.name,
       brand: studioBrand(form.studio),
+      coverUrl: brandAssetUrl(form.cover_path),
       studioWhatsapp: form.studio.whatsapp,
       countryCode: countryCodeOf(form.studio.whatsapp),
       timeZone: safeTimeZone(form.studio.timezone),
