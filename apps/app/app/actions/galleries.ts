@@ -8,6 +8,7 @@ import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { z } from "zod";
 import { POSITION_STEP } from "@/lib/board-templates";
+import { loadCardPackage } from "@/lib/catalog-data";
 import { isEmailEnabled } from "@/lib/email";
 import {
   GALLERY_LINK_DAYS,
@@ -121,18 +122,28 @@ export const createGallery = async (
   }
 
   const supabase = await createClient();
-  const [{ data: card }, { data: studio }] = await Promise.all([
+  const [{ data: card }, { data: studio }, cardPackage] = await Promise.all([
     supabase.from("cards").select("id, notes").eq("id", cardId).maybeSingle(),
     supabase
       .from("studios")
       .select("extra_photo_price")
       .eq("id", context.studio.id)
       .single(),
+    loadCardPackage(supabase, cardId),
   ]);
 
   if (!card) {
     return { error: "No se encontró la tarjeta." };
   }
+
+  // The card's package says what is included; without one, the notes (the
+  // booking form answer) are read as before the catalog existed.
+  const included = cardPackage
+    ? cardPackage.photoCount
+    : packageCountFromNotes(card.notes);
+  const products = cardPackage
+    ? cardPackage.products
+    : productsFromNotes(card.notes);
 
   const { data, error } = await supabase
     .from("galleries")
@@ -140,7 +151,7 @@ export const createGallery = async (
       studio_id: context.studio.id,
       card_id: card.id,
       token: newToken(),
-      included_count: packageCountFromNotes(card.notes),
+      included_count: included,
       extra_price: studio?.extra_photo_price ?? 20,
     })
     .select("id")
@@ -159,13 +170,8 @@ export const createGallery = async (
       : { error: "No se pudo crear la galería." };
   }
 
-  // Book and canvas named in the offer: the client will pick their photos.
-  await insertProducts(
-    supabase,
-    context.studio.id,
-    data.id,
-    productsFromNotes(card.notes)
-  );
+  // Book and canvas of the package: the client will pick their photos.
+  await insertProducts(supabase, context.studio.id, data.id, products);
 
   revalidatePath("/galerias");
   return { galleryId: data.id };
@@ -302,7 +308,10 @@ export const addGalleryProduct = async (
   return { ok: true };
 };
 
-/** Adds the books and canvases the card notes mention and are not there yet. */
+/**
+ * Adds the books and canvases of the card's package (or, without one, those
+ * its notes mention) that are not there yet.
+ */
 export const addProductsFromNotes = async (
   galleryId: number
 ): Promise<ActionResult> => {
@@ -315,7 +324,7 @@ export const addProductsFromNotes = async (
   const supabase = await createClient();
   const { data: gallery } = await supabase
     .from("galleries")
-    .select("id, card:cards!galleries_card_id_studio_id_fkey(notes)")
+    .select("id, card:cards!galleries_card_id_studio_id_fkey(id, notes)")
     .eq("id", galleryId)
     .maybeSingle();
 
@@ -323,11 +332,17 @@ export const addProductsFromNotes = async (
     return { error: NOT_FOUND };
   }
 
+  const cardPackage = gallery.card
+    ? await loadCardPackage(supabase, gallery.card.id)
+    : null;
+
   const existing = await countProducts(supabase, galleryId);
   const have = new Set(
     existing.map((row) => `${row.kind}:${row.size_short}x${row.size_long}`)
   );
-  const missing = productsFromNotes(gallery.card?.notes ?? null)
+  const missing = (
+    cardPackage?.products ?? productsFromNotes(gallery.card?.notes ?? null)
+  )
     .filter(
       (product) => !have.has(`${product.kind}:${product.short}x${product.long}`)
     )

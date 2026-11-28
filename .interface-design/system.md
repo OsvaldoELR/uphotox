@@ -116,6 +116,16 @@ Patrones de la app:
 - **Permisos tipo GHL**: un bloque por grupo (switch del grupo = alguno activo, contador
   `x/y` mono), permisos individuales con switch indentados `pl-14`; interruptor
   «Solo datos asignados» en caja con borde y explicación.
+- **Catálogo** (`/ajustes/catalogo`): un Panel por tipo de sesión (rejilla de 2 en `lg`)
+  con el nombre mono bold (lápiz para renombrar en línea, `×` para quitar), filas de paquete
+  `border bg-card` (nombre sans medium, resumen mono 11px signal-ink «$485 · 12 fotos · Libro
+  6×6», descripción muted en 2 líneas) y «Añadir paquete» outline. Paquetes y extras se
+  editan en un Dialog `sm:max-w-lg`. Lo archivado va en un `details` «Archivados (n)» con
+  «Recuperar». Quitar siempre pregunta (AlertDialog) y explica que si se usa, se archiva.
+- **Bloque Paquete de la tarjeta**: caja con borde dentro del formulario; etiqueta mono
+  signal-ink y «Total $X» mono bold a la derecha; sugerencia «Leído en las notas» en caja
+  signal/8 con borde signal-ink/35 y botón «Usar»; selects de tipo y paquete (el paquete
+  muestra nombre · precio, y debajo el resumen mono); extras con Checkbox y precio mono.
 - **Lista de clientes**: `ul divide-y border bg-card` como Equipo; fila = iniciales (solo
   letras) + nombre/contacto + a la derecha la sesión destacada (la próxima, o la última) con
   fecha corta y etapa en signal-ink. Orden con chips (`Próxima sesión` por defecto,

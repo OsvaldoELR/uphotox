@@ -7,6 +7,21 @@ en `docs/bitacora.md`.
 Numeración: el primer número cambia con cambios grandes que rompen la forma de
 trabajar, el segundo con funciones nuevas y el tercero con arreglos.
 
+## [0.14.0] · 27 nov 2026 · Catálogo de sesiones, paquetes y extras
+
+**Añadido**
+- **Ajustes → Catálogo** (`/ajustes/catalogo`): los tipos de sesión del
+  estudio (Niños y familia, Smash Cake…), los paquetes de cada uno (precio,
+  fotos incluidas, libro o canvas con su medida y qué incluye la sesión) y
+  los extras con su precio (para todas las sesiones o solo para una).
+- En cada tarjeta, el bloque **Paquete**: tipo de sesión, paquete y extras,
+  con el total. Si las notas traen la oferta (Typeform), propone el paquete
+  y los extras que reconoce con un botón «Usar».
+- La galería de una tarjeta con paquete toma de ahí las fotos incluidas y el
+  libro o canvas (sin paquete, los sigue leyendo de las notas, como antes).
+- Lo que ya usa alguna tarjeta no se borra: se archiva (deja de ofrecerse y
+  la tarjeta lo conserva) y se puede recuperar.
+
 ## [0.13.0] · 27 nov 2026 · Nueva dirección: app.uphotox.com
 
 **Cambiado**

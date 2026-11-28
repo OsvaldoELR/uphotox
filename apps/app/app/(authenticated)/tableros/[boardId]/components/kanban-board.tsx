@@ -6,6 +6,7 @@ import { cn } from "@repo/design-system/lib/utils";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { moveCard } from "@/app/actions/cards";
+import type { Catalog } from "@/lib/catalog";
 import { AddStage } from "./add-stage";
 import { BoardMenu } from "./board-menu";
 import { CardSheet } from "./card-sheet";
@@ -18,6 +19,7 @@ interface KanbanBoardProperties {
   readonly boardId: number;
   readonly boardName: string;
   readonly cards: BoardCard[];
+  readonly catalog: Catalog;
   readonly emailEnabled: boolean;
   /** Card to open on arrival (?tarjeta=…), already checked to be here. */
   readonly initialCardId: number | null;
@@ -33,6 +35,7 @@ export const KanbanBoard = ({
   boardId,
   boardName,
   cards: serverCards,
+  catalog,
   emailEnabled,
   initialCardId,
   members,
@@ -275,6 +278,7 @@ export const KanbanBoard = ({
       <CardSheet
         access={access}
         card={activeCard}
+        catalog={catalog}
         members={members}
         onClose={() => setSheetOpen(false)}
         onMoveCard={moveTo}

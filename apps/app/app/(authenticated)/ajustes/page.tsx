@@ -1,7 +1,9 @@
 import { createClient } from "@repo/database/server";
 import { HudLabel } from "@repo/design-system/components/hud/hud-label";
 import { Panel } from "@repo/design-system/components/hud/panel";
+import { Button } from "@repo/design-system/components/ui/button";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { env } from "@/env";
 import { toChoice } from "@/lib/editor";
 import { requirePermission } from "@/lib/studio";
@@ -21,6 +23,14 @@ export const metadata: Metadata = {
   description: "Ajustes del estudio.",
 };
 
+const plural = (count: number, one: string, many: string) =>
+  `${count} ${count === 1 ? one : many}`;
+
+const catalogSummary = (types: number, packages: number) =>
+  types === 0
+    ? "Todavía sin catálogo"
+    : `${plural(types, "tipo de sesión", "tipos de sesión")} · ${plural(packages, "paquete", "paquetes")}`;
+
 const SettingsPage = async () => {
   const context = await requirePermission("settings.manage");
   const supabase = await createClient();
@@ -29,6 +39,8 @@ const SettingsPage = async () => {
     { data: boardRows },
     { data: editor },
     { data: formatRows },
+    { count: typeCount },
+    { count: packageCount },
   ] = await Promise.all([
     supabase
       .from("studio_integrations")
@@ -53,6 +65,14 @@ const SettingsPage = async () => {
       .select("id, size_short, size_long, back_cover")
       .order("size_short")
       .order("size_long"),
+    supabase
+      .from("session_types")
+      .select("id", { count: "exact", head: true })
+      .is("archived_at", null),
+    supabase
+      .from("packages")
+      .select("id", { count: "exact", head: true })
+      .is("archived_at", null),
   ]);
 
   const boards: WebhookBoard[] = (boardRows ?? []).map((board) => ({
@@ -95,6 +115,27 @@ const SettingsPage = async () => {
                   : ""
               }
             />
+          </Panel>
+        </section>
+
+        <section className="flex flex-col gap-4">
+          <div className="flex flex-col gap-2">
+            <HudLabel align="start">Catálogo</HudLabel>
+            <p className="max-w-prose text-muted-foreground text-sm">
+              Tus tipos de sesión, paquetes y extras. En cada tarjeta se elige
+              el paquete, y la galería toma de ahí las fotos incluidas y el
+              libro o canvas.
+            </p>
+          </div>
+          <Panel className="flex max-w-xl flex-wrap items-center justify-between gap-4 p-6">
+            <p className="font-mono text-sm">
+              {catalogSummary(typeCount ?? 0, packageCount ?? 0)}
+            </p>
+            <Button asChild size="sm">
+              <Link href="/ajustes/catalogo">
+                {typeCount ? "Abrir catálogo" : "Crear catálogo"}
+              </Link>
+            </Button>
           </Panel>
         </section>
 

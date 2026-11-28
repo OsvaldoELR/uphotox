@@ -5,6 +5,8 @@ import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { z } from "zod";
 import { POSITION_STEP } from "@/lib/board-templates";
+import { type CardCatalogChoice, choiceProblem } from "@/lib/catalog";
+import { loadCatalog } from "@/lib/catalog-data";
 import { notifyStageEntry } from "@/lib/notify";
 import { scheduleStorageCleanup } from "@/lib/storage-cleanup";
 import { requireStudio } from "@/lib/studio";
@@ -212,9 +214,74 @@ const updateCardSchema = z.object({
   ),
   notes: optional(z.string().trim().max(5000, "Máximo 5000 caracteres.")),
   assignedTo: optional(z.uuid()),
+  // Session type, package and extras from the catalog. Absent = unchanged.
+  catalog: z
+    .object({
+      sessionTypeId: z.number().int().positive().nullable(),
+      packageId: z.number().int().positive().nullable(),
+      extraIds: z.array(z.number().int().positive()).max(20),
+    })
+    .optional(),
 });
 
 export type UpdateCardInput = z.input<typeof updateCardSchema>;
+
+type Supabase = Awaited<ReturnType<typeof createClient>>;
+
+/** The card's current catalog choice, or why the new one cannot be saved. */
+const checkCatalogChoice = async (
+  supabase: Supabase,
+  cardId: number,
+  choice: CardCatalogChoice
+) => {
+  const [catalog, { data: card }] = await Promise.all([
+    loadCatalog(supabase),
+    supabase
+      .from("cards")
+      .select("session_type_id, package_id, extras:card_extras(extra_id)")
+      .eq("id", cardId)
+      .maybeSingle(),
+  ]);
+  const previous: CardCatalogChoice = {
+    sessionTypeId: card?.session_type_id ?? null,
+    packageId: card?.package_id ?? null,
+    extraIds: (card?.extras ?? []).map((row) => row.extra_id),
+  };
+
+  return { previous, problem: choiceProblem(catalog, choice, previous) };
+};
+
+/** Adds and removes the card's extras so they match the choice. */
+const syncCardExtras = async (
+  supabase: Supabase,
+  studioId: number,
+  cardId: number,
+  previous: readonly number[],
+  next: readonly number[]
+) => {
+  const removed = previous.filter((extraId) => !next.includes(extraId));
+  const added = [...new Set(next)].filter(
+    (extraId) => !previous.includes(extraId)
+  );
+  const { error: removeError } = removed.length
+    ? await supabase
+        .from("card_extras")
+        .delete()
+        .eq("card_id", cardId)
+        .in("extra_id", removed)
+    : { error: null };
+  const { error: addError } = added.length
+    ? await supabase.from("card_extras").insert(
+        added.map((extraId) => ({
+          card_id: cardId,
+          extra_id: extraId,
+          studio_id: studioId,
+        }))
+      )
+    : { error: null };
+
+  return !(removeError || addError);
+};
 
 export const updateCard = async (
   cardId: number,
@@ -242,6 +309,15 @@ export const updateCard = async (
 
   if (!card) {
     return { error: "La tarjeta ya no existe." };
+  }
+
+  // Checked before writing anything, so a bad choice saves nothing.
+  const catalogCheck = values.catalog
+    ? await checkCatalogChoice(supabase, cardId, values.catalog)
+    : null;
+
+  if (catalogCheck?.problem) {
+    return { error: catalogCheck.problem };
   }
 
   let clientId = card.client_id;
@@ -290,6 +366,10 @@ export const updateCard = async (
       gallery_url: values.galleryUrl,
       notes: values.notes,
       assigned_to: values.assignedTo,
+      ...(values.catalog && {
+        session_type_id: values.catalog.sessionTypeId,
+        package_id: values.catalog.packageId,
+      }),
     })
     .eq("id", cardId)
     .select("id");
@@ -298,8 +378,20 @@ export const updateCard = async (
     return { error: "No se pudo guardar la tarjeta." };
   }
 
+  const extrasSaved =
+    !(values.catalog && catalogCheck) ||
+    (await syncCardExtras(
+      supabase,
+      context.studio.id,
+      cardId,
+      catalogCheck.previous.extraIds,
+      values.catalog.extraIds
+    ));
+
   revalidateBoard(card.board_id);
-  return { ok: true };
+  return extrasSaved
+    ? { ok: true }
+    : { error: "Se guardó la tarjeta, pero no sus extras. Revísalos." };
 };
 
 // --- Delete ----------------------------------------------------------------

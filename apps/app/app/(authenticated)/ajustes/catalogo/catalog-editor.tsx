@@ -1,0 +1,910 @@
+"use client";
+
+import { Panel } from "@repo/design-system/components/hud/panel";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@repo/design-system/components/ui/alert-dialog";
+import { Button } from "@repo/design-system/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@repo/design-system/components/ui/dialog";
+import { Input } from "@repo/design-system/components/ui/input";
+import { Label } from "@repo/design-system/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@repo/design-system/components/ui/select";
+import { Textarea } from "@repo/design-system/components/ui/textarea";
+import { cn } from "@repo/design-system/lib/utils";
+import { PencilIcon, PlusIcon, XIcon } from "lucide-react";
+import { type FormEvent, useState, useTransition } from "react";
+import { toast } from "sonner";
+import {
+  type CatalogKind,
+  removeCatalogEntry,
+  restoreCatalogEntry,
+  saveExtra,
+  savePackage,
+  saveSessionType,
+} from "@/app/actions/catalog";
+import {
+  type Catalog,
+  type CatalogExtra,
+  type CatalogPackage,
+  type CatalogSessionType,
+  MAX_PACKAGE_DESCRIPTION,
+  MAX_PACKAGE_PRODUCTS,
+  packageSummary,
+} from "@/lib/catalog";
+import { formatMoney } from "@/lib/gallery";
+import {
+  PRODUCT_KINDS,
+  type ProductKind,
+  soldSize,
+} from "@/lib/gallery-products";
+
+type Result = { ok: true } | { error: string };
+
+const EVERY_TYPE = "all";
+
+const tab =
+  "border px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.16em] transition-colors";
+
+const sectionTitle = "font-bold font-mono text-sm uppercase tracking-[0.12em]";
+
+const run = async (action: () => Promise<Result>, done: string) => {
+  const result = await action();
+
+  if ("error" in result) {
+    toast.error(result.error);
+    return false;
+  }
+
+  toast.success(done);
+  return true;
+};
+
+/** "" → NaN so the server says «Escribe un precio». */
+const amount = (text: string) =>
+  text.trim() === "" ? Number.NaN : Number(text.replace(",", "."));
+
+const KIND_NAMES: Record<CatalogKind, string> = {
+  type: "el tipo de sesión",
+  package: "el paquete",
+  extra: "el extra",
+};
+
+// --- Remove (or archive) and restore -----------------------------------------------
+
+const RemoveButton = ({
+  entryId,
+  kind,
+  label,
+}: {
+  readonly entryId: number;
+  readonly kind: CatalogKind;
+  readonly label: string;
+}) => {
+  const [pending, startTransition] = useTransition();
+
+  const remove = () =>
+    startTransition(async () => {
+      const result = await removeCatalogEntry(kind, entryId);
+
+      if ("error" in result) {
+        toast.error(result.error);
+        return;
+      }
+
+      toast.success(
+        result.archived
+          ? `«${label}» archivado: ya no se ofrece, y las tarjetas que lo tienen lo conservan`
+          : `«${label}» quitado`
+      );
+    });
+
+  return (
+    <AlertDialog>
+      <AlertDialogTrigger asChild>
+        <Button
+          aria-label={`Quitar «${label}»`}
+          className="size-7"
+          disabled={pending}
+          size="icon"
+          variant="ghost"
+        >
+          <XIcon className="size-4" />
+        </Button>
+      </AlertDialogTrigger>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>¿Quitar «{label}»?</AlertDialogTitle>
+          <AlertDialogDescription>
+            Si alguna tarjeta usa {KIND_NAMES[kind]}
+            {kind === "type" ? " (o tiene paquetes o extras)" : ""}, no se
+            borra: se archiva. Deja de ofrecerse y las tarjetas lo conservan.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>Cancelar</AlertDialogCancel>
+          <AlertDialogAction onClick={remove}>Quitar</AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+};
+
+const RestoreButton = ({
+  entryId,
+  kind,
+  label,
+}: {
+  readonly entryId: number;
+  readonly kind: CatalogKind;
+  readonly label: string;
+}) => {
+  const [pending, startTransition] = useTransition();
+
+  return (
+    <Button
+      disabled={pending}
+      onClick={() =>
+        startTransition(async () => {
+          await run(
+            () => restoreCatalogEntry(kind, entryId),
+            `«${label}» se ofrece de nuevo`
+          );
+        })
+      }
+      size="sm"
+      variant="ghost"
+    >
+      Recuperar
+    </Button>
+  );
+};
+
+// --- Package form ---------------------------------------------------------------
+
+interface ProductRow {
+  readonly key: number;
+  readonly kind: ProductKind;
+  readonly size: string;
+}
+
+const ProductRows = ({
+  onChange,
+  rows,
+}: {
+  readonly onChange: (rows: ProductRow[]) => void;
+  readonly rows: readonly ProductRow[];
+}) => {
+  const update = (key: number, change: Partial<ProductRow>) =>
+    onChange(
+      rows.map((row) => (row.key === key ? { ...row, ...change } : row))
+    );
+
+  return (
+    <div className="grid gap-2">
+      <Label>Libro y canvas</Label>
+      {rows.map((row) => (
+        <div className="flex flex-wrap items-center gap-2" key={row.key}>
+          <div className="flex gap-1">
+            {(Object.keys(PRODUCT_KINDS) as ProductKind[]).map((option) => (
+              <button
+                aria-pressed={row.kind === option}
+                className={cn(
+                  tab,
+                  row.kind === option
+                    ? "border-signal-ink bg-signal/15 text-signal-ink"
+                    : "bg-card text-muted-foreground hover:bg-accent"
+                )}
+                key={option}
+                onClick={() => update(row.key, { kind: option })}
+                type="button"
+              >
+                {PRODUCT_KINDS[option]}
+              </button>
+            ))}
+          </div>
+          <Input
+            aria-label="Medida"
+            className="w-24"
+            onChange={(event) => update(row.key, { size: event.target.value })}
+            placeholder={row.kind === "book" ? "8x11" : "16x20"}
+            value={row.size}
+          />
+          <Button
+            aria-label="Quitar"
+            className="size-7"
+            onClick={() =>
+              onChange(rows.filter((other) => other.key !== row.key))
+            }
+            size="icon"
+            type="button"
+            variant="ghost"
+          >
+            <XIcon className="size-4" />
+          </Button>
+        </div>
+      ))}
+      {rows.length < MAX_PACKAGE_PRODUCTS && (
+        <Button
+          className="justify-self-start"
+          onClick={() =>
+            onChange([...rows, { key: Date.now(), kind: "book", size: "" }])
+          }
+          size="sm"
+          type="button"
+          variant="outline"
+        >
+          <PlusIcon className="size-4" />
+          Añadir libro o canvas
+        </Button>
+      )}
+      <p className="text-muted-foreground text-xs">
+        Medida como se vende, p. ej. 8x11. El cliente elige su portada (y la
+        foto del canvas) entre sus favoritas.
+      </p>
+    </div>
+  );
+};
+
+const PackageForm = ({
+  onDone,
+  pkg,
+  sessionTypeId,
+}: {
+  readonly onDone: () => void;
+  readonly pkg: CatalogPackage | null;
+  readonly sessionTypeId: number;
+}) => {
+  const [pending, startTransition] = useTransition();
+  const [name, setName] = useState(pkg?.name ?? "");
+  const [price, setPrice] = useState(pkg ? String(pkg.price) : "");
+  const [photos, setPhotos] = useState(
+    pkg?.photoCount == null ? "" : String(pkg.photoCount)
+  );
+  const [description, setDescription] = useState(pkg?.description ?? "");
+  const [products, setProducts] = useState<ProductRow[]>(
+    (pkg?.products ?? []).map((product, index) => ({
+      key: index,
+      kind: product.kind,
+      size: soldSize(product).replace("×", "x"),
+    }))
+  );
+
+  const save = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    startTransition(async () => {
+      const saved = await run(
+        () =>
+          savePackage({
+            id: pkg?.id,
+            sessionTypeId,
+            name,
+            price: amount(price),
+            photoCount: photos.trim() === "" ? null : amount(photos),
+            description,
+            products: products
+              .filter((row) => row.size.trim() !== "")
+              .map((row) => ({ kind: row.kind, size: row.size })),
+          }),
+        pkg ? "Paquete guardado" : "Paquete añadido"
+      );
+
+      if (saved) {
+        onDone();
+      }
+    });
+  };
+
+  return (
+    <form className="grid gap-5" onSubmit={save}>
+      <div className="grid gap-2">
+        <Label htmlFor="package-name">Nombre</Label>
+        <Input
+          id="package-name"
+          maxLength={80}
+          onChange={(event) => setName(event.target.value)}
+          placeholder="12 fotos + libro 6x6"
+          required
+          value={name}
+        />
+      </div>
+      <div className="grid grid-cols-2 gap-4">
+        <div className="grid gap-2">
+          <Label htmlFor="package-price">Precio</Label>
+          <div className="flex items-center gap-2">
+            <span className="text-muted-foreground text-sm">$</span>
+            <Input
+              id="package-price"
+              inputMode="decimal"
+              onChange={(event) => setPrice(event.target.value)}
+              placeholder="485"
+              value={price}
+            />
+          </div>
+        </div>
+        <div className="grid gap-2">
+          <Label htmlFor="package-photos">Fotos incluidas</Label>
+          <Input
+            id="package-photos"
+            inputMode="numeric"
+            onChange={(event) => setPhotos(event.target.value)}
+            placeholder="Sin límite"
+            value={photos}
+          />
+        </div>
+      </div>
+      <p className="-mt-3 text-muted-foreground text-xs">
+        Las fotos que el cliente elige en la galería sin pagar extras. Vacío =
+        sin límite.
+      </p>
+      <ProductRows onChange={setProducts} rows={products} />
+      <div className="grid gap-2">
+        <Label htmlFor="package-description">Qué incluye la sesión</Label>
+        <Textarea
+          className="min-h-20"
+          id="package-description"
+          maxLength={MAX_PACKAGE_DESCRIPTION}
+          onChange={(event) => setDescription(event.target.value)}
+          placeholder="Una hora y media de sesión, 1 set, estudio o exterior. Puede traer 2 vestuarios."
+          value={description}
+        />
+        <p className="text-muted-foreground text-xs">
+          Opcional. Lo leerá el cliente cuando reserve con tu formulario.
+        </p>
+      </div>
+      <Button className="justify-self-start" disabled={pending} type="submit">
+        {pending ? "Guardando…" : "Guardar paquete"}
+      </Button>
+    </form>
+  );
+};
+
+const PackageDialog = ({
+  onOpenChange,
+  open,
+  pkg,
+  type,
+}: {
+  readonly onOpenChange: (open: boolean) => void;
+  readonly open: boolean;
+  readonly pkg: CatalogPackage | null;
+  readonly type: CatalogSessionType;
+}) => (
+  <Dialog onOpenChange={onOpenChange} open={open}>
+    <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
+      <DialogHeader>
+        <DialogTitle>{pkg ? "Editar paquete" : "Nuevo paquete"}</DialogTitle>
+        <DialogDescription>{type.name}</DialogDescription>
+      </DialogHeader>
+      {/* Remounted per package so the fields start from its values. */}
+      {open && (
+        <PackageForm
+          key={pkg?.id ?? "new"}
+          onDone={() => onOpenChange(false)}
+          pkg={pkg}
+          sessionTypeId={type.id}
+        />
+      )}
+    </DialogContent>
+  </Dialog>
+);
+
+// --- Session type panel -----------------------------------------------------------
+
+const PackageRow = ({
+  onEdit,
+  pkg,
+}: {
+  readonly onEdit: () => void;
+  readonly pkg: CatalogPackage;
+}) => (
+  <li
+    className={cn(
+      "flex items-start justify-between gap-3 border bg-card py-2 pr-1 pl-3",
+      pkg.archived && "opacity-60"
+    )}
+  >
+    <div className="grid min-w-0 gap-0.5">
+      <span className="font-medium text-sm">
+        {pkg.name}
+        {pkg.archived && (
+          <span className="ml-2 font-mono text-[10px] text-muted-foreground uppercase tracking-[0.16em]">
+            Archivado
+          </span>
+        )}
+      </span>
+      <span className="font-mono text-[11px] text-signal-ink">
+        {packageSummary(pkg)}
+      </span>
+      {pkg.description && (
+        <span className="line-clamp-2 text-muted-foreground text-xs">
+          {pkg.description}
+        </span>
+      )}
+    </div>
+    <div className="flex shrink-0 items-center">
+      {pkg.archived ? (
+        <RestoreButton entryId={pkg.id} kind="package" label={pkg.name} />
+      ) : (
+        <>
+          <Button
+            aria-label={`Editar «${pkg.name}»`}
+            className="size-7"
+            onClick={onEdit}
+            size="icon"
+            variant="ghost"
+          >
+            <PencilIcon className="size-4" />
+          </Button>
+          <RemoveButton entryId={pkg.id} kind="package" label={pkg.name} />
+        </>
+      )}
+    </div>
+  </li>
+);
+
+const TypeName = ({ type }: { readonly type: CatalogSessionType }) => {
+  const [pending, startTransition] = useTransition();
+  const [editing, setEditing] = useState(false);
+  const [name, setName] = useState(type.name);
+
+  if (!editing) {
+    return (
+      <div className="flex min-w-0 items-center gap-1">
+        <h3 className={cn(sectionTitle, "truncate")}>{type.name}</h3>
+        <Button
+          aria-label={`Cambiar el nombre de «${type.name}»`}
+          className="size-7"
+          onClick={() => setEditing(true)}
+          size="icon"
+          variant="ghost"
+        >
+          <PencilIcon className="size-3.5" />
+        </Button>
+      </div>
+    );
+  }
+
+  const save = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    startTransition(async () => {
+      if (
+        await run(
+          () => saveSessionType({ id: type.id, name }),
+          "Nombre cambiado"
+        )
+      ) {
+        setEditing(false);
+      }
+    });
+  };
+
+  return (
+    <form className="flex items-center gap-2" onSubmit={save}>
+      <Input
+        aria-label="Nombre del tipo de sesión"
+        autoFocus
+        className="w-56"
+        maxLength={60}
+        onChange={(event) => setName(event.target.value)}
+        value={name}
+      />
+      <Button disabled={pending} size="sm" type="submit">
+        Guardar
+      </Button>
+      <Button
+        onClick={() => {
+          setName(type.name);
+          setEditing(false);
+        }}
+        size="sm"
+        type="button"
+        variant="ghost"
+      >
+        Cancelar
+      </Button>
+    </form>
+  );
+};
+
+const SessionTypePanel = ({
+  packages,
+  type,
+}: {
+  readonly packages: readonly CatalogPackage[];
+  readonly type: CatalogSessionType;
+}) => {
+  const [dialog, setDialog] = useState<{ pkg: CatalogPackage | null } | null>(
+    null
+  );
+  const active = packages.filter((pkg) => !pkg.archived);
+  const archived = packages.filter((pkg) => pkg.archived);
+
+  return (
+    <Panel className="grid content-start gap-4 p-5">
+      <div className="flex items-center justify-between gap-2">
+        <TypeName type={type} />
+        <RemoveButton entryId={type.id} kind="type" label={type.name} />
+      </div>
+      {active.length === 0 ? (
+        <p className="text-muted-foreground text-sm">Sin paquetes todavía.</p>
+      ) : (
+        <ul className="grid gap-1.5">
+          {active.map((pkg) => (
+            <PackageRow
+              key={pkg.id}
+              onEdit={() => setDialog({ pkg })}
+              pkg={pkg}
+            />
+          ))}
+        </ul>
+      )}
+      <Button
+        className="justify-self-start"
+        onClick={() => setDialog({ pkg: null })}
+        size="sm"
+        variant="outline"
+      >
+        <PlusIcon className="size-4" />
+        Añadir paquete
+      </Button>
+      {archived.length > 0 && (
+        <details className="text-sm">
+          <summary className="cursor-pointer font-mono text-[10px] text-muted-foreground uppercase tracking-[0.16em]">
+            Archivados ({archived.length})
+          </summary>
+          <ul className="mt-2 grid gap-1.5">
+            {archived.map((pkg) => (
+              <PackageRow key={pkg.id} onEdit={() => undefined} pkg={pkg} />
+            ))}
+          </ul>
+        </details>
+      )}
+      <PackageDialog
+        onOpenChange={(open) => !open && setDialog(null)}
+        open={dialog !== null}
+        pkg={dialog?.pkg ?? null}
+        type={type}
+      />
+    </Panel>
+  );
+};
+
+const NewSessionType = () => {
+  const [pending, startTransition] = useTransition();
+  const [name, setName] = useState("");
+
+  const add = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    startTransition(async () => {
+      if (
+        await run(() => saveSessionType({ name }), `«${name.trim()}» añadido`)
+      ) {
+        setName("");
+      }
+    });
+  };
+
+  return (
+    <form className="flex flex-wrap items-center gap-2" onSubmit={add}>
+      <Input
+        aria-label="Nuevo tipo de sesión"
+        className="w-64"
+        maxLength={60}
+        onChange={(event) => setName(event.target.value)}
+        placeholder="Smash Cake, Embarazada, Boda…"
+        value={name}
+      />
+      <Button disabled={pending || name.trim() === ""} size="sm" type="submit">
+        <PlusIcon className="size-4" />
+        Añadir tipo de sesión
+      </Button>
+    </form>
+  );
+};
+
+// --- Extras ---------------------------------------------------------------------
+
+const ExtraForm = ({
+  extra,
+  onDone,
+  types,
+}: {
+  readonly extra: CatalogExtra | null;
+  readonly onDone: () => void;
+  readonly types: readonly CatalogSessionType[];
+}) => {
+  const [pending, startTransition] = useTransition();
+  const [name, setName] = useState(extra?.name ?? "");
+  const [price, setPrice] = useState(extra ? String(extra.price) : "");
+  const [typeId, setTypeId] = useState(
+    extra?.sessionTypeId == null ? EVERY_TYPE : String(extra.sessionTypeId)
+  );
+
+  const save = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    startTransition(async () => {
+      const saved = await run(
+        () =>
+          saveExtra({
+            id: extra?.id,
+            name,
+            price: amount(price),
+            sessionTypeId: typeId === EVERY_TYPE ? null : Number(typeId),
+          }),
+        extra ? "Extra guardado" : "Extra añadido"
+      );
+
+      if (saved) {
+        onDone();
+      }
+    });
+  };
+
+  return (
+    <form className="grid gap-5" onSubmit={save}>
+      <div className="grid gap-2">
+        <Label htmlFor="extra-name">Nombre</Label>
+        <Input
+          id="extra-name"
+          maxLength={80}
+          onChange={(event) => setName(event.target.value)}
+          placeholder="Maquillaje"
+          required
+          value={name}
+        />
+      </div>
+      <div className="grid grid-cols-2 gap-4">
+        <div className="grid gap-2">
+          <Label htmlFor="extra-price">Precio</Label>
+          <div className="flex items-center gap-2">
+            <span className="text-muted-foreground text-sm">$</span>
+            <Input
+              id="extra-price"
+              inputMode="decimal"
+              onChange={(event) => setPrice(event.target.value)}
+              placeholder="180"
+              value={price}
+            />
+          </div>
+        </div>
+        <div className="grid gap-2">
+          <Label htmlFor="extra-type">Para</Label>
+          <Select onValueChange={setTypeId} value={typeId}>
+            <SelectTrigger className="w-full" id="extra-type">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={EVERY_TYPE}>Todas las sesiones</SelectItem>
+              {types.map((type) => (
+                <SelectItem key={type.id} value={String(type.id)}>
+                  Solo {type.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+      <Button className="justify-self-start" disabled={pending} type="submit">
+        {pending ? "Guardando…" : "Guardar extra"}
+      </Button>
+    </form>
+  );
+};
+
+const ExtraRow = ({
+  extra,
+  onEdit,
+  typeName,
+}: {
+  readonly extra: CatalogExtra;
+  readonly onEdit: () => void;
+  readonly typeName: string | null;
+}) => (
+  <li
+    className={cn(
+      "flex items-center justify-between gap-3 border bg-card py-1.5 pr-1 pl-3",
+      extra.archived && "opacity-60"
+    )}
+  >
+    <div className="grid min-w-0 gap-0.5">
+      <span className="font-medium text-sm">{extra.name}</span>
+      <span className="font-mono text-[11px] text-muted-foreground">
+        <span className="text-signal-ink">{formatMoney(extra.price)}</span>
+        {" · "}
+        {typeName ? `solo ${typeName}` : "todas las sesiones"}
+      </span>
+    </div>
+    <div className="flex shrink-0 items-center">
+      {extra.archived ? (
+        <RestoreButton entryId={extra.id} kind="extra" label={extra.name} />
+      ) : (
+        <>
+          <Button
+            aria-label={`Editar «${extra.name}»`}
+            className="size-7"
+            onClick={onEdit}
+            size="icon"
+            variant="ghost"
+          >
+            <PencilIcon className="size-4" />
+          </Button>
+          <RemoveButton entryId={extra.id} kind="extra" label={extra.name} />
+        </>
+      )}
+    </div>
+  </li>
+);
+
+const ExtrasPanel = ({
+  extras,
+  types,
+}: {
+  readonly extras: readonly CatalogExtra[];
+  readonly types: readonly CatalogSessionType[];
+}) => {
+  const [dialog, setDialog] = useState<{ extra: CatalogExtra | null } | null>(
+    null
+  );
+  const typeName = (id: number | null) =>
+    id === null ? null : (types.find((type) => type.id === id)?.name ?? "—");
+  const active = extras.filter((extra) => !extra.archived);
+  const archived = extras.filter((extra) => extra.archived);
+
+  return (
+    <Panel className="grid max-w-3xl content-start gap-4 p-5">
+      <div className="grid gap-1">
+        <h3 className={sectionTitle}>Extras</h3>
+        <p className="text-muted-foreground text-sm">
+          Lo que se suma al paquete con su precio: maquillaje, decoración, otra
+          sesión…
+        </p>
+      </div>
+      {active.length > 0 && (
+        <ul className="grid gap-1.5">
+          {active.map((extra) => (
+            <ExtraRow
+              extra={extra}
+              key={extra.id}
+              onEdit={() => setDialog({ extra })}
+              typeName={typeName(extra.sessionTypeId)}
+            />
+          ))}
+        </ul>
+      )}
+      <Button
+        className="justify-self-start"
+        onClick={() => setDialog({ extra: null })}
+        size="sm"
+        variant="outline"
+      >
+        <PlusIcon className="size-4" />
+        Añadir extra
+      </Button>
+      {archived.length > 0 && (
+        <details className="text-sm">
+          <summary className="cursor-pointer font-mono text-[10px] text-muted-foreground uppercase tracking-[0.16em]">
+            Archivados ({archived.length})
+          </summary>
+          <ul className="mt-2 grid gap-1.5">
+            {archived.map((extra) => (
+              <ExtraRow
+                extra={extra}
+                key={extra.id}
+                onEdit={() => undefined}
+                typeName={typeName(extra.sessionTypeId)}
+              />
+            ))}
+          </ul>
+        </details>
+      )}
+      <Dialog
+        onOpenChange={(open) => !open && setDialog(null)}
+        open={dialog !== null}
+      >
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>
+              {dialog?.extra ? "Editar extra" : "Nuevo extra"}
+            </DialogTitle>
+            <DialogDescription>
+              Se elige en la tarjeta, junto al paquete.
+            </DialogDescription>
+          </DialogHeader>
+          {dialog && (
+            <ExtraForm
+              extra={dialog.extra}
+              key={dialog.extra?.id ?? "new"}
+              onDone={() => setDialog(null)}
+              types={types.filter(
+                (type) =>
+                  !type.archived || type.id === dialog.extra?.sessionTypeId
+              )}
+            />
+          )}
+        </DialogContent>
+      </Dialog>
+    </Panel>
+  );
+};
+
+// --- Page -------------------------------------------------------------------------
+
+export const CatalogEditor = ({ catalog }: { readonly catalog: Catalog }) => {
+  const activeTypes = catalog.sessionTypes.filter((type) => !type.archived);
+  const archivedTypes = catalog.sessionTypes.filter((type) => type.archived);
+
+  return (
+    <div className="grid gap-10">
+      <section className="grid gap-4">
+        <h2 className={sectionTitle}>Tipos de sesión y paquetes</h2>
+        {activeTypes.length === 0 ? (
+          <Panel className="max-w-xl border-dashed p-6">
+            <p className="text-muted-foreground text-sm">
+              Empieza por tus tipos de sesión (por ejemplo «Niños y familia» o
+              «Smash Cake») y añade a cada uno sus paquetes.
+            </p>
+          </Panel>
+        ) : (
+          <div className="grid items-start gap-4 lg:grid-cols-2">
+            {activeTypes.map((type) => (
+              <SessionTypePanel
+                key={type.id}
+                packages={catalog.packages.filter(
+                  (pkg) => pkg.sessionTypeId === type.id
+                )}
+                type={type}
+              />
+            ))}
+          </div>
+        )}
+        <NewSessionType />
+        {archivedTypes.length > 0 && (
+          <details className="text-sm">
+            <summary className="cursor-pointer font-mono text-[10px] text-muted-foreground uppercase tracking-[0.16em]">
+              Tipos de sesión archivados ({archivedTypes.length})
+            </summary>
+            <ul className="mt-2 grid max-w-xl gap-1.5">
+              {archivedTypes.map((type) => (
+                <li
+                  className="flex items-center justify-between gap-3 border bg-card py-1.5 pr-1 pl-3 opacity-80"
+                  key={type.id}
+                >
+                  <span className="text-sm">{type.name}</span>
+                  <RestoreButton
+                    entryId={type.id}
+                    kind="type"
+                    label={type.name}
+                  />
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
+      </section>
+
+      <section className="grid gap-4">
+        <ExtrasPanel extras={catalog.extras} types={catalog.sessionTypes} />
+      </section>
+    </div>
+  );
+};

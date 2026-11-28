@@ -20,9 +20,9 @@ Documentos relacionados:
 
 ---
 
-## Estado actual (27 nov 2026 · versión 0.12.1)
+## Estado actual (27 nov 2026 · versión 0.14.0)
 
-Versión publicada: **v0.13.0** (historial de versiones en `CHANGELOG.md`).
+Versión publicada: **v0.14.0** (historial de versiones en `CHANGELOG.md`).
 
 | Módulo | Estado | Dónde |
 | --- | --- | --- |
@@ -31,7 +31,8 @@ Versión publicada: **v0.13.0** (historial de versiones en `CHANGELOG.md`).
 | Tableros (tipo Trello) | Hecho: etapas (se pueden reordenar), arrastrar o «Mover a…», añadir arriba o abajo, foto, avisos por correo, historial | `/tableros` |
 | Clientes | Hecho: lista, ficha, importación CSV | `/clientes`, `/clientes/importar` |
 | Equipo | Hecho: usuarios con rol y permisos tipo GoHighLevel | `/equipo` |
-| Ajustes | Hecho: nombre, WhatsApp, entrada de clientes (webhook), Galerías (precio de extras, libros con o sin contraportada, galería completa sin editar), Editor | `/ajustes` |
+| Catálogo | Publicado (v0.14.0): tipos de sesión, paquetes (precio, fotos, libro/canvas) y extras; el paquete se elige en la tarjeta (propone el que lee en las notas) y la galería lo usa | `/ajustes/catalogo` |
+| Ajustes | Hecho: nombre, WhatsApp, catálogo, entrada de clientes (webhook), Galerías (precio de extras, libros con o sin contraportada, galería completa sin editar), Editor | `/ajustes` |
 | Entrada de clientes (Make/Typeform) | Hecho y publicado | `apps/api` |
 | Galerías (selección, sustituye a Pixieset) | Publicado (v0.4.0): subir fotos a Cloudflare R2, enviar al cliente, página del cliente con guía de primera visita, confirmar, lista para Lightroom, reabrir. v0.10.0: el cliente elige portada y contraportada del libro y la foto del canvas. v0.12.0: quién pidió la galería completa y filtros en la lista. Falta el borrado automático diario | `/galerias`, `/g/<código>` |
 | Editor de imágenes | Publicado (v0.7.0): limpieza de fondos o edición completa (todo menos las caras) en Cloudflare, exigencia 1–3 y elección de modelo, subida, revisión, visor, descarga, correo, ajustes y consumo | `/editor`, `/galerias/<id>/limpieza`, `services/editor` |
@@ -57,12 +58,17 @@ Configuración:
 ## Pendientes
 
 Del usuario:
-- [ ] **Formularios de reserva · decidir** (`docs/plan-formularios.md`):
-      empezar por el catálogo de paquetes o por el formulario, y el orden
-      frente a Turnos y pagos. Para confirmar que el modelo cubre el
-      Typeform de Lente Libre (35 preguntas con muchas rutas), pasar un
-      token de Typeform de solo lectura (o exportar el formulario) y lo
-      repasamos pregunta por pregunta.
+- [ ] **Catálogo · revisar el de Lente Libre** (Ajustes → Catálogo): lo
+      cargué con las ofertas que hoy enseña su Typeform. Confirmar precios y
+      nombres, completar Retratos (solo vi el de $345) y Embarazadas, y
+      poner paquetes a Navidad si tiene. Al abrir una tarjeta que vino del
+      Typeform sale «Leído en las notas» con el paquete: pulsar «Usar» y
+      «Guardar».
+- [ ] **Formularios de reserva · siguiente paso** (`docs/plan-formularios.md`):
+      fase 2, el formulario con plantilla sobre el catálogo. Decidir el
+      orden frente a Turnos y pagos. Para confirmar que cubre el Typeform
+      de Lente Libre (35 preguntas con muchas rutas), pasar un token de
+      Typeform de solo lectura (o exportar el formulario).
 - [ ] **Avisar al equipo y a la otra fotógrafa** de la nueva dirección
       https://app.uphotox.com (la vieja sigue valiendo, pero la sesión es
       por dirección: en la nueva hay que entrar una vez con correo y
@@ -79,7 +85,7 @@ Del usuario:
 - [ ] **Libros y canvas · probar la v0.10.0** con una galería de un paquete
       con libro 8×11 (y canvas si lo tiene): mirar en «Paquete» que salgan
       leídos de la oferta, enviarla y elegir como cliente desde el móvil. En
-      galerías creadas antes, pulsar «Añadir lo de la oferta» (o añadirlos a
+      galerías creadas antes, pulsar «Añadir lo del paquete» (o añadirlos a
       mano) antes de enviarlas.
 - [ ] **Superadmin · poner tu contraseña**: en una ventana de incógnito
       (con tu cuenta del estudio abierta, esa página te devuelve al panel),
@@ -202,6 +208,61 @@ editar, paquetes y pagos.
 ---
 
 ## Historial
+
+### 27 nov 2026 · v0.14.0 · Catálogo de sesiones, paquetes y extras (fase 1 de formularios)
+**Qué se hizo**
+- **Base de datos** (`20261127235458_catalog.sql`): tablas `session_types`,
+  `packages` (precio, `photo_count` nulo = sin límite, `description`),
+  `package_products` (libros y canvas, medida como se vende) y `extras`
+  (precio, para todas las sesiones o solo un tipo); `cards.session_type_id`,
+  `cards.package_id` y `card_extras`. La clave compuesta
+  `(package_id, session_type_id, studio_id)` hace que el paquete de una
+  tarjeta sea siempre de su tipo de sesión. Todo con RLS: el catálogo lo
+  leen todos los miembros y lo cambia quien tiene `settings.manage`; los
+  extras de una tarjeta se ven con la tarjeta y los cambia `cards.edit`.
+  Las claves son «no action»: lo que está en uso no se puede borrar.
+- **Ajustes → Catálogo** (`/ajustes/catalogo`, `catalog-editor.tsx`): un
+  panel por tipo de sesión con sus paquetes (diálogo con nombre, precio,
+  fotos incluidas, libros/canvas y qué incluye), extras aparte. «Quitar»
+  borra si nada lo usa y, si no, archiva (`removeCatalogEntry`); lo
+  archivado se puede «Recuperar». Acciones en `app/actions/catalog.ts`. En
+  Ajustes, sección «Catálogo» con el resumen y el botón para abrirlo.
+- **Tarjeta**: bloque «Paquete» (`card-package.tsx`) con tipo de sesión,
+  paquete, extras y total; se guarda con «Guardar» (`updateCard`, que
+  comprueba la elección con `choiceProblem` antes de escribir nada y
+  sincroniza `card_extras`). Si las notas traen la oferta (Typeform: «Sesión:»,
+  «Oferta:», «Extras:»; CSV: «Paquete:»), propone lo que reconoce con
+  «Usar» (`recognizeFromNotes`: un paquete solo si hay exactamente uno
+  activo con ese precio y esas fotos, y del tipo de sesión si las notas lo
+  dicen; los extras por precio y, si empatan, por palabras del nombre).
+- **Galerías**: al crear la galería de una tarjeta con paquete, las fotos
+  incluidas y el libro/canvas salen del paquete (`loadCardPackage`); sin
+  paquete se leen las notas como antes. «Añadir lo del paquete» en la
+  galería también usa el paquete.
+- Reglas puras en `apps/app/lib/catalog.ts` (22 pruebas en
+  `__tests__/catalog.test.ts`, con notas reales de Lente Libre).
+
+**Decisiones**: el catálogo es parte fija de la app (no un módulo que se
+apaga); el paquete de una tarjeta nunca se cambia solo, la sugerencia
+necesita un clic; lo archivado sigue visible en las tarjetas que lo tienen,
+marcado «(archivado)»; sin guardar todavía el precio congelado en la
+tarjeta (se hará con los pagos).
+
+**Comprobado**: tipos, Biome en los archivos tocados y 123 pruebas. En el
+navegador (servidor de desarrollo del usuario en el puerto 3000, sin
+tocarlo; estudios temporales ya borrados), 39 de 39: crear tipos (el
+repetido se rechaza), paquete con libro, editarlo (precio y canvas 20x16 →
+16×20), medida mala rechazada sin perder nada, extras (uno solo para Smash
+Cake), sugerencia en una tarjeta con notas reales («Usar» → total $875,
+quitar maquillaje → $695, guardado), galería creada con 12 incluidas, libro
+6×6 y canvas 16×20 (las notas solo decían el libro), archivar lo usado y
+borrar lo no usado, recuperar; RLS: una ayudante ve el catálogo pero no lo
+cambia y sí puede poner extras a una tarjeta, otro estudio no ve nada, y la
+base rechaza el tipo de otro estudio, un paquete de otro tipo y un paquete
+sin tipo. Asesor de Supabase: sin avisos nuevos.
+
+**Aprendido**: `npx ultracite fix` sobre todo el repo reescribe ~115
+archivos CRLF del PC; pasar Biome solo a los archivos de la tarea.
 
 ### 27 nov 2026 · v0.13.0 · La app pasa a app.uphotox.com
 **Qué se hizo** (sin tocar código; todo es configuración):

@@ -145,16 +145,13 @@ export const ProductsEditor = ({
           className="justify-self-start"
           disabled={pending}
           onClick={() =>
-            run(
-              () => addProductsFromNotes(galleryId),
-              "Añadido lo que dice la oferta"
-            )
+            run(() => addProductsFromNotes(galleryId), "Añadido lo del paquete")
           }
           size="sm"
           variant="outline"
         >
           <PlusIcon className="size-4" />
-          Añadir lo de la oferta: {suggestions.map(productName).join(" · ")}
+          Añadir lo del paquete: {suggestions.map(productName).join(" · ")}
         </Button>
       ) : null}
 

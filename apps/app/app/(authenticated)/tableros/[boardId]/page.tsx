@@ -2,6 +2,7 @@ import { createClient } from "@repo/database/server";
 import { isStorageConfigured } from "@repo/storage";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { loadCatalog } from "@/lib/catalog-data";
 import { isEmailEnabled } from "@/lib/email";
 import { requirePermission } from "@/lib/studio";
 import { Header } from "../../components/header";
@@ -29,7 +30,7 @@ const BoardPage = async ({ params, searchParams }: BoardPageProperties) => {
   }
 
   const supabase = await createClient();
-  const [board, stages, cards, members] = await Promise.all([
+  const [board, stages, cards, members, catalog] = await Promise.all([
     supabase.from("boards").select("id, name").eq("id", boardId).maybeSingle(),
     supabase
       .from("board_stages")
@@ -39,13 +40,14 @@ const BoardPage = async ({ params, searchParams }: BoardPageProperties) => {
     supabase
       .from("cards")
       .select(
-        "id, title, stage_id, position, session_at, gallery_url, notes, assigned_to, stage_entered_at, cover_path, client:clients(id, full_name, email, phone)"
+        "id, title, stage_id, position, session_at, gallery_url, notes, assigned_to, stage_entered_at, cover_path, session_type_id, package_id, extras:card_extras(extra_id), client:clients(id, full_name, email, phone)"
       )
       .eq("board_id", boardId)
       .order("position"),
     supabase
       .from("studio_members")
       .select("user_id, role, profiles(full_name, email)"),
+    loadCatalog(supabase),
   ]);
 
   // RLS hides boards from other studios, so this is also the access check.
@@ -65,12 +67,15 @@ const BoardPage = async ({ params, searchParams }: BoardPageProperties) => {
   const coverUrls = new Map(
     (signed ?? []).map((entry) => [entry.path, entry.signedUrl])
   );
-  const boardCards: BoardCard[] = (cards.data ?? []).map((card) => ({
-    ...card,
-    cover_url: card.cover_path
-      ? (coverUrls.get(card.cover_path) ?? null)
-      : null,
-  }));
+  const boardCards: BoardCard[] = (cards.data ?? []).map(
+    ({ extras, ...card }) => ({
+      ...card,
+      extra_ids: extras.map((row) => row.extra_id),
+      cover_url: card.cover_path
+        ? (coverUrls.get(card.cover_path) ?? null)
+        : null,
+    })
+  );
 
   const boardMembers: BoardMember[] = (members.data ?? []).map((member) => ({
     id: member.user_id,
@@ -94,6 +99,7 @@ const BoardPage = async ({ params, searchParams }: BoardPageProperties) => {
           canMove: context.can("cards.move"),
           canDelete: context.can("cards.delete"),
           canManage: context.can("boards.manage"),
+          canManageCatalog: context.can("settings.manage"),
           canViewGalleries:
             context.can("galleries.view") || context.can("galleries.manage"),
           canManageGalleries: context.can("galleries.manage"),
@@ -103,6 +109,7 @@ const BoardPage = async ({ params, searchParams }: BoardPageProperties) => {
         boardId={boardId}
         boardName={board.data.name}
         cards={boardCards}
+        catalog={catalog}
         emailEnabled={isEmailEnabled()}
         initialCardId={
           boardCards.some((card) => card.id === requestedCard)

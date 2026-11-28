@@ -209,6 +209,49 @@ export type Database = {
           },
         ]
       }
+      card_extras: {
+        Row: {
+          card_id: number
+          created_at: string
+          extra_id: number
+          studio_id: number
+        }
+        Insert: {
+          card_id: number
+          created_at?: string
+          extra_id: number
+          studio_id: number
+        }
+        Update: {
+          card_id?: number
+          created_at?: string
+          extra_id?: number
+          studio_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "card_extras_card_fkey"
+            columns: ["card_id", "studio_id"]
+            isOneToOne: false
+            referencedRelation: "cards"
+            referencedColumns: ["id", "studio_id"]
+          },
+          {
+            foreignKeyName: "card_extras_extra_fkey"
+            columns: ["extra_id", "studio_id"]
+            isOneToOne: false
+            referencedRelation: "extras"
+            referencedColumns: ["id", "studio_id"]
+          },
+          {
+            foreignKeyName: "card_extras_studio_id_fkey"
+            columns: ["studio_id"]
+            isOneToOne: false
+            referencedRelation: "studios"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       cards: {
         Row: {
           assigned_to: string | null
@@ -221,8 +264,10 @@ export type Database = {
           gallery_url: string | null
           id: number
           notes: string | null
+          package_id: number | null
           position: number
           session_at: string | null
+          session_type_id: number | null
           source: string
           stage_entered_at: string
           stage_id: number
@@ -241,8 +286,10 @@ export type Database = {
           gallery_url?: string | null
           id?: never
           notes?: string | null
+          package_id?: number | null
           position: number
           session_at?: string | null
+          session_type_id?: number | null
           source?: string
           stage_entered_at?: string
           stage_id: number
@@ -261,8 +308,10 @@ export type Database = {
           gallery_url?: string | null
           id?: never
           notes?: string | null
+          package_id?: number | null
           position?: number
           session_at?: string | null
+          session_type_id?: number | null
           source?: string
           stage_entered_at?: string
           stage_id?: number
@@ -298,6 +347,20 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cards_package_fkey"
+            columns: ["package_id", "session_type_id", "studio_id"]
+            isOneToOne: false
+            referencedRelation: "packages"
+            referencedColumns: ["id", "session_type_id", "studio_id"]
+          },
+          {
+            foreignKeyName: "cards_session_type_fkey"
+            columns: ["session_type_id", "studio_id"]
+            isOneToOne: false
+            referencedRelation: "session_types"
+            referencedColumns: ["id", "studio_id"]
           },
           {
             foreignKeyName: "cards_stage_id_board_id_fkey"
@@ -531,6 +594,57 @@ export type Database = {
           },
         ]
       }
+      extras: {
+        Row: {
+          archived_at: string | null
+          created_at: string
+          id: number
+          name: string
+          position: number
+          price: number
+          session_type_id: number | null
+          studio_id: number
+          updated_at: string
+        }
+        Insert: {
+          archived_at?: string | null
+          created_at?: string
+          id?: never
+          name: string
+          position?: number
+          price: number
+          session_type_id?: number | null
+          studio_id: number
+          updated_at?: string
+        }
+        Update: {
+          archived_at?: string | null
+          created_at?: string
+          id?: never
+          name?: string
+          position?: number
+          price?: number
+          session_type_id?: number | null
+          studio_id?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "extras_session_type_fkey"
+            columns: ["session_type_id", "studio_id"]
+            isOneToOne: false
+            referencedRelation: "session_types"
+            referencedColumns: ["id", "studio_id"]
+          },
+          {
+            foreignKeyName: "extras_studio_id_fkey"
+            columns: ["studio_id"]
+            isOneToOne: false
+            referencedRelation: "studios"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       galleries: {
         Row: {
           card_id: number
@@ -724,6 +838,108 @@ export type Database = {
           },
         ]
       }
+      package_products: {
+        Row: {
+          created_at: string
+          id: number
+          kind: string
+          package_id: number
+          size_long: number
+          size_short: number
+          studio_id: number
+        }
+        Insert: {
+          created_at?: string
+          id?: never
+          kind: string
+          package_id: number
+          size_long: number
+          size_short: number
+          studio_id: number
+        }
+        Update: {
+          created_at?: string
+          id?: never
+          kind?: string
+          package_id?: number
+          size_long?: number
+          size_short?: number
+          studio_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "package_products_package_fkey"
+            columns: ["package_id", "studio_id"]
+            isOneToOne: false
+            referencedRelation: "packages"
+            referencedColumns: ["id", "studio_id"]
+          },
+          {
+            foreignKeyName: "package_products_studio_id_fkey"
+            columns: ["studio_id"]
+            isOneToOne: false
+            referencedRelation: "studios"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      packages: {
+        Row: {
+          archived_at: string | null
+          created_at: string
+          description: string | null
+          id: number
+          name: string
+          photo_count: number | null
+          position: number
+          price: number
+          session_type_id: number
+          studio_id: number
+          updated_at: string
+        }
+        Insert: {
+          archived_at?: string | null
+          created_at?: string
+          description?: string | null
+          id?: never
+          name: string
+          photo_count?: number | null
+          position?: number
+          price: number
+          session_type_id: number
+          studio_id: number
+          updated_at?: string
+        }
+        Update: {
+          archived_at?: string | null
+          created_at?: string
+          description?: string | null
+          id?: never
+          name?: string
+          photo_count?: number | null
+          position?: number
+          price?: number
+          session_type_id?: number
+          studio_id?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "packages_session_type_fkey"
+            columns: ["session_type_id", "studio_id"]
+            isOneToOne: false
+            referencedRelation: "session_types"
+            referencedColumns: ["id", "studio_id"]
+          },
+          {
+            foreignKeyName: "packages_studio_id_fkey"
+            columns: ["studio_id"]
+            isOneToOne: false
+            referencedRelation: "studios"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       platform_admins: {
         Row: {
           created_at: string
@@ -815,6 +1031,44 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      session_types: {
+        Row: {
+          archived_at: string | null
+          created_at: string
+          id: number
+          name: string
+          position: number
+          studio_id: number
+          updated_at: string
+        }
+        Insert: {
+          archived_at?: string | null
+          created_at?: string
+          id?: never
+          name: string
+          position?: number
+          studio_id: number
+          updated_at?: string
+        }
+        Update: {
+          archived_at?: string | null
+          created_at?: string
+          id?: never
+          name?: string
+          position?: number
+          studio_id?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "session_types_studio_id_fkey"
+            columns: ["studio_id"]
+            isOneToOne: false
+            referencedRelation: "studios"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       storage_deletions: {
         Row: {

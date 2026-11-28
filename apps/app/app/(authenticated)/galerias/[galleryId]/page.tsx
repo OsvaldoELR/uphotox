@@ -3,6 +3,7 @@ import { isStorageConfigured, signedGetUrls } from "@repo/storage";
 import { galleryPhotoKeys } from "@repo/storage/gallery";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { loadCardPackage } from "@/lib/catalog-data";
 import { isEmailEnabled } from "@/lib/email";
 import {
   compareFileNames,
@@ -87,6 +88,7 @@ const GalleryPage = async ({ params }: GalleryPageProperties) => {
           )
         )
       : [];
+  const cardPackage = await loadCardPackage(supabase, gallery.card.id);
   const { data: sentStage } = await supabase
     .from("board_stages")
     .select("name")
@@ -162,7 +164,9 @@ const GalleryPage = async ({ params }: GalleryPageProperties) => {
           picked: Boolean(photo.picked_at),
           thumbnailUrl: thumbnails.get(photo.id) ?? null,
         }))}
-        productSuggestions={productsFromNotes(gallery.card.notes).filter(
+        productSuggestions={(
+          cardPackage?.products ?? productsFromNotes(gallery.card.notes)
+        ).filter(
           (product) =>
             !productKeys.has(`${product.kind}:${product.short}x${product.long}`)
         )}

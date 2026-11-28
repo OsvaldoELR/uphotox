@@ -38,8 +38,10 @@ import {
   getCardHistory,
   updateCard,
 } from "@/app/actions/cards";
+import type { Catalog } from "@/lib/catalog";
 import { ROLES } from "@/lib/permissions";
 import { CardGallery } from "./card-gallery";
+import { CardPackage, readCatalogFields } from "./card-package";
 import { CoverField } from "./cover-field";
 import {
   formatDateTime,
@@ -54,6 +56,7 @@ const UNASSIGNED = "none";
 interface CardSheetProperties {
   readonly access: BoardAccess;
   readonly card: BoardCard | null;
+  readonly catalog: Catalog;
   readonly members: BoardMember[];
   readonly onClose: () => void;
   readonly onMoveCard: (cardId: number, stageId: number) => void;
@@ -144,6 +147,7 @@ const History = ({ cardId }: { readonly cardId: number }) => {
 export const CardSheet = ({
   access,
   card,
+  catalog,
   members,
   onClose,
   onMoveCard,
@@ -178,6 +182,7 @@ export const CardSheet = ({
         galleryUrl: field("galleryUrl"),
         notes: field("notes"),
         assignedTo: assignee === UNASSIGNED ? null : assignee,
+        catalog: readCatalogFields(data),
       });
 
       if ("error" in result) {
@@ -329,6 +334,18 @@ export const CardSheet = ({
                     </p>
                   )}
                 </div>
+
+                <CardPackage
+                  canManageCatalog={access.canManageCatalog}
+                  catalog={catalog}
+                  initial={{
+                    sessionTypeId: card.session_type_id,
+                    packageId: card.package_id,
+                    extraIds: card.extra_ids,
+                  }}
+                  notes={card.notes}
+                  readOnly={readOnly}
+                />
 
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div className="grid gap-2">

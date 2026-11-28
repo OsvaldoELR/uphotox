@@ -45,7 +45,7 @@ catálogo sirve después para pagos y para el módulo Turnos y pagos.
 | Fase | Qué incluye | Tamaño aproximado |
 | --- | --- | --- |
 | 0 | ✅ Hecho (v0.12.1): teléfono en «Añadir cliente» y clientes sin correo (avisos solo por WhatsApp) | Horas |
-| 1 | **Catálogo** en Ajustes: tipos de sesión, paquetes y extras. Elegir paquete en la tarjeta; la galería lo usa en vez de leer las notas | 1–2 sesiones |
+| 1 | ✅ Hecho (v0.14.0): **Catálogo** en Ajustes: tipos de sesión, paquetes y extras. Elegir paquete en la tarjeta (propone el que reconoce en las notas); la galería lo usa en vez de leer las notas | 1–2 sesiones |
 | 2 | **Formulario con plantilla**: datos de contacto fijos (nombre, WhatsApp, correo), elegir sesión → sus paquetes, extras y preguntas, y preguntas comunes. Enlace público, página de «¡Reserva recibida!» con botón de WhatsApp, aviso al estudio y tarjeta en la etapa elegida (lo mismo que hoy hace la entrada por Make). Marca del estudio (logo, color, foto) y protección contra spam (Cloudflare Turnstile, gratis) | 2–3 sesiones |
 | 3 | **Editor libre**: preguntas propias de cualquier tipo, reordenar arrastrando, condiciones («si responde X, pregunta Y»), varios formularios, código para insertarlo en la web del estudio y QR | 3–5 sesiones |
 | 4 | **IA**: «créame el catálogo y el formulario» a partir de una descripción, lista de precios o captura; importar un Typeform existente con su API | 1–2 sesiones |
@@ -86,8 +86,7 @@ plantilla» o «necesita el editor libre».
 ## Lo que hay que decidir
 
 1. ✅ Fase 0 hecha.
-2. ¿Empezamos por el catálogo (fase 1), que es la base, o se prefiere ver
-   antes un formulario aunque sea con plantilla?
+2. ✅ Se empezó por el catálogo (fase 1, v0.14.0).
 3. Orden frente al módulo Turnos y pagos (`docs/plan-turnos.md`), que
    también está planeado.
 4. ✅ `uphotox.com` comprado y la app en `app.uphotox.com` (v0.13.0).

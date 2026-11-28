@@ -22,11 +22,15 @@ export interface BoardCard {
   readonly cover_path: string | null;
   /** Short-lived signed URL for cover_path, created by the page. */
   readonly cover_url: string | null;
+  /** Extras from the catalog sold with the session. */
+  readonly extra_ids: readonly number[];
   readonly gallery_url: string | null;
   readonly id: number;
   readonly notes: string | null;
+  readonly package_id: number | null;
   readonly position: number;
   readonly session_at: string | null;
+  readonly session_type_id: number | null;
   readonly stage_entered_at: string;
   readonly stage_id: number;
   readonly title: string;
@@ -44,6 +48,8 @@ export interface BoardAccess {
   readonly canDelete: boolean;
   readonly canEdit: boolean;
   readonly canManage: boolean;
+  /** May change the catalog (Ajustes → Catálogo). */
+  readonly canManageCatalog: boolean;
   readonly canManageGalleries: boolean;
   readonly canMove: boolean;
   readonly canViewGalleries: boolean;

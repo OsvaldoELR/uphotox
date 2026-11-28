@@ -70,7 +70,9 @@ pasa a «Agendado» cuando cierra la fecha (y entonces sí sale el correo).
   perdidos, sin seguimiento de plazos.
 - **Plazos invisibles**: ya se ve «días en esta etapa» en cada tarjeta; falta
   alertar cuando algo se atasca.
-- **Pagos y paquetes** fuera del sistema (cuántas fotos incluye, extras).
+- **Pagos** fuera del sistema. Los paquetes y extras ya están en el
+  catálogo de Uphotox (v0.14.0): cada tarjeta dice su paquete y la galería
+  sabe cuántas fotos incluye y qué libro o canvas lleva.
 
 ## Hoja de ruta propuesta
 
