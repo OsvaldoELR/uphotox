@@ -17,6 +17,9 @@ import {
   SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarMenuSub,
+  SidebarMenuSubButton,
+  SidebarMenuSubItem,
 } from "@repo/design-system/components/ui/sidebar";
 import {
   ApertureIcon,
@@ -33,10 +36,13 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { BrandLogo } from "@/components/brand-logo";
 import type { Permission } from "@/lib/permissions";
+import { settingsSections } from "@/lib/settings-sections";
 import { Search } from "./search";
 
 interface GlobalSidebarProperties {
   readonly children: ReactNode;
+  /** Studio modules on (some Ajustes sections depend on them). */
+  readonly modules: readonly string[];
   readonly permissions: Permission[];
   readonly studioName: string;
   readonly user: {
@@ -46,8 +52,15 @@ interface GlobalSidebarProperties {
   };
 }
 
+interface NavLink {
+  readonly title: string;
+  readonly url: string;
+}
+
 interface NavItem {
   readonly icon: LucideIcon;
+  /** Submenu, shown while the item is open (e.g. Ajustes → its sections). */
+  readonly items?: readonly NavLink[];
   /** Hidden unless the member has this permission (or any of these). */
   readonly permission?: Permission | readonly Permission[];
   readonly title: string;
@@ -110,6 +123,30 @@ const isActive = (pathname: string, url: string) =>
     ? pathname === "/"
     : pathname === url || pathname.startsWith(`${url}/`);
 
+const SubMenu = ({
+  items,
+  pathname,
+}: {
+  readonly items: readonly NavLink[];
+  readonly pathname: string;
+}) => (
+  <SidebarMenuSub>
+    {items.map((sub) => (
+      <SidebarMenuSubItem key={sub.url}>
+        <SidebarMenuSubButton
+          asChild
+          className="data-[active=true]:font-semibold data-[active=true]:text-signal-ink"
+          isActive={isActive(pathname, sub.url)}
+        >
+          <Link href={sub.url}>
+            <span>{sub.title}</span>
+          </Link>
+        </SidebarMenuSubButton>
+      </SidebarMenuSubItem>
+    ))}
+  </SidebarMenuSub>
+);
+
 const NavGroup = ({
   items,
   label,
@@ -148,6 +185,9 @@ const NavGroup = ({
                 </SidebarMenuBadge>
               </>
             )}
+            {item.items && item.url && isActive(pathname, item.url) ? (
+              <SubMenu items={item.items} pathname={pathname} />
+            ) : null}
           </SidebarMenuItem>
         ))}
       </SidebarMenu>
@@ -157,6 +197,7 @@ const NavGroup = ({
 
 export const GlobalSidebar = ({
   children,
+  modules,
   permissions,
   studioName,
   user,
@@ -171,7 +212,13 @@ export const GlobalSidebar = ({
     return anyOf.some((key) => permissions.includes(key));
   };
   const visible = (items: NavItem[]) => items.filter(allowed);
-  const adminItems = visible(admin);
+  const settings = settingsSections(modules).map(({ href, title }) => ({
+    title,
+    url: href,
+  }));
+  const adminItems = visible(admin).map((item) =>
+    item.url === "/ajustes" ? { ...item, items: settings } : item
+  );
 
   return (
     <>

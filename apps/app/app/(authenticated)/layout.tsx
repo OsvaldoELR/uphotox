@@ -29,6 +29,7 @@ const AppLayout = async ({ children }: AppLayoutProperties) => {
   return (
     <SidebarProvider>
       <GlobalSidebar
+        modules={context.studio.modules}
         permissions={context.permissions}
         studioName={context.studio.name}
         user={{

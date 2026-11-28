@@ -311,7 +311,7 @@ export const reorderStages = async (
   }
 
   revalidateBoard(boardId);
-  revalidatePath("/ajustes");
+  revalidatePath("/ajustes", "layout");
   revalidatePath("/clientes/importar");
   return { ok: true };
 };

@@ -7,6 +7,20 @@ en `docs/bitacora.md`.
 Numeración: el primer número cambia con cambios grandes que rompen la forma de
 trabajar, el segundo con funciones nuevas y el tercero con arreglos.
 
+## [0.17.0] · 27 nov 2026 · Ajustes por apartados y preguntas que se arrastran
+
+**Cambiado**
+- **Ajustes ya no es una sola página larga**: cada apartado tiene la suya
+  (Estudio, Catálogo, Formulario de reserva, Entrada de clientes, Galerías
+  y Editor). En el menú lateral, «Ajustes» despliega esos apartados como
+  submenú, y la página Ajustes muestra una tarjeta por apartado con su
+  estado («Falta el WhatsApp», «Todavía sin formulario»…). Galerías y
+  Editor solo salen si el estudio tiene ese módulo.
+- **Formulario de reserva**: las preguntas se ordenan arrastrándolas por los
+  puntitos de la izquierda, con el ratón, con el dedo o con el teclado
+  (espacio para levantar, flechas, espacio para soltar). El orden se guarda
+  solo. Ya no hay flechas de subir y bajar.
+
 ## [0.16.0] · 27 nov 2026 · Formulario de reserva propio
 
 **Añadido**

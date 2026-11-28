@@ -23,7 +23,7 @@ const requireSettings = async () => {
 };
 
 const revalidateSettings = () => {
-  revalidatePath("/ajustes");
+  revalidatePath("/ajustes", "layout");
   revalidatePath("/galerias", "layout");
 };
 

@@ -20,9 +20,9 @@ Documentos relacionados:
 
 ---
 
-## Estado actual (27 nov 2026 · versión 0.16.0)
+## Estado actual (27 nov 2026 · versión 0.17.0)
 
-Versión publicada: **v0.16.0** (historial de versiones en `CHANGELOG.md`).
+Versión publicada: **v0.17.0** (historial de versiones en `CHANGELOG.md`).
 
 | Módulo | Estado | Dónde |
 | --- | --- | --- |
@@ -33,7 +33,7 @@ Versión publicada: **v0.16.0** (historial de versiones en `CHANGELOG.md`).
 | Equipo | Hecho: usuarios con rol y permisos tipo GoHighLevel | `/equipo` |
 | Catálogo | Publicado (v0.14.0): tipos de sesión, paquetes (precio, fotos, libro/canvas) y extras; el paquete se elige en la tarjeta (propone el que lee en las notas) y la galería lo usa | `/ajustes/catalogo` |
 | Formulario de reserva | Publicado (v0.16.0): enlace propio por estudio, sesión → paquete y extras → preguntas → datos, tarjeta con el paquete puesto y correo «Nueva reserva». Falta la marca del estudio (logo, color, foto) y las claves de Turnstile | `/ajustes/formulario`, `/reservar/<dirección>` |
-| Ajustes | Hecho: nombre, WhatsApp, zona horaria, catálogo, formulario de reserva, entrada de clientes (webhook), Galerías (precio de extras, libros con o sin contraportada, galería completa sin editar), Editor | `/ajustes` |
+| Ajustes | Hecho, por apartados (v0.17.0: cada uno con su página y submenú en el menú lateral): nombre, WhatsApp, zona horaria, catálogo, formulario de reserva, entrada de clientes (webhook), Galerías (precio de extras, libros con o sin contraportada, galería completa sin editar), Editor | `/ajustes` |
 | Entrada de clientes (Make/Typeform) | Hecho y publicado | `apps/api` |
 | Galerías (selección, sustituye a Pixieset) | Publicado (v0.4.0): subir fotos a Cloudflare R2, enviar al cliente, página del cliente con guía de primera visita, confirmar, lista para Lightroom, reabrir. v0.10.0: el cliente elige portada y contraportada del libro y la foto del canvas. v0.12.0: quién pidió la galería completa y filtros en la lista. Falta el borrado automático diario | `/galerias`, `/g/<código>` |
 | Editor de imágenes | Publicado (v0.7.0): limpieza de fondos o edición completa (todo menos las caras) en Cloudflare, exigencia 1–3 y elección de modelo, subida, revisión, visor, descarga, correo, ajustes y consumo | `/editor`, `/galerias/<id>/limpieza`, `services/editor` |
@@ -212,6 +212,49 @@ editar, paquetes y pagos.
 ---
 
 ## Historial
+
+### 27 nov 2026 · v0.17.0 · Ajustes por apartados y preguntas que se arrastran
+**Pedido**: mover las preguntas del formulario arrastrándolas (ratón o
+dedo), con los puntitos que indican que se pueden arrastrar; y que Ajustes
+no tenga todo amontonado en una página, sino un submenú con sus apartados.
+
+**Arrastrar preguntas** (Ajustes → Formulario de reserva):
+- Cada pregunta tiene un asa de puntitos a la izquierda. Se arrastra con el
+  ratón, con el dedo (mantener pulsado un instante y mover) o con el
+  teclado (espacio, flechas, espacio). El nuevo orden se ve al momento y se
+  guarda solo; se quitaron las flechas de subir/bajar.
+- Misma librería que los tableros (`@hello-pangea/dnd`). Acción
+  `reorderBookingQuestions` (guarda la lista entera; si alguien cambió las
+  preguntas a la vez, pide recargar).
+- Detalle técnico: el desenfoque de fondo del panel hacía que la tarjeta
+  arrastrada se dibujara fuera de sitio (desaparecía); ese panel ya no lo
+  lleva. Dibujarla en una capa aparte lo arreglaba con el ratón pero
+  rompía el arrastre con el dedo, así que se descartó.
+
+**Ajustes por apartados**:
+- Páginas: `/ajustes/estudio` (nombre, WhatsApp, zona horaria),
+  `/ajustes/catalogo`, `/ajustes/formulario`, `/ajustes/entrada`
+  (webhook), `/ajustes/galerias` y `/ajustes/editor` (solo con su módulo;
+  si no, «no encontrada»).
+- Menú lateral: al entrar en Ajustes se despliega el submenú con los
+  apartados, con el activo marcado.
+- `/ajustes`: una tarjeta por apartado con su estado (falta el WhatsApp,
+  sin catálogo, formulario encendido/apagado, entrada activa, precio de la
+  foto extra). En el móvil se ven una debajo de otra.
+- El aviso «Añade tu WhatsApp» del Panel lleva a Ajustes → Estudio, y el
+  enlace del límite de gasto del Editor a Ajustes → Editor.
+- Lista de apartados: `apps/app/lib/settings-sections.ts`; marco común:
+  `ajustes/section-shell.tsx`.
+
+**Comprobado**: tipos, Biome, 156 pruebas. En local: arrastre con ratón
+(el nuevo orden se ve al instante, se guarda y sigue al recargar), con
+teclado y con el dedo en un navegador de móvil, y el formulario público
+pregunta en el nuevo orden; Ajustes: tarjetas y estados, submenú (no sale
+fuera de Ajustes), cada apartado en su página con su miga de pan y marcado
+en el submenú, guardar el nombre desde Estudio, módulo Editor apagado (sin
+tarjeta, sin submenú, página no encontrada), móvil, y un miembro sin
+`settings.manage` no ve Ajustes. Repetidas las pruebas del formulario (62
+de 62), del catálogo (39 de 39) y de las fechas (19 de 19).
 
 ### 27 nov 2026 · v0.16.0 · Formulario de reserva propio (fase 2, primera parte)
 **Qué es**: cada estudio tiene su enlace `app.uphotox.com/reservar/<dirección>`

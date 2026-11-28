@@ -1,5 +1,12 @@
 "use client";
 
+import {
+  DragDropContext,
+  Draggable,
+  type DraggableProvided,
+  Droppable,
+  type DropResult,
+} from "@hello-pangea/dnd";
 import { Panel } from "@repo/design-system/components/hud/panel";
 import {
   AlertDialog,
@@ -33,24 +40,29 @@ import { Switch } from "@repo/design-system/components/ui/switch";
 import { Textarea } from "@repo/design-system/components/ui/textarea";
 import { cn } from "@repo/design-system/lib/utils";
 import {
-  ArrowDownIcon,
-  ArrowUpIcon,
   CopyIcon,
   ExternalLinkIcon,
+  GripVerticalIcon,
   PencilIcon,
   PlusIcon,
   SparklesIcon,
   XIcon,
 } from "lucide-react";
 import Link from "next/link";
-import { type FormEvent, type ReactNode, useState, useTransition } from "react";
+import {
+  type FormEvent,
+  type ReactNode,
+  useOptimistic,
+  useState,
+  useTransition,
+} from "react";
 import { toast } from "sonner";
 import type { ActionResult } from "@/app/actions/boards";
 import {
   addSuggestedQuestions,
   createBookingForm,
-  moveBookingQuestion,
   removeBookingQuestion,
+  reorderBookingQuestions,
   saveBookingQuestion,
   updateBookingForm,
 } from "@/app/actions/booking-settings";
@@ -593,100 +605,103 @@ const QuestionDialog = ({
 };
 
 const QuestionRow = ({
-  first,
-  last,
+  dragging,
   onEdit,
+  provided,
   question,
 }: {
-  readonly first: boolean;
-  readonly last: boolean;
+  readonly dragging: boolean;
   readonly onEdit: () => void;
+  readonly provided: DraggableProvided;
   readonly question: BookingQuestion;
 }) => {
   const { pending, run } = useRun();
 
   return (
-    <li className="flex items-start gap-3 border p-3">
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <p className="font-medium text-sm">{question.label}</p>
-        <p className="flex flex-wrap gap-x-3 gap-y-1 font-mono text-[10px] text-muted-foreground uppercase tracking-[0.12em]">
-          <span>{QUESTION_KIND_LABELS[question.kind]}</span>
-          <span>{question.required ? "Obligatoria" : "Opcional"}</span>
-          {question.role === "title" ? (
-            <span className="text-signal-ink">Título de la tarjeta</span>
-          ) : null}
-        </p>
-        {question.options ? (
-          <p className="text-muted-foreground text-xs">
-            {question.options.join(" · ")}
+    // Spacing as padding, not gap: the library measures each item to make
+    // room while dragging.
+    <li
+      ref={provided.innerRef}
+      {...provided.draggableProps}
+      className="list-none pb-2"
+    >
+      <div
+        className={cn(
+          "flex items-start gap-2 border bg-card py-3 pr-3 pl-1",
+          dragging &&
+            "border-signal-ink/60 shadow-[0_0_0_1px_var(--signal),0_12px_24px_-12px_var(--glow)]"
+        )}
+      >
+        {/* dragHandleProps adds role="button", tabIndex and keyboard dragging
+          (space to lift, arrows to move, space to drop); touch works too. */}
+        <span
+          {...provided.dragHandleProps}
+          className="flex size-7 shrink-0 cursor-grab touch-none items-center justify-center text-muted-foreground hover:text-foreground active:cursor-grabbing"
+        >
+          <GripVerticalIcon aria-hidden className="size-4" />
+          <span className="sr-only">Arrastrar «{question.label}»</span>
+        </span>
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <p className="font-medium text-sm">{question.label}</p>
+          <p className="flex flex-wrap gap-x-3 gap-y-1 font-mono text-[10px] text-muted-foreground uppercase tracking-[0.12em]">
+            <span>{QUESTION_KIND_LABELS[question.kind]}</span>
+            <span>{question.required ? "Obligatoria" : "Opcional"}</span>
+            {question.role === "title" ? (
+              <span className="text-signal-ink">Título de la tarjeta</span>
+            ) : null}
           </p>
-        ) : null}
-      </div>
-      <div className="flex shrink-0 items-center">
-        <Button
-          aria-label="Subir"
-          className="size-7"
-          disabled={pending || first}
-          onClick={() => run(() => moveBookingQuestion(question.id, -1))}
-          size="icon"
-          variant="ghost"
-        >
-          <ArrowUpIcon className="size-4" />
-        </Button>
-        <Button
-          aria-label="Bajar"
-          className="size-7"
-          disabled={pending || last}
-          onClick={() => run(() => moveBookingQuestion(question.id, 1))}
-          size="icon"
-          variant="ghost"
-        >
-          <ArrowDownIcon className="size-4" />
-        </Button>
-        <Button
-          aria-label={`Editar «${question.label}»`}
-          className="size-7"
-          onClick={onEdit}
-          size="icon"
-          variant="ghost"
-        >
-          <PencilIcon className="size-4" />
-        </Button>
-        <AlertDialog>
-          <AlertDialogTrigger asChild>
-            <Button
-              aria-label={`Quitar «${question.label}»`}
-              className="size-7"
-              disabled={pending}
-              size="icon"
-              variant="ghost"
-            >
-              <XIcon className="size-4" />
-            </Button>
-          </AlertDialogTrigger>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>¿Quitar esta pregunta?</AlertDialogTitle>
-              <AlertDialogDescription>
-                «{question.label}» deja de preguntarse. Las reservas que ya la
-                respondieron conservan la respuesta en sus notas.
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>Cancelar</AlertDialogCancel>
-              <AlertDialogAction
-                onClick={() =>
-                  run(
-                    () => removeBookingQuestion(question.id),
-                    "Pregunta quitada"
-                  )
-                }
+          {question.options ? (
+            <p className="text-muted-foreground text-xs">
+              {question.options.join(" · ")}
+            </p>
+          ) : null}
+        </div>
+        <div className="flex shrink-0 items-center">
+          <Button
+            aria-label={`Editar «${question.label}»`}
+            className="size-7"
+            onClick={onEdit}
+            size="icon"
+            variant="ghost"
+          >
+            <PencilIcon className="size-4" />
+          </Button>
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button
+                aria-label={`Quitar «${question.label}»`}
+                className="size-7"
+                disabled={pending}
+                size="icon"
+                variant="ghost"
               >
-                Quitar
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
+                <XIcon className="size-4" />
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>¿Quitar esta pregunta?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  «{question.label}» deja de preguntarse. Las reservas que ya la
+                  respondieron conservan la respuesta en sus notas.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                <AlertDialogAction
+                  onClick={() =>
+                    run(
+                      () => removeBookingQuestion(question.id),
+                      "Pregunta quitada"
+                    )
+                  }
+                >
+                  Quitar
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        </div>
       </div>
     </li>
   );
@@ -717,7 +732,36 @@ const Questions = ({
   const sessionTypeId = list === COMMON ? null : Number(list);
   const type = types.find((t) => t.id === sessionTypeId);
   const { own, common } = questionsFor(form.questions, sessionTypeId);
-  const shown = sessionTypeId === null ? common : own;
+  const saved = sessionTypeId === null ? common : own;
+  // The new order shows at once; the page data catches up after saving.
+  const [shown, setShown] = useOptimistic(saved);
+  const [, startReorder] = useTransition();
+
+  const onDragEnd = ({ source, destination }: DropResult) => {
+    if (!destination || destination.index === source.index) {
+      return;
+    }
+
+    const next = [...shown];
+    const [moved] = next.splice(source.index, 1);
+
+    if (!moved) {
+      return;
+    }
+
+    next.splice(destination.index, 0, moved);
+    startReorder(async () => {
+      setShown(next);
+      const result = await reorderBookingQuestions({
+        sessionTypeId,
+        questionIds: next.map((question) => question.id),
+      });
+
+      if ("error" in result) {
+        toast.error(result.error);
+      }
+    });
+  };
 
   const suggest = () =>
     run(async () => {
@@ -765,23 +809,46 @@ const Questions = ({
           Para todas las sesiones
         </button>
       </div>
-      <p className="text-muted-foreground text-sm">{listIntro(type)}</p>
+      <p className="text-muted-foreground text-sm">
+        {listIntro(type)}
+        {shown.length > 1
+          ? " Arrastra los puntitos para cambiar el orden."
+          : ""}
+      </p>
       {shown.length === 0 ? (
         <p className="border border-dashed p-4 text-muted-foreground text-sm">
           Sin preguntas en esta lista.
         </p>
       ) : (
-        <ol className="flex flex-col gap-2">
-          {shown.map((question, index) => (
-            <QuestionRow
-              first={index === 0}
-              key={question.id}
-              last={index === shown.length - 1}
-              onEdit={() => setDialog({ question, sessionTypeId })}
-              question={question}
-            />
-          ))}
-        </ol>
+        <DragDropContext onDragEnd={onDragEnd}>
+          <Droppable droppableId={`questions-${list}`}>
+            {(droppable) => (
+              <ol
+                className="flex flex-col"
+                ref={droppable.innerRef}
+                {...droppable.droppableProps}
+              >
+                {shown.map((question, index) => (
+                  <Draggable
+                    draggableId={String(question.id)}
+                    index={index}
+                    key={question.id}
+                  >
+                    {(draggable, snapshot) => (
+                      <QuestionRow
+                        dragging={snapshot.isDragging}
+                        onEdit={() => setDialog({ question, sessionTypeId })}
+                        provided={draggable}
+                        question={question}
+                      />
+                    )}
+                  </Draggable>
+                ))}
+                {droppable.placeholder}
+              </ol>
+            )}
+          </Droppable>
+        </DragDropContext>
       )}
       <div className="flex flex-wrap gap-2">
         <Button
@@ -850,7 +917,9 @@ export const BookingFormEditor = ({
         <h2 className={sectionTitle}>Enlace y destino</h2>
         <FormSettings appUrl={appUrl} boards={boards} form={form} />
       </Panel>
-      <Panel className="flex flex-col gap-4 p-6">
+      {/* No backdrop blur here: it would make the dragged card position
+          itself against the panel instead of the screen. */}
+      <Panel className="flex flex-col gap-4 overflow-visible p-6 backdrop-blur-none">
         <h2 className={sectionTitle}>Preguntas</h2>
         <p className="text-muted-foreground text-sm">
           Siempre se pide nombre, WhatsApp y correo. La sesión, los paquetes y

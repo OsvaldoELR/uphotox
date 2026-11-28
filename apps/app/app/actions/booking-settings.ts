@@ -39,7 +39,7 @@ const requireSettings = async () => {
 
 const revalidate = () => {
   revalidatePath(PAGE);
-  revalidatePath("/ajustes");
+  revalidatePath("/ajustes", "layout");
 };
 
 const currentForm = async (supabase: Supabase) => {
@@ -422,10 +422,14 @@ export const removeBookingQuestion = async (
   return { ok: true };
 };
 
-/** Moves a question one place up (-1) or down (1) within its list. */
-export const moveBookingQuestion = async (
-  questionId: number,
-  direction: -1 | 1
+const reorderSchema = z.object({
+  sessionTypeId: z.number().int().positive().nullable(),
+  questionIds: z.array(z.number().int().positive()).max(MAX_QUESTIONS_PER_LIST),
+});
+
+/** Saves a list's new order after dragging (the whole list, top to bottom). */
+export const reorderBookingQuestions = async (
+  input: z.input<typeof reorderSchema>
 ): Promise<ActionResult> => {
   const context = await requireSettings();
 
@@ -433,33 +437,37 @@ export const moveBookingQuestion = async (
     return { error: NO_ACCESS };
   }
 
-  const supabase = await createClient();
-  const { data: question } = await supabase
-    .from("booking_questions")
-    .select("id, form_id, session_type_id")
-    .eq("id", questionId)
-    .maybeSingle();
+  const parsed = reorderSchema.safeParse(input);
 
-  if (!question) {
-    return { error: "Esa pregunta ya no existe." };
+  if (!parsed.success) {
+    return { error: "Orden no válido." };
+  }
+
+  const supabase = await createClient();
+  const form = await currentForm(supabase);
+
+  if (!form) {
+    return { error: NO_FORM };
   }
 
   const { data: list } = await listQuery(
     supabase,
-    question.form_id,
-    question.session_type_id
-  )
-    .order("position")
-    .order("id");
-  const order = (list ?? []).map((row) => row.id);
-  const from = order.indexOf(questionId);
-  const to = from + direction;
+    form.id,
+    parsed.data.sessionTypeId
+  );
+  const current = new Set((list ?? []).map((row) => row.id));
+  const order = parsed.data.questionIds;
 
-  if (from < 0 || to < 0 || to >= order.length) {
-    return { ok: true };
+  // Someone else added or removed a question meanwhile: reload first.
+  if (
+    order.length !== current.size ||
+    new Set(order).size !== order.length ||
+    order.some((id) => !current.has(id))
+  ) {
+    return {
+      error: "Las preguntas cambiaron mientras ordenabas. Recarga la página.",
+    };
   }
-
-  [order[from], order[to]] = [order[to] as number, order[from] as number];
 
   const results = await Promise.all(
     order.map((id, index) =>

@@ -140,7 +140,7 @@ const SpendingNotice = ({
       {byPlatform ? (
         "Para ampliarlo, habla con Uphotox."
       ) : (
-        <Link className="underline underline-offset-2" href="/ajustes">
+        <Link className="underline underline-offset-2" href="/ajustes/editor">
           Cambiarlo en Ajustes
         </Link>
       )}

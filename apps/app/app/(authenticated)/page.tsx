@@ -76,7 +76,7 @@ const Dashboard = async () => {
               </p>
             </div>
             <Button asChild size="sm" variant="outline">
-              <Link href="/ajustes">Ir a Ajustes</Link>
+              <Link href="/ajustes/estudio">Ir a Ajustes</Link>
             </Button>
           </Panel>
         )}

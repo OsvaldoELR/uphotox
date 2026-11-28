@@ -863,7 +863,7 @@ export const updateEditorSettings = async (
     return { error: "No se pudieron guardar los ajustes del editor." };
   }
 
-  revalidatePath("/ajustes");
+  revalidatePath("/ajustes", "layout");
   revalidatePath("/editor");
   return { ok: true };
 };

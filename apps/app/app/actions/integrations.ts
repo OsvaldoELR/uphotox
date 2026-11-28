@@ -49,7 +49,7 @@ export const enableWebhook = async (): Promise<ActionResult> => {
     return { error: "No se pudo activar la entrada de clientes." };
   }
 
-  revalidatePath("/ajustes");
+  revalidatePath("/ajustes", "layout");
   return { ok: true };
 };
 
@@ -91,7 +91,7 @@ export const updateWebhook = async (
     return { error: "No se pudieron guardar los cambios." };
   }
 
-  revalidatePath("/ajustes");
+  revalidatePath("/ajustes", "layout");
   return { ok: true };
 };
 
@@ -115,7 +115,7 @@ export const regenerateWebhookToken = async (): Promise<ActionResult> => {
     return { error: "No se pudo generar una URL nueva." };
   }
 
-  revalidatePath("/ajustes");
+  revalidatePath("/ajustes", "layout");
   return { ok: true };
 };
 
@@ -137,6 +137,6 @@ export const deleteWebhook = async (): Promise<ActionResult> => {
     return { error: "No se pudo eliminar la entrada de clientes." };
   }
 
-  revalidatePath("/ajustes");
+  revalidatePath("/ajustes", "layout");
   return { ok: true };
 };

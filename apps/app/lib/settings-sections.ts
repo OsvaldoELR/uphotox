@@ -1,0 +1,54 @@
+import type { Module } from "./permissions";
+
+/**
+ * Ajustes is split into sections, each with its own page under /ajustes.
+ * Listed in the sidebar (submenu under «Ajustes») and on /ajustes itself.
+ */
+export interface SettingsSection {
+  readonly description: string;
+  readonly href: string;
+  /** Shown only while the studio has this module. */
+  readonly module?: Module;
+  readonly title: string;
+}
+
+export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
+  {
+    href: "/ajustes/estudio",
+    title: "Estudio",
+    description: "Nombre, WhatsApp y zona horaria.",
+  },
+  {
+    href: "/ajustes/catalogo",
+    title: "Catálogo",
+    description: "Tipos de sesión, paquetes y extras.",
+  },
+  {
+    href: "/ajustes/formulario",
+    title: "Formulario de reserva",
+    description: "Tu enlace para que los clientes reserven.",
+  },
+  {
+    href: "/ajustes/entrada",
+    title: "Entrada de clientes",
+    description: "Reservas que llegan de Typeform, Google Forms… por webhook.",
+  },
+  {
+    href: "/ajustes/galerias",
+    title: "Galerías",
+    description: "Precio de las extras, galería completa y libros.",
+    module: "galleries",
+  },
+  {
+    href: "/ajustes/editor",
+    title: "Editor",
+    description: "Cómo edita la IA las fotos que elige cada cliente.",
+    module: "editor",
+  },
+];
+
+/** The sections a studio sees, given its modules. */
+export const settingsSections = (modules: readonly string[]) =>
+  SETTINGS_SECTIONS.filter(
+    (section) => !section.module || modules.includes(section.module)
+  );
