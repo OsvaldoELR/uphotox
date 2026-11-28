@@ -101,10 +101,9 @@ Del usuario:
       pegarlo en un bloque de HTML de la web (si sigue en Pixieset, en un
       bloque «Embed/HTML»). Descargar el QR para el estudio. Avísame si la
       web no deja pegar código y lo miramos.
-- [ ] **Formulario · comparar con Typeform** (`docs/plan-formularios.md`):
-      para confirmar que cubre el Typeform de Lente Libre (35 preguntas con
-      muchas rutas), pasar un token de Typeform de solo lectura (o exportar
-      el formulario).
+- [x] **Formulario · comparar con Typeform**: hecho el 28 nov (ver Historial).
+      El token de solo lectura está en `apps/app/.env.local` (`TYPEFORM_TOKEN`);
+      borrarlo en Typeform cuando ya no haga falta.
 - [ ] **Avisar al equipo y a la otra fotógrafa** de la nueva dirección
       https://app.uphotox.com (la vieja sigue valiendo, pero la sesión es
       por dirección: en la nueva hay que entrar una vez con correo y
@@ -235,6 +234,37 @@ editar, paquetes y pagos.
 ---
 
 ## Historial
+
+### 28 nov 2026 · Comparación con el Typeform de Lente Libre
+**Pedido**: ver qué condiciones usa de verdad el Typeform antes de programar
+las condiciones («si responde X, pregunta Y»).
+
+**Cómo**: con un token de Typeform de solo lectura (`TYPEFORM_TOKEN` en
+`apps/app/.env.local`) se leyó «Agendar Lente Libre Miami» (41 preguntas,
+35 reglas) y se simuló el recorrido de cada tipo de sesión (scripts en el
+scratchpad, sin código en el repo).
+
+**Qué se vio**:
+- Las rutas que se usan hoy dependen solo del **tipo de sesión** (qué
+  preguntas salen: nombre, edad y cumpleaños del niño; tiempo de embarazo) y,
+  en Niños y Embarazadas, de **«digitales» o «impresas»** (qué lista de
+  ofertas sale). Uphotox ya cubre lo primero (preguntas por tipo) y lo segundo
+  con todos los paquetes del tipo en una sola lista.
+- Las únicas condiciones de verdad por respuesta (invitaciones de boda, video
+  de boda) están en la rama de **bodas, que ya no se puede alcanzar** (no hay
+  opción «Boda»). Tampoco se alcanzan: Día de las Madres, San Valentín,
+  «Sesión de estudio», maquillaje, la pregunta de regalos y dos listas de
+  ofertas de estudio ($375/$455 y $395/$525).
+- **Fallo en el Typeform**: «Retratos (solo adultos)» acaba en la lista de
+  ofertas de Niños digital ($345…, «fotos con los padres y hermanos») elija
+  lo que elija, y ve el extra de Smash Cake.
+- Lo que el Typeform tiene y Uphotox no: **foto por tipo de sesión**, un
+  **texto por tipo** (la promo de Navidad: qué incluye, $199) y el nombre del
+  niño dentro de la pregunta («¿Qué edad va a cumplir Sofía?»).
+
+**Conclusión**: las condiciones no hacen falta para dejar el Typeform; lo que
+falta es foto y texto por tipo de sesión y cargar el catálogo y las preguntas
+reales de Lente Libre.
 
 ### 28 nov 2026 · v0.19.0 · Compartir el formulario: QR y en tu web
 **Pedido**: empezar la fase 3 del formulario. Orden propuesto: primero lo
