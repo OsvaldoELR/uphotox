@@ -246,6 +246,12 @@ de Madrid; la base rechaza una zona inventada. Alta de un estudio desde un
 navegador en Chicago → `America/Chicago`. La prueba del catálogo (39 de 39)
 sigue pasando. Estudios temporales borrados.
 
+**Comprobado en producción** (https://app.uphotox.com, servidor en UTC,
+navegador en hora de Miami): las mismas 19 comprobaciones pasan (antes del
+arreglo fallaban 7: el tablero decía «28 nov, 01:00»), y el alta desde
+Chicago guarda `America/Chicago`. Lente Libre y el otro estudio quedan en
+`America/New_York` (Miami). Estudios temporales borrados.
+
 ### 27 nov 2026 · v0.14.1 · Catálogo de Lente Libre y arreglo de sugerencias
 **Catálogo de Lente Libre** (no tenía ninguno; datos del estudio, sin
 código): cargado con las ofertas que enseña hoy su Typeform (tarjetas que
