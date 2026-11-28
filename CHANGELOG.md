@@ -7,6 +7,19 @@ en `docs/bitacora.md`.
 Numeración: el primer número cambia con cambios grandes que rompen la forma de
 trabajar, el segundo con funciones nuevas y el tercero con arreglos.
 
+## [0.19.0] · 28 nov 2026 · Compartir el formulario: QR y en tu web
+
+**Nuevo**
+- **Código QR del formulario** (Ajustes → Formulario de reserva →
+  «Compartir»): se descarga en PNG (1200 px, para imprimir) o en SVG. Para
+  el mostrador, tarjetas, flyers o una historia de Instagram.
+- **El formulario dentro de la web del estudio**: un código para copiar y
+  pegar en un bloque de HTML de Pixieset, Wix, Squarespace, WordPress… El
+  formulario sale dentro de la página, crece con cada paso (sin barra de
+  desplazamiento propia) y, al pasar de paso, la página sube hasta el
+  principio del formulario. Si la web no admite el script, sale igual con
+  una altura fija.
+
 ## [0.18.1] · 28 nov 2026 · La portada pasa al formulario
 
 **Cambiado**

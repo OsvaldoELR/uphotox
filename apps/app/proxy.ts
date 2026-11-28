@@ -21,7 +21,10 @@ const auth = authMiddleware({
 });
 
 // The booking form embeds Cloudflare Turnstile (script and iframe from
-// challenges.cloudflare.com), which "require-corp" would block.
+// challenges.cloudflare.com), which "require-corp" would block. And studios
+// put the form inside their own websites (an iframe, see lib/booking-share),
+// which "X-Frame-Options: SAMEORIGIN" would block: it only creates bookings
+// and asks for no session, so being framed is harmless.
 const isBookingPage = (pathname: string) =>
   pathname === "/reservar" || pathname.startsWith("/reservar/");
 
@@ -34,6 +37,7 @@ const proxy: NextProxy = async (request: NextRequest) => {
 
   if (isBookingPage(request.nextUrl.pathname)) {
     skip.add("cross-origin-embedder-policy");
+    skip.add("x-frame-options");
   }
 
   for (const [key, value] of headers) {

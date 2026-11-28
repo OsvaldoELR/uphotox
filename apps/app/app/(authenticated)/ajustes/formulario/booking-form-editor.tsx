@@ -88,6 +88,7 @@ import {
 } from "@/lib/booking";
 import type { StudioBookingForm } from "@/lib/booking-data";
 import { formatInZone } from "@/lib/dates";
+import { ShareForm } from "./share-form";
 
 export interface FormBoard {
   readonly id: number;
@@ -990,6 +991,15 @@ export const BookingFormEditor = ({
           </p>
         ) : null}
         <Questions form={form} types={types} />
+      </Panel>
+      <Panel className="flex flex-col gap-4 p-6 lg:col-span-2">
+        <h2 className={sectionTitle}>Compartir</h2>
+        <ShareForm
+          appUrl={appUrl}
+          enabled={form.enabled}
+          slug={form.slug}
+          title={`${form.title} · ${brand.studioName}`}
+        />
       </Panel>
       <Panel className="flex flex-col gap-4 p-6 lg:col-span-2">
         <h2 className={sectionTitle}>Apariencia</h2>

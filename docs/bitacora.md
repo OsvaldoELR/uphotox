@@ -20,9 +20,9 @@ Documentos relacionados:
 
 ---
 
-## Estado actual (28 nov 2026 · versión 0.18.1)
+## Estado actual (28 nov 2026 · versión 0.19.0)
 
-Versión publicada: **v0.18.1** (historial de versiones en `CHANGELOG.md`).
+Versión publicada: **v0.19.0** (historial de versiones en `CHANGELOG.md`).
 
 | Módulo | Estado | Dónde |
 | --- | --- | --- |
@@ -32,7 +32,7 @@ Versión publicada: **v0.18.1** (historial de versiones en `CHANGELOG.md`).
 | Clientes | Hecho: lista, ficha, importación CSV | `/clientes`, `/clientes/importar` |
 | Equipo | Hecho: usuarios con rol y permisos tipo GoHighLevel | `/equipo` |
 | Catálogo | Publicado (v0.14.0): tipos de sesión, paquetes (precio, fotos, libro/canvas) y extras; el paquete se elige en la tarjeta (propone el que lee en las notas) y la galería lo usa | `/ajustes/catalogo` |
-| Formulario de reserva | Publicado (v0.16.0): enlace propio por estudio, sesión → paquete y extras → preguntas → datos, tarjeta con el paquete puesto y correo «Nueva reserva». v0.18.0: con el logo y el color del estudio; v0.18.1: la portada es del formulario («Apariencia»). Faltan las claves de Turnstile | `/ajustes/formulario`, `/reservar/<dirección>` |
+| Formulario de reserva | Publicado (v0.16.0): enlace propio por estudio, sesión → paquete y extras → preguntas → datos, tarjeta con el paquete puesto y correo «Nueva reserva». v0.18.0: con el logo y el color del estudio; v0.18.1: la portada es del formulario («Apariencia»); v0.19.0: código QR y código para ponerlo en la web del estudio («Compartir»). Faltan las claves de Turnstile | `/ajustes/formulario`, `/reservar/<dirección>` |
 | Ajustes | Hecho, por apartados (v0.17.0: cada uno con su página y submenú en el menú lateral): nombre, WhatsApp, zona horaria, marca (logo y color), catálogo, formulario de reserva, entrada de clientes (webhook), Galerías (precio de extras, libros con o sin contraportada, galería completa sin editar), Editor | `/ajustes` |
 | Entrada de clientes (Make/Typeform) | Hecho y publicado | `apps/api` |
 | Galerías (selección, sustituye a Pixieset) | Publicado (v0.4.0): subir fotos a Cloudflare R2, enviar al cliente, página del cliente con guía de primera visita, confirmar, lista para Lightroom, reabrir. v0.10.0: el cliente elige portada y contraportada del libro y la foto del canvas. v0.12.0: quién pidió la galería completa y filtros en la lista. Falta el borrado automático diario | `/galerias`, `/g/<código>` |
@@ -62,7 +62,8 @@ De desarrollo:
 - [ ] **Pasada final en producción** al terminar este bloque: repetir en
       https://app.uphotox.com todas las pruebas del navegador (marca y
       portada, formulario, Ajustes, arrastrar preguntas, catálogo, fechas).
-      La v0.18.0 y la v0.18.1 solo están probadas en local.
+      Incluir `verify-share.mjs` (QR y formulario dentro de otra web). La
+      v0.18.0, la v0.18.1 y la v0.19.0 solo están probadas en local.
 - [ ] **Aviso de hidratación intermitente** (en local, ~1 de cada 15 cargas
       de página): los dos menús del pie de la barra lateral (usuario y tema)
       reciben de Radix un identificador distinto en el servidor y en el
@@ -95,6 +96,11 @@ Del usuario:
       foto de portada horizontal se pone en Ajustes → Formulario de reserva
       → «Apariencia». Abrir después el formulario y una galería
       desde el móvil para verlo.
+- [ ] **Formulario · ponerlo en la web de Lente Libre** (v0.19.0): en
+      Ajustes → Formulario de reserva → «Compartir», «Copiar código» y
+      pegarlo en un bloque de HTML de la web (si sigue en Pixieset, en un
+      bloque «Embed/HTML»). Descargar el QR para el estudio. Avísame si la
+      web no deja pegar código y lo miramos.
 - [ ] **Formulario · comparar con Typeform** (`docs/plan-formularios.md`):
       para confirmar que cubre el Typeform de Lente Libre (35 preguntas con
       muchas rutas), pasar un token de Typeform de solo lectura (o exportar
@@ -229,6 +235,46 @@ editar, paquetes y pagos.
 ---
 
 ## Historial
+
+### 28 nov 2026 · v0.19.0 · Compartir el formulario: QR y en tu web
+**Pedido**: empezar la fase 3 del formulario. Orden propuesto: primero lo
+pequeño y útil enseguida (QR y código para insertar), después condiciones
+(«si responde X, pregunta Y») y varios formularios.
+
+**Qué se hizo** (Ajustes → Formulario de reserva → bloque «Compartir»):
+- **QR** del enlace del formulario, con descarga en PNG de 1200 px (para
+  imprimir) y en SVG. Librería `uqr` (pequeña, sin dependencias).
+- **Código para la web del estudio**: un iframe con el formulario
+  (`?embed=1`) y un script corto. Dentro de otra web el formulario no
+  tiene los botones fijos abajo ni ocupa toda la pantalla: avisa a la
+  página de su altura (el iframe crece con cada paso, sin barra de
+  desplazamiento propia) y, al pasar de paso, la página sube hasta el
+  principio del formulario. El script solo hace caso a mensajes de ese
+  iframe y de la dirección de Uphotox. Sin script, el formulario se ve
+  igual con 900 px de alto.
+- Seguridad: solo `/reservar` deja de enviar `X-Frame-Options` (el resto
+  de la app sigue sin poder meterse en otra web). El formulario no usa
+  sesión, así que no hay nada que robar metiéndolo en otra página.
+- Código: `lib/booking-share.ts` (con pruebas, incluida una que ejecuta el
+  script), `ajustes/formulario/share-form.tsx`, `useEmbedFrame` en
+  `reservar/[slug]/components/booking-form.tsx`, `proxy.ts`.
+
+**Fallo encontrado por las pruebas antes de publicar**: al editar, la
+función que sube la página se llamaba a sí misma (en la página normal del
+formulario, al enviar la reserva, se habría colgado). Lo detectó la prueba
+de la web insertada; corregido y repetidas todas las pruebas.
+
+**Comprobado en local**: tipos, Biome, 179 pruebas. Navegador, 26
+comprobaciones: el QR descargado (PNG y SVG) se lee con un lector de QR y
+lleva al formulario; el formulario dentro de otra web (otra dirección) se
+carga, toma su altura, sube la página al cambiar de paso, se completa una
+reserva entera desde dentro (tarjeta creada) y se ajusta a «¡Reserva
+recibida!»; en su propia página los botones siguen fijos; cabeceras
+correctas. Repetidas las pruebas del formulario (62), arrastre (9), Ajustes
+(19), marca (68) y catálogo (39). En local salieron avisos solo de
+desarrollo: el de hidratación de la barra lateral (ya en Pendientes) y una
+vez «Unable to find drag handle» de la librería de arrastrar en el tablero
+(mensaje solo de desarrollo; esa parte no se tocó).
 
 ### 28 nov 2026 · v0.18.1 · La portada pasa al formulario
 **Pedido**: el usuario preguntó si, en términos de ingeniería, estaba bien

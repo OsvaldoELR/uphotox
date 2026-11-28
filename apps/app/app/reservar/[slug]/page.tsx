@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 
 interface BookingPageProperties {
   readonly params: Promise<{ slug: string }>;
-  readonly searchParams: Promise<{ vista?: string }>;
+  readonly searchParams: Promise<{ embed?: string; vista?: string }>;
 }
 
 /**
@@ -69,8 +69,11 @@ const BookingPage = async ({ params, searchParams }: BookingPageProperties) => {
       )
     : null;
 
+  const query = await searchParams;
+  // Inside the studio's website (an iframe, see lib/booking-share).
+  const embedded = query.embed === "1";
   // The studio can look at its form before switching it on.
-  const wantsPreview = (await searchParams).vista === "previa";
+  const wantsPreview = query.vista === "previa";
   const viewer = wantsPreview ? await getStudioContext() : null;
   const preview =
     !form.open &&
@@ -111,6 +114,7 @@ const BookingPage = async ({ params, searchParams }: BookingPageProperties) => {
     <>
       <BrandStyle color={form.brand.color} />
       <BookingFormView
+        embedded={embedded}
         form={{
           brand: { coverUrl: form.coverUrl, logoUrl: form.brand.logoUrl },
           catalog: form.catalog,

@@ -8,7 +8,14 @@ import { Textarea } from "@repo/design-system/components/ui/textarea";
 import { cn } from "@repo/design-system/lib/utils";
 import { CheckIcon, ChevronLeftIcon } from "lucide-react";
 import Image from "next/image";
-import { useMemo, useState, useTransition } from "react";
+import {
+  type RefObject,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useTransition,
+} from "react";
 import { submitBooking } from "@/app/actions/booking";
 import { StudioMark } from "@/components/studio-brand";
 import {
@@ -23,6 +30,7 @@ import {
   typeExtras,
   typePackages,
 } from "@/lib/booking";
+import { EMBED_MESSAGES } from "@/lib/booking-share";
 import {
   type Catalog,
   type CatalogExtra,
@@ -621,17 +629,24 @@ const ContactStep = ({
 // --- Thanks ------------------------------------------------------------------------------
 
 const Thanks = ({
+  embedded,
   form,
   lines,
   name,
   whatsapp,
 }: {
+  readonly embedded: boolean;
   readonly form: BookingFormData;
   readonly lines: readonly string[];
   readonly name: string;
   readonly whatsapp: string | null;
 }) => (
-  <main className="mx-auto flex min-h-dvh w-full max-w-xl flex-col items-center justify-center gap-5 px-5 py-12 text-center">
+  <main
+    className={cn(
+      "mx-auto flex w-full max-w-xl flex-col items-center justify-center gap-5 px-5 py-12 text-center",
+      !embedded && "min-h-dvh"
+    )}
+  >
     <StudioMark logoUrl={form.brand.logoUrl} studioName={form.studioName} />
     <span className="grid size-14 place-content-center border border-signal-ink bg-signal/15">
       <CheckIcon className="size-7 text-signal-ink" />
@@ -827,11 +842,63 @@ const submitLabel = (last: boolean, pending: boolean) => {
   return pending ? "Enviando…" : "Enviar reserva";
 };
 
+/**
+ * Inside the studio's website (?embed=1, see lib/booking-share): tells the
+ * page around it how tall the form is, so the iframe grows with it, and asks
+ * it to bring the form's top into view on each new step. Outside an iframe it
+ * just scrolls the page.
+ */
+const useEmbedFrame = (
+  slug: string,
+  embedded: boolean
+): {
+  readonly frame: RefObject<HTMLDivElement | null>;
+  readonly toTop: () => void;
+} => {
+  const frame = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const element = frame.current;
+
+    if (!(embedded && element) || window.parent === window) {
+      return;
+    }
+
+    const report = () =>
+      window.parent.postMessage(
+        {
+          type: EMBED_MESSAGES.height,
+          slug,
+          height: element.getBoundingClientRect().height,
+        },
+        "*"
+      );
+    const observer = new ResizeObserver(report);
+    observer.observe(element);
+    report();
+    return () => observer.disconnect();
+  }, [embedded, slug]);
+
+  const toTop = () => {
+    if (embedded && window.parent !== window) {
+      window.parent.postMessage({ type: EMBED_MESSAGES.top, slug }, "*");
+      return;
+    }
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  return { frame, toTop };
+};
+
 export const BookingFormView = ({
+  embedded,
   form,
   preview,
   turnstileSiteKey,
 }: {
+  /** Inside the studio's website (an iframe): no fixed footer, no full height. */
+  readonly embedded: boolean;
   readonly form: BookingFormData;
   readonly preview: boolean;
   readonly turnstileSiteKey: string | null;
@@ -856,6 +923,7 @@ export const BookingFormView = ({
   const [widgetKey, setWidgetKey] = useState(0);
   const [sent, setSent] = useState(false);
   const [pending, startTransition] = useTransition();
+  const { frame, toTop } = useEmbedFrame(form.slug, embedded);
 
   const packages = useMemo(
     () => typePackages(catalog, sessionTypeId),
@@ -910,7 +978,7 @@ export const BookingFormView = ({
   const goTo = (next: Step) => {
     setStep(next);
     setError(null);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    toTop();
   };
 
   const problemsOf = (current: Step): Problems => {
@@ -968,7 +1036,7 @@ export const BookingFormView = ({
 
         if (result.ok) {
           setSent(true);
-          window.scrollTo({ top: 0 });
+          toTop();
           return;
         }
 
@@ -1007,28 +1075,31 @@ export const BookingFormView = ({
   if (sent) {
     const name = firstName(contact.name);
     return (
-      <Thanks
-        form={form}
-        lines={[
-          type?.name ?? "",
-          pkg ? `${pkg.name} · ${formatMoney(pkg.price)}` : "",
-          ...chosenExtras.map((e) => `+ ${e.name} · ${formatMoney(e.price)}`),
-        ].filter(Boolean)}
-        name={name}
-        whatsapp={
-          form.studioWhatsapp
-            ? whatsappUrl(
-                form.studioWhatsapp,
-                bookingWhatsappMessage({
-                  clientName: contact.name.trim().replace(SPACE_RUN, " "),
-                  packageName: pkg?.name ?? null,
-                  studioName: form.studioName,
-                  typeName: type?.name ?? "",
-                })
-              )
-            : null
-        }
-      />
+      <div ref={frame}>
+        <Thanks
+          embedded={embedded}
+          form={form}
+          lines={[
+            type?.name ?? "",
+            pkg ? `${pkg.name} · ${formatMoney(pkg.price)}` : "",
+            ...chosenExtras.map((e) => `+ ${e.name} · ${formatMoney(e.price)}`),
+          ].filter(Boolean)}
+          name={name}
+          whatsapp={
+            form.studioWhatsapp
+              ? whatsappUrl(
+                  form.studioWhatsapp,
+                  bookingWhatsappMessage({
+                    clientName: contact.name.trim().replace(SPACE_RUN, " "),
+                    packageName: pkg?.name ?? null,
+                    studioName: form.studioName,
+                    typeName: type?.name ?? "",
+                  })
+                )
+              : null
+          }
+        />
+      </div>
     );
   }
 
@@ -1072,82 +1143,96 @@ export const BookingFormView = ({
   );
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-xl flex-col gap-8 px-5 pt-8 pb-28">
-      {preview ? (
-        <p className="border border-flare/40 bg-flare/10 px-4 py-3 text-sm">
-          <strong>Vista previa.</strong> El formulario está apagado: puedes
-          recorrerlo, pero no enviar. Enciéndelo en Ajustes → Formulario de
-          reserva.
-        </p>
-      ) : null}
-      <Header form={form} step={step} steps={steps} />
-      <form
-        className="flex flex-col gap-8"
-        noValidate
-        onSubmit={(event) => {
-          event.preventDefault();
-          next();
-        }}
+    <div ref={frame}>
+      <main
+        className={cn(
+          "mx-auto flex w-full max-w-xl flex-col gap-8 px-5 pt-8",
+          embedded ? "pb-6" : "min-h-dvh pb-28"
+        )}
       >
-        {body}
-        {/* Honeypot: people never see it; bots fill it in. */}
-        <div
-          aria-hidden
-          className="absolute -left-[9999px] size-px overflow-hidden"
-        >
-          <label htmlFor="booking-website">Web</label>
-          <input
-            autoComplete="off"
-            id="booking-website"
-            name="website"
-            onChange={(event) => setWebsite(event.target.value)}
-            tabIndex={-1}
-            value={website}
-          />
-        </div>
-        {last && turnstileSiteKey && !preview ? (
-          <Turnstile
-            key={widgetKey}
-            onToken={setToken}
-            siteKey={turnstileSiteKey}
-          />
-        ) : null}
-        {error ? (
-          <p
-            className="border border-destructive/40 bg-destructive/5 px-4 py-3 text-destructive text-sm"
-            role="alert"
-          >
-            {error}
+        {preview ? (
+          <p className="border border-flare/40 bg-flare/10 px-4 py-3 text-sm">
+            <strong>Vista previa.</strong> El formulario está apagado: puedes
+            recorrerlo, pero no enviar. Enciéndelo en Ajustes → Formulario de
+            reserva.
           </p>
         ) : null}
-        <div className="fixed inset-x-0 bottom-0 border-border border-t bg-background/95 backdrop-blur">
-          <div className="mx-auto flex w-full max-w-xl items-center justify-between gap-3 px-5 py-3">
-            {index > 0 ? (
-              <Button
-                disabled={pending}
-                onClick={() => goTo(steps[index - 1] ?? "session")}
-                type="button"
-                variant="ghost"
-              >
-                <ChevronLeftIcon className="size-4" />
-                Atrás
-              </Button>
-            ) : (
-              <span />
-            )}
-            <Button
-              disabled={
-                pending ||
-                (last && preview) ||
-                (last && Boolean(turnstileSiteKey) && !token)
-              }
-              type="submit"
-            >
-              {submitLabel(last, pending)}
-            </Button>
+        <Header form={form} step={step} steps={steps} />
+        <form
+          className="flex flex-col gap-8"
+          noValidate
+          onSubmit={(event) => {
+            event.preventDefault();
+            next();
+          }}
+        >
+          {body}
+          {/* Honeypot: people never see it; bots fill it in. */}
+          <div
+            aria-hidden
+            className="absolute -left-[9999px] size-px overflow-hidden"
+          >
+            <label htmlFor="booking-website">Web</label>
+            <input
+              autoComplete="off"
+              id="booking-website"
+              name="website"
+              onChange={(event) => setWebsite(event.target.value)}
+              tabIndex={-1}
+              value={website}
+            />
           </div>
-        </div>
-      </form>
-    </main>
+          {last && turnstileSiteKey && !preview ? (
+            <Turnstile
+              key={widgetKey}
+              onToken={setToken}
+              siteKey={turnstileSiteKey}
+            />
+          ) : null}
+          {error ? (
+            <p
+              className="border border-destructive/40 bg-destructive/5 px-4 py-3 text-destructive text-sm"
+              role="alert"
+            >
+              {error}
+            </p>
+          ) : null}
+          {/* Fixed to the screen on its own page; inside another site the
+            iframe grows with the form, so the buttons simply follow it. */}
+          <div
+            className={cn(
+              "border-border border-t bg-background/95",
+              !embedded && "fixed inset-x-0 bottom-0 backdrop-blur"
+            )}
+          >
+            <div className="mx-auto flex w-full max-w-xl items-center justify-between gap-3 px-5 py-3">
+              {index > 0 ? (
+                <Button
+                  disabled={pending}
+                  onClick={() => goTo(steps[index - 1] ?? "session")}
+                  type="button"
+                  variant="ghost"
+                >
+                  <ChevronLeftIcon className="size-4" />
+                  Atrás
+                </Button>
+              ) : (
+                <span />
+              )}
+              <Button
+                disabled={
+                  pending ||
+                  (last && preview) ||
+                  (last && Boolean(turnstileSiteKey) && !token)
+                }
+                type="submit"
+              >
+                {submitLabel(last, pending)}
+              </Button>
+            </div>
+          </div>
+        </form>
+      </main>
+    </div>
   );
 };
