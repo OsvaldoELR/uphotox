@@ -7,6 +7,17 @@ en `docs/bitacora.md`.
 Numeración: el primer número cambia con cambios grandes que rompen la forma de
 trabajar, el segundo con funciones nuevas y el tercero con arreglos.
 
+## [0.20.0] · 28 nov 2026 · Foto y texto por tipo de sesión
+
+**Nuevo**
+- **Cada tipo de sesión con su foto y su texto** (Ajustes → Catálogo →
+  lápiz del tipo de sesión): en el formulario de reserva cada sesión sale con
+  su foto, y al elegirla aparece su texto (qué la hace especial, una
+  promoción como la de Navidad…). La foto se comprime antes de subirla.
+- **Condiciones completas en las casillas de aceptación**: el texto que el
+  cliente acepta admite hasta 1000 caracteres (depósito, entrega,
+  cancelación…) y sale encima de la casilla, para leerlo antes de marcarla.
+
 ## [0.19.0] · 28 nov 2026 · Compartir el formulario: QR y en tu web
 
 **Nuevo**

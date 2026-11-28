@@ -143,25 +143,52 @@ const SessionStep = ({
     {catalog.sessionTypes.map((type) => {
       const packages = typePackages(catalog, type.id);
       const from = packages[0]?.price;
+      const picked = selected === type.id;
 
       return (
         <button
-          aria-pressed={selected === type.id}
-          className={optionClass(selected === type.id)}
+          aria-pressed={picked}
+          className={optionClass(picked)}
+          data-session-type={type.id}
           key={type.id}
           onClick={() => onPick(type.id)}
           type="button"
         >
-          <Mark selected={selected === type.id} />
-          <span className="flex flex-1 flex-col gap-0.5">
-            <span className="font-semibold">{type.name}</span>
-            {from === undefined ? null : (
-              <span className="text-muted-foreground text-sm">
-                {packages.length === 1
-                  ? formatMoney(from)
-                  : `Desde ${formatMoney(from)}`}
+          <Mark selected={picked} />
+          <span className="flex min-w-0 flex-1 flex-col gap-3">
+            <span className="flex items-center gap-3">
+              {type.photoUrl ? (
+                <Image
+                  alt=""
+                  className="aspect-[3/2] w-24 shrink-0 border object-cover sm:w-32"
+                  crossOrigin="anonymous"
+                  data-session-photo
+                  height={85}
+                  src={type.photoUrl}
+                  unoptimized
+                  width={128}
+                />
+              ) : null}
+              <span className="flex flex-col gap-0.5">
+                <span className="font-semibold">{type.name}</span>
+                {from === undefined ? null : (
+                  <span className="text-muted-foreground text-sm">
+                    {packages.length === 1
+                      ? formatMoney(from)
+                      : `Desde ${formatMoney(from)}`}
+                  </span>
+                )}
               </span>
-            )}
+            </span>
+            {/* The type's own text (what it includes, a promo) once chosen. */}
+            {picked && type.description ? (
+              <span
+                className="whitespace-pre-line border-border border-t pt-3 text-muted-foreground text-sm"
+                data-session-description
+              >
+                {type.description}
+              </span>
+            ) : null}
           </span>
         </button>
       );
@@ -456,6 +483,15 @@ const QuestionField = ({
   if (question.kind === "consent") {
     return (
       <div className="flex flex-col gap-2">
+        {/* The conditions come first: the client reads them, then accepts. */}
+        {question.help ? (
+          <p
+            className="whitespace-pre-line text-muted-foreground text-sm leading-relaxed"
+            data-consent-text
+          >
+            {question.help}
+          </p>
+        ) : null}
         <div className={optionClass(value === true)}>
           <Checkbox
             checked={value === true}
@@ -470,11 +506,6 @@ const QuestionField = ({
             {question.label}
           </label>
         </div>
-        {question.help ? (
-          <p className="whitespace-pre-line text-muted-foreground text-xs">
-            {question.help}
-          </p>
-        ) : null}
         <Problem text={problem} />
       </div>
     );

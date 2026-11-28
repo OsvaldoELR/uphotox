@@ -71,7 +71,7 @@ export type QuestionDraft = Omit<
 >;
 
 export const MAX_QUESTION_LABEL = 200;
-export const MAX_QUESTION_HELP = 300;
+export const MAX_QUESTION_HELP = 1000;
 export const MAX_OPTIONS = 20;
 export const MAX_OPTION = 80;
 export const MAX_QUESTIONS_PER_LIST = 30;

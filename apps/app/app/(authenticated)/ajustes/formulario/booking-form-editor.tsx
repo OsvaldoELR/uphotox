@@ -572,7 +572,7 @@ const QuestionDialog = ({
           id="question-help"
           maxLength={MAX_QUESTION_HELP}
           onChange={(event) => setHelp(event.target.value)}
-          rows={2}
+          rows={kind === "consent" ? 6 : 2}
           value={help}
         />
       </Field>

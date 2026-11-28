@@ -14,8 +14,12 @@ import { type ProductSpec, productName } from "./gallery-products";
 
 export interface CatalogSessionType {
   readonly archived: boolean;
+  /** What the client reads on choosing it (what it includes, a promo…). */
+  readonly description: string | null;
   readonly id: number;
   readonly name: string;
+  /** Photo shown in the booking form (public URL), or null. */
+  readonly photoUrl: string | null;
 }
 
 export interface CatalogPackage {
@@ -54,6 +58,7 @@ export interface CardCatalogChoice {
 
 export const MAX_CATALOG_NAME = 80;
 export const MAX_SESSION_TYPE_NAME = 60;
+export const MAX_SESSION_TYPE_DESCRIPTION = 1000;
 export const MAX_PACKAGE_DESCRIPTION = 1000;
 export const MAX_PRICE = 99_999;
 export const MAX_PACKAGE_PRODUCTS = 6;

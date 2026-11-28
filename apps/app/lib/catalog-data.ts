@@ -2,6 +2,7 @@ import "server-only";
 
 import type { createAdminClient } from "@repo/database/admin";
 import type { createClient } from "@repo/database/server";
+import { brandAssetUrl } from "./brand-assets";
 import type { Catalog } from "./catalog";
 import type { ProductKind, ProductSpec } from "./gallery-products";
 
@@ -26,7 +27,9 @@ export const loadCatalog = async (
   supabase: Supabase | AdminClient,
   studioId?: number
 ): Promise<Catalog> => {
-  const types = supabase.from("session_types").select("id, name, archived_at");
+  const types = supabase
+    .from("session_types")
+    .select("id, name, description, photo_path, archived_at");
   const packages = supabase
     .from("packages")
     .select(
@@ -51,6 +54,8 @@ export const loadCatalog = async (
     sessionTypes: (typeRows.data ?? []).map((row) => ({
       id: row.id,
       name: row.name,
+      description: row.description,
+      photoUrl: brandAssetUrl(row.photo_path),
       archived: row.archived_at !== null,
     })),
     packages: (packageRows.data ?? []).map((row) => ({

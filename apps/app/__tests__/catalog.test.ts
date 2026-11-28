@@ -56,10 +56,34 @@ const extra = (
 // Lente Libre's offers as their booking form shows them (Nov 2026).
 const catalog: Catalog = {
   sessionTypes: [
-    { id: NINOS, name: "Niños y familia", archived: false },
-    { id: SMASH, name: "Smash Cake", archived: false },
-    { id: RETRATOS, name: "Retratos", archived: false },
-    { id: OLD, name: "Navidad 2025", archived: true },
+    {
+      id: NINOS,
+      name: "Niños y familia",
+      archived: false,
+      description: null,
+      photoUrl: null,
+    },
+    {
+      id: SMASH,
+      name: "Smash Cake",
+      archived: false,
+      description: null,
+      photoUrl: null,
+    },
+    {
+      id: RETRATOS,
+      name: "Retratos",
+      archived: false,
+      description: null,
+      photoUrl: null,
+    },
+    {
+      id: OLD,
+      name: "Navidad 2025",
+      archived: true,
+      description: null,
+      photoUrl: null,
+    },
   ],
   packages: [
     pkg(10, NINOS, 345, 12),

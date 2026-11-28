@@ -32,16 +32,20 @@ import {
 import { Textarea } from "@repo/design-system/components/ui/textarea";
 import { cn } from "@repo/design-system/lib/utils";
 import { PencilIcon, PlusIcon, XIcon } from "lucide-react";
+import Image from "next/image";
 import { type FormEvent, useState, useTransition } from "react";
 import { toast } from "sonner";
 import {
   type CatalogKind,
   removeCatalogEntry,
+  removeSessionTypePhoto,
   restoreCatalogEntry,
   saveExtra,
   savePackage,
   saveSessionType,
+  uploadSessionTypePhoto,
 } from "@/app/actions/catalog";
+import { BrandImageField } from "@/components/brand-image-field";
 import {
   type Catalog,
   type CatalogExtra,
@@ -49,6 +53,8 @@ import {
   type CatalogSessionType,
   MAX_PACKAGE_DESCRIPTION,
   MAX_PACKAGE_PRODUCTS,
+  MAX_SESSION_TYPE_DESCRIPTION,
+  MAX_SESSION_TYPE_NAME,
   packageSummary,
 } from "@/lib/catalog";
 import { formatMoney } from "@/lib/gallery";
@@ -462,67 +468,142 @@ const PackageRow = ({
   </li>
 );
 
-const TypeName = ({ type }: { readonly type: CatalogSessionType }) => {
+const TypeForm = ({
+  onDone,
+  type,
+}: {
+  readonly onDone: () => void;
+  readonly type: CatalogSessionType;
+}) => {
   const [pending, startTransition] = useTransition();
-  const [editing, setEditing] = useState(false);
   const [name, setName] = useState(type.name);
-
-  if (!editing) {
-    return (
-      <div className="flex min-w-0 items-center gap-1">
-        <h3 className={cn(sectionTitle, "truncate")}>{type.name}</h3>
-        <Button
-          aria-label={`Cambiar el nombre de «${type.name}»`}
-          className="size-7"
-          onClick={() => setEditing(true)}
-          size="icon"
-          variant="ghost"
-        >
-          <PencilIcon className="size-3.5" />
-        </Button>
-      </div>
-    );
-  }
+  const [description, setDescription] = useState(type.description ?? "");
 
   const save = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     startTransition(async () => {
       if (
         await run(
-          () => saveSessionType({ id: type.id, name }),
-          "Nombre cambiado"
+          () => saveSessionType({ id: type.id, name, description }),
+          "Tipo de sesión guardado"
         )
       ) {
-        setEditing(false);
+        onDone();
       }
     });
   };
 
   return (
-    <form className="flex items-center gap-2" onSubmit={save}>
-      <Input
-        aria-label="Nombre del tipo de sesión"
-        autoFocus
-        className="w-56"
-        maxLength={60}
-        onChange={(event) => setName(event.target.value)}
-        value={name}
-      />
-      <Button disabled={pending} size="sm" type="submit">
-        Guardar
-      </Button>
-      <Button
-        onClick={() => {
-          setName(type.name);
-          setEditing(false);
-        }}
-        size="sm"
-        type="button"
-        variant="ghost"
-      >
-        Cancelar
+    <form className="grid gap-5" onSubmit={save}>
+      <div className="grid gap-2">
+        <Label htmlFor="type-name">Nombre</Label>
+        <Input
+          id="type-name"
+          maxLength={MAX_SESSION_TYPE_NAME}
+          onChange={(event) => setName(event.target.value)}
+          required
+          value={name}
+        />
+      </div>
+      <div className="grid gap-2">
+        <Label htmlFor="type-description">Texto para el cliente</Label>
+        <Textarea
+          className="min-h-28"
+          id="type-description"
+          maxLength={MAX_SESSION_TYPE_DESCRIPTION}
+          onChange={(event) => setDescription(event.target.value)}
+          placeholder="Captura un recuerdo navideño con toda la familia en nuestro set de Navidad. Cupos limitados."
+          value={description}
+        />
+        <p className="text-muted-foreground text-xs">
+          Opcional. Lo lee el cliente en tu formulario al elegir esta sesión:
+          qué la hace especial, una promoción… Lo de cada paquete va en el
+          paquete.
+        </p>
+      </div>
+      <Button className="justify-self-start" disabled={pending} type="submit">
+        {pending ? "Guardando…" : "Guardar"}
       </Button>
     </form>
+  );
+};
+
+const TypeDialog = ({
+  onOpenChange,
+  open,
+  type,
+}: {
+  readonly onOpenChange: (open: boolean) => void;
+  readonly open: boolean;
+  readonly type: CatalogSessionType;
+}) => (
+  <Dialog onOpenChange={onOpenChange} open={open}>
+    <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
+      <DialogHeader>
+        <DialogTitle>Editar tipo de sesión</DialogTitle>
+        <DialogDescription>
+          Nombre, foto y texto que ve el cliente en tu formulario de reserva.
+        </DialogDescription>
+      </DialogHeader>
+      {open && (
+        <div className="grid gap-8">
+          <TypeForm
+            key={type.id}
+            onDone={() => onOpenChange(false)}
+            type={type}
+          />
+          <BrandImageField
+            hint="Sale en tu formulario junto al nombre. Horizontal queda mejor; se comprime antes de subirla."
+            kind="session"
+            label="Foto"
+            onRemove={() => removeSessionTypePhoto(type.id)}
+            onUpload={(data) => uploadSessionTypePhoto(type.id, data)}
+            url={type.photoUrl}
+          />
+        </div>
+      )}
+    </DialogContent>
+  </Dialog>
+);
+
+const TypeHeader = ({ type }: { readonly type: CatalogSessionType }) => {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <div className="flex min-w-0 items-start gap-3">
+      {type.photoUrl ? (
+        <Image
+          alt=""
+          className="aspect-[3/2] w-16 shrink-0 border object-cover"
+          crossOrigin="anonymous"
+          data-type-photo
+          height={64}
+          src={type.photoUrl}
+          unoptimized
+          width={96}
+        />
+      ) : null}
+      <div className="grid min-w-0 gap-1">
+        <div className="flex min-w-0 items-center gap-1">
+          <h3 className={cn(sectionTitle, "truncate")}>{type.name}</h3>
+          <Button
+            aria-label={`Editar «${type.name}»`}
+            className="size-7"
+            onClick={() => setOpen(true)}
+            size="icon"
+            variant="ghost"
+          >
+            <PencilIcon className="size-3.5" />
+          </Button>
+        </div>
+        {type.description ? (
+          <p className="line-clamp-2 whitespace-pre-line text-muted-foreground text-xs">
+            {type.description}
+          </p>
+        ) : null}
+      </div>
+      <TypeDialog onOpenChange={setOpen} open={open} type={type} />
+    </div>
   );
 };
 
@@ -541,8 +622,8 @@ const SessionTypePanel = ({
 
   return (
     <Panel className="grid content-start gap-4 p-5">
-      <div className="flex items-center justify-between gap-2">
-        <TypeName type={type} />
+      <div className="flex items-start justify-between gap-2">
+        <TypeHeader type={type} />
         <RemoveButton entryId={type.id} kind="type" label={type.name} />
       </div>
       {active.length === 0 ? (

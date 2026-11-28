@@ -1228,8 +1228,10 @@ export type Database = {
         Row: {
           archived_at: string | null
           created_at: string
+          description: string | null
           id: number
           name: string
+          photo_path: string | null
           position: number
           studio_id: number
           updated_at: string
@@ -1237,8 +1239,10 @@ export type Database = {
         Insert: {
           archived_at?: string | null
           created_at?: string
+          description?: string | null
           id?: never
           name: string
+          photo_path?: string | null
           position?: number
           studio_id: number
           updated_at?: string
@@ -1246,8 +1250,10 @@ export type Database = {
         Update: {
           archived_at?: string | null
           created_at?: string
+          description?: string | null
           id?: never
           name?: string
+          photo_path?: string | null
           position?: number
           studio_id?: number
           updated_at?: string

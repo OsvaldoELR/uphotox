@@ -24,10 +24,28 @@ import { recognizeFromNotes } from "../lib/catalog";
 
 const catalog: Catalog = {
   sessionTypes: [
-    { id: 1, name: "Smash Cake", archived: false },
-    { id: 2, name: "Embarazadas", archived: false },
-    { id: 3, name: "Bodas", archived: true },
-    { id: 4, name: "Navidad", archived: false },
+    {
+      id: 1,
+      name: "Smash Cake",
+      archived: false,
+      description: null,
+      photoUrl: null,
+    },
+    {
+      id: 2,
+      name: "Embarazadas",
+      archived: false,
+      description: null,
+      photoUrl: null,
+    },
+    { id: 3, name: "Bodas", archived: true, description: null, photoUrl: null },
+    {
+      id: 4,
+      name: "Navidad",
+      archived: false,
+      description: null,
+      photoUrl: null,
+    },
   ],
   packages: [
     {
@@ -450,6 +468,20 @@ describe("editor", () => {
     expect(
       questionProblem({ ...base, options: ["A"], role: "title" })
     ).toContain("título");
+  });
+
+  test("a consent box carries the studio's full conditions (up to 1000)", () => {
+    const consent = {
+      label: "Acepto el depósito y la política de cancelación",
+      kind: "consent" as const,
+      options: null,
+      required: true,
+      role: null,
+    };
+    expect(questionProblem({ ...consent, help: "a".repeat(1000) })).toBeNull();
+    expect(questionProblem({ ...consent, help: "a".repeat(1001) })).toContain(
+      "1000"
+    );
   });
 
   test("templates by session type name", () => {

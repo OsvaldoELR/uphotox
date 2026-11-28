@@ -3,11 +3,13 @@
 import { createClient } from "@repo/database/server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { removeBrandFile, storeBrandFile } from "@/lib/brand-files";
 import {
   MAX_CATALOG_NAME,
   MAX_PACKAGE_DESCRIPTION,
   MAX_PACKAGE_PRODUCTS,
   MAX_PRICE,
+  MAX_SESSION_TYPE_DESCRIPTION,
   MAX_SESSION_TYPE_NAME,
   normalizeText,
 } from "@/lib/catalog";
@@ -70,6 +72,16 @@ const nextPosition = async (supabase: Supabase, table: Table) => {
 const sessionTypeSchema = z.object({
   id: id.optional(),
   name: name(MAX_SESSION_TYPE_NAME),
+  // Undefined = leave it as it is (renaming from the list).
+  description: z
+    .string()
+    .trim()
+    .max(
+      MAX_SESSION_TYPE_DESCRIPTION,
+      `El texto admite hasta ${MAX_SESSION_TYPE_DESCRIPTION} caracteres.`
+    )
+    .transform((value) => value || null)
+    .optional(),
 });
 
 export const saveSessionType = async (
@@ -102,17 +114,23 @@ export const saveSessionType = async (
     return { error: `Ya tienes «${parsed.data.name}».` };
   }
 
+  const values = {
+    name: parsed.data.name,
+    ...(parsed.data.description === undefined
+      ? {}
+      : { description: parsed.data.description }),
+  };
   const { data, error } = parsed.data.id
     ? await supabase
         .from("session_types")
-        .update({ name: parsed.data.name })
+        .update(values)
         .eq("id", parsed.data.id)
         .select("id")
     : await supabase
         .from("session_types")
         .insert({
+          ...values,
           studio_id: context.studio.id,
-          name: parsed.data.name,
           position: await nextPosition(supabase, "session_types"),
         })
         .select("id");
@@ -121,6 +139,94 @@ export const saveSessionType = async (
     return { error: "No se pudo guardar el tipo de sesión." };
   }
 
+  revalidateCatalog();
+  return { ok: true };
+};
+
+/**
+ * A session type's photo, shown in the booking form. Stored in the public
+ * brand bucket (<studio_id>/session-<uuid>.jpg); replacing it removes the old
+ * file.
+ */
+export const uploadSessionTypePhoto = async (
+  typeId: number,
+  formData: FormData
+): Promise<ActionResult> => {
+  const context = await requireSettings();
+
+  if (!(context && id.safeParse(typeId).success)) {
+    return { error: NO_ACCESS };
+  }
+
+  const supabase = await createClient();
+  const { data: type } = await supabase
+    .from("session_types")
+    .select("id, photo_path")
+    .eq("id", typeId)
+    .maybeSingle();
+
+  if (!type) {
+    return { error: "No se encontró el tipo de sesión." };
+  }
+
+  const stored = await storeBrandFile(
+    supabase,
+    context.studio.id,
+    "session",
+    formData.get("image")
+  );
+
+  if ("error" in stored) {
+    return stored;
+  }
+
+  const { data, error } = await supabase
+    .from("session_types")
+    .update({ photo_path: stored.path })
+    .eq("id", type.id)
+    .select("id");
+
+  if (error || !data?.length) {
+    await removeBrandFile(supabase, stored.path);
+    return { error: "No se pudo guardar la foto." };
+  }
+
+  await removeBrandFile(supabase, type.photo_path);
+  revalidateCatalog();
+  return { ok: true };
+};
+
+export const removeSessionTypePhoto = async (
+  typeId: number
+): Promise<ActionResult> => {
+  const context = await requireSettings();
+
+  if (!(context && id.safeParse(typeId).success)) {
+    return { error: NO_ACCESS };
+  }
+
+  const supabase = await createClient();
+  const { data: type } = await supabase
+    .from("session_types")
+    .select("id, photo_path")
+    .eq("id", typeId)
+    .maybeSingle();
+
+  if (!type?.photo_path) {
+    return { ok: true };
+  }
+
+  const { data, error } = await supabase
+    .from("session_types")
+    .update({ photo_path: null })
+    .eq("id", type.id)
+    .select("id");
+
+  if (error || !data?.length) {
+    return { error: "No se pudo quitar la foto." };
+  }
+
+  await removeBrandFile(supabase, type.photo_path);
   revalidateCatalog();
   return { ok: true };
 };
@@ -329,6 +435,17 @@ export const removeCatalogEntry = async (
 
   const supabase = await createClient();
   const table = TABLES[kind];
+  // A deleted session type takes its photo with it (an archived one keeps it).
+  const photo =
+    kind === "type"
+      ? (
+          await supabase
+            .from("session_types")
+            .select("photo_path")
+            .eq("id", entryId)
+            .maybeSingle()
+        ).data?.photo_path
+      : null;
   const { data, error } = await supabase
     .from(table)
     .delete()
@@ -336,6 +453,7 @@ export const removeCatalogEntry = async (
     .select("id");
 
   if (!error && data?.length) {
+    await removeBrandFile(supabase, photo);
     revalidateCatalog();
     return { ok: true, archived: false };
   }

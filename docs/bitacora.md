@@ -20,9 +20,9 @@ Documentos relacionados:
 
 ---
 
-## Estado actual (28 nov 2026 · versión 0.19.0)
+## Estado actual (28 nov 2026 · versión 0.20.0)
 
-Versión publicada: **v0.19.0** (historial de versiones en `CHANGELOG.md`).
+Versión publicada: **v0.20.0** (historial de versiones en `CHANGELOG.md`).
 
 | Módulo | Estado | Dónde |
 | --- | --- | --- |
@@ -31,8 +31,8 @@ Versión publicada: **v0.19.0** (historial de versiones en `CHANGELOG.md`).
 | Tableros (tipo Trello) | Hecho: etapas (se pueden reordenar), arrastrar o «Mover a…», añadir arriba o abajo, foto, avisos por correo, historial | `/tableros` |
 | Clientes | Hecho: lista, ficha, importación CSV | `/clientes`, `/clientes/importar` |
 | Equipo | Hecho: usuarios con rol y permisos tipo GoHighLevel | `/equipo` |
-| Catálogo | Publicado (v0.14.0): tipos de sesión, paquetes (precio, fotos, libro/canvas) y extras; el paquete se elige en la tarjeta (propone el que lee en las notas) y la galería lo usa | `/ajustes/catalogo` |
-| Formulario de reserva | Publicado (v0.16.0): enlace propio por estudio, sesión → paquete y extras → preguntas → datos, tarjeta con el paquete puesto y correo «Nueva reserva». v0.18.0: con el logo y el color del estudio; v0.18.1: la portada es del formulario («Apariencia»); v0.19.0: código QR y código para ponerlo en la web del estudio («Compartir»). Faltan las claves de Turnstile | `/ajustes/formulario`, `/reservar/<dirección>` |
+| Catálogo | Publicado (v0.14.0): tipos de sesión, paquetes (precio, fotos, libro/canvas) y extras; el paquete se elige en la tarjeta (propone el que lee en las notas) y la galería lo usa. v0.20.0: foto y texto por tipo de sesión | `/ajustes/catalogo` |
+| Formulario de reserva | Publicado (v0.16.0): enlace propio por estudio, sesión → paquete y extras → preguntas → datos, tarjeta con el paquete puesto y correo «Nueva reserva». v0.18.0: con el logo y el color del estudio; v0.18.1: la portada es del formulario («Apariencia»); v0.19.0: código QR y código para ponerlo en la web del estudio («Compartir»); v0.20.0: foto y texto por tipo de sesión, condiciones largas en las casillas de aceptación. El de Lente Libre está creado (apagado) con el catálogo y las preguntas de su Typeform. Faltan las claves de Turnstile | `/ajustes/formulario`, `/reservar/<dirección>` |
 | Ajustes | Hecho, por apartados (v0.17.0: cada uno con su página y submenú en el menú lateral): nombre, WhatsApp, zona horaria, marca (logo y color), catálogo, formulario de reserva, entrada de clientes (webhook), Galerías (precio de extras, libros con o sin contraportada, galería completa sin editar), Editor | `/ajustes` |
 | Entrada de clientes (Make/Typeform) | Hecho y publicado | `apps/api` |
 | Galerías (selección, sustituye a Pixieset) | Publicado (v0.4.0): subir fotos a Cloudflare R2, enviar al cliente, página del cliente con guía de primera visita, confirmar, lista para Lightroom, reabrir. v0.10.0: el cliente elige portada y contraportada del libro y la foto del canvas. v0.12.0: quién pidió la galería completa y filtros en la lista. Falta el borrado automático diario | `/galerias`, `/g/<código>` |
@@ -62,8 +62,9 @@ De desarrollo:
 - [ ] **Pasada final en producción** al terminar este bloque: repetir en
       https://app.uphotox.com todas las pruebas del navegador (marca y
       portada, formulario, Ajustes, arrastrar preguntas, catálogo, fechas).
-      Incluir `verify-share.mjs` (QR y formulario dentro de otra web). La
-      v0.18.0, la v0.18.1 y la v0.19.0 solo están probadas en local.
+      Incluir `verify-share.mjs` (QR y formulario dentro de otra web) y
+      `verify-types.mjs` (foto y texto por tipo de sesión). De la v0.18.0 a
+      la v0.20.0 solo están probadas en local.
 - [ ] **Aviso de hidratación intermitente** (en local, ~1 de cada 15 cargas
       de página): los dos menús del pie de la barra lateral (usuario y tema)
       reciben de Radix un identificador distinto en el servidor y en el
@@ -72,19 +73,25 @@ De desarrollo:
       reproduce: `hydr2.mjs` (carga 36 páginas).
 
 Del usuario:
-- [ ] **Catálogo · revisar el de Lente Libre** (Ajustes → Catálogo): lo
-      cargué con las ofertas que hoy enseña su Typeform. Confirmar precios y
-      nombres, completar Retratos (solo vi el de $345) y Embarazadas, y
-      poner paquetes a Navidad si tiene. Al abrir una tarjeta que vino del
-      Typeform sale «Leído en las notas» con el paquete: pulsar «Usar» y
-      «Guardar».
-- [ ] **Formulario de reserva · probarlo** (v0.16.0): Ajustes →
-      Formulario de reserva → «Crear formulario» (se crea apagado, con
-      preguntas sugeridas para cada sesión). Repasar las preguntas de cada
-      sesión, elegir la etapa de entrada (mejor una «Solicitud recibida»
-      sin aviso al cliente), mirar «Vista previa» en el móvil y hacer una
-      reserva de prueba con tu propio número. Lente Libre puede seguir con
-      Typeform hasta que lo compares.
+- [ ] **Lente Libre · revisar el formulario cargado del Typeform**
+      (v0.20.0). Ya está creado y **apagado** en Ajustes → Formulario de
+      reserva (dirección `/reservar/lente-libre`), con el catálogo completo,
+      las fotos de cada sesión, el texto de Navidad y las preguntas del
+      Typeform. Revisar:
+      - **Retratos (solo adultos)**: en el Typeform acababa en las ofertas
+        de Niños (un fallo del Typeform); en Uphotox tiene solo el paquete de
+        $345. Decir qué paquetes lleva de verdad.
+      - **Extras**: hoy Maquillaje y Milk Bath salen con todas las sesiones
+        (también Navidad) y la decoración solo con Smash Cake; en el
+        Typeform la decoración salía en Niños. Decir para qué sesión es cada
+        uno.
+      - La **etapa de entrada** (la que usaba el webhook de Make) y el
+        mensaje de gracias.
+      - «Vista previa» en el móvil, una reserva de prueba con tu número y,
+        si todo está bien, **encenderlo** y cambiar el enlace del Typeform
+        por el nuevo (o pegar el código de «Compartir» en la web).
+      - Al abrir una tarjeta antigua que vino del Typeform sale «Leído en
+        las notas» con el paquete: pulsar «Usar» y «Guardar».
 - [ ] **Formulario · claves de Turnstile** (antispam gratis de Cloudflare):
       en Cloudflare → Turnstile → *Add widget*, dominios `app.uphotox.com`
       y `uphotox-app.vercel.app`, modo *Managed*. Pásame la *Site key* y la
@@ -101,9 +108,9 @@ Del usuario:
       pegarlo en un bloque de HTML de la web (si sigue en Pixieset, en un
       bloque «Embed/HTML»). Descargar el QR para el estudio. Avísame si la
       web no deja pegar código y lo miramos.
-- [x] **Formulario · comparar con Typeform**: hecho el 28 nov (ver Historial).
-      El token de solo lectura está en `apps/app/.env.local` (`TYPEFORM_TOKEN`);
-      borrarlo en Typeform cuando ya no haga falta.
+- [ ] **Typeform · borrar el token** de solo lectura cuando Lente Libre
+      deje el Typeform (en Typeform → Settings → Personal tokens; también la
+      línea `TYPEFORM_TOKEN` de `apps/app/.env.local`).
 - [ ] **Avisar al equipo y a la otra fotógrafa** de la nueva dirección
       https://app.uphotox.com (la vieja sigue valiendo, pero la sesión es
       por dirección: en la nueva hay que entrar una vez con correo y
@@ -234,6 +241,56 @@ editar, paquetes y pagos.
 ---
 
 ## Historial
+
+### 28 nov 2026 · v0.20.0 · Foto y texto por tipo de sesión; el formulario de Lente Libre
+**Pedido**: tras comparar con el Typeform, en vez de condiciones: foto y
+texto por tipo de sesión, y cargar en Uphotox el catálogo y las preguntas
+reales de Lente Libre. Las bodas no están conectadas: se dejan fuera.
+
+**Qué se hizo**:
+- **Foto y texto por tipo de sesión** (migración `session_type_photo`:
+  `session_types.description` y `photo_path`, solo se añaden columnas).
+  En Ajustes → Catálogo el lápiz de cada tipo abre «Editar tipo de sesión»
+  (nombre, texto, foto). La foto va al bucket público `studio-brand`
+  (`<estudio>/session-<uuid>.jpg`, comprimida a 1200 px); cambiarla o
+  quitarla borra la anterior; borrar el tipo borra su foto, archivarlo la
+  conserva. En el formulario: la foto en la lista de sesiones y el texto al
+  elegir la sesión.
+- **Casillas de aceptación con las condiciones completas**: la ayuda de una
+  pregunta pasa de 300 a 1000 caracteres (misma migración) y, en una casilla
+  de aceptación, sale encima de la casilla.
+- **Lente Libre** (datos, no código; script `load-ll-typeform.mjs` en el
+  scratchpad, solo añade):
+  - Tipos de sesión en el orden del Typeform (Navidad primero), con las
+    fotos del Typeform y el texto de la promo de Navidad.
+  - Paquetes que faltaban: «Mini sesión navideña» ($199, 5 fotos), Niños
+    $685 y $785 (libro 8x11 + canvas 16x20), Embarazadas $585 y las tres
+    con libro ($395, $525, $725 con canvas).
+  - Formulario **apagado** `/reservar/lente-libre` con el destino del
+    webhook de Make, correo obligatorio y el mensaje de gracias del
+    Typeform. Preguntas: dónde quiere la sesión (Niños, Embarazadas,
+    Retratos), nombre, edad y cumpleaños del niño (Niños, Smash Cake; en
+    Navidad nombre y edad), tiempo de embarazo, las dos condiciones del
+    Typeform como casillas (entrega de fotos; depósito y cancelación) y
+    «¿Tienes alguna duda?».
+  - Sin tocar: Retratos (solo $345, el Typeform tenía un fallo ahí) y los
+    extras: lo decide el estudio (en Pendientes).
+- Código: `app/actions/catalog.ts`, `ajustes/catalogo/catalog-editor.tsx`
+  (`TypeHeader`, `TypeDialog`), `components/brand-image-field.tsx` (tipo
+  «session»), `lib/brand-files.ts`, `lib/catalog-data.ts`,
+  `reservar/[slug]/components/booking-form.tsx`.
+
+**Comprobado en local**: tipos, Biome, 180 pruebas (una nueva: la ayuda de
+1000). Navegador, `verify-types.mjs`, 41 comprobaciones: guardar el texto
+(con emojis y saltos de línea), subir, cambiar y quitar la foto (el archivo
+viejo se borra, comprimida a 1200 px), la miniatura en el catálogo; en el
+móvil la foto solo en la sesión que la tiene, el texto al elegirla y no en
+otra, nada se sale de la pantalla, las condiciones encima de la casilla;
+límites de la base de datos (texto y ayuda de 1000, la foto solo en la
+carpeta del estudio); un miembro sin «Ajustes» y otro estudio no pueden
+cambiar nada; borrar un tipo sin paquetes borra su foto y archivar uno con
+paquetes la conserva. Repetidas las pruebas del formulario, catálogo,
+Ajustes, marca y compartir.
 
 ### 28 nov 2026 · Comparación con el Typeform de Lente Libre
 **Pedido**: ver qué condiciones usa de verdad el Typeform antes de programar

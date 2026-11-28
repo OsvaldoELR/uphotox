@@ -10,13 +10,17 @@ const TYPES: Record<string, string> = {
   "image/png": "png",
 };
 
-/** Logo (~600 px) or form cover (~1600 px JPEG), compressed in the browser. */
-export type BrandFileKind = "logo" | "cover";
+/**
+ * Logo (~600 px), form cover (~1600 px JPEG) or a session type's photo
+ * (~1200 px JPEG), compressed in the browser.
+ */
+export type BrandFileKind = "logo" | "cover" | "session";
 
 // Safety caps under the bucket's 1 MB limit (the browser compresses first).
 const MAX_BYTES: Record<BrandFileKind, number> = {
   logo: 512 * 1024,
   cover: 1000 * 1024,
+  session: 1000 * 1024,
 };
 
 /**
