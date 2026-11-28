@@ -20,9 +20,9 @@ Documentos relacionados:
 
 ---
 
-## Estado actual (27 nov 2026 · versión 0.14.0)
+## Estado actual (27 nov 2026 · versión 0.14.1)
 
-Versión publicada: **v0.14.0** (historial de versiones en `CHANGELOG.md`).
+Versión publicada: **v0.14.1** (historial de versiones en `CHANGELOG.md`).
 
 | Módulo | Estado | Dónde |
 | --- | --- | --- |
@@ -208,6 +208,43 @@ editar, paquetes y pagos.
 ---
 
 ## Historial
+
+### 27 nov 2026 · v0.14.1 · Catálogo de Lente Libre y arreglo de sugerencias
+**Catálogo de Lente Libre** (no tenía ninguno; datos del estudio, sin
+código): cargado con las ofertas que enseña hoy su Typeform (tarjetas que
+llegaron por Make). Niños y familia: 12 digitales $345, 12 en libro 6x6
+$385, 20 digitales $485, 20 en libro 8x8 $585. Smash Cake: 12 + libro 6x6
+$485, 20 + libro 8x8 $625, 26 + libro 8x11 + lienzo 16x20 $825. Embarazadas:
+12 editadas $375, 20 editadas $455. Retratos (solo adultos): 12 digitales
+$345. Navidad: sin paquetes (su Typeform no trae oferta). Extras:
+decoración personalizada Smash Cake $200 (solo Smash Cake), maquillaje
+$180, sesión Milk Bath $100. Ninguna tarjeta cambia hasta que alguien
+pulse «Usar» y «Guardar».
+
+**Prueba en seco sobre sus 291 tarjetas** (solo lectura): 76 de 78 del
+Typeform reciben su paquete exacto (2 no traen «Sesión:»; las 14 de
+Navidad, solo el tipo); de las 200 del CSV, 107 reciben sugerencia (las
+demás tienen precios viejos, como $315, o no traen oferta). Aviso: en las
+del CSV no hay «Sesión:», así que la sugerencia sale solo del precio y las
+fotos (p. ej. «$625- 20 FOTOS en alta calidad» → Smash Cake 20 + libro 8x8):
+mirar antes de pulsar «Usar».
+
+**Arreglado** (`lib/catalog.ts`): esa prueba destapó que, sin tipo de
+sesión reconocido, la sugerencia podía traer un extra de un solo tipo (la
+decoración de Smash Cake) que luego «Guardar» rechazaba. Ahora sin tipo
+solo se proponen extras para todas las sesiones. Prueba nueva, y sobre las
+291 tarjetas: 170 sugerencias, 0 que no se puedan guardar.
+
+**Comprobado**: tipos, Biome en los archivos tocados, 124 pruebas. La
+v0.14.0 pasó en producción (https://app.uphotox.com) la prueba completa del
+catálogo (39 de 39, estudios temporales borrados) y la de galerías en las
+dos direcciones (subir, enviar, el cliente elige y confirma; tarjetas sin
+paquete siguen leyendo las notas).
+
+**Visto de paso**: después de las 19:00 de Miami la consola muestra el
+error de React #418 en la galería (estudio y cliente): es el fallo de
+fechas ya apuntado en Pendientes (servidor en UTC, navegador en hora
+local), no del catálogo.
 
 ### 27 nov 2026 · v0.14.0 · Catálogo de sesiones, paquetes y extras (fase 1 de formularios)
 **Qué se hizo**

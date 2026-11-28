@@ -7,6 +7,14 @@ en `docs/bitacora.md`.
 Numeración: el primer número cambia con cambios grandes que rompen la forma de
 trabajar, el segundo con funciones nuevas y el tercero con arreglos.
 
+## [0.14.1] · 27 nov 2026 · Sugerencias de paquete que siempre se pueden guardar
+
+**Arreglado**
+- En una tarjeta sin tipo de sesión reconocido (CSV con precios viejos), la
+  sugerencia «Leído en las notas» proponía un extra que es solo de un tipo
+  (p. ej. la decoración de Smash Cake) y luego «Guardar» lo rechazaba. Ahora
+  sin tipo de sesión solo propone extras para todas las sesiones.
+
 ## [0.14.0] · 27 nov 2026 · Catálogo de sesiones, paquetes y extras
 
 **Añadido**

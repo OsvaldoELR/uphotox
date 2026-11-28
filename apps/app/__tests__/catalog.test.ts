@@ -196,6 +196,22 @@ describe("recognizeFromNotes", () => {
     expect(recognizeFromNotes("Llamar el lunes", catalog)).toBeNull();
   });
 
+  test("without a session type, only extras for every type are proposed", () => {
+    // Old CSV price: no package, no type. The Smash Cake decoration could
+    // not be saved on a card without that type.
+    const notes =
+      "• Notas: Paquete: $315 - 12 FOTOS | Extras: Decoraciòn Personalizada - Smash Kake - 200, Sesión Milk Bath - $100";
+    const recognised = recognizeFromNotes(notes, catalog);
+    expect(recognised).toEqual({
+      sessionTypeId: null,
+      packageId: null,
+      extraIds: [102],
+    });
+    expect(
+      choiceProblem(catalog, suggestionFor(none, recognised) ?? none, none)
+    ).toBeNull();
+  });
+
   test("packages of an archived session type are not proposed", () => {
     const withOld: Catalog = {
       ...catalog,

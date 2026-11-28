@@ -332,11 +332,13 @@ const findExtras = (
       continue;
     }
 
+    // Without a session type only extras for every type can be saved, so
+    // only those are proposed.
     const candidates = extras.filter(
       (extra) =>
         !extra.archived &&
         samePrice(extra.price, price) &&
-        (sessionTypeId === null || offeredWith(extra, sessionTypeId))
+        offeredWith(extra, sessionTypeId)
     );
     const best =
       candidates.length === 1
