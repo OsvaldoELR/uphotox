@@ -19,6 +19,8 @@ const primaryButton = {
 interface StageUpdateTemplateProps {
   readonly clientName: string;
   readonly galleryUrl?: string | null;
+  /** Studio logo (Ajustes → Marca), shown instead of its name. */
+  readonly logoUrl?: string | null;
   readonly message: string;
   /** The whole session unedited, offered with the email sent on confirming. */
   readonly offer?: {
@@ -47,11 +49,13 @@ export const StageUpdateTemplate = ({
   offer,
   selectionUrl,
   stageName,
+  logoUrl,
   studioName,
   whatsappUrl,
 }: StageUpdateTemplateProps) => (
   <Shell
     footer={`Aviso automático de ${studioName} vía Uphotox.`}
+    logoUrl={logoUrl}
     preview={`${stageName}: novedades de tu sesión con ${studioName}`}
     studioName={studioName}
   >

@@ -5,6 +5,7 @@ import { StageMovedTemplate } from "@repo/email/templates/stage-moved";
 import { StageUpdateTemplate } from "@repo/email/templates/stage-update";
 import { env } from "@/env";
 import { defaultStageMessage } from "./board-templates";
+import { brandAssetUrl } from "./brand-assets";
 import { isEmailEnabled, type SendEmailResult, sendEmail } from "./email";
 import { openGalleryUrlForCard } from "./gallery-notify";
 import type { StudioContext } from "./studio";
@@ -83,7 +84,9 @@ export const notifyStageEntry = async ({
         .maybeSingle(),
       supabase
         .from("studios")
-        .select("owner:profiles!studios_owner_id_fkey(id, full_name, email)")
+        .select(
+          "brand_logo_path, owner:profiles!studios_owner_id_fkey(id, full_name, email)"
+        )
         .eq("id", context.studio.id)
         .single(),
     ]);
@@ -127,6 +130,7 @@ export const notifyStageEntry = async ({
         <StageUpdateTemplate
           clientName={client.full_name}
           galleryUrl={card.gallery_url}
+          logoUrl={brandAssetUrl(ownerResult.data?.brand_logo_path)}
           message={
             toStage.client_message?.trim() ||
             defaultStageMessage(toStage.name, studioName)

@@ -16,6 +16,8 @@ interface GalleryReadyTemplateProps {
   readonly extraPrice: string;
   /** Photos in the package; null = no limit. */
   readonly includedCount: number | null;
+  /** Studio logo (Ajustes → Marca), shown instead of its name. */
+  readonly logoUrl?: string | null;
   /** Book/canvas the client will decide, as one sentence; omitted if none. */
   readonly products?: string | null;
   readonly selectionUrl: string;
@@ -33,11 +35,13 @@ export const GalleryReadyTemplate = ({
   products,
   selectionUrl,
   sessionTitle,
+  logoUrl,
   studioName,
   whatsappUrl,
 }: GalleryReadyTemplateProps) => (
   <Shell
     footer={`Aviso automático de ${studioName} vía Uphotox.`}
+    logoUrl={logoUrl}
     preview={`Tus fotos de ${sessionTitle} están listas para elegir`}
     studioName={studioName}
   >

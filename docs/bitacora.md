@@ -20,9 +20,9 @@ Documentos relacionados:
 
 ---
 
-## Estado actual (27 nov 2026 · versión 0.17.0)
+## Estado actual (28 nov 2026 · versión 0.18.0)
 
-Versión publicada: **v0.17.0** (historial de versiones en `CHANGELOG.md`).
+Versión publicada: **v0.18.0** (historial de versiones en `CHANGELOG.md`).
 
 | Módulo | Estado | Dónde |
 | --- | --- | --- |
@@ -32,8 +32,8 @@ Versión publicada: **v0.17.0** (historial de versiones en `CHANGELOG.md`).
 | Clientes | Hecho: lista, ficha, importación CSV | `/clientes`, `/clientes/importar` |
 | Equipo | Hecho: usuarios con rol y permisos tipo GoHighLevel | `/equipo` |
 | Catálogo | Publicado (v0.14.0): tipos de sesión, paquetes (precio, fotos, libro/canvas) y extras; el paquete se elige en la tarjeta (propone el que lee en las notas) y la galería lo usa | `/ajustes/catalogo` |
-| Formulario de reserva | Publicado (v0.16.0): enlace propio por estudio, sesión → paquete y extras → preguntas → datos, tarjeta con el paquete puesto y correo «Nueva reserva». Falta la marca del estudio (logo, color, foto) y las claves de Turnstile | `/ajustes/formulario`, `/reservar/<dirección>` |
-| Ajustes | Hecho, por apartados (v0.17.0: cada uno con su página y submenú en el menú lateral): nombre, WhatsApp, zona horaria, catálogo, formulario de reserva, entrada de clientes (webhook), Galerías (precio de extras, libros con o sin contraportada, galería completa sin editar), Editor | `/ajustes` |
+| Formulario de reserva | Publicado (v0.16.0): enlace propio por estudio, sesión → paquete y extras → preguntas → datos, tarjeta con el paquete puesto y correo «Nueva reserva». v0.18.0: con el logo, el color y la foto de portada del estudio. Faltan las claves de Turnstile | `/ajustes/formulario`, `/reservar/<dirección>` |
+| Ajustes | Hecho, por apartados (v0.17.0: cada uno con su página y submenú en el menú lateral): nombre, WhatsApp, zona horaria, marca (logo, color, portada), catálogo, formulario de reserva, entrada de clientes (webhook), Galerías (precio de extras, libros con o sin contraportada, galería completa sin editar), Editor | `/ajustes` |
 | Entrada de clientes (Make/Typeform) | Hecho y publicado | `apps/api` |
 | Galerías (selección, sustituye a Pixieset) | Publicado (v0.4.0): subir fotos a Cloudflare R2, enviar al cliente, página del cliente con guía de primera visita, confirmar, lista para Lightroom, reabrir. v0.10.0: el cliente elige portada y contraportada del libro y la foto del canvas. v0.12.0: quién pidió la galería completa y filtros en la lista. Falta el borrado automático diario | `/galerias`, `/g/<código>` |
 | Editor de imágenes | Publicado (v0.7.0): limpieza de fondos o edición completa (todo menos las caras) en Cloudflare, exigencia 1–3 y elección de modelo, subida, revisión, visor, descarga, correo, ajustes y consumo | `/editor`, `/galerias/<id>/limpieza`, `services/editor` |
@@ -58,6 +58,12 @@ Configuración:
 
 ## Pendientes
 
+De desarrollo:
+- [ ] **Pasada final en producción** al terminar este bloque: repetir en
+      https://app.uphotox.com todas las pruebas del navegador (marca v0.18.0,
+      formulario, Ajustes, arrastrar preguntas, catálogo, fechas). La v0.18.0
+      solo está probada en local.
+
 Del usuario:
 - [ ] **Catálogo · revisar el de Lente Libre** (Ajustes → Catálogo): lo
       cargué con las ofertas que hoy enseña su Typeform. Confirmar precios y
@@ -78,10 +84,14 @@ Del usuario:
       *Secret key* (o ponlas en Vercel, proyecto `uphotox-app`, como
       `NEXT_PUBLIC_TURNSTILE_SITE_KEY` y `TURNSTILE_SECRET_KEY`) y lo
       pruebo. Mientras tanto protegen el campo trampa y el límite de envíos.
-- [ ] **Formulario · siguiente paso** (`docs/plan-formularios.md`): marca del
-      estudio (logo, color, foto de portada). Para confirmar que cubre el
-      Typeform de Lente Libre (35 preguntas con muchas rutas), pasar un
-      token de Typeform de solo lectura (o exportar el formulario).
+- [ ] **Marca · ponerla** (v0.18.0): Ajustes → Marca. Subir el logo de
+      Lente Libre (mejor PNG con fondo transparente), elegir su color y una
+      foto de portada horizontal. Abrir después el formulario y una galería
+      desde el móvil para verlo.
+- [ ] **Formulario · comparar con Typeform** (`docs/plan-formularios.md`):
+      para confirmar que cubre el Typeform de Lente Libre (35 preguntas con
+      muchas rutas), pasar un token de Typeform de solo lectura (o exportar
+      el formulario).
 - [ ] **Avisar al equipo y a la otra fotógrafa** de la nueva dirección
       https://app.uphotox.com (la vieja sigue valiendo, pero la sesión es
       por dirección: en la nueva hay que entrar una vez con correo y
@@ -212,6 +222,59 @@ editar, paquetes y pagos.
 ---
 
 ## Historial
+
+### 28 nov 2026 · v0.18.0 · La marca del estudio
+**Pedido**: seguir con la fase 2 del formulario: la marca del estudio
+(logo, color y foto de portada).
+
+**Qué se hizo**:
+- **Ajustes → Marca** (`/ajustes/marca`, nuevo apartado del submenú y
+  tarjeta en `/ajustes` con su estado): subir, cambiar y quitar el logo y
+  la foto de portada; elegir el color entre 9 propuestos, o escribir uno
+  (#a1b2c3) o elegirlo con el selector; vista previa de móvil que cambia al
+  momento y botón «Guardar color». Avisa si el color es demasiado pálido.
+- **Dónde se ve**: formulario de reserva (portada arriba solo en el primer
+  paso, ocupando todo el ancho en el móvil; logo en todos los pasos, en
+  «¡Reserva recibida!» y en «Reservas cerradas»; color en botones, barra de
+  pasos y opciones elegidas), imagen al compartir el enlace (la portada),
+  galería del cliente (logo y color, también en las pantallas de galería
+  cerrada o caducada) y correos al cliente (logo arriba en los avisos de
+  etapa y en «Tus fotos están listas»). Sin logo sale el nombre como antes;
+  sin color, el cian de Uphotox. La app del estudio no cambia de color.
+- **Color legible**: el color rellena botones y marcas; para los textos se
+  oscurece solo lo necesario hasta leerse bien sobre el fondo claro (norma
+  WCAG), y el texto de los botones es blanco u oscuro según el color.
+- **Imágenes**: se comprimen en el navegador (logo a 600 px manteniendo la
+  transparencia; portada a 1600 px en JPEG: una foto de 3,5 MB quedó en
+  40 KB en la prueba). Guardadas en Supabase Storage, en un almacén público
+  `studio-brand` (los correos y las páginas públicas necesitan enlaces que
+  no caduquen), cada estudio en su carpeta; solo quien tiene
+  `settings.manage` sube o borra, solo PNG/JPEG/WebP (no SVG) y hasta
+  1 MB. Al cambiar o quitar una imagen se borra la anterior.
+- Código: `lib/brand.ts` (reglas del color, con pruebas),
+  `lib/brand-assets.ts`, `app/actions/brand.ts`,
+  `components/studio-brand.tsx` (`BrandStyle`, `StudioMark`),
+  `ajustes/marca/`; la compresión pasó a `lib/compress-image.ts`.
+  Migración `20261128135704_studio_brand.sql`.
+- Pendiente menor: si algún día se borra un estudio entero, sus archivos de
+  marca no se borran solos.
+
+**Comprobado**: tipos, Biome, 171 pruebas (13 nuevas del color y 2 del logo
+en los correos). En el navegador, 57 comprobaciones: subir logo y portada
+desde Ajustes (tamaño, formato, transparencia, carpeta del estudio, se ven
+con la protección COEP), cambiar el logo borra el anterior, colores
+propuestos y escrito a mano, aviso de color pálido, la app sigue en cian;
+formulario en un móvil (color, logo, portada a todo el ancho, imagen al
+compartir, la portada desaparece en el paso 2), galería del cliente (logo y
+color); permisos (otra carpeta, SVG, color o ruta inválidos, miembro sin
+permiso); quitar el logo y volver al cian. Repetidas en local las pruebas
+del formulario (62), de Ajustes (19, ya con «Marca»), del catálogo (39) y de
+las fechas (19). Compilación de producción correcta.
+
+**Forma de trabajo nueva** (pedida por el usuario): cada tarea se prueba
+entera en local; en producción solo se mira que Vercel publique bien, y al
+terminar el bloque de trabajo se hace una sola pasada con todas las pruebas
+en https://app.uphotox.com.
 
 ### 27 nov 2026 · v0.17.0 · Ajustes por apartados y preguntas que se arrastran
 **Pedido**: mover las preguntas del formulario arrastrándolas (ratón o

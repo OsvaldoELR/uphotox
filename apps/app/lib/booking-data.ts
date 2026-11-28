@@ -9,6 +9,7 @@ import {
   isQuestionKind,
   slugProblem,
 } from "./booking";
+import { type StudioBrand, studioBrand } from "./brand-assets";
 import type { Catalog } from "./catalog";
 import { loadCatalog } from "./catalog-data";
 import { safeTimeZone } from "./dates";
@@ -106,6 +107,8 @@ export const loadStudioBookingForm = async (
 // --- The public page --------------------------------------------------------------------
 
 export interface PublicBookingForm {
+  /** Logo, colour and cover photo (Ajustes → Marca). */
+  readonly brand: StudioBrand;
   /** What the client can pick: active types, packages and extras only. */
   readonly catalog: Catalog;
   readonly countryCode: string;
@@ -157,7 +160,7 @@ export const loadPublicBookingForm = cache(
     const { data: form } = await admin
       .from("booking_forms")
       .select(
-        "id, studio_id, slug, enabled, board_id, title, intro, thanks, email_required, studio:studios(name, whatsapp, timezone, suspended_at)"
+        "id, studio_id, slug, enabled, board_id, title, intro, thanks, email_required, studio:studios(name, whatsapp, timezone, suspended_at, brand_color, brand_logo_path, brand_cover_path)"
       )
       .eq("slug", slug)
       .maybeSingle();
@@ -181,6 +184,7 @@ export const loadPublicBookingForm = cache(
       thanks: form.thanks,
       emailRequired: form.email_required,
       studioName: form.studio.name,
+      brand: studioBrand(form.studio),
       studioWhatsapp: form.studio.whatsapp,
       countryCode: countryCodeOf(form.studio.whatsapp),
       timeZone: safeTimeZone(form.studio.timezone),

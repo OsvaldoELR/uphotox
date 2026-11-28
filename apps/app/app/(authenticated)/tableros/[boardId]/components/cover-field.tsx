@@ -6,7 +6,7 @@ import Image from "next/image";
 import { type ChangeEvent, useRef, useTransition } from "react";
 import { toast } from "sonner";
 import { removeCardCover, uploadCardCover } from "@/app/actions/cards";
-import { compressImage } from "./compress-image";
+import { compressImage } from "@/lib/compress-image";
 
 interface CoverFieldProperties {
   readonly cardId: number;

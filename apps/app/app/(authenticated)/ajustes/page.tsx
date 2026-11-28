@@ -30,6 +30,22 @@ const formStatus = (form: { readonly enabled: boolean } | null) => {
   return form.enabled ? "Encendido · recibe reservas" : "Apagado";
 };
 
+const brandStatus = (
+  studio: {
+    readonly brand_color: string | null;
+    readonly brand_cover_path: string | null;
+    readonly brand_logo_path: string | null;
+  } | null
+) => {
+  const parts = [
+    studio?.brand_logo_path ? "Logo" : null,
+    studio?.brand_color ? "Color propio" : null,
+    studio?.brand_cover_path ? "Portada" : null,
+  ].filter(Boolean);
+
+  return parts.length > 0 ? parts.join(" · ") : "Sin logo ni color propio";
+};
+
 const inboundStatus = (webhook: { readonly enabled: boolean } | null) => {
   if (!webhook) {
     return "Sin activar";
@@ -68,7 +84,9 @@ const SettingsPage = async () => {
       .maybeSingle(),
     supabase
       .from("studios")
-      .select("extra_photo_price")
+      .select(
+        "extra_photo_price, brand_color, brand_logo_path, brand_cover_path"
+      )
       .eq("id", context.studio.id)
       .maybeSingle(),
   ]);
@@ -77,6 +95,7 @@ const SettingsPage = async () => {
     "/ajustes/estudio": context.studio.whatsapp
       ? context.studio.name
       : `${context.studio.name} · falta el WhatsApp`,
+    "/ajustes/marca": brandStatus(studio),
     "/ajustes/catalogo": catalogStatus(typeCount ?? 0, packageCount ?? 0),
     "/ajustes/formulario": formStatus(bookingForm),
     "/ajustes/entrada": inboundStatus(webhook),

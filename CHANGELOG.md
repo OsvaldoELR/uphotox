@@ -7,6 +7,22 @@ en `docs/bitacora.md`.
 Numeración: el primer número cambia con cambios grandes que rompen la forma de
 trabajar, el segundo con funciones nuevas y el tercero con arreglos.
 
+## [0.18.0] · 28 nov 2026 · La marca del estudio
+
+**Nuevo**
+- **Ajustes → Marca**: el logo, el color y la foto de portada del estudio,
+  con una vista previa de cómo lo verán los clientes. Las imágenes se
+  comprimen en el navegador antes de subirse (el logo conserva el fondo
+  transparente).
+- **Formulario de reserva**: sale con el logo, el color y la foto de
+  portada del estudio. La portada también es la imagen que se ve al
+  compartir el enlace por WhatsApp o Instagram.
+- **Galería del cliente**: con el logo y el color del estudio.
+- **Correos al cliente** (avisos de etapa y «Tus fotos están listas»): con
+  el logo del estudio arriba en vez del nombre.
+- Si el color elegido es claro, los textos usan una versión más oscura para
+  que se lean bien; si es demasiado pálido, Ajustes lo avisa.
+
 ## [0.17.0] · 27 nov 2026 · Ajustes por apartados y preguntas que se arrastran
 
 **Cambiado**

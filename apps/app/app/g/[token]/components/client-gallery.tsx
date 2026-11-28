@@ -29,6 +29,7 @@ import {
   setPhotoPicked,
   setProductPhoto,
 } from "@/app/actions/client-gallery";
+import { StudioMark } from "@/components/studio-brand";
 import { formatInZone } from "@/lib/dates";
 import { formatMoney, selectionTotals } from "@/lib/gallery";
 import {
@@ -479,9 +480,10 @@ const GalleryHeader = ({
   <header className="border-b bg-card">
     <div className="mx-auto flex max-w-6xl items-start justify-between gap-4 px-4 pt-6 pb-4 md:px-8">
       <div className="min-w-0">
-        <p className="font-mono text-[10px] text-signal-ink uppercase tracking-[0.3em]">
-          {gallery.studioName}
-        </p>
+        <StudioMark
+          logoUrl={gallery.brand.logoUrl}
+          studioName={gallery.studioName}
+        />
         <h1 className="mt-2 font-black font-mono text-2xl uppercase leading-tight tracking-[-0.01em] md:text-4xl">
           {gallery.cardTitle}
         </h1>

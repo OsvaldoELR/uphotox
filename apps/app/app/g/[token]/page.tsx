@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { BrandStyle } from "@/components/studio-brand";
 import { formatInZone } from "@/lib/dates";
 import { ClientGalleryView } from "./components/client-gallery";
 import { GalleryUnavailable } from "./components/gallery-unavailable";
@@ -59,51 +60,69 @@ const ClientGalleryPage = async ({ params }: ClientGalleryPageProperties) => {
   }
 
   const studio = {
+    logoUrl: gallery.brand.logoUrl,
     studioName: gallery.studioName,
     whatsappUrl: gallery.whatsappUrl,
   };
 
   if (gallery.state === "expired") {
     return (
-      <GalleryUnavailable
-        {...studio}
-        message={`El plazo terminó el ${gallery.expiresAt ? formatInZone(gallery.expiresAt, gallery.timeZone, LONG_DATE) : "día acordado"}. Escríbenos y te lo abrimos de nuevo.`}
-        title="El plazo para elegir terminó"
-      />
+      <>
+        <BrandStyle color={gallery.brand.color} />
+        <GalleryUnavailable
+          {...studio}
+          message={`El plazo terminó el ${gallery.expiresAt ? formatInZone(gallery.expiresAt, gallery.timeZone, LONG_DATE) : "día acordado"}. Escríbenos y te lo abrimos de nuevo.`}
+          title="El plazo para elegir terminó"
+        />
+      </>
     );
   }
 
   if (gallery.state === "paused") {
     return (
-      <GalleryUnavailable
-        {...studio}
-        message="Ahora mismo no se puede abrir. Escríbenos y te ayudamos."
-        title="Esta galería no está disponible"
-      />
+      <>
+        <BrandStyle color={gallery.brand.color} />
+        <GalleryUnavailable
+          {...studio}
+          message="Ahora mismo no se puede abrir. Escríbenos y te ayudamos."
+          title="Esta galería no está disponible"
+        />
+      </>
     );
   }
 
   if (gallery.state === "purged") {
     return (
-      <GalleryUnavailable
-        {...studio}
-        message="Las fotos de esta selección ya se retiraron. Si necesitas algo, escríbenos."
-        title="Esta galería ya no está disponible"
-      />
+      <>
+        <BrandStyle color={gallery.brand.color} />
+        <GalleryUnavailable
+          {...studio}
+          message="Las fotos de esta selección ya se retiraron. Si necesitas algo, escríbenos."
+          title="Esta galería ya no está disponible"
+        />
+      </>
     );
   }
 
   if (gallery.state === "draft" || gallery.photos.length === 0) {
     return (
-      <GalleryUnavailable
-        {...studio}
-        message="Te avisaremos en cuanto puedas elegir tus fotos."
-        title="Tu galería aún no está lista"
-      />
+      <>
+        <BrandStyle color={gallery.brand.color} />
+        <GalleryUnavailable
+          {...studio}
+          message="Te avisaremos en cuanto puedas elegir tus fotos."
+          title="Tu galería aún no está lista"
+        />
+      </>
     );
   }
 
-  return <ClientGalleryView gallery={gallery} />;
+  return (
+    <>
+      <BrandStyle color={gallery.brand.color} />
+      <ClientGalleryView gallery={gallery} />
+    </>
+  );
 };
 
 export default ClientGalleryPage;

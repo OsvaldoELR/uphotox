@@ -7,8 +7,10 @@ import { Label } from "@repo/design-system/components/ui/label";
 import { Textarea } from "@repo/design-system/components/ui/textarea";
 import { cn } from "@repo/design-system/lib/utils";
 import { CheckIcon, ChevronLeftIcon } from "lucide-react";
+import Image from "next/image";
 import { useMemo, useState, useTransition } from "react";
 import { submitBooking } from "@/app/actions/booking";
+import { StudioMark } from "@/components/studio-brand";
 import {
   type Answer,
   type Answers,
@@ -33,6 +35,11 @@ import { whatsappUrl } from "@/lib/whatsapp";
 import { Turnstile } from "./turnstile";
 
 export interface BookingFormData {
+  /** Studio logo and cover photo (Ajustes → Marca); its colour is a page stylesheet. */
+  readonly brand: {
+    readonly coverUrl: string | null;
+    readonly logoUrl: string | null;
+  };
   readonly catalog: Catalog;
   readonly countryCode: string;
   readonly emailRequired: boolean;
@@ -625,9 +632,7 @@ const Thanks = ({
   readonly whatsapp: string | null;
 }) => (
   <main className="mx-auto flex min-h-dvh w-full max-w-xl flex-col items-center justify-center gap-5 px-5 py-12 text-center">
-    <p className="font-mono text-[10px] text-signal-ink uppercase tracking-[0.3em]">
-      {form.studioName}
-    </p>
+    <StudioMark logoUrl={form.brand.logoUrl} studioName={form.studioName} />
     <span className="grid size-14 place-content-center border border-signal-ink bg-signal/15">
       <CheckIcon className="size-7 text-signal-ink" />
     </span>
@@ -749,9 +754,21 @@ const Header = ({
   readonly steps: readonly Step[];
 }) => (
   <header className="flex flex-col gap-3">
-    <p className="font-mono text-[10px] text-signal-ink uppercase tracking-[0.3em]">
-      {form.studioName}
-    </p>
+    {/* The cover greets on the first step only: later steps stay compact. */}
+    {form.brand.coverUrl && step === "session" ? (
+      <Image
+        alt=""
+        className="-mx-5 -mt-8 mb-2 aspect-[2/1] w-[calc(100%+2.5rem)] max-w-none object-cover sm:mx-0 sm:mt-0 sm:w-full"
+        crossOrigin="anonymous"
+        data-booking-cover
+        height={800}
+        loading="eager"
+        src={form.brand.coverUrl}
+        unoptimized
+        width={1600}
+      />
+    ) : null}
+    <StudioMark logoUrl={form.brand.logoUrl} studioName={form.studioName} />
     <h1 className="font-black font-mono text-3xl uppercase tracking-[-0.02em]">
       {form.title}
     </h1>

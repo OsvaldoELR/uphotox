@@ -100,3 +100,40 @@ describe("gallery emails with a book and a canvas", () => {
     expect(html).toContain("https://example.com/galerias/7");
   });
 });
+
+describe("studio logo in client emails", () => {
+  const logo =
+    "https://example.supabase.co/storage/v1/object/public/studio-brand/7/logo-a.webp";
+
+  test("with a logo the header shows it instead of the name", async () => {
+    const html = await render(
+      <StageUpdateTemplate
+        clientName="Ana"
+        logoUrl={logo}
+        message="Tu sesión está confirmada."
+        stageName="Confirmada"
+        studioName="Estudio Luz"
+      />
+    );
+
+    expect(html).toContain(`src="${logo}"`);
+    expect(html).toContain('alt="Estudio Luz"');
+  });
+
+  test("without a logo the header is the studio name", async () => {
+    const html = await render(
+      <GalleryReadyTemplate
+        clientName="Ana"
+        deadline="24 de diciembre"
+        extraPrice="$20"
+        includedCount={24}
+        selectionUrl="https://example.com/g/x"
+        sessionTitle="Mateo"
+        studioName="Estudio Luz"
+      />
+    );
+
+    expect(html).not.toContain("<img");
+    expect(html).toContain("Estudio Luz");
+  });
+});

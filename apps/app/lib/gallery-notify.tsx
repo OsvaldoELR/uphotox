@@ -8,6 +8,7 @@ import { StageUpdateTemplate } from "@repo/email/templates/stage-update";
 import { log } from "@repo/observability/log";
 import { env } from "@/env";
 import { defaultStageMessage } from "./board-templates";
+import { brandAssetUrl } from "./brand-assets";
 import { formatInZone, safeTimeZone } from "./dates";
 import { isEmailEnabled, type SendEmailResult, sendEmail } from "./email";
 import {
@@ -175,7 +176,7 @@ const sendGalleryReady = async (galleryId: number, sendId: string) => {
   const { data: gallery } = await admin
     .from("galleries")
     .select(
-      "id, studio_id, card_id, token, status, expires_at, included_count, extra_price, studio:studios(name, whatsapp, timezone, owner:profiles!studios_owner_id_fkey(email)), card:cards!galleries_card_id_studio_id_fkey(title, client:clients(full_name, email))"
+      "id, studio_id, card_id, token, status, expires_at, included_count, extra_price, studio:studios(name, whatsapp, timezone, brand_logo_path, owner:profiles!studios_owner_id_fkey(email)), card:cards!galleries_card_id_studio_id_fkey(title, client:clients(full_name, email))"
     )
     .eq("id", galleryId)
     .single();
@@ -208,6 +209,7 @@ const sendGalleryReady = async (galleryId: number, sendId: string) => {
         }
         extraPrice={formatMoney(gallery.extra_price)}
         includedCount={gallery.included_count}
+        logoUrl={brandAssetUrl(gallery.studio.brand_logo_path)}
         products={products}
         selectionUrl={clientGalleryUrl(gallery.token)}
         sessionTitle={gallery.card.title}
@@ -244,7 +246,7 @@ const loadSubmitted = async (
   const { data: gallery } = await admin
     .from("galleries")
     .select(
-      "id, studio_id, card_id, submitted_at, client_note, included_count, extra_price, studio:studios(name, whatsapp, full_gallery_price, full_gallery_note, owner:profiles!studios_owner_id_fkey(id, email)), card:cards!galleries_card_id_studio_id_fkey(title, assigned_to, client:clients(full_name, email))"
+      "id, studio_id, card_id, submitted_at, client_note, included_count, extra_price, studio:studios(name, whatsapp, full_gallery_price, full_gallery_note, brand_logo_path, owner:profiles!studios_owner_id_fkey(id, email)), card:cards!galleries_card_id_studio_id_fkey(title, assigned_to, client:clients(full_name, email))"
     )
     .eq("id", galleryId)
     .single();
@@ -368,6 +370,7 @@ export const notifyGallerySubmitted = async (input: SubmittedInput) => {
         react: (
           <StageUpdateTemplate
             clientName={client.full_name}
+            logoUrl={brandAssetUrl(gallery.studio.brand_logo_path)}
             message={
               stage.client_message?.trim() ||
               defaultStageMessage(stage.name, studioName)

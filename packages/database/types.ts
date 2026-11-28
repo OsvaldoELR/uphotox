@@ -1388,6 +1388,9 @@ export type Database = {
       }
       studios: {
         Row: {
+          brand_color: string | null
+          brand_cover_path: string | null
+          brand_logo_path: string | null
           created_at: string
           editor_framing: boolean
           editor_helpers: boolean
@@ -1411,6 +1414,9 @@ export type Database = {
           whatsapp: string | null
         }
         Insert: {
+          brand_color?: string | null
+          brand_cover_path?: string | null
+          brand_logo_path?: string | null
           created_at?: string
           editor_framing?: boolean
           editor_helpers?: boolean
@@ -1434,6 +1440,9 @@ export type Database = {
           whatsapp?: string | null
         }
         Update: {
+          brand_color?: string | null
+          brand_cover_path?: string | null
+          brand_logo_path?: string | null
           created_at?: string
           editor_framing?: boolean
           editor_helpers?: boolean

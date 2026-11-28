@@ -4,6 +4,7 @@ import {
   Container,
   Head,
   Html,
+  Img,
   Preview,
   Section,
   Tailwind,
@@ -33,6 +34,8 @@ export const mono =
 interface ShellProps {
   readonly children: ReactNode;
   readonly footer: string;
+  /** Studio logo (public URL); without it the studio name is shown. */
+  readonly logoUrl?: string | null;
   readonly preview: string;
   readonly studioName: string;
 }
@@ -40,6 +43,7 @@ interface ShellProps {
 export const Shell = ({
   children,
   footer,
+  logoUrl,
   preview,
   studioName,
 }: ShellProps) => (
@@ -52,16 +56,26 @@ export const Shell = ({
         style={{ backgroundColor: colors.lightbox }}
       >
         <Container className="mx-auto max-w-[560px] px-4">
-          <Text
-            className="m-0 mb-4 font-bold text-[11px] uppercase"
-            style={{
-              color: colors.signalInk,
-              fontFamily: mono,
-              letterSpacing: "0.3em",
-            }}
-          >
-            {studioName}
-          </Text>
+          {logoUrl ? (
+            <Img
+              alt={studioName}
+              className="mb-4"
+              height={48}
+              src={logoUrl}
+              style={{ height: 48, width: "auto", maxWidth: 220 }}
+            />
+          ) : (
+            <Text
+              className="m-0 mb-4 font-bold text-[11px] uppercase"
+              style={{
+                color: colors.signalInk,
+                fontFamily: mono,
+                letterSpacing: "0.3em",
+              }}
+            >
+              {studioName}
+            </Text>
+          )}
           <Section
             className="bg-white"
             style={{ border: `1px solid ${colors.border}` }}

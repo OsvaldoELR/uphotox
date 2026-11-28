@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { BrandStyle } from "@/components/studio-brand";
 import { loadPublicBookingForm } from "@/lib/booking-data";
 import { getStudioContext } from "@/lib/studio";
 import { turnstileSiteKey } from "@/lib/turnstile";
@@ -15,7 +16,10 @@ interface BookingPageProperties {
   readonly searchParams: Promise<{ vista?: string }>;
 }
 
-/** Studio-branded page (no Uphotox share image), kept out of search engines. */
+/**
+ * Studio-branded page (no Uphotox share image; the studio's cover photo when
+ * it has one), kept out of search engines.
+ */
 export const generateMetadata = async ({
   params,
 }: BookingPageProperties): Promise<Metadata> => {
@@ -28,6 +32,7 @@ export const generateMetadata = async ({
     (form
       ? `Reserva tu sesión con ${form.studioName}.`
       : "Este enlace no existe.");
+  const cover = form?.brand.coverUrl;
 
   return {
     title: { absolute: title },
@@ -39,8 +44,14 @@ export const generateMetadata = async ({
       title,
       description,
       siteName: form?.studioName,
+      images: cover ? [{ url: cover }] : [],
     },
-    twitter: { card: "summary", title, description },
+    twitter: {
+      card: cover ? "summary_large_image" : "summary",
+      title,
+      description,
+      images: cover ? [cover] : [],
+    },
   };
 };
 
@@ -68,43 +79,55 @@ const BookingPage = async ({ params, searchParams }: BookingPageProperties) => {
 
   if (!(form.open || preview)) {
     return (
-      <BookingUnavailable
-        message="Ahora mismo no se pueden hacer reservas por aquí. Escríbenos y te ayudamos."
-        studioName={form.studioName}
-        title="Reservas cerradas"
-        whatsappUrl={contactUrl}
-      />
+      <>
+        <BrandStyle color={form.brand.color} />
+        <BookingUnavailable
+          logoUrl={form.brand.logoUrl}
+          message="Ahora mismo no se pueden hacer reservas por aquí. Escríbenos y te ayudamos."
+          studioName={form.studioName}
+          title="Reservas cerradas"
+          whatsappUrl={contactUrl}
+        />
+      </>
     );
   }
 
   if (form.catalog.sessionTypes.length === 0) {
     return (
-      <BookingUnavailable
-        message="Todavía no hay sesiones para reservar. Escríbenos y te contamos."
-        studioName={form.studioName}
-        title="Muy pronto"
-        whatsappUrl={contactUrl}
-      />
+      <>
+        <BrandStyle color={form.brand.color} />
+        <BookingUnavailable
+          logoUrl={form.brand.logoUrl}
+          message="Todavía no hay sesiones para reservar. Escríbenos y te contamos."
+          studioName={form.studioName}
+          title="Muy pronto"
+          whatsappUrl={contactUrl}
+        />
+      </>
     );
   }
 
   return (
-    <BookingFormView
-      form={{
-        catalog: form.catalog,
-        countryCode: form.countryCode,
-        emailRequired: form.emailRequired,
-        intro: form.intro,
-        questions: form.questions,
-        slug: form.slug,
-        studioName: form.studioName,
-        studioWhatsapp: form.studioWhatsapp,
-        thanks: form.thanks,
-        title: form.title,
-      }}
-      preview={preview}
-      turnstileSiteKey={turnstileSiteKey()}
-    />
+    <>
+      <BrandStyle color={form.brand.color} />
+      <BookingFormView
+        form={{
+          brand: { coverUrl: form.brand.coverUrl, logoUrl: form.brand.logoUrl },
+          catalog: form.catalog,
+          countryCode: form.countryCode,
+          emailRequired: form.emailRequired,
+          intro: form.intro,
+          questions: form.questions,
+          slug: form.slug,
+          studioName: form.studioName,
+          studioWhatsapp: form.studioWhatsapp,
+          thanks: form.thanks,
+          title: form.title,
+        }}
+        preview={preview}
+        turnstileSiteKey={turnstileSiteKey()}
+      />
+    </>
   );
 };
 

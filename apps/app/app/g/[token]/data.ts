@@ -4,6 +4,7 @@ import { createAdminClient } from "@repo/database/admin";
 import { isStorageConfigured, signedGetUrls } from "@repo/storage";
 import { galleryPhotoKeys } from "@repo/storage/gallery";
 import { cache } from "react";
+import { type StudioBrand, studioBrand } from "@/lib/brand-assets";
 import { safeTimeZone } from "@/lib/dates";
 import {
   baseName,
@@ -31,6 +32,8 @@ export interface ClientPhoto {
 }
 
 export interface ClientGallery {
+  /** Studio logo and colour (Ajustes → Marca). */
+  readonly brand: StudioBrand;
   readonly cardTitle: string;
   readonly clientName: string;
   readonly expiresAt: string | null;
@@ -115,7 +118,7 @@ export const loadClientGallery = cache(
     const { data: gallery } = await admin
       .from("galleries")
       .select(
-        "id, studio_id, status, expires_at, submitted_at, purged_at, included_count, extra_price, full_gallery_requested_at, studio:studios(name, whatsapp, timezone, modules, suspended_at, full_gallery_price, full_gallery_note), card:cards!galleries_card_id_studio_id_fkey(title, client:clients(full_name))"
+        "id, studio_id, status, expires_at, submitted_at, purged_at, included_count, extra_price, full_gallery_requested_at, studio:studios(name, whatsapp, timezone, modules, suspended_at, full_gallery_price, full_gallery_note, brand_color, brand_logo_path, brand_cover_path), card:cards!galleries_card_id_studio_id_fkey(title, client:clients(full_name))"
       )
       .eq("token", token)
       .maybeSingle();
@@ -194,6 +197,7 @@ export const loadClientGallery = cache(
       cardTitle: gallery.card.title,
       clientName,
       studioName,
+      brand: studioBrand(gallery.studio),
       includedCount: gallery.included_count,
       extraPrice: gallery.extra_price,
       expiresAt: gallery.expires_at,

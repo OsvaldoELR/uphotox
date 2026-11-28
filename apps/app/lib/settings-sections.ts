@@ -19,6 +19,11 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
     description: "Nombre, WhatsApp y zona horaria.",
   },
   {
+    href: "/ajustes/marca",
+    title: "Marca",
+    description: "Logo, color y foto de portada que ven tus clientes.",
+  },
+  {
     href: "/ajustes/catalogo",
     title: "Catálogo",
     description: "Tipos de sesión, paquetes y extras.",
