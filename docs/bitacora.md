@@ -279,7 +279,9 @@ reserva dos veces (una tarjeta), paquete de otra sesión rechazado, límite
 de envíos, formulario apagado y estudio pausado; permisos (un miembro sin
 `settings.manage` no lo cambia, otro estudio no ve nada, un visitante no
 puede llamar a la función). La prueba del catálogo (39 de 39) sigue
-pasando. Estudios temporales borrados.
+pasando. **En producción** (https://app.uphotox.com, tras publicar), la
+misma prueba: 62 de 62, sin errores en el navegador. Estudios temporales
+borrados.
 
 ### 27 nov 2026 · v0.15.0 · Fechas y horas en la zona horaria del estudio
 **El problema** (más grande de lo apuntado en Pendientes): Vercel genera
