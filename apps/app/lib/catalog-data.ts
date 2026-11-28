@@ -1,10 +1,12 @@
 import "server-only";
 
+import type { createAdminClient } from "@repo/database/admin";
 import type { createClient } from "@repo/database/server";
 import type { Catalog } from "./catalog";
 import type { ProductKind, ProductSpec } from "./gallery-products";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
+type AdminClient = ReturnType<typeof createAdminClient>;
 
 const toProducts = (
   rows: readonly { kind: string; size_short: number; size_long: number }[]
@@ -15,35 +17,43 @@ const toProducts = (
     long: row.size_long,
   }));
 
-/** The studio's whole catalog (RLS scopes it to the caller's studio). */
-export const loadCatalog = async (supabase: Supabase): Promise<Catalog> => {
-  const [types, packages, extras] = await Promise.all([
-    supabase
-      .from("session_types")
-      .select("id, name, archived_at")
+/**
+ * The studio's whole catalog. With a member's client RLS scopes it to the
+ * caller's studio; the service role (public booking page) must pass the
+ * studio's id.
+ */
+export const loadCatalog = async (
+  supabase: Supabase | AdminClient,
+  studioId?: number
+): Promise<Catalog> => {
+  const types = supabase.from("session_types").select("id, name, archived_at");
+  const packages = supabase
+    .from("packages")
+    .select(
+      "id, session_type_id, name, price, photo_count, description, archived_at, products:package_products(kind, size_short, size_long)"
+    );
+  const extras = supabase
+    .from("extras")
+    .select("id, session_type_id, name, price, archived_at");
+  const [typeRows, packageRows, extraRows] = await Promise.all([
+    (studioId === undefined ? types : types.eq("studio_id", studioId))
       .order("position")
       .order("id"),
-    supabase
-      .from("packages")
-      .select(
-        "id, session_type_id, name, price, photo_count, description, archived_at, products:package_products(kind, size_short, size_long)"
-      )
+    (studioId === undefined ? packages : packages.eq("studio_id", studioId))
       .order("price")
       .order("id"),
-    supabase
-      .from("extras")
-      .select("id, session_type_id, name, price, archived_at")
+    (studioId === undefined ? extras : extras.eq("studio_id", studioId))
       .order("position")
       .order("id"),
   ]);
 
   return {
-    sessionTypes: (types.data ?? []).map((row) => ({
+    sessionTypes: (typeRows.data ?? []).map((row) => ({
       id: row.id,
       name: row.name,
       archived: row.archived_at !== null,
     })),
-    packages: (packages.data ?? []).map((row) => ({
+    packages: (packageRows.data ?? []).map((row) => ({
       id: row.id,
       sessionTypeId: row.session_type_id,
       name: row.name,
@@ -53,7 +63,7 @@ export const loadCatalog = async (supabase: Supabase): Promise<Catalog> => {
       products: toProducts(row.products ?? []),
       archived: row.archived_at !== null,
     })),
-    extras: (extras.data ?? []).map((row) => ({
+    extras: (extraRows.data ?? []).map((row) => ({
       id: row.id,
       sessionTypeId: row.session_type_id,
       name: row.name,

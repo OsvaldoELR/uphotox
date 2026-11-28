@@ -31,6 +31,45 @@ const catalogSummary = (types: number, packages: number) =>
     ? "Todavía sin catálogo"
     : `${plural(types, "tipo de sesión", "tipos de sesión")} · ${plural(packages, "paquete", "paquetes")}`;
 
+const bookingFormSummary = (form: { readonly enabled: boolean } | null) => {
+  if (!form) {
+    return "Todavía sin formulario";
+  }
+
+  return form.enabled ? "Encendido · recibe reservas" : "Apagado";
+};
+
+const BookingFormSection = ({
+  form: bookingForm,
+}: {
+  readonly form: { readonly enabled: boolean; readonly slug: string } | null;
+}) => (
+  <section className="flex flex-col gap-4">
+    <div className="flex flex-col gap-2">
+      <HudLabel align="start">Formulario de reserva</HudLabel>
+      <p className="max-w-prose text-muted-foreground text-sm">
+        Tu enlace para que los clientes reserven: eligen sesión, paquete y
+        extras de tu catálogo, y la reserva entra como tarjeta.
+      </p>
+    </div>
+    <Panel className="flex max-w-xl flex-wrap items-center justify-between gap-4 p-6">
+      <div className="grid min-w-0 gap-1">
+        <p className="font-mono text-sm">{bookingFormSummary(bookingForm)}</p>
+        {bookingForm ? (
+          <p className="truncate font-mono text-muted-foreground text-xs">
+            {`${env.NEXT_PUBLIC_APP_URL.replace("https://", "")}/reservar/${bookingForm.slug}`}
+          </p>
+        ) : null}
+      </div>
+      <Button asChild size="sm">
+        <Link href="/ajustes/formulario">
+          {bookingForm ? "Abrir formulario" : "Crear formulario"}
+        </Link>
+      </Button>
+    </Panel>
+  </section>
+);
+
 const SettingsPage = async () => {
   const context = await requirePermission("settings.manage");
   const supabase = await createClient();
@@ -41,6 +80,7 @@ const SettingsPage = async () => {
     { data: formatRows },
     { count: typeCount },
     { count: packageCount },
+    { data: bookingForm },
   ] = await Promise.all([
     supabase
       .from("studio_integrations")
@@ -73,6 +113,7 @@ const SettingsPage = async () => {
       .from("packages")
       .select("id", { count: "exact", head: true })
       .is("archived_at", null),
+    supabase.from("booking_forms").select("slug, enabled").maybeSingle(),
   ]);
 
   const boards: WebhookBoard[] = (boardRows ?? []).map((board) => ({
@@ -140,12 +181,15 @@ const SettingsPage = async () => {
           </Panel>
         </section>
 
+        <BookingFormSection form={bookingForm} />
+
         <section className="flex flex-col gap-4">
           <div className="flex flex-col gap-2">
             <HudLabel align="start">Entrada de clientes</HudLabel>
             <p className="max-w-prose text-muted-foreground text-sm">
-              Cada reserva que llega desde un formulario se convierte en un
-              cliente con su tarjeta, con todas las respuestas en las notas.
+              Cada reserva que llega desde un formulario de fuera (Typeform,
+              Google Forms…) se convierte en un cliente con su tarjeta, con
+              todas las respuestas en las notas.
             </p>
           </div>
           <Panel className="max-w-3xl p-6">

@@ -144,6 +144,195 @@ export type Database = {
           },
         ]
       }
+      booking_forms: {
+        Row: {
+          board_id: number | null
+          created_at: string
+          email_required: boolean
+          enabled: boolean
+          id: number
+          intro: string | null
+          last_received_at: string | null
+          slug: string
+          stage_id: number | null
+          studio_id: number
+          thanks: string | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          board_id?: number | null
+          created_at?: string
+          email_required?: boolean
+          enabled?: boolean
+          id?: never
+          intro?: string | null
+          last_received_at?: string | null
+          slug: string
+          stage_id?: number | null
+          studio_id: number
+          thanks?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Update: {
+          board_id?: number | null
+          created_at?: string
+          email_required?: boolean
+          enabled?: boolean
+          id?: never
+          intro?: string | null
+          last_received_at?: string | null
+          slug?: string
+          stage_id?: number | null
+          studio_id?: number
+          thanks?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "booking_forms_board_id_studio_id_fkey"
+            columns: ["board_id", "studio_id"]
+            isOneToOne: false
+            referencedRelation: "boards"
+            referencedColumns: ["id", "studio_id"]
+          },
+          {
+            foreignKeyName: "booking_forms_stage_id_board_id_fkey"
+            columns: ["stage_id", "board_id"]
+            isOneToOne: false
+            referencedRelation: "board_stages"
+            referencedColumns: ["id", "board_id"]
+          },
+          {
+            foreignKeyName: "booking_forms_studio_id_fkey"
+            columns: ["studio_id"]
+            isOneToOne: true
+            referencedRelation: "studios"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      booking_questions: {
+        Row: {
+          created_at: string
+          form_id: number
+          help: string | null
+          id: number
+          kind: string
+          label: string
+          options: string[] | null
+          position: number
+          required: boolean
+          role: string | null
+          session_type_id: number | null
+          studio_id: number
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          form_id: number
+          help?: string | null
+          id?: never
+          kind: string
+          label: string
+          options?: string[] | null
+          position?: number
+          required?: boolean
+          role?: string | null
+          session_type_id?: number | null
+          studio_id: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          form_id?: number
+          help?: string | null
+          id?: never
+          kind?: string
+          label?: string
+          options?: string[] | null
+          position?: number
+          required?: boolean
+          role?: string | null
+          session_type_id?: number | null
+          studio_id?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "booking_questions_form_fkey"
+            columns: ["form_id", "studio_id"]
+            isOneToOne: false
+            referencedRelation: "booking_forms"
+            referencedColumns: ["id", "studio_id"]
+          },
+          {
+            foreignKeyName: "booking_questions_session_type_fkey"
+            columns: ["session_type_id", "studio_id"]
+            isOneToOne: false
+            referencedRelation: "session_types"
+            referencedColumns: ["id", "studio_id"]
+          },
+          {
+            foreignKeyName: "booking_questions_studio_id_fkey"
+            columns: ["studio_id"]
+            isOneToOne: false
+            referencedRelation: "studios"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      booking_submissions: {
+        Row: {
+          answers: Json
+          card_id: number
+          created_at: string
+          form_id: number | null
+          id: number
+          studio_id: number
+        }
+        Insert: {
+          answers?: Json
+          card_id: number
+          created_at?: string
+          form_id?: number | null
+          id?: never
+          studio_id: number
+        }
+        Update: {
+          answers?: Json
+          card_id?: number
+          created_at?: string
+          form_id?: number | null
+          id?: never
+          studio_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "booking_submissions_card_fkey"
+            columns: ["card_id", "studio_id"]
+            isOneToOne: false
+            referencedRelation: "cards"
+            referencedColumns: ["id", "studio_id"]
+          },
+          {
+            foreignKeyName: "booking_submissions_form_fkey"
+            columns: ["form_id", "studio_id"]
+            isOneToOne: false
+            referencedRelation: "booking_forms"
+            referencedColumns: ["id", "studio_id"]
+          },
+          {
+            foreignKeyName: "booking_submissions_studio_id_fkey"
+            columns: ["studio_id"]
+            isOneToOne: false
+            referencedRelation: "studios"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       card_events: {
         Row: {
           actor_id: string | null
@@ -1335,6 +1524,10 @@ export type Database = {
           photos: number
           runs: number
         }[]
+      }
+      submit_booking: {
+        Args: { entry: Json; target_form_id: number }
+        Returns: Json
       }
       submit_gallery_selection: {
         Args: { p_client_note?: string; p_gallery_id: number }

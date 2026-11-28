@@ -1,4 +1,4 @@
-# Plan: formularios de reserva propios (sin código todavía)
+# Plan: formularios de reserva propios
 
 Planteado el 27 nov 2026. Hoy Lente Libre usa Typeform → Make → la dirección
 secreta de Uphotox (78 clientes entrados, funcionando). El otro estudio que
@@ -46,7 +46,7 @@ catálogo sirve después para pagos y para el módulo Turnos y pagos.
 | --- | --- | --- |
 | 0 | ✅ Hecho (v0.12.1): teléfono en «Añadir cliente» y clientes sin correo (avisos solo por WhatsApp) | Horas |
 | 1 | ✅ Hecho (v0.14.0): **Catálogo** en Ajustes: tipos de sesión, paquetes y extras. Elegir paquete en la tarjeta (propone el que reconoce en las notas); la galería lo usa en vez de leer las notas | 1–2 sesiones |
-| 2 | **Formulario con plantilla**: datos de contacto fijos (nombre, WhatsApp, correo), elegir sesión → sus paquetes, extras y preguntas, y preguntas comunes. Enlace público, página de «¡Reserva recibida!» con botón de WhatsApp, aviso al estudio y tarjeta en la etapa elegida (lo mismo que hoy hace la entrada por Make). Marca del estudio (logo, color, foto) y protección contra spam (Cloudflare Turnstile, gratis) | 2–3 sesiones |
+| 2 | 🟡 Primera parte hecha (v0.16.0): formulario por pasos, preguntas por sesión con sugeridas, tarjeta con paquete y extras, aviso por correo, «¡Reserva recibida!» con WhatsApp, antispam (Turnstile listo, faltan las claves). Falta la marca del estudio (logo, color, foto) y comparar con el Typeform de Lente Libre. Detalle: **Formulario con plantilla**: datos de contacto fijos (nombre, WhatsApp, correo), elegir sesión → sus paquetes, extras y preguntas, y preguntas comunes. Enlace público, página de «¡Reserva recibida!» con botón de WhatsApp, aviso al estudio y tarjeta en la etapa elegida (lo mismo que hoy hace la entrada por Make). Marca del estudio (logo, color, foto) y protección contra spam (Cloudflare Turnstile, gratis) | 2–3 sesiones |
 | 3 | **Editor libre**: preguntas propias de cualquier tipo, reordenar arrastrando, condiciones («si responde X, pregunta Y»), varios formularios, código para insertarlo en la web del estudio y QR | 3–5 sesiones |
 | 4 | **IA**: «créame el catálogo y el formulario» a partir de una descripción, lista de precios o captura; importar un Typeform existente con su API | 1–2 sesiones |
 | Después | Elegir fecha con la agenda real (Google Calendar), depósito al reservar (cuando haya pagos), bot de WhatsApp | — |

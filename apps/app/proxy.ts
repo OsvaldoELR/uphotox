@@ -5,7 +5,8 @@ import type { NextProxy, NextRequest } from "next/server";
 const securityHeaders = securityMiddleware(noseconeOptions);
 
 // /g/<token> is the client's selection gallery: no account, the token is
-// the credential (checked by the page and its actions). The Editor service
+// the credential (checked by the page and its actions). /reservar/<slug> is
+// a studio's public booking form. The Editor service
 // on Cloudflare calls /api/editor/callback with its own token, and Vercel's
 // daily jobs (/api/cron) bring CRON_SECRET.
 const auth = authMiddleware({
@@ -13,19 +14,30 @@ const auth = authMiddleware({
     "/auth",
     "/.well-known",
     "/g",
+    "/reservar",
     "/api/editor/callback",
     "/api/cron",
   ],
 });
+
+// The booking form embeds Cloudflare Turnstile (script and iframe from
+// challenges.cloudflare.com), which "require-corp" would block.
+const isBookingPage = (pathname: string) =>
+  pathname === "/reservar" || pathname.startsWith("/reservar/");
 
 // Refresh the Supabase session (and guard routes), then add security headers
 // to whatever response auth decided on.
 const proxy: NextProxy = async (request: NextRequest) => {
   const response = await auth(request);
   const { headers } = await securityHeaders();
+  const skip = new Set(["x-middleware-next"]);
+
+  if (isBookingPage(request.nextUrl.pathname)) {
+    skip.add("cross-origin-embedder-policy");
+  }
 
   for (const [key, value] of headers) {
-    if (key !== "x-middleware-next" && !response.headers.has(key)) {
+    if (!(skip.has(key) || response.headers.has(key))) {
       response.headers.set(key, value);
     }
   }

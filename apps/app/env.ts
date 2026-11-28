@@ -27,11 +27,18 @@ export const env = createEnv({
     EDITOR_TOKEN: z.string().min(32).optional(),
     // Vercel sends it to the daily clean-up (vercel.json crons).
     CRON_SECRET: z.string().min(16).optional(),
+    // Cloudflare Turnstile on the public booking form (/reservar). Without
+    // both keys the form relies on its honeypot and rate limit only.
+    TURNSTILE_SECRET_KEY: z.string().min(1).optional(),
   },
-  client: {},
+  client: {
+    NEXT_PUBLIC_TURNSTILE_SITE_KEY: z.string().min(1).optional(),
+  },
   runtimeEnv: {
     EDITOR_URL: process.env.EDITOR_URL,
     EDITOR_TOKEN: process.env.EDITOR_TOKEN,
     CRON_SECRET: process.env.CRON_SECRET,
+    TURNSTILE_SECRET_KEY: process.env.TURNSTILE_SECRET_KEY,
+    NEXT_PUBLIC_TURNSTILE_SITE_KEY: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY,
   },
 });

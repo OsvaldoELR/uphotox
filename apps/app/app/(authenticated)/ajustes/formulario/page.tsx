@@ -1,0 +1,87 @@
+import { createClient } from "@repo/database/server";
+import { HudLabel } from "@repo/design-system/components/hud/hud-label";
+import type { Metadata } from "next";
+import { env } from "@/env";
+import { loadStudioBookingForm } from "@/lib/booking-data";
+import { requirePermission } from "@/lib/studio";
+import { Header } from "../../components/header";
+import {
+  BookingFormEditor,
+  type FormBoard,
+  type FormSessionType,
+} from "./booking-form-editor";
+
+export const metadata: Metadata = {
+  title: "Formulario de reserva · Uphotox",
+  description: "El formulario con el que tus clientes reservan su sesión.",
+};
+
+const BookingFormPage = async () => {
+  await requirePermission("settings.manage");
+  const supabase = await createClient();
+  const [form, { data: boardRows }, { data: typeRows }, { data: packageRows }] =
+    await Promise.all([
+      loadStudioBookingForm(supabase),
+      supabase
+        .from("boards")
+        .select("id, name, board_stages(id, name, position)")
+        .order("created_at"),
+      supabase
+        .from("session_types")
+        .select("id, name")
+        .is("archived_at", null)
+        .order("position")
+        .order("id"),
+      supabase
+        .from("packages")
+        .select("session_type_id")
+        .is("archived_at", null),
+    ]);
+
+  const boards: FormBoard[] = (boardRows ?? []).map((board) => ({
+    id: board.id,
+    name: board.name,
+    stages: [...board.board_stages]
+      .sort((a, b) => a.position - b.position)
+      .map(({ id, name }) => ({ id, name })),
+  }));
+
+  const types: FormSessionType[] = (typeRows ?? []).map((type) => ({
+    id: type.id,
+    name: type.name,
+    packages: (packageRows ?? []).filter(
+      (row) => row.session_type_id === type.id
+    ).length,
+  }));
+
+  return (
+    <>
+      <Header
+        page="Formulario de reserva"
+        trail={[
+          { label: "Panel", href: "/" },
+          { label: "Ajustes", href: "/ajustes" },
+        ]}
+      />
+      <div className="flex flex-1 flex-col gap-8 px-4 pt-4 pb-12 md:px-10">
+        <div className="flex flex-col gap-2">
+          <HudLabel align="start">Formulario de reserva</HudLabel>
+          <p className="max-w-prose text-muted-foreground text-sm">
+            Tu enlace para reservar. El cliente elige la sesión, el paquete y
+            los extras de tu catálogo, responde las preguntas de esa sesión y
+            deja sus datos; la reserva entra como cliente y tarjeta, con el
+            paquete ya puesto, y te llega un correo.
+          </p>
+        </div>
+        <BookingFormEditor
+          appUrl={env.NEXT_PUBLIC_APP_URL}
+          boards={boards}
+          form={form}
+          types={types}
+        />
+      </div>
+    </>
+  );
+};
+
+export default BookingFormPage;

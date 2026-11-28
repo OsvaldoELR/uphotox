@@ -15,14 +15,14 @@ Documentos relacionados:
 - `docs/plan-editor.md`: plan del módulo Editor (limpieza de fondos con IA).
 - `docs/plan-superadmin.md`: panel de superadmin (fases, cómo dar acceso).
 - `docs/plan-turnos.md`: plan del módulo Turnos y pagos (sin código todavía).
-- `docs/plan-formularios.md`: plan de formularios de reserva propios (sin código todavía).
+- `docs/plan-formularios.md`: plan de formularios de reserva propios (fase 2 en marcha).
 - `.interface-design/system.md`: estilo visual y patrones de pantalla.
 
 ---
 
-## Estado actual (27 nov 2026 · versión 0.15.0)
+## Estado actual (27 nov 2026 · versión 0.16.0)
 
-Versión publicada: **v0.15.0** (historial de versiones en `CHANGELOG.md`).
+Versión publicada: **v0.16.0** (historial de versiones en `CHANGELOG.md`).
 
 | Módulo | Estado | Dónde |
 | --- | --- | --- |
@@ -32,7 +32,8 @@ Versión publicada: **v0.15.0** (historial de versiones en `CHANGELOG.md`).
 | Clientes | Hecho: lista, ficha, importación CSV | `/clientes`, `/clientes/importar` |
 | Equipo | Hecho: usuarios con rol y permisos tipo GoHighLevel | `/equipo` |
 | Catálogo | Publicado (v0.14.0): tipos de sesión, paquetes (precio, fotos, libro/canvas) y extras; el paquete se elige en la tarjeta (propone el que lee en las notas) y la galería lo usa | `/ajustes/catalogo` |
-| Ajustes | Hecho: nombre, WhatsApp, zona horaria, catálogo, entrada de clientes (webhook), Galerías (precio de extras, libros con o sin contraportada, galería completa sin editar), Editor | `/ajustes` |
+| Formulario de reserva | Publicado (v0.16.0): enlace propio por estudio, sesión → paquete y extras → preguntas → datos, tarjeta con el paquete puesto y correo «Nueva reserva». Falta la marca del estudio (logo, color, foto) y las claves de Turnstile | `/ajustes/formulario`, `/reservar/<dirección>` |
+| Ajustes | Hecho: nombre, WhatsApp, zona horaria, catálogo, formulario de reserva, entrada de clientes (webhook), Galerías (precio de extras, libros con o sin contraportada, galería completa sin editar), Editor | `/ajustes` |
 | Entrada de clientes (Make/Typeform) | Hecho y publicado | `apps/api` |
 | Galerías (selección, sustituye a Pixieset) | Publicado (v0.4.0): subir fotos a Cloudflare R2, enviar al cliente, página del cliente con guía de primera visita, confirmar, lista para Lightroom, reabrir. v0.10.0: el cliente elige portada y contraportada del libro y la foto del canvas. v0.12.0: quién pidió la galería completa y filtros en la lista. Falta el borrado automático diario | `/galerias`, `/g/<código>` |
 | Editor de imágenes | Publicado (v0.7.0): limpieza de fondos o edición completa (todo menos las caras) en Cloudflare, exigencia 1–3 y elección de modelo, subida, revisión, visor, descarga, correo, ajustes y consumo | `/editor`, `/galerias/<id>/limpieza`, `services/editor` |
@@ -64,11 +65,23 @@ Del usuario:
       poner paquetes a Navidad si tiene. Al abrir una tarjeta que vino del
       Typeform sale «Leído en las notas» con el paquete: pulsar «Usar» y
       «Guardar».
-- [ ] **Formularios de reserva · siguiente paso** (`docs/plan-formularios.md`):
-      fase 2, el formulario con plantilla sobre el catálogo. Decidir el
-      orden frente a Turnos y pagos. Para confirmar que cubre el Typeform
-      de Lente Libre (35 preguntas con muchas rutas), pasar un token de
-      Typeform de solo lectura (o exportar el formulario).
+- [ ] **Formulario de reserva · probarlo** (v0.16.0): Ajustes →
+      Formulario de reserva → «Crear formulario» (se crea apagado, con
+      preguntas sugeridas para cada sesión). Repasar las preguntas de cada
+      sesión, elegir la etapa de entrada (mejor una «Solicitud recibida»
+      sin aviso al cliente), mirar «Vista previa» en el móvil y hacer una
+      reserva de prueba con tu propio número. Lente Libre puede seguir con
+      Typeform hasta que lo compares.
+- [ ] **Formulario · claves de Turnstile** (antispam gratis de Cloudflare):
+      en Cloudflare → Turnstile → *Add widget*, dominios `app.uphotox.com`
+      y `uphotox-app.vercel.app`, modo *Managed*. Pásame la *Site key* y la
+      *Secret key* (o ponlas en Vercel, proyecto `uphotox-app`, como
+      `NEXT_PUBLIC_TURNSTILE_SITE_KEY` y `TURNSTILE_SECRET_KEY`) y lo
+      pruebo. Mientras tanto protegen el campo trampa y el límite de envíos.
+- [ ] **Formulario · siguiente paso** (`docs/plan-formularios.md`): marca del
+      estudio (logo, color, foto de portada). Para confirmar que cubre el
+      Typeform de Lente Libre (35 preguntas con muchas rutas), pasar un
+      token de Typeform de solo lectura (o exportar el formulario).
 - [ ] **Avisar al equipo y a la otra fotógrafa** de la nueva dirección
       https://app.uphotox.com (la vieja sigue valiendo, pero la sesión es
       por dirección: en la nueva hay que entrar una vez con correo y
@@ -199,6 +212,74 @@ editar, paquetes y pagos.
 ---
 
 ## Historial
+
+### 27 nov 2026 · v0.16.0 · Formulario de reserva propio (fase 2, primera parte)
+**Qué es**: cada estudio tiene su enlace `app.uphotox.com/reservar/<dirección>`
+para que sus clientes reserven, construido sobre el catálogo (v0.14.0).
+
+**Cómo funciona para el cliente** (por pasos, pensado para el móvil):
+1. Elige el tipo de sesión (con «Desde $485»).
+2. Elige el paquete (precio, fotos, libro/canvas, descripción) y los
+   extras de esa sesión, con el total. Si la sesión no tiene paquetes ni
+   extras, este paso no sale.
+3. Responde las preguntas de esa sesión y las comunes.
+4. Deja nombre, WhatsApp (si no pone código de país, se añade el del
+   WhatsApp del estudio) y correo (obligatorio o no, según el estudio).
+5. «¡Reserva recibida!» con el resumen y un botón para escribir al
+   estudio por WhatsApp con el mensaje ya escrito.
+
+**Qué recibe el estudio**: una tarjeta en la etapa elegida, `source = 'form'`,
+con el tipo de sesión, el paquete y los extras ya puestos (la galería los
+usa directamente), las respuestas en las notas y el título «Mateo · Smash
+Cake» (la pregunta marcada como «da el título»; si no hay, el nombre del
+cliente). Si el cliente ya existía (mismo correo o teléfono) se reutiliza y
+se completa su teléfono o correo. Correo «Nueva reserva» a la dueña (con
+botones «Abrir la tarjeta» y «Escribir por WhatsApp»). Al cliente no se le
+envía ningún correo.
+
+**Decisiones**
+- Un formulario por estudio; la dirección es única entre estudios y se
+  propone a partir del nombre del estudio.
+- Se crea **apagado** con preguntas sugeridas según el nombre de cada
+  sesión (Smash Cake: nombre del bebé, cuándo cumple un año, temática;
+  Niños y familia: nombre, edad, cumpleaños; Embarazadas: semanas, si
+  vienen pareja o hijos; Navidad: quiénes salen…) y comunes (fecha que le
+  gustaría, cómo nos conoció, dudas). Todo se puede cambiar.
+- Antispam: campo trampa, tiempo mínimo de 3 s, 20 reservas cada 10 minutos
+  por formulario, y Cloudflare Turnstile listo para cuando haya claves.
+  En `/reservar` no se envía la cabecera COEP (si no, el navegador
+  bloquearía Turnstile).
+- Las respuestas se guardan también aparte (`booking_submissions`) para
+  usarlas más adelante (cumpleaños, IA).
+
+**Dónde está**
+- Migración `20261128025952_booking_forms.sql`: `booking_forms`,
+  `booking_questions`, `booking_submissions`, origen `form` en tarjetas y
+  la función `submit_booking` (solo la llama el servidor; una reserva
+  enviada dos veces no se duplica).
+- Reglas puras: `apps/app/lib/booking.ts` (20 pruebas en
+  `__tests__/booking.test.ts`). Datos: `lib/booking-data.ts`. Correo:
+  `lib/booking-notify.tsx` + `packages/email/templates/booking-received.tsx`.
+  Antispam: `lib/turnstile.ts`.
+- Página pública: `app/reservar/[slug]`. Acción: `app/actions/booking.ts`.
+- Ajustes: `app/(authenticated)/ajustes/formulario` y
+  `app/actions/booking-settings.ts`; resumen en Ajustes.
+
+**Comprobado**: tipos, Biome en los archivos tocados, 156 pruebas; revisor de
+seguridad de Supabase sin avisos nuevos. Prueba de punta a punta en local
+(62 de 62) con un navegador del tamaño de un móvil: crear el formulario
+desde Ajustes (preguntas sugeridas, sesión archivada fuera), cerrado para
+el público y «Vista previa» para la dueña, elegir etapa, añadir una casilla
+de aceptación y encenderlo; reservar un Smash Cake con extra (avisos de lo
+que falta en cada paso, total $685, «¡Reserva recibida!» y WhatsApp), la
+tarjeta con paquete y extra, el cliente reutilizado por correo, las
+respuestas, el correo a la dueña y el historial; una sesión sin paquetes
+(Navidad) con un número de España; campo trampa (no crea nada), la misma
+reserva dos veces (una tarjeta), paquete de otra sesión rechazado, límite
+de envíos, formulario apagado y estudio pausado; permisos (un miembro sin
+`settings.manage` no lo cambia, otro estudio no ve nada, un visitante no
+puede llamar a la función). La prueba del catálogo (39 de 39) sigue
+pasando. Estudios temporales borrados.
 
 ### 27 nov 2026 · v0.15.0 · Fechas y horas en la zona horaria del estudio
 **El problema** (más grande de lo apuntado en Pendientes): Vercel genera

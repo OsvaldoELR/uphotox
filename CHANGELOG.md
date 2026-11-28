@@ -7,6 +7,28 @@ en `docs/bitacora.md`.
 Numeración: el primer número cambia con cambios grandes que rompen la forma de
 trabajar, el segundo con funciones nuevas y el tercero con arreglos.
 
+## [0.16.0] · 27 nov 2026 · Formulario de reserva propio
+
+**Añadido**
+- **Formulario de reserva** (Ajustes → Formulario de reserva): cada estudio
+  tiene su enlace `app.uphotox.com/reservar/<dirección>`. El cliente elige
+  el tipo de sesión, el paquete y los extras del catálogo (con el total),
+  responde las preguntas de esa sesión y las comunes, y deja nombre,
+  WhatsApp y correo. Pensado para el móvil, por pasos.
+- Cada reserva crea la tarjeta en la etapa elegida con el tipo de sesión,
+  el paquete y los extras ya puestos, las respuestas en las notas y el
+  título «Mateo · Smash Cake». Si el cliente ya existía (mismo correo o
+  teléfono) se reutiliza. Llega un correo «Nueva reserva» a la dueña. Al
+  cliente no se le envía nada: ve «¡Reserva recibida!» con un botón para
+  escribir al estudio por WhatsApp.
+- Preguntas por tipo de sesión y para todas (texto, número, fecha, una o
+  varias opciones, sí/no, casilla de aceptación), con preguntas sugeridas
+  según el nombre de cada sesión; una de ellas puede dar el título de la
+  tarjeta. Se crea apagado y se puede ver antes con «Vista previa».
+- Protección contra spam: campo trampa, tiempo mínimo y límite de reservas
+  por minuto. Preparado para Cloudflare Turnstile (se enciende al poner sus
+  claves).
+
 ## [0.15.0] · 27 nov 2026 · Fechas y horas en la zona horaria del estudio
 
 **Arreglado**
