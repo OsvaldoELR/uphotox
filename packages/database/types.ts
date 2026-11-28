@@ -1392,7 +1392,6 @@ export type Database = {
       studios: {
         Row: {
           brand_color: string | null
-          brand_cover_path: string | null
           brand_logo_path: string | null
           created_at: string
           editor_framing: boolean
@@ -1418,7 +1417,6 @@ export type Database = {
         }
         Insert: {
           brand_color?: string | null
-          brand_cover_path?: string | null
           brand_logo_path?: string | null
           created_at?: string
           editor_framing?: boolean
@@ -1444,7 +1442,6 @@ export type Database = {
         }
         Update: {
           brand_color?: string | null
-          brand_cover_path?: string | null
           brand_logo_path?: string | null
           created_at?: string
           editor_framing?: boolean

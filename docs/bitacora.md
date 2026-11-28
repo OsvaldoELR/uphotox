@@ -63,9 +63,6 @@ De desarrollo:
       https://app.uphotox.com todas las pruebas del navegador (marca y
       portada, formulario, Ajustes, arrastrar preguntas, catálogo, fechas).
       La v0.18.0 y la v0.18.1 solo están probadas en local.
-- [ ] **Borrar la columna vieja `studios.brand_cover_path`** (vacía, ya no
-      se usa) en una migración de la próxima versión, cuando la v0.18.1 esté
-      publicada.
 - [ ] **Aviso de hidratación intermitente** (en local, ~1 de cada 15 cargas
       de página): los dos menús del pie de la barra lateral (usuario y tema)
       reciben de Radix un identificador distinto en el servidor y en el
@@ -259,7 +256,9 @@ leía, así que la galería del cliente y el formulario público fallaron unos
 5 minutos. Se volvió a crear la columna (vacía) con otra migración y
 producción se recuperó (comprobado). Regla nueva en CLAUDE.md: nunca borrar
 ni renombrar algo que lee el código publicado; primero se publica el código
-nuevo y después se borra (la columna se borrará en la próxima versión).
+nuevo y después se borra. Con la v0.18.1 ya publicada, la columna vacía se
+borró (migración `20261128162325_drop_studio_cover_column.sql`) y el
+formulario público siguió respondiendo.
 
 **Aviso de hidratación**: se reprodujo cargando 36 páginas seguidas (3
 veces). Viene de los identificadores de Radix de los menús del pie de la
