@@ -254,7 +254,10 @@ fuera de Ajustes), cada apartado en su página con su miga de pan y marcado
 en el submenú, guardar el nombre desde Estudio, módulo Editor apagado (sin
 tarjeta, sin submenú, página no encontrada), móvil, y un miembro sin
 `settings.manage` no ve Ajustes. Repetidas las pruebas del formulario (62
-de 62), del catálogo (39 de 39) y de las fechas (19 de 19).
+de 62), del catálogo (39 de 39) y de las fechas (19 de 19). **En
+producción**, tras publicar: Ajustes 18 de 18, arrastre 9 de 9, formulario
+62 de 62 y fechas 19 de 19, sin errores en el navegador. Estudios
+temporales borrados.
 
 ### 27 nov 2026 · v0.16.0 · Formulario de reserva propio (fase 2, primera parte)
 **Qué es**: cada estudio tiene su enlace `app.uphotox.com/reservar/<dirección>`
