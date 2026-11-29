@@ -20,9 +20,9 @@ Documentos relacionados:
 
 ---
 
-## Estado actual (29 nov 2026 · versión 0.21.0)
+## Estado actual (29 nov 2026 · versión 0.22.0)
 
-Versión publicada: **v0.21.0** (historial de versiones en `CHANGELOG.md`).
+Versión publicada: **v0.22.0** (historial de versiones en `CHANGELOG.md`).
 
 | Módulo | Estado | Dónde |
 | --- | --- | --- |
@@ -31,7 +31,7 @@ Versión publicada: **v0.21.0** (historial de versiones en `CHANGELOG.md`).
 | Tableros (tipo Trello) | Hecho: etapas (se pueden reordenar), arrastrar o «Mover a…», añadir arriba o abajo, foto, avisos por correo, historial | `/tableros` |
 | Clientes | Hecho: lista, ficha, importación CSV | `/clientes`, `/clientes/importar` |
 | Equipo | Hecho: usuarios con rol y permisos tipo GoHighLevel | `/equipo` |
-| Catálogo | Publicado (v0.14.0): tipos de sesión, paquetes (precio, fotos, libro/canvas) y extras; el paquete se elige en la tarjeta (propone el que lee en las notas) y la galería lo usa. v0.20.0: foto y texto por tipo de sesión; v0.21.0: desactivar sin borrar (sesiones de temporada) | `/ajustes/catalogo` |
+| Catálogo | Publicado (v0.14.0): tipos de sesión, paquetes (precio, fotos, libro/canvas) y extras; el paquete se elige en la tarjeta (propone el que lee en las notas) y la galería lo usa. v0.20.0: foto y texto por tipo de sesión; v0.21.0: desactivar sin borrar (sesiones de temporada); v0.22.0: «Crear con IA» desde la lista de precios o capturas | `/ajustes/catalogo` |
 | Formulario de reserva | Publicado (v0.16.0): enlace propio por estudio, sesión → paquete y extras → preguntas → datos, tarjeta con el paquete puesto y correo «Nueva reserva». v0.18.0: con el logo y el color del estudio; v0.18.1: la portada es del formulario («Apariencia»); v0.19.0: código QR y código para ponerlo en la web del estudio («Compartir»); v0.20.0: foto y texto por tipo de sesión, condiciones largas en las casillas de aceptación; v0.21.0: preguntas según el paquete elegido. El de Lente Libre está creado (apagado) con el catálogo y las preguntas de su Typeform. Faltan las claves de Turnstile | `/ajustes/formulario`, `/reservar/<dirección>` |
 | Ajustes | Hecho, por apartados (v0.17.0: cada uno con su página y submenú en el menú lateral): nombre, WhatsApp, zona horaria, marca (logo y color), catálogo, formulario de reserva, entrada de clientes (webhook), Galerías (precio de extras, libros con o sin contraportada, galería completa sin editar), Editor | `/ajustes` |
 | Entrada de clientes (Make/Typeform) | Hecho y publicado | `apps/api` |
@@ -64,8 +64,9 @@ De desarrollo:
       portada, formulario, Ajustes, arrastrar preguntas, catálogo, fechas).
       Incluir `verify-share.mjs` (QR y formulario dentro de otra web) y
       `verify-types.mjs` (foto y texto por tipo de sesión) y
-      `verify-conditions.mjs` (preguntas según el paquete, desactivar). De la
-      v0.18.0 a la v0.21.0 solo están probadas en local.
+      `verify-conditions.mjs` (preguntas según el paquete, desactivar) y
+      `verify-ai.mjs` (crear el catálogo con IA; llama de verdad a Gemini).
+      De la v0.18.0 a la v0.22.0 solo están probadas en local.
 - [ ] **Aviso de hidratación intermitente** (en local, ~1 de cada 15 cargas
       de página): los dos menús del pie de la barra lateral (usuario y tema)
       reciben de Radix un identificador distinto en el servidor y en el
@@ -242,6 +243,65 @@ editar, paquetes y pagos.
 ---
 
 ## Historial
+
+### 29 nov 2026 · v0.22.0 · Crear el catálogo con IA (fase 4)
+**Pedido**: la fase 4 del plan de formularios, la IA, sin importar Typeform
+(«dudo que los otros estudios lo usen»).
+
+**Qué se hizo** (Ajustes → Catálogo → «Crear con IA»):
+- El estudio pega su lista de precios y/o sube hasta 4 capturas (se
+  comprimen en el navegador para caber en una petición). Gemini Flash (el
+  mismo proveedor que el Editor) devuelve un JSON con un esquema fijo:
+  tipos de sesión (con su texto si el material trae promoción), paquetes
+  (precio, fotos, libro y canvas con medida, qué incluye), extras (de una
+  sesión o de todas), preguntas por sesión (como mucho una «título de la
+  tarjeta») y comunes, y avisos de lo que no pudo leer.
+- **Nada se guarda sin revisar**: la propuesta sale marcada en una lista;
+  lo que el estudio ya tiene sale como «Ya lo tienes» y no se puede añadir;
+  desmarcar una sesión quita sus paquetes y preguntas. «Añadir 3 tipos de
+  sesión, 7 paquetes…» crea solo lo marcado. Si no había formulario, se
+  crea apagado con esas preguntas.
+- El servidor no se fía de nada: limpia lo que devuelve la IA y lo que
+  manda el navegador (longitudes, precios entre 0 y 99.999, tipos de
+  pregunta, medidas, nada de preguntar teléfono ni correo, que el
+  formulario ya pide) y vuelve a comparar con el catálogo del momento.
+- Cada uso queda en `catalog_ai_runs` (migración `catalog_ai_runs`:
+  tokens, imágenes, si salió bien; solo escribe el servidor; lo ven los que
+  tienen «Ajustes»). Tope: 20 usos al día por estudio.
+- La clave `GEMINI_API_KEY` se añadió en Vercel (`uphotox-app`,
+  producción); sin ella el botón dice que no está disponible.
+- Código: `lib/catalog-ai.ts` (prompt, esquema, limpieza, comparación,
+  selección; con pruebas), `lib/gemini.ts`, `app/actions/catalog-ai.ts`,
+  `ajustes/catalogo/catalog-ai.tsx`, `lib/booking-form-setup.ts` (crear
+  el formulario, sacado de `booking-settings.ts` para usarlo también aquí).
+
+**Fallos encontrados por las pruebas antes de publicar**:
+- Al pulsar «Añadir», el libro y el canvas de los paquetes se perdían (el
+  servidor no reconocía las medidas en el formato que devuelve el
+  navegador). Corregido, con una prueba de la vuelta completa.
+- Una vez la IA leyó «$455» en una captura que decía «$450» (lo mezcló con
+  otra sesión del texto). Se reforzó la instrucción (copiar cada precio tal
+  cual, sin tomarlo de otra sesión) y la revisión avisa de comprobar los
+  precios; en las pasadas siguientes los leyó bien.
+- La IA dejaba sin descripción el paquete de Navidad cuando venía en un
+  párrafo de promoción («20 minutos en nuestro set…»). Se le explicó qué va
+  al paquete y qué a la sesión, y la descripción pasó a ser obligatoria en
+  el esquema (vacía si no hay nada): 3 de 3 pasadas bien.
+- En una de unas 12 pasadas la IA propuso solo la sesión que el estudio ya
+  tenía (no se pudo reproducir). Si pasa, basta con «Volver» y «Proponer»
+  otra vez; queda anotado por si se repite.
+
+**Comprobado en local**: tipos, Biome, 196 pruebas (13 nuevas de la IA).
+Navegador con Gemini de verdad, `verify-ai.mjs`, 30 comprobaciones: lista
+de precios + una captura con otra sesión (la lee de la imagen), reconoce la
+sesión y el paquete que el estudio ya tiene, libro y canvas con medidas,
+extras, condiciones como casilla, ninguna pregunta de contacto, desmarcar
+una sesión y un paquete, lo añadido en la base de datos (sin repetir nada,
+la decoración ligada a Smash Cake, formulario creado apagado, un solo
+título por lista), el uso registrado con sus tokens, el tope de 20 al día
+sin llamar a la IA, permisos. La IA tarda unos 15–25 s y gasta unos 2.000
+tokens de entrada y 2.000 de salida por uso. Repetidas las demás pruebas del
+navegador.
 
 ### 29 nov 2026 · v0.21.0 · Preguntas según el paquete y desactivar sin borrar
 **Pedido** (con capturas del Typeform): Retratos lleva las tres ofertas

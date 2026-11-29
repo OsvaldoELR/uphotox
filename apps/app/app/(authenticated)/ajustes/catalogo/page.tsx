@@ -2,8 +2,10 @@ import { createClient } from "@repo/database/server";
 import { HudLabel } from "@repo/design-system/components/hud/hud-label";
 import type { Metadata } from "next";
 import { loadCatalog } from "@/lib/catalog-data";
+import { geminiAvailable } from "@/lib/gemini";
 import { requirePermission } from "@/lib/studio";
 import { Header } from "../../components/header";
+import { CatalogAi } from "./catalog-ai";
 import { CatalogEditor } from "./catalog-editor";
 
 export const metadata: Metadata = {
@@ -34,6 +36,11 @@ const CatalogPage = async () => {
             tarjeta se elige el paquete, y la galería toma de ahí cuántas fotos
             incluye y qué libro o canvas lleva.
           </p>
+          <CatalogAi
+            available={geminiAvailable()}
+            existingTypes={catalog.sessionTypes.map((type) => type.name)}
+            prominent={catalog.sessionTypes.length === 0}
+          />
         </div>
         <CatalogEditor catalog={catalog} />
       </div>

@@ -30,6 +30,9 @@ export const env = createEnv({
     // Cloudflare Turnstile on the public booking form (/reservar). Without
     // both keys the form relies on its honeypot and rate limit only.
     TURNSTILE_SECRET_KEY: z.string().min(1).optional(),
+    // Google Gemini for «Crear con IA» in Ajustes → Catálogo. Without it the
+    // button says it is not available.
+    GEMINI_API_KEY: z.string().min(1).optional(),
   },
   client: {
     NEXT_PUBLIC_TURNSTILE_SITE_KEY: z.string().min(1).optional(),
@@ -39,6 +42,7 @@ export const env = createEnv({
     EDITOR_TOKEN: process.env.EDITOR_TOKEN,
     CRON_SECRET: process.env.CRON_SECRET,
     TURNSTILE_SECRET_KEY: process.env.TURNSTILE_SECRET_KEY,
+    GEMINI_API_KEY: process.env.GEMINI_API_KEY,
     NEXT_PUBLIC_TURNSTILE_SITE_KEY: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY,
   },
 });

@@ -573,6 +573,47 @@ export type Database = {
           },
         ]
       }
+      catalog_ai_runs: {
+        Row: {
+          created_at: string
+          id: number
+          images: number
+          input_tokens: number
+          model: string
+          output_tokens: number
+          studio_id: number
+          succeeded: boolean
+        }
+        Insert: {
+          created_at?: string
+          id?: never
+          images?: number
+          input_tokens?: number
+          model: string
+          output_tokens?: number
+          studio_id: number
+          succeeded: boolean
+        }
+        Update: {
+          created_at?: string
+          id?: never
+          images?: number
+          input_tokens?: number
+          model?: string
+          output_tokens?: number
+          studio_id?: number
+          succeeded?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "catalog_ai_runs_studio_id_fkey"
+            columns: ["studio_id"]
+            isOneToOne: false
+            referencedRelation: "studios"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       clients: {
         Row: {
           created_at: string

@@ -13,10 +13,14 @@ import {
   packageCondition,
   type QuestionDraft,
   questionProblem,
-  slugify,
   slugProblem,
   templateQuestions,
 } from "@/lib/booking";
+import {
+  currentForm,
+  insertBookingForm,
+  questionRows,
+} from "@/lib/booking-form-setup";
 import { removeBrandFile, storeBrandFile } from "@/lib/brand-files";
 import { normalizeText } from "@/lib/catalog";
 import { requireStudio } from "@/lib/studio";
@@ -45,70 +49,6 @@ const revalidate = () => {
   revalidatePath("/ajustes", "layout");
 };
 
-const currentForm = async (supabase: Supabase) => {
-  const { data } = await supabase
-    .from("booking_forms")
-    .select("id, studio_id")
-    .maybeSingle();
-  return data;
-};
-
-/** Where bookings land by default: the webhook's board/stage, else the first board. */
-const defaultDestination = async (supabase: Supabase) => {
-  const { data: webhook } = await supabase
-    .from("studio_integrations")
-    .select("board_id, stage_id")
-    .eq("provider", "webhook")
-    .not("board_id", "is", null)
-    .maybeSingle();
-
-  if (webhook?.board_id) {
-    return { board_id: webhook.board_id, stage_id: webhook.stage_id };
-  }
-
-  const { data: board } = await supabase
-    .from("boards")
-    .select("id")
-    .order("created_at")
-    .limit(1)
-    .maybeSingle();
-
-  return { board_id: board?.id ?? null, stage_id: null };
-};
-
-const TRAILING_HYPHENS = /-+$/;
-
-/**
- * Addresses to try: the studio's name, then with -2, -3… after it. Other
- * studios' forms are invisible to RLS, so the database is asked by trying.
- */
-const slugCandidates = (studioName: string) => {
-  const base = slugify(studioName).slice(0, 36).replace(TRAILING_HYPHENS, "");
-  return [base, ...[2, 3, 4, 5, 6, 7, 8, 9].map((n) => `${base}-${n}`)];
-};
-
-const questionRows = (
-  drafts: readonly QuestionDraft[],
-  ids: {
-    readonly formId: number;
-    readonly sessionTypeId: number | null;
-    readonly studioId: number;
-  },
-  firstPosition: number
-) =>
-  drafts.map((draft, index) => ({
-    studio_id: ids.studioId,
-    form_id: ids.formId,
-    session_type_id: ids.sessionTypeId,
-    label: draft.label,
-    help: draft.help,
-    kind: draft.kind,
-    options: draft.options ? [...draft.options] : null,
-    required: draft.required,
-    role: draft.role,
-    position: firstPosition + index,
-  }));
-
 // --- The form -----------------------------------------------------------------------
 
 /**
@@ -128,29 +68,10 @@ export const createBookingForm = async (): Promise<ActionResult> => {
     return { ok: true };
   }
 
-  const destination = await defaultDestination(supabase);
-  let form: { id: number } | null = null;
+  const form = await insertBookingForm(supabase, context.studio);
 
-  for (const slug of slugCandidates(context.studio.name)) {
-    const { data, error } = await supabase
-      .from("booking_forms")
-      .insert({ studio_id: context.studio.id, slug, ...destination })
-      .select("id")
-      .single();
-
-    if (data) {
-      form = data;
-      break;
-    }
-
-    // Address taken by another studio: try the next one.
-    if (!(error?.code === TAKEN && error.message.includes("slug"))) {
-      return { error: FAILED };
-    }
-  }
-
-  if (!form) {
-    return { error: "No se encontró una dirección libre. Inténtalo de nuevo." };
+  if ("error" in form) {
+    return form;
   }
 
   const { data: types } = await supabase

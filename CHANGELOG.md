@@ -7,6 +7,18 @@ en `docs/bitacora.md`.
 Numeración: el primer número cambia con cambios grandes que rompen la forma de
 trabajar, el segundo con funciones nuevas y el tercero con arreglos.
 
+## [0.22.0] · 29 nov 2026 · Crear el catálogo con IA
+
+**Nuevo**
+- **«Crear con IA»** (Ajustes → Catálogo): pegas tu lista de precios o
+  subes hasta 4 capturas de tus publicaciones de precios, y la IA propone
+  tus tipos de sesión, paquetes (precio, fotos, libro y canvas), extras y
+  las preguntas del formulario de reserva (también una casilla con tus
+  condiciones si las trae). Tú revisas y marcas qué se añade: lo que ya
+  tienes no se repite y nada se guarda sin tu visto bueno. Si no tenías
+  formulario, se crea apagado con esas preguntas. Hasta 20 usos al día por
+  estudio.
+
 ## [0.21.0] · 29 nov 2026 · Preguntas según el paquete y desactivar sin borrar
 
 **Nuevo**
