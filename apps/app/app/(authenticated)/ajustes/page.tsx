@@ -19,7 +19,7 @@ const plural = (count: number, one: string, many: string) =>
 
 const catalogStatus = (types: number, packages: number) =>
   types === 0
-    ? "Todavía sin catálogo"
+    ? "Todavía sin ofertas"
     : `${plural(types, "tipo de sesión", "tipos de sesión")} · ${plural(packages, "paquete", "paquetes")}`;
 
 const formStatus = (form: { readonly enabled: boolean } | null) => {
@@ -92,7 +92,7 @@ const SettingsPage = async () => {
       ? context.studio.name
       : `${context.studio.name} · falta el WhatsApp`,
     "/ajustes/marca": brandStatus(studio),
-    "/ajustes/catalogo": catalogStatus(typeCount ?? 0, packageCount ?? 0),
+    "/ajustes/ofertas": catalogStatus(typeCount ?? 0, packageCount ?? 0),
     "/ajustes/formulario": formStatus(bookingForm),
     "/ajustes/entrada": inboundStatus(webhook),
     "/ajustes/galerias": `Foto extra a ${formatMoney(Number(studio?.extra_photo_price ?? 20))}`,

@@ -178,13 +178,13 @@ const CreateForm = ({
     <Panel className="flex max-w-2xl flex-col gap-4 p-6">
       <p className="text-sm">
         Tus clientes reservan desde un enlace tuyo: eligen la sesión, el paquete
-        y los extras de tu catálogo, responden unas preguntas y dejan su nombre,
+        y los extras de tus ofertas, responden unas preguntas y dejan su nombre,
         WhatsApp y correo. Cada reserva crea el cliente y su tarjeta con todo ya
         puesto.
       </p>
       <p className="text-muted-foreground text-sm">
         {activeTypes(types).length === 0
-          ? "Primero crea tu catálogo (tipos de sesión y paquetes): el formulario se arma con él."
+          ? "Primero crea tus ofertas (tipos de sesión y paquetes): el formulario se arma con ellas."
           : "Se crea apagado y con preguntas sugeridas para cada tipo de sesión, que luego puedes cambiar."}
       </p>
       <div className="flex flex-wrap gap-3">
@@ -196,7 +196,7 @@ const CreateForm = ({
         </Button>
         {activeTypes(types).length === 0 ? (
           <Button asChild variant="outline">
-            <Link href="/ajustes/catalogo">Ir al catálogo</Link>
+            <Link href="/ajustes/ofertas">Ir a Ofertas</Link>
           </Button>
         ) : null}
       </div>
@@ -861,11 +861,11 @@ const listIntro = (type: FormSessionType | undefined) => {
   }
 
   if (!type.active) {
-    return `«${type.name}» está desactivado en el catálogo: no sale en el formulario. Sus preguntas se guardan para cuando lo actives.`;
+    return `«${type.name}» está desactivado en Ofertas: no sale en el formulario. Sus preguntas se guardan para cuando lo actives.`;
   }
 
   return type.packages.every((pkg) => !pkg.active)
-    ? `Se preguntan solo a quien elige «${type.name}». Este tipo no tiene paquetes en el catálogo: se reserva sin elegir paquete.`
+    ? `Se preguntan solo a quien elige «${type.name}». Este tipo no tiene paquetes en Ofertas: se reserva sin elegir paquete.`
     : `Se preguntan solo a quien elige «${type.name}», después de elegir el paquete.`;
 };
 
@@ -1132,18 +1132,18 @@ export const BookingFormEditor = ({
         <h2 className={sectionTitle}>Preguntas</h2>
         <p className="text-muted-foreground text-sm">
           Siempre se pide nombre, WhatsApp y correo. La sesión, los paquetes y
-          los extras salen del{" "}
+          los extras salen de tus{" "}
           <Link
             className="underline underline-offset-2"
-            href="/ajustes/catalogo"
+            href="/ajustes/ofertas"
           >
-            catálogo
+            ofertas
           </Link>
           .
         </p>
         {activeTypes(types).length === 0 ? (
           <p className="text-flare text-sm">
-            Aún no tienes tipos de sesión en el catálogo: sin ellos no se puede
+            Aún no tienes tipos de sesión en Ofertas: sin ellos no se puede
             reservar.
           </p>
         ) : null}

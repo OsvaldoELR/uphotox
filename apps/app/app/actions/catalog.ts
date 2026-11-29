@@ -23,7 +23,7 @@ import type { ActionResult } from "./boards";
  * too). Something cards use is never deleted: removing it archives it.
  */
 
-const NO_ACCESS = "No tienes permiso para cambiar el catálogo.";
+const NO_ACCESS = "No tienes permiso para cambiar las ofertas.";
 // Postgres: a row another row still references (a card, a package…).
 const IN_USE = "23503";
 

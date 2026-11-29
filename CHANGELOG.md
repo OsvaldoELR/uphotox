@@ -7,6 +7,19 @@ en `docs/bitacora.md`.
 Numeración: el primer número cambia con cambios grandes que rompen la forma de
 trabajar, el segundo con funciones nuevas y el tercero con arreglos.
 
+## [0.23.0] · 29 nov 2026 · «Ofertas» y vista en lista
+
+**Cambiado**
+- **«Catálogo» se llama ahora «Ofertas»** (Ajustes → Ofertas, en
+  `/ajustes/ofertas`). La dirección vieja lleva a la nueva.
+
+**Nuevo**
+- **Vista en lista** en Ofertas («Tarjetas» / «Lista»): una tabla con cada
+  sesión y sus paquetes (precio, fotos, libro y canvas, activo o
+  desactivado) y otra con los extras, con las mismas acciones (editar,
+  desactivar, quitar, añadir). Se recuerda la vista elegida en ese
+  navegador.
+
 ## [0.22.0] · 29 nov 2026 · Crear el catálogo con IA
 
 **Nuevo**

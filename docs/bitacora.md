@@ -20,9 +20,9 @@ Documentos relacionados:
 
 ---
 
-## Estado actual (29 nov 2026 · versión 0.22.0)
+## Estado actual (29 nov 2026 · versión 0.23.0)
 
-Versión publicada: **v0.22.0** (historial de versiones en `CHANGELOG.md`).
+Versión publicada: **v0.23.0** (historial de versiones en `CHANGELOG.md`).
 
 | Módulo | Estado | Dónde |
 | --- | --- | --- |
@@ -31,7 +31,7 @@ Versión publicada: **v0.22.0** (historial de versiones en `CHANGELOG.md`).
 | Tableros (tipo Trello) | Hecho: etapas (se pueden reordenar), arrastrar o «Mover a…», añadir arriba o abajo, foto, avisos por correo, historial | `/tableros` |
 | Clientes | Hecho: lista, ficha, importación CSV | `/clientes`, `/clientes/importar` |
 | Equipo | Hecho: usuarios con rol y permisos tipo GoHighLevel | `/equipo` |
-| Catálogo | Publicado (v0.14.0): tipos de sesión, paquetes (precio, fotos, libro/canvas) y extras; el paquete se elige en la tarjeta (propone el que lee en las notas) y la galería lo usa. v0.20.0: foto y texto por tipo de sesión; v0.21.0: desactivar sin borrar (sesiones de temporada); v0.22.0: «Crear con IA» desde la lista de precios o capturas | `/ajustes/catalogo` |
+| Ofertas (antes «Catálogo») | Publicado (v0.14.0): tipos de sesión, paquetes (precio, fotos, libro/canvas) y extras; el paquete se elige en la tarjeta (propone el que lee en las notas) y la galería lo usa. v0.20.0: foto y texto por tipo de sesión; v0.21.0: desactivar sin borrar (sesiones de temporada); v0.22.0: «Crear con IA» desde la lista de precios o capturas; v0.23.0: se llama «Ofertas» y tiene vista en lista | `/ajustes/catalogo` |
 | Formulario de reserva | Publicado (v0.16.0): enlace propio por estudio, sesión → paquete y extras → preguntas → datos, tarjeta con el paquete puesto y correo «Nueva reserva». v0.18.0: con el logo y el color del estudio; v0.18.1: la portada es del formulario («Apariencia»); v0.19.0: código QR y código para ponerlo en la web del estudio («Compartir»); v0.20.0: foto y texto por tipo de sesión, condiciones largas en las casillas de aceptación; v0.21.0: preguntas según el paquete elegido. El de Lente Libre está creado (apagado) con el catálogo y las preguntas de su Typeform. Faltan las claves de Turnstile | `/ajustes/formulario`, `/reservar/<dirección>` |
 | Ajustes | Hecho, por apartados (v0.17.0: cada uno con su página y submenú en el menú lateral): nombre, WhatsApp, zona horaria, marca (logo y color), catálogo, formulario de reserva, entrada de clientes (webhook), Galerías (precio de extras, libros con o sin contraportada, galería completa sin editar), Editor | `/ajustes` |
 | Entrada de clientes (Make/Typeform) | Hecho y publicado | `apps/api` |
@@ -65,8 +65,9 @@ De desarrollo:
       Incluir `verify-share.mjs` (QR y formulario dentro de otra web) y
       `verify-types.mjs` (foto y texto por tipo de sesión) y
       `verify-conditions.mjs` (preguntas según el paquete, desactivar) y
-      `verify-ai.mjs` (crear el catálogo con IA; llama de verdad a Gemini).
-      De la v0.18.0 a la v0.22.0 solo están probadas en local.
+      `verify-ai.mjs` (crear el catálogo con IA; llama de verdad a Gemini) y
+      `verify-list.mjs` (Ofertas en lista). De la v0.18.0 a la v0.23.0 solo
+      están probadas en local.
 - [ ] **Aviso de hidratación intermitente** (en local, ~1 de cada 15 cargas
       de página): los dos menús del pie de la barra lateral (usuario y tema)
       reciben de Radix un identificador distinto en el servidor y en el
@@ -243,6 +244,37 @@ editar, paquetes y pagos.
 ---
 
 ## Historial
+
+### 29 nov 2026 · v0.23.0 · «Ofertas» y vista en lista
+**Pedido**: donde dice «Catálogo», poner «Ofertas», y permitir otras vistas
+(en lista).
+
+**Qué se hizo**:
+- **Nombre**: «Catálogo» pasa a «Ofertas» en todo lo que ve el estudio
+  (menú de Ajustes, título, índice de Ajustes, «Todavía sin ofertas»,
+  textos del formulario y de la tarjeta, mensajes). La página está ahora en
+  `/ajustes/ofertas` (carpeta movida con git) y `/ajustes/catalogo`
+  redirige ahí, para que no se rompa ningún enlace guardado. En el código
+  sigue llamándose catálogo (`lib/catalog.ts`, `catalog-editor.tsx`…).
+- **Vista en lista** («Tarjetas» / «Lista», arriba a la derecha): una tabla
+  con cada sesión (foto, nombre, cuántos paquetes, estado) y sus paquetes
+  debajo (precio, fotos, libro y canvas, activo o desactivado; lo
+  desactivado atenuado) y otra con los extras. Las mismas acciones que en
+  tarjetas: editar (los mismos diálogos), desactivar o activar, quitar,
+  «Añadir paquete» en cada sesión y «Añadir extra». La vista elegida se
+  recuerda en ese navegador. En el móvil la tabla se desplaza dentro de su
+  caja.
+- Código: `ListView`, `ViewSwitch` y `ExtraDialog` (sacado del panel de
+  extras para usarlo en las dos vistas) en `ajustes/ofertas/catalog-editor.tsx`;
+  redirección en `ajustes/catalogo/page.tsx`.
+
+**Comprobado en local**: tipos, Biome, 196 pruebas. Navegador,
+`verify-list.mjs`, 27 comprobaciones (menú «Ofertas», cambiar de vista,
+filas con sus datos, orden, se recuerda al recargar, editar, añadir,
+desactivar y activar desde la lista, diálogos de sesión y extra, volver a
+tarjetas, móvil). Actualizadas al nuevo nombre y repetidas las demás
+pruebas del navegador (`verify-catalog.mjs` comprueba también que la
+dirección vieja lleva a la nueva).
 
 ### 29 nov 2026 · v0.22.0 · Crear el catálogo con IA (fase 4)
 **Pedido**: la fase 4 del plan de formularios, la IA, sin importar Typeform

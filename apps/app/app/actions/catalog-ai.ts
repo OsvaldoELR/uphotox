@@ -41,7 +41,7 @@ import { requireStudio } from "@/lib/studio";
  * through the member's client, so RLS checks it too.
  */
 
-const NO_ACCESS = "No tienes permiso para cambiar el catálogo.";
+const NO_ACCESS = "No tienes permiso para cambiar las ofertas.";
 const IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 const MAX_IMAGE_BYTES = 1024 * 1024;
 
@@ -462,7 +462,7 @@ export const applyCatalogProposal = async (
 
   return failed
     ? {
-        error: `Se añadió una parte (${summary}), pero algo no se pudo guardar. Revisa el catálogo.`,
+        error: `Se añadió una parte (${summary}), pero algo no se pudo guardar. Revisa Ofertas.`,
       }
     : { ok: true, summary };
 };

@@ -104,14 +104,11 @@ export const CardPackage = ({
           Paquete
         </span>
         <p className="text-muted-foreground text-xs">
-          Aquí se elige el paquete de la sesión cuando el estudio tenga su
-          catálogo.{" "}
+          Aquí se elige el paquete de la sesión cuando el estudio tenga sus
+          ofertas.{" "}
           {canManageCatalog && (
-            <Link
-              className="text-signal-ink underline"
-              href="/ajustes/catalogo"
-            >
-              Crear el catálogo
+            <Link className="text-signal-ink underline" href="/ajustes/ofertas">
+              Crear las ofertas
             </Link>
           )}
         </p>

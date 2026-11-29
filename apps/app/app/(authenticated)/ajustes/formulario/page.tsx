@@ -86,7 +86,7 @@ const BookingFormPage = async () => {
           <HudLabel align="start">Formulario de reserva</HudLabel>
           <p className="max-w-prose text-muted-foreground text-sm">
             Tu enlace para reservar. El cliente elige la sesión, el paquete y
-            los extras de tu catálogo, responde las preguntas de esa sesión y
+            los extras de tus ofertas, responde las preguntas de esa sesión y
             deja sus datos; la reserva entra como cliente y tarjeta, con el
             paquete ya puesto, y te llega un correo.
           </p>

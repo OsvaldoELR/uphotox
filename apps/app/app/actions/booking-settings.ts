@@ -166,7 +166,7 @@ export const updateBookingForm = async (
     if (!count) {
       return {
         error:
-          "Añade al menos un tipo de sesión en Ajustes → Catálogo antes de encender el formulario.",
+          "Añade al menos un tipo de sesión en Ajustes → Ofertas antes de encender el formulario.",
       };
     }
   }

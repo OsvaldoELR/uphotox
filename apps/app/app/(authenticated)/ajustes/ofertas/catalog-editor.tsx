@@ -31,9 +31,17 @@ import {
 } from "@repo/design-system/components/ui/select";
 import { Textarea } from "@repo/design-system/components/ui/textarea";
 import { cn } from "@repo/design-system/lib/utils";
-import { EyeIcon, EyeOffIcon, PencilIcon, PlusIcon, XIcon } from "lucide-react";
+import {
+  EyeIcon,
+  EyeOffIcon,
+  LayoutGridIcon,
+  ListIcon,
+  PencilIcon,
+  PlusIcon,
+  XIcon,
+} from "lucide-react";
 import Image from "next/image";
-import { type FormEvent, useState, useTransition } from "react";
+import { type FormEvent, useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
 import {
   type CatalogKind,
@@ -62,6 +70,7 @@ import { formatMoney } from "@/lib/gallery";
 import {
   PRODUCT_KINDS,
   type ProductKind,
+  productName,
   soldSize,
 } from "@/lib/gallery-products";
 
@@ -901,6 +910,40 @@ const ExtraRow = ({
   </li>
 );
 
+const ExtraDialog = ({
+  onClose,
+  state,
+  types,
+}: {
+  readonly onClose: () => void;
+  /** Null = closed; extra null = a new one. */
+  readonly state: { readonly extra: CatalogExtra | null } | null;
+  readonly types: readonly CatalogSessionType[];
+}) => (
+  <Dialog onOpenChange={(open) => !open && onClose()} open={state !== null}>
+    <DialogContent className="sm:max-w-md">
+      <DialogHeader>
+        <DialogTitle>
+          {state?.extra ? "Editar extra" : "Nuevo extra"}
+        </DialogTitle>
+        <DialogDescription>
+          Se elige en la tarjeta, junto al paquete.
+        </DialogDescription>
+      </DialogHeader>
+      {state && (
+        <ExtraForm
+          extra={state.extra}
+          key={state.extra?.id ?? "new"}
+          onDone={onClose}
+          types={types.filter(
+            (type) => !type.archived || type.id === state.extra?.sessionTypeId
+          )}
+        />
+      )}
+    </DialogContent>
+  </Dialog>
+);
+
 const ExtrasPanel = ({
   extras,
   types,
@@ -963,46 +1006,405 @@ const ExtrasPanel = ({
           </ul>
         </details>
       )}
-      <Dialog
-        onOpenChange={(open) => !open && setDialog(null)}
-        open={dialog !== null}
-      >
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>
-              {dialog?.extra ? "Editar extra" : "Nuevo extra"}
-            </DialogTitle>
-            <DialogDescription>
-              Se elige en la tarjeta, junto al paquete.
-            </DialogDescription>
-          </DialogHeader>
-          {dialog && (
-            <ExtraForm
-              extra={dialog.extra}
-              key={dialog.extra?.id ?? "new"}
-              onDone={() => setDialog(null)}
-              types={types.filter(
-                (type) =>
-                  !type.archived || type.id === dialog.extra?.sessionTypeId
-              )}
-            />
-          )}
-        </DialogContent>
-      </Dialog>
+      <ExtraDialog
+        onClose={() => setDialog(null)}
+        state={dialog}
+        types={types}
+      />
     </Panel>
+  );
+};
+
+// --- List view -------------------------------------------------------------------
+
+const cell = "px-3 py-2 align-top";
+const headCell =
+  "px-3 py-2 text-left font-mono font-normal text-[10px] text-muted-foreground uppercase tracking-[0.16em]";
+
+const Status = ({ archived }: { readonly archived: boolean }) => (
+  <span
+    className={cn(
+      "font-mono text-[10px] uppercase tracking-[0.14em]",
+      archived ? "text-muted-foreground" : "text-signal-ink"
+    )}
+  >
+    {archived ? "Desactivado" : "Activo"}
+  </span>
+);
+
+const EditButton = ({
+  label,
+  onClick,
+}: {
+  readonly label: string;
+  readonly onClick: () => void;
+}) => (
+  <Button
+    aria-label={`Editar «${label}»`}
+    className="size-7"
+    onClick={onClick}
+    size="icon"
+    variant="ghost"
+  >
+    <PencilIcon className="size-4" />
+  </Button>
+);
+
+/**
+ * Everything at a glance: one table with each session type and its
+ * packages (price, photos, books / canvases, active or not), and one with
+ * the extras. Same actions as the cards.
+ */
+const ListView = ({ catalog }: { readonly catalog: Catalog }) => {
+  const [packageDialog, setPackageDialog] = useState<{
+    readonly pkg: CatalogPackage | null;
+    readonly type: CatalogSessionType;
+  } | null>(null);
+  const [typeDialog, setTypeDialog] = useState<CatalogSessionType | null>(null);
+  const [extraDialog, setExtraDialog] = useState<{
+    readonly extra: CatalogExtra | null;
+  } | null>(null);
+  // Active types first, as in the form.
+  const types = [
+    ...catalog.sessionTypes.filter((type) => !type.archived),
+    ...catalog.sessionTypes.filter((type) => type.archived),
+  ];
+  const typeName = (id: number | null) =>
+    id === null ? null : (types.find((type) => type.id === id)?.name ?? "—");
+
+  return (
+    <div className="grid gap-8" data-catalog-list>
+      <div className="overflow-x-auto border bg-card">
+        <table className="w-full min-w-[46rem] text-sm">
+          <thead className="border-b">
+            <tr>
+              <th className={headCell}>Sesión y paquete</th>
+              <th className={cn(headCell, "text-right")}>Precio</th>
+              <th className={headCell}>Fotos</th>
+              <th className={headCell}>Libro y canvas</th>
+              <th className={headCell}>Estado</th>
+              <th className={headCell}>
+                <span className="sr-only">Acciones</span>
+              </th>
+            </tr>
+          </thead>
+          {types.map((type) => {
+            const packages = catalog.packages.filter(
+              (pkg) => pkg.sessionTypeId === type.id
+            );
+
+            return (
+              <tbody
+                className="border-b last:border-b-0"
+                data-list-type={type.id}
+                key={type.id}
+              >
+                <tr
+                  className={cn("bg-muted/40", type.archived && "opacity-70")}
+                >
+                  <td className={cell} colSpan={4}>
+                    <div className="flex items-center gap-3">
+                      {type.photoUrl ? (
+                        <Image
+                          alt=""
+                          className="aspect-[3/2] w-12 shrink-0 border object-cover"
+                          crossOrigin="anonymous"
+                          height={32}
+                          src={type.photoUrl}
+                          unoptimized
+                          width={48}
+                        />
+                      ) : null}
+                      <span className="font-bold font-mono text-xs uppercase tracking-[0.12em]">
+                        {type.name}
+                      </span>
+                      <span className="text-muted-foreground text-xs">
+                        {packages.length === 1
+                          ? "1 paquete"
+                          : `${packages.length} paquetes`}
+                      </span>
+                    </div>
+                  </td>
+                  <td className={cell}>
+                    <Status archived={type.archived} />
+                  </td>
+                  <td className={cell}>
+                    <div className="flex justify-end">
+                      <EditButton
+                        label={type.name}
+                        onClick={() => setTypeDialog(type)}
+                      />
+                      <ActiveToggle
+                        active={!type.archived}
+                        entryId={type.id}
+                        kind="type"
+                        label={type.name}
+                      />
+                      <RemoveButton
+                        entryId={type.id}
+                        kind="type"
+                        label={type.name}
+                      />
+                    </div>
+                  </td>
+                </tr>
+                {packages.map((pkg) => (
+                  <tr
+                    className={cn(
+                      "border-t border-dashed",
+                      pkg.archived && "opacity-60"
+                    )}
+                    data-list-package={pkg.id}
+                    key={pkg.id}
+                  >
+                    <td className={cn(cell, "pl-8")}>
+                      <div className="font-medium">{pkg.name}</div>
+                      {pkg.description ? (
+                        <div className="line-clamp-1 max-w-md text-muted-foreground text-xs">
+                          {pkg.description}
+                        </div>
+                      ) : null}
+                    </td>
+                    <td
+                      className={cn(cell, "text-right font-mono tabular-nums")}
+                    >
+                      {formatMoney(pkg.price)}
+                    </td>
+                    <td className={cn(cell, "font-mono tabular-nums")}>
+                      {pkg.photoCount ?? "Sin límite"}
+                    </td>
+                    <td className={cn(cell, "text-xs")}>
+                      {pkg.products.map(productName).join(" · ") || "—"}
+                    </td>
+                    <td className={cell}>
+                      <Status archived={pkg.archived} />
+                    </td>
+                    <td className={cell}>
+                      <div className="flex justify-end">
+                        <EditButton
+                          label={pkg.name}
+                          onClick={() => setPackageDialog({ pkg, type })}
+                        />
+                        <ActiveToggle
+                          active={!pkg.archived}
+                          entryId={pkg.id}
+                          kind="package"
+                          label={pkg.name}
+                        />
+                        <RemoveButton
+                          entryId={pkg.id}
+                          kind="package"
+                          label={pkg.name}
+                        />
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+                <tr className="border-t border-dashed">
+                  <td className={cn(cell, "pl-6")} colSpan={6}>
+                    <Button
+                      aria-label={`Añadir paquete a «${type.name}»`}
+                      onClick={() => setPackageDialog({ pkg: null, type })}
+                      size="sm"
+                      variant="ghost"
+                    >
+                      <PlusIcon className="size-4" />
+                      Añadir paquete
+                    </Button>
+                  </td>
+                </tr>
+              </tbody>
+            );
+          })}
+        </table>
+      </div>
+
+      <div className="grid gap-3">
+        <h3 className={sectionTitle}>Extras</h3>
+        {catalog.extras.length > 0 ? (
+          <div className="overflow-x-auto border bg-card">
+            <table className="w-full min-w-[36rem] text-sm">
+              <thead className="border-b">
+                <tr>
+                  <th className={headCell}>Extra</th>
+                  <th className={cn(headCell, "text-right")}>Precio</th>
+                  <th className={headCell}>Para</th>
+                  <th className={headCell}>Estado</th>
+                  <th className={headCell}>
+                    <span className="sr-only">Acciones</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {catalog.extras.map((extra) => (
+                  <tr
+                    className={cn(
+                      "border-t border-dashed first:border-t-0",
+                      extra.archived && "opacity-60"
+                    )}
+                    data-list-extra={extra.id}
+                    key={extra.id}
+                  >
+                    <td className={cn(cell, "font-medium")}>{extra.name}</td>
+                    <td
+                      className={cn(cell, "text-right font-mono tabular-nums")}
+                    >
+                      +{formatMoney(extra.price)}
+                    </td>
+                    <td className={cn(cell, "text-xs")}>
+                      {typeName(extra.sessionTypeId) ?? "Todas las sesiones"}
+                    </td>
+                    <td className={cell}>
+                      <Status archived={extra.archived} />
+                    </td>
+                    <td className={cell}>
+                      <div className="flex justify-end">
+                        <EditButton
+                          label={extra.name}
+                          onClick={() => setExtraDialog({ extra })}
+                        />
+                        <ActiveToggle
+                          active={!extra.archived}
+                          entryId={extra.id}
+                          kind="extra"
+                          label={extra.name}
+                        />
+                        <RemoveButton
+                          entryId={extra.id}
+                          kind="extra"
+                          label={extra.name}
+                        />
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <p className="text-muted-foreground text-sm">Sin extras todavía.</p>
+        )}
+        <Button
+          className="justify-self-start"
+          onClick={() => setExtraDialog({ extra: null })}
+          size="sm"
+          variant="outline"
+        >
+          <PlusIcon className="size-4" />
+          Añadir extra
+        </Button>
+      </div>
+
+      {packageDialog ? (
+        <PackageDialog
+          onOpenChange={(open) => !open && setPackageDialog(null)}
+          open
+          pkg={packageDialog.pkg}
+          type={packageDialog.type}
+        />
+      ) : null}
+      {typeDialog ? (
+        <TypeDialog
+          onOpenChange={(open) => !open && setTypeDialog(null)}
+          open
+          type={
+            catalog.sessionTypes.find((type) => type.id === typeDialog.id) ??
+            typeDialog
+          }
+        />
+      ) : null}
+      <ExtraDialog
+        onClose={() => setExtraDialog(null)}
+        state={extraDialog}
+        types={catalog.sessionTypes}
+      />
+    </div>
   );
 };
 
 // --- Page -------------------------------------------------------------------------
 
+type View = "cards" | "list";
+
+const VIEW_KEY = "uphotox:ofertas-vista";
+
+const ViewSwitch = ({
+  onChange,
+  view,
+}: {
+  readonly onChange: (view: View) => void;
+  readonly view: View;
+}) => (
+  <fieldset className="flex gap-1">
+    <legend className="sr-only">Vista</legend>
+    {(
+      [
+        ["cards", "Tarjetas", LayoutGridIcon],
+        ["list", "Lista", ListIcon],
+      ] as const
+    ).map(([value, text, Icon]) => (
+      <button
+        aria-pressed={view === value}
+        className={cn(
+          tab,
+          "flex items-center gap-1.5",
+          view === value
+            ? "border-signal-ink bg-signal/15 text-signal-ink"
+            : "bg-card text-muted-foreground hover:bg-accent"
+        )}
+        data-view={value}
+        key={value}
+        onClick={() => onChange(value)}
+        type="button"
+      >
+        <Icon className="size-3.5" />
+        {text}
+      </button>
+    ))}
+  </fieldset>
+);
+
 export const CatalogEditor = ({ catalog }: { readonly catalog: Catalog }) => {
+  const [view, setView] = useState<View>("cards");
+
+  // The studio's choice, kept in this browser (read after hydration).
+  useEffect(() => {
+    const saved = window.localStorage.getItem(VIEW_KEY);
+
+    if (saved === "cards" || saved === "list") {
+      setView(saved);
+    }
+  }, []);
+
+  const choose = (next: View) => {
+    setView(next);
+    window.localStorage.setItem(VIEW_KEY, next);
+  };
   const activeTypes = catalog.sessionTypes.filter((type) => !type.archived);
   const archivedTypes = catalog.sessionTypes.filter((type) => type.archived);
+
+  if (view === "list" && catalog.sessionTypes.length > 0) {
+    return (
+      <section className="grid gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className={sectionTitle}>Tipos de sesión y paquetes</h2>
+          <ViewSwitch onChange={choose} view={view} />
+        </div>
+        <ListView catalog={catalog} />
+        <NewSessionType />
+      </section>
+    );
+  }
 
   return (
     <div className="grid gap-10">
       <section className="grid gap-4">
-        <h2 className={sectionTitle}>Tipos de sesión y paquetes</h2>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className={sectionTitle}>Tipos de sesión y paquetes</h2>
+          {catalog.sessionTypes.length > 0 ? (
+            <ViewSwitch onChange={choose} view={view} />
+          ) : null}
+        </div>
         {activeTypes.length === 0 ? (
           <Panel className="max-w-xl border-dashed p-6">
             <p className="text-muted-foreground text-sm">

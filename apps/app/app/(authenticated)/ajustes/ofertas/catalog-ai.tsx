@@ -383,7 +383,7 @@ export const CatalogAi = ({
 
       toast.success(`Añadido: ${result.summary}`, {
         description:
-          "Revísalo y retócalo en el catálogo y en Formulario de reserva.",
+          "Revísalo y retócalo en Ofertas y en Formulario de reserva.",
       });
       setOpen(false);
       setReview(null);
