@@ -226,6 +226,7 @@ export type Database = {
           kind: string
           label: string
           options: string[] | null
+          package_ids: number[] | null
           position: number
           required: boolean
           role: string | null
@@ -241,6 +242,7 @@ export type Database = {
           kind: string
           label: string
           options?: string[] | null
+          package_ids?: number[] | null
           position?: number
           required?: boolean
           role?: string | null
@@ -256,6 +258,7 @@ export type Database = {
           kind?: string
           label?: string
           options?: string[] | null
+          package_ids?: number[] | null
           position?: number
           required?: boolean
           role?: string | null

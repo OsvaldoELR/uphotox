@@ -31,12 +31,13 @@ import {
 } from "@repo/design-system/components/ui/select";
 import { Textarea } from "@repo/design-system/components/ui/textarea";
 import { cn } from "@repo/design-system/lib/utils";
-import { PencilIcon, PlusIcon, XIcon } from "lucide-react";
+import { EyeIcon, EyeOffIcon, PencilIcon, PlusIcon, XIcon } from "lucide-react";
 import Image from "next/image";
 import { type FormEvent, useState, useTransition } from "react";
 import { toast } from "sonner";
 import {
   type CatalogKind,
+  deactivateCatalogEntry,
   removeCatalogEntry,
   removeSessionTypePhoto,
   restoreCatalogEntry,
@@ -95,7 +96,7 @@ const KIND_NAMES: Record<CatalogKind, string> = {
   extra: "el extra",
 };
 
-// --- Remove (or archive) and restore -----------------------------------------------
+// --- Remove, deactivate and activate -----------------------------------------------
 
 const RemoveButton = ({
   entryId,
@@ -119,7 +120,7 @@ const RemoveButton = ({
 
       toast.success(
         result.archived
-          ? `«${label}» archivado: ya no se ofrece, y las tarjetas que lo tienen lo conservan`
+          ? `«${label}» desactivado: está en uso, así que no se borra. Ya no se ofrece y las tarjetas que lo tienen lo conservan`
           : `«${label}» quitado`
       );
     });
@@ -141,9 +142,10 @@ const RemoveButton = ({
         <AlertDialogHeader>
           <AlertDialogTitle>¿Quitar «{label}»?</AlertDialogTitle>
           <AlertDialogDescription>
-            Si alguna tarjeta usa {KIND_NAMES[kind]}
+            Se borra. Si alguna tarjeta usa {KIND_NAMES[kind]}
             {kind === "type" ? " (o tiene paquetes o extras)" : ""}, no se
-            borra: se archiva. Deja de ofrecerse y las tarjetas lo conservan.
+            borra: se desactiva. Para ocultarlo solo por un tiempo (una sesión
+            de temporada), usa «Desactivar».
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
@@ -155,19 +157,50 @@ const RemoveButton = ({
   );
 };
 
-const RestoreButton = ({
+/**
+ * Hides an entry without deleting it (a seasonal session, a package that
+ * comes back) or offers it again. Deactivated: not in the booking form nor
+ * in the cards' lists; kept with its packages, photo and questions.
+ */
+const ActiveToggle = ({
+  active,
   entryId,
   kind,
   label,
 }: {
+  readonly active: boolean;
   readonly entryId: number;
   readonly kind: CatalogKind;
   readonly label: string;
 }) => {
   const [pending, startTransition] = useTransition();
 
+  if (active) {
+    return (
+      <Button
+        aria-label={`Desactivar «${label}»`}
+        className="size-7"
+        disabled={pending}
+        onClick={() =>
+          startTransition(async () => {
+            await run(
+              () => deactivateCatalogEntry(kind, entryId),
+              `«${label}» desactivado: ya no se ofrece`
+            );
+          })
+        }
+        size="icon"
+        title="Desactivar (ocultar sin borrar)"
+        variant="ghost"
+      >
+        <EyeOffIcon className="size-4" />
+      </Button>
+    );
+  }
+
   return (
     <Button
+      aria-label={`Activar «${label}»`}
       disabled={pending}
       onClick={() =>
         startTransition(async () => {
@@ -178,12 +211,19 @@ const RestoreButton = ({
         })
       }
       size="sm"
-      variant="ghost"
+      variant="outline"
     >
-      Recuperar
+      <EyeIcon className="size-4" />
+      Activar
     </Button>
   );
 };
+
+const OffBadge = () => (
+  <span className="ml-2 font-mono text-[10px] text-muted-foreground uppercase tracking-[0.16em]">
+    Desactivado
+  </span>
+);
 
 // --- Package form ---------------------------------------------------------------
 
@@ -432,11 +472,7 @@ const PackageRow = ({
     <div className="grid min-w-0 gap-0.5">
       <span className="font-medium text-sm">
         {pkg.name}
-        {pkg.archived && (
-          <span className="ml-2 font-mono text-[10px] text-muted-foreground uppercase tracking-[0.16em]">
-            Archivado
-          </span>
-        )}
+        {pkg.archived && <OffBadge />}
       </span>
       <span className="font-mono text-[11px] text-signal-ink">
         {packageSummary(pkg)}
@@ -448,22 +484,22 @@ const PackageRow = ({
       )}
     </div>
     <div className="flex shrink-0 items-center">
-      {pkg.archived ? (
-        <RestoreButton entryId={pkg.id} kind="package" label={pkg.name} />
-      ) : (
-        <>
-          <Button
-            aria-label={`Editar «${pkg.name}»`}
-            className="size-7"
-            onClick={onEdit}
-            size="icon"
-            variant="ghost"
-          >
-            <PencilIcon className="size-4" />
-          </Button>
-          <RemoveButton entryId={pkg.id} kind="package" label={pkg.name} />
-        </>
-      )}
+      <Button
+        aria-label={`Editar «${pkg.name}»`}
+        className="size-7"
+        onClick={onEdit}
+        size="icon"
+        variant="ghost"
+      >
+        <PencilIcon className="size-4" />
+      </Button>
+      <ActiveToggle
+        active={!pkg.archived}
+        entryId={pkg.id}
+        kind="package"
+        label={pkg.name}
+      />
+      <RemoveButton entryId={pkg.id} kind="package" label={pkg.name} />
     </div>
   </li>
 );
@@ -586,6 +622,7 @@ const TypeHeader = ({ type }: { readonly type: CatalogSessionType }) => {
       <div className="grid min-w-0 gap-1">
         <div className="flex min-w-0 items-center gap-1">
           <h3 className={cn(sectionTitle, "truncate")}>{type.name}</h3>
+          {type.archived && <OffBadge />}
           <Button
             aria-label={`Editar «${type.name}»`}
             className="size-7"
@@ -621,11 +658,32 @@ const SessionTypePanel = ({
   const archived = packages.filter((pkg) => pkg.archived);
 
   return (
-    <Panel className="grid content-start gap-4 p-5">
+    <Panel
+      className={cn(
+        "grid content-start gap-4 p-5",
+        type.archived && "border-dashed opacity-80"
+      )}
+      data-session-panel={type.id}
+    >
       <div className="flex items-start justify-between gap-2">
         <TypeHeader type={type} />
-        <RemoveButton entryId={type.id} kind="type" label={type.name} />
+        <div className="flex shrink-0 items-center gap-1">
+          <ActiveToggle
+            active={!type.archived}
+            entryId={type.id}
+            kind="type"
+            label={type.name}
+          />
+          <RemoveButton entryId={type.id} kind="type" label={type.name} />
+        </div>
       </div>
+      {type.archived ? (
+        <p className="text-muted-foreground text-xs">
+          No sale en el formulario ni se puede elegir en las tarjetas. Sus
+          paquetes, su foto y sus preguntas se guardan: puedes prepararlo y
+          activarlo cuando vuelva la temporada.
+        </p>
+      ) : null}
       {active.length === 0 ? (
         <p className="text-muted-foreground text-sm">Sin paquetes todavía.</p>
       ) : (
@@ -651,11 +709,15 @@ const SessionTypePanel = ({
       {archived.length > 0 && (
         <details className="text-sm">
           <summary className="cursor-pointer font-mono text-[10px] text-muted-foreground uppercase tracking-[0.16em]">
-            Archivados ({archived.length})
+            Desactivados ({archived.length})
           </summary>
           <ul className="mt-2 grid gap-1.5">
             {archived.map((pkg) => (
-              <PackageRow key={pkg.id} onEdit={() => undefined} pkg={pkg} />
+              <PackageRow
+                key={pkg.id}
+                onEdit={() => setDialog({ pkg })}
+                pkg={pkg}
+              />
             ))}
           </ul>
         </details>
@@ -808,7 +870,10 @@ const ExtraRow = ({
     )}
   >
     <div className="grid min-w-0 gap-0.5">
-      <span className="font-medium text-sm">{extra.name}</span>
+      <span className="font-medium text-sm">
+        {extra.name}
+        {extra.archived && <OffBadge />}
+      </span>
       <span className="font-mono text-[11px] text-muted-foreground">
         <span className="text-signal-ink">{formatMoney(extra.price)}</span>
         {" · "}
@@ -816,22 +881,22 @@ const ExtraRow = ({
       </span>
     </div>
     <div className="flex shrink-0 items-center">
-      {extra.archived ? (
-        <RestoreButton entryId={extra.id} kind="extra" label={extra.name} />
-      ) : (
-        <>
-          <Button
-            aria-label={`Editar «${extra.name}»`}
-            className="size-7"
-            onClick={onEdit}
-            size="icon"
-            variant="ghost"
-          >
-            <PencilIcon className="size-4" />
-          </Button>
-          <RemoveButton entryId={extra.id} kind="extra" label={extra.name} />
-        </>
-      )}
+      <Button
+        aria-label={`Editar «${extra.name}»`}
+        className="size-7"
+        onClick={onEdit}
+        size="icon"
+        variant="ghost"
+      >
+        <PencilIcon className="size-4" />
+      </Button>
+      <ActiveToggle
+        active={!extra.archived}
+        entryId={extra.id}
+        kind="extra"
+        label={extra.name}
+      />
+      <RemoveButton entryId={extra.id} kind="extra" label={extra.name} />
     </div>
   </li>
 );
@@ -884,14 +949,14 @@ const ExtrasPanel = ({
       {archived.length > 0 && (
         <details className="text-sm">
           <summary className="cursor-pointer font-mono text-[10px] text-muted-foreground uppercase tracking-[0.16em]">
-            Archivados ({archived.length})
+            Desactivados ({archived.length})
           </summary>
           <ul className="mt-2 grid gap-1.5">
             {archived.map((extra) => (
               <ExtraRow
                 extra={extra}
                 key={extra.id}
-                onEdit={() => undefined}
+                onEdit={() => setDialog({ extra })}
                 typeName={typeName(extra.sessionTypeId)}
               />
             ))}
@@ -960,26 +1025,22 @@ export const CatalogEditor = ({ catalog }: { readonly catalog: Catalog }) => {
         )}
         <NewSessionType />
         {archivedTypes.length > 0 && (
-          <details className="text-sm">
-            <summary className="cursor-pointer font-mono text-[10px] text-muted-foreground uppercase tracking-[0.16em]">
-              Tipos de sesión archivados ({archivedTypes.length})
-            </summary>
-            <ul className="mt-2 grid max-w-xl gap-1.5">
+          <div className="grid gap-3" data-off-types>
+            <h3 className="font-mono text-[10px] text-muted-foreground uppercase tracking-[0.16em]">
+              Desactivados ({archivedTypes.length}) · no salen en el formulario
+            </h3>
+            <div className="grid items-start gap-4 lg:grid-cols-2">
               {archivedTypes.map((type) => (
-                <li
-                  className="flex items-center justify-between gap-3 border bg-card py-1.5 pr-1 pl-3 opacity-80"
+                <SessionTypePanel
                   key={type.id}
-                >
-                  <span className="text-sm">{type.name}</span>
-                  <RestoreButton
-                    entryId={type.id}
-                    kind="type"
-                    label={type.name}
-                  />
-                </li>
+                  packages={catalog.packages.filter(
+                    (pkg) => pkg.sessionTypeId === type.id
+                  )}
+                  type={type}
+                />
               ))}
-            </ul>
-          </details>
+            </div>
+          </div>
         )}
       </section>
 

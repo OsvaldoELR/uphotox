@@ -220,7 +220,7 @@ export const CardPackage = ({
             {types.map((type) => (
               <SelectItem key={type.id} value={String(type.id)}>
                 {type.name}
-                {type.archived ? " (archivado)" : ""}
+                {type.archived ? " (desactivado)" : ""}
               </SelectItem>
             ))}
           </SelectContent>
@@ -250,7 +250,7 @@ export const CardPackage = ({
               {packages.map((option) => (
                 <SelectItem key={option.id} value={String(option.id)}>
                   {option.name} · {formatMoney(option.price)}
-                  {option.archived ? " (archivado)" : ""}
+                  {option.archived ? " (desactivado)" : ""}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -289,7 +289,7 @@ export const CardPackage = ({
                 <span className="font-mono text-muted-foreground text-xs">
                   {formatMoney(extra.price)}
                 </span>
-                {extra.archived ? " (archivado)" : ""}
+                {extra.archived ? " (desactivado)" : ""}
               </Label>
             </div>
           ))}

@@ -18,7 +18,7 @@ type Supabase = Awaited<ReturnType<typeof createClient>>;
 type AdminClient = ReturnType<typeof createAdminClient>;
 
 const QUESTION_COLUMNS =
-  "id, session_type_id, label, help, kind, options, required, role, position";
+  "id, session_type_id, label, help, kind, options, package_ids, required, role, position";
 
 interface QuestionRow {
   readonly help: string | null;
@@ -26,6 +26,7 @@ interface QuestionRow {
   readonly kind: string;
   readonly label: string;
   readonly options: string[] | null;
+  readonly package_ids: number[] | null;
   readonly position: number;
   readonly required: boolean;
   readonly role: string | null;
@@ -39,6 +40,7 @@ export const toQuestion = (row: QuestionRow): BookingQuestion => ({
   help: row.help,
   kind: isQuestionKind(row.kind) ? row.kind : "text",
   options: row.options,
+  packageIds: row.package_ids,
   required: row.required,
   role: row.role === "title" ? "title" : null,
   position: row.position,

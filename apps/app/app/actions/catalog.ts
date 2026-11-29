@@ -476,7 +476,44 @@ export const removeCatalogEntry = async (
   return { ok: true, archived: true };
 };
 
-/** Offers an archived entry again. */
+/**
+ * Hides an entry without deleting it (a seasonal session such as Navidad):
+ * it leaves the booking form and the cards' lists, and keeps its packages,
+ * photo and questions for when it comes back.
+ */
+export const deactivateCatalogEntry = async (
+  kind: CatalogKind,
+  entryId: number
+): Promise<ActionResult> => {
+  const context = await requireSettings();
+
+  if (
+    !(
+      context &&
+      kindSchema.safeParse(kind).success &&
+      id.safeParse(entryId).success
+    )
+  ) {
+    return { error: NO_ACCESS };
+  }
+
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from(TABLES[kind])
+    .update({ archived_at: new Date().toISOString() })
+    .eq("id", entryId)
+    .is("archived_at", null)
+    .select("id");
+
+  if (!data?.length) {
+    return { error: "No se pudo desactivar." };
+  }
+
+  revalidateCatalog();
+  return { ok: true };
+};
+
+/** Offers a deactivated entry again. */
 export const restoreCatalogEntry = async (
   kind: CatalogKind,
   entryId: number
@@ -501,7 +538,7 @@ export const restoreCatalogEntry = async (
     .select("id");
 
   if (!data?.length) {
-    return { error: "No se pudo recuperar." };
+    return { error: "No se pudo activar." };
   }
 
   revalidateCatalog();

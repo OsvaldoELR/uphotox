@@ -344,7 +344,7 @@ describe("choiceProblem", () => {
         { sessionTypeId: SMASH, packageId: 22, extraIds: [] },
         none
       )
-    ).toContain("archivado");
+    ).toContain("desactivado");
     expect(
       choiceProblem(
         catalog,
@@ -358,7 +358,7 @@ describe("choiceProblem", () => {
         { sessionTypeId: OLD, packageId: null, extraIds: [] },
         none
       )
-    ).toContain("archivado");
+    ).toContain("desactivado");
   });
 
   test("unknown ids", () => {

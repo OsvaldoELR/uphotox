@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { env } from "@/env";
 import { loadStudioBookingForm } from "@/lib/booking-data";
 import { studioBrand } from "@/lib/brand-assets";
+import { formatMoney } from "@/lib/gallery";
 import { requirePermission } from "@/lib/studio";
 import { Header } from "../../components/header";
 import {
@@ -32,13 +33,17 @@ const BookingFormPage = async () => {
       .from("boards")
       .select("id, name, board_stages(id, name, position)")
       .order("created_at"),
+    // Deactivated types too: their questions stay editable for next season.
     supabase
       .from("session_types")
-      .select("id, name")
-      .is("archived_at", null)
+      .select("id, name, archived_at")
       .order("position")
       .order("id"),
-    supabase.from("packages").select("session_type_id").is("archived_at", null),
+    supabase
+      .from("packages")
+      .select("id, session_type_id, name, price, archived_at")
+      .order("price")
+      .order("id"),
     supabase
       .from("studios")
       .select("brand_color, brand_logo_path")
@@ -57,9 +62,14 @@ const BookingFormPage = async () => {
   const types: FormSessionType[] = (typeRows ?? []).map((type) => ({
     id: type.id,
     name: type.name,
-    packages: (packageRows ?? []).filter(
-      (row) => row.session_type_id === type.id
-    ).length,
+    active: type.archived_at === null,
+    packages: (packageRows ?? [])
+      .filter((row) => row.session_type_id === type.id)
+      .map((row) => ({
+        id: row.id,
+        label: `${row.name} · ${formatMoney(row.price)}`,
+        active: row.archived_at === null,
+      })),
   }));
 
   return (

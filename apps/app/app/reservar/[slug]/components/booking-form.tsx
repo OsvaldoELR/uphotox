@@ -964,9 +964,10 @@ export const BookingFormView = ({
     () => typeExtras(catalog, sessionTypeId),
     [catalog, sessionTypeId]
   );
+  // Some questions depend on the package («¿estudio o exterior?»).
   const asked = useMemo(
-    () => askedQuestions(form.questions, sessionTypeId),
-    [form.questions, sessionTypeId]
+    () => askedQuestions(form.questions, sessionTypeId, packageId),
+    [form.questions, sessionTypeId, packageId]
   );
   // Before a type is chosen, the steps any type may have (the bar does not
   // grow when the client picks one).

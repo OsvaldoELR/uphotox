@@ -193,7 +193,7 @@ const typeProblem = (
   }
 
   return type.archived && type.id !== previous.sessionTypeId
-    ? `«${type.name}» está archivado.`
+    ? `«${type.name}» está desactivado.`
     : null;
 };
 
@@ -213,7 +213,7 @@ const packageProblem = (
   }
 
   return pkg.archived && pkg.id !== previous.packageId
-    ? `El paquete «${pkg.name}» está archivado.`
+    ? `El paquete «${pkg.name}» está desactivado.`
     : null;
 };
 
@@ -230,7 +230,7 @@ const extraProblem = (
   }
 
   if (extra.archived) {
-    return `El extra «${extra.name}» está archivado.`;
+    return `El extra «${extra.name}» está desactivado.`;
   }
 
   return offeredWith(extra, sessionTypeId)

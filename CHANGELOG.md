@@ -7,6 +7,24 @@ en `docs/bitacora.md`.
 Numeración: el primer número cambia con cambios grandes que rompen la forma de
 trabajar, el segundo con funciones nuevas y el tercero con arreglos.
 
+## [0.21.0] · 29 nov 2026 · Preguntas según el paquete y desactivar sin borrar
+
+**Nuevo**
+- **Preguntas según el paquete** (Ajustes → Formulario de reserva → editar
+  una pregunta → «¿Con qué paquetes se pregunta?»): por ejemplo, «¿Estudio
+  o exterior?» solo con los paquetes de 12 fotos, porque los de 20 incluyen
+  los dos. Si el cliente elige otro paquete, no se le pregunta ni se le
+  exige.
+- **Desactivar en vez de quitar** (Ajustes → Catálogo, el ojo tachado):
+  para sesiones de temporada como Navidad, o un paquete o extra que vuelve.
+  Lo desactivado no sale en el formulario ni en las tarjetas, pero se
+  guarda con sus paquetes, su foto y sus preguntas, se puede seguir
+  editando y vuelve con «Activar».
+
+**Arreglado**
+- El editor de preguntas no dejaba guardar un texto de aceptación de más
+  de 300 caracteres (la v0.20.0 lo subió a 1000 solo en la base de datos).
+
 ## [0.20.0] · 28 nov 2026 · Foto y texto por tipo de sesión
 
 **Nuevo**

@@ -8,7 +8,9 @@ import {
   isQuestionKind,
   MAX_FORM_TEXT,
   MAX_FORM_TITLE,
+  MAX_QUESTION_HELP,
   MAX_QUESTIONS_PER_LIST,
+  packageCondition,
   type QuestionDraft,
   questionProblem,
   slugify,
@@ -285,11 +287,19 @@ const questionSchema = z.object({
   id: z.number().int().positive().optional(),
   sessionTypeId: z.number().int().positive().nullable(),
   label: z.string().trim(),
-  help: z.string().trim().max(300),
+  help: z
+    .string()
+    .trim()
+    .max(
+      MAX_QUESTION_HELP,
+      `El texto admite hasta ${MAX_QUESTION_HELP} caracteres.`
+    ),
   kind: z.string().refine(isQuestionKind, "Elige el tipo de respuesta."),
   options: z.array(z.string().trim().max(200)).max(50),
   required: z.boolean(),
   title: z.boolean(),
+  // Only with these packages of its type; empty = with every package.
+  packageIds: z.array(z.number().int().positive()).max(50).default([]),
 });
 
 const listQuery = (
@@ -305,6 +315,30 @@ const listQuery = (
   return sessionTypeId === null
     ? query.is("session_type_id", null)
     : query.eq("session_type_id", sessionTypeId);
+};
+
+/**
+ * The packages a question is asked with: only packages of its own type count
+ * (RLS: of this studio); none = every package. Common questions have none.
+ */
+const questionPackages = async (
+  supabase: Supabase,
+  sessionTypeId: number | null,
+  picked: readonly number[]
+) => {
+  if (sessionTypeId === null || picked.length === 0) {
+    return null;
+  }
+
+  const { data } = await supabase
+    .from("packages")
+    .select("id")
+    .eq("session_type_id", sessionTypeId);
+
+  return packageCondition(
+    picked,
+    (data ?? []).map((row) => row.id)
+  );
 };
 
 export const saveBookingQuestion = async (
@@ -377,6 +411,11 @@ export const saveBookingQuestion = async (
     options: draft.options ? [...draft.options] : null,
     required: draft.required,
     role: draft.role,
+    package_ids: await questionPackages(
+      supabase,
+      values.sessionTypeId,
+      values.packageIds
+    ),
   };
   const { error } = values.id
     ? await supabase

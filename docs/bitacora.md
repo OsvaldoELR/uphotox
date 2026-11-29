@@ -20,9 +20,9 @@ Documentos relacionados:
 
 ---
 
-## Estado actual (28 nov 2026 · versión 0.20.0)
+## Estado actual (29 nov 2026 · versión 0.21.0)
 
-Versión publicada: **v0.20.0** (historial de versiones en `CHANGELOG.md`).
+Versión publicada: **v0.21.0** (historial de versiones en `CHANGELOG.md`).
 
 | Módulo | Estado | Dónde |
 | --- | --- | --- |
@@ -31,8 +31,8 @@ Versión publicada: **v0.20.0** (historial de versiones en `CHANGELOG.md`).
 | Tableros (tipo Trello) | Hecho: etapas (se pueden reordenar), arrastrar o «Mover a…», añadir arriba o abajo, foto, avisos por correo, historial | `/tableros` |
 | Clientes | Hecho: lista, ficha, importación CSV | `/clientes`, `/clientes/importar` |
 | Equipo | Hecho: usuarios con rol y permisos tipo GoHighLevel | `/equipo` |
-| Catálogo | Publicado (v0.14.0): tipos de sesión, paquetes (precio, fotos, libro/canvas) y extras; el paquete se elige en la tarjeta (propone el que lee en las notas) y la galería lo usa. v0.20.0: foto y texto por tipo de sesión | `/ajustes/catalogo` |
-| Formulario de reserva | Publicado (v0.16.0): enlace propio por estudio, sesión → paquete y extras → preguntas → datos, tarjeta con el paquete puesto y correo «Nueva reserva». v0.18.0: con el logo y el color del estudio; v0.18.1: la portada es del formulario («Apariencia»); v0.19.0: código QR y código para ponerlo en la web del estudio («Compartir»); v0.20.0: foto y texto por tipo de sesión, condiciones largas en las casillas de aceptación. El de Lente Libre está creado (apagado) con el catálogo y las preguntas de su Typeform. Faltan las claves de Turnstile | `/ajustes/formulario`, `/reservar/<dirección>` |
+| Catálogo | Publicado (v0.14.0): tipos de sesión, paquetes (precio, fotos, libro/canvas) y extras; el paquete se elige en la tarjeta (propone el que lee en las notas) y la galería lo usa. v0.20.0: foto y texto por tipo de sesión; v0.21.0: desactivar sin borrar (sesiones de temporada) | `/ajustes/catalogo` |
+| Formulario de reserva | Publicado (v0.16.0): enlace propio por estudio, sesión → paquete y extras → preguntas → datos, tarjeta con el paquete puesto y correo «Nueva reserva». v0.18.0: con el logo y el color del estudio; v0.18.1: la portada es del formulario («Apariencia»); v0.19.0: código QR y código para ponerlo en la web del estudio («Compartir»); v0.20.0: foto y texto por tipo de sesión, condiciones largas en las casillas de aceptación; v0.21.0: preguntas según el paquete elegido. El de Lente Libre está creado (apagado) con el catálogo y las preguntas de su Typeform. Faltan las claves de Turnstile | `/ajustes/formulario`, `/reservar/<dirección>` |
 | Ajustes | Hecho, por apartados (v0.17.0: cada uno con su página y submenú en el menú lateral): nombre, WhatsApp, zona horaria, marca (logo y color), catálogo, formulario de reserva, entrada de clientes (webhook), Galerías (precio de extras, libros con o sin contraportada, galería completa sin editar), Editor | `/ajustes` |
 | Entrada de clientes (Make/Typeform) | Hecho y publicado | `apps/api` |
 | Galerías (selección, sustituye a Pixieset) | Publicado (v0.4.0): subir fotos a Cloudflare R2, enviar al cliente, página del cliente con guía de primera visita, confirmar, lista para Lightroom, reabrir. v0.10.0: el cliente elige portada y contraportada del libro y la foto del canvas. v0.12.0: quién pidió la galería completa y filtros en la lista. Falta el borrado automático diario | `/galerias`, `/g/<código>` |
@@ -63,8 +63,9 @@ De desarrollo:
       https://app.uphotox.com todas las pruebas del navegador (marca y
       portada, formulario, Ajustes, arrastrar preguntas, catálogo, fechas).
       Incluir `verify-share.mjs` (QR y formulario dentro de otra web) y
-      `verify-types.mjs` (foto y texto por tipo de sesión). De la v0.18.0 a
-      la v0.20.0 solo están probadas en local.
+      `verify-types.mjs` (foto y texto por tipo de sesión) y
+      `verify-conditions.mjs` (preguntas según el paquete, desactivar). De la
+      v0.18.0 a la v0.21.0 solo están probadas en local.
 - [ ] **Aviso de hidratación intermitente** (en local, ~1 de cada 15 cargas
       de página): los dos menús del pie de la barra lateral (usuario y tema)
       reciben de Radix un identificador distinto en el servidor y en el
@@ -78,9 +79,9 @@ Del usuario:
       reserva (dirección `/reservar/lente-libre`), con el catálogo completo,
       las fotos de cada sesión, el texto de Navidad y las preguntas del
       Typeform. Revisar:
-      - **Retratos (solo adultos)**: en el Typeform acababa en las ofertas
-        de Niños (un fallo del Typeform); en Uphotox tiene solo el paquete de
-        $345. Decir qué paquetes lleva de verdad.
+      - Retratos ya tiene sus tres paquetes digitales ($345, $485, $685) y
+        «¿Dónde quieres la sesión?» sale solo con los paquetes de 12 fotos
+        (v0.21.0).
       - **Extras**: hoy Maquillaje y Milk Bath salen con todas las sesiones
         (también Navidad) y la decoración solo con Smash Cake; en el
         Typeform la decoración salía en Niños. Decir para qué sesión es cada
@@ -241,6 +242,52 @@ editar, paquetes y pagos.
 ---
 
 ## Historial
+
+### 29 nov 2026 · v0.21.0 · Preguntas según el paquete y desactivar sin borrar
+**Pedido** (con capturas del Typeform): Retratos lleva las tres ofertas
+digitales ($345, $485, $685) elija digitales o impresas; las sesiones de
+temporada (Navidad) se tienen que poder desactivar en vez de quitar; y las
+sesiones de 12 fotos son «estudio o exterior» mientras que las de 20
+incluyen los dos, así que esa pregunta depende del paquete (por eso el
+Typeform tenía condiciones).
+
+**Qué se hizo**:
+- **Preguntas según el paquete** (migración `question_packages`:
+  `booking_questions.package_ids`, solo se añade la columna; un check impide
+  ponerla en las preguntas comunes). En el diálogo de una pregunta de un
+  tipo de sesión con más de un paquete: «¿Con qué paquetes se pregunta?» →
+  «Con todos» / «Solo con algunos» y las casillas de sus paquetes. La lista
+  dice «Solo con: …». El formulario la pregunta solo con esos paquetes y el
+  servidor (`checkBooking`) hace lo mismo: no exige una obligatoria que el
+  cliente no vio y descarta su respuesta si cambió de paquete. Reglas en
+  `lib/booking.ts` (`asksWith`, `askedQuestions`, `packageCondition`).
+- **Desactivar / Activar** en el catálogo (sesiones, paquetes y extras;
+  icono del ojo). Usa el mismo `archived_at` de antes, ahora llamado
+  «Desactivado» en todas partes (también en la tarjeta). Las sesiones
+  desactivadas salen abajo como paneles completos, editables, con su
+  explicación; en Ajustes → Formulario siguen sus preguntas («Navidad ·
+  desactivado»). «Quitar» sigue borrando lo que no se usa.
+- **Arreglo de la v0.20.0**: el editor de preguntas seguía limitando la
+  ayuda a 300 caracteres (la base de datos ya admitía 1000), así que no se
+  podían guardar las condiciones largas desde Ajustes. Ahora usa el mismo
+  límite (`MAX_QUESTION_HELP`) y la prueba guarda 857 caracteres desde el
+  editor.
+- **Lente Libre** (datos, `load-ll-2.mjs`): Retratos con $485 y $685
+  digitales (además del $345); «¿Dónde quieres la sesión?» solo con los
+  paquetes de 12 fotos en Niños, Embarazadas y Retratos.
+
+**Comprobado en local**: tipos, Biome, 183 pruebas (nuevas: preguntas según
+el paquete, la condición del editor, la respuesta oculta descartada en el
+servidor). Navegador, `verify-conditions.mjs`, 35 comprobaciones: crear la
+pregunta con dos paquetes, sin marcar ninguno no deja, la lista lo dice,
+editar la conserva, «Con todos» la quita; las condiciones de 857 caracteres
+se guardan desde el editor; la base de datos no deja paquetes en una común;
+desactivar Navidad y un paquete (no salen en el formulario, siguen
+editables, pestaña «· desactivado»), activarlos de nuevo; cliente en el
+móvil: con 20 fotos no sale la pregunta, con 12 sí y es obligatoria, la
+reserva lleva la respuesta y, si cambia a 20, la tarjeta no la lleva.
+Repetidas las demás pruebas del navegador (formulario, catálogo, Ajustes,
+marca, compartir, foto y texto, arrastre, fechas).
 
 ### 28 nov 2026 · v0.20.0 · Foto y texto por tipo de sesión; el formulario de Lente Libre
 **Pedido**: tras comparar con el Typeform, en vez de condiciones: foto y

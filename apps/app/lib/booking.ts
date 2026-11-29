@@ -56,6 +56,12 @@ export interface BookingQuestion {
   readonly kind: QuestionKind;
   readonly label: string;
   readonly options: readonly string[] | null;
+  /**
+   * Asked only when the client picks one of these packages of its session
+   * type («¿Estudio o exterior?» only with the 12-photo ones); null = with
+   * any package. Always null on common questions.
+   */
+  readonly packageIds: readonly number[] | null;
   readonly position: number;
   readonly required: boolean;
   /** «title»: the answer names the card («Mateo · Smash Cake»). */
@@ -67,7 +73,7 @@ export interface BookingQuestion {
 /** A question before it is saved (templates, the editor's dialog). */
 export type QuestionDraft = Omit<
   BookingQuestion,
-  "id" | "position" | "sessionTypeId"
+  "id" | "packageIds" | "position" | "sessionTypeId"
 >;
 
 export const MAX_QUESTION_LABEL = 200;
@@ -101,13 +107,41 @@ export const questionsFor = (
   };
 };
 
-/** Every question the client answers for a session type, in order. */
+/** Whether a question is asked with the package the client picked. */
+export const asksWith = (
+  question: Pick<BookingQuestion, "packageIds">,
+  packageId: number | null
+) =>
+  question.packageIds === null ||
+  (packageId !== null && question.packageIds.includes(packageId));
+
+/**
+ * Every question the client answers for a session type and package, in
+ * order. The server asks the same ones, so a required question the client
+ * never saw is never demanded.
+ */
 export const askedQuestions = (
   questions: readonly BookingQuestion[],
-  sessionTypeId: number | null
+  sessionTypeId: number | null,
+  packageId: number | null
 ) => {
   const { own, common } = questionsFor(questions, sessionTypeId);
-  return [...own, ...common];
+  return [...own.filter((q) => asksWith(q, packageId)), ...common];
+};
+
+/**
+ * The package condition of a question in the editor: null when it is asked
+ * with every package; otherwise the ids kept, only packages of its type
+ * (none left = every package).
+ */
+export const packageCondition = (
+  picked: readonly number[],
+  typePackageIds: readonly number[]
+) => {
+  const valid = [...new Set(picked)].filter((id) =>
+    typePackageIds.includes(id)
+  );
+  return valid.length === 0 ? null : valid;
 };
 
 /** Options from the editor's textarea: one per line, trimmed, no repeats. */
@@ -596,7 +630,11 @@ export const checkBooking = (
   context: BookingContext,
   input: BookingInput
 ): BookingCheck => {
-  const questions = askedQuestions(context.questions, input.sessionTypeId);
+  const questions = askedQuestions(
+    context.questions,
+    input.sessionTypeId,
+    input.packageId
+  );
   const problems = {
     ...sessionProblems(context.catalog, input),
     ...answersProblems(questions, input.answers),

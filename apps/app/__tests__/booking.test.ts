@@ -2,6 +2,8 @@ import { describe, expect, test } from "vitest";
 import {
   answerProblem,
   answerText,
+  askedQuestions,
+  asksWith,
   type BookingContext,
   type BookingQuestion,
   cardTitle,
@@ -9,6 +11,7 @@ import {
   contactProblems,
   countryCodeOf,
   normalizePhone,
+  packageCondition,
   parseOptions,
   questionProblem,
   questionsFor,
@@ -118,6 +121,7 @@ const question = (
   label: `Pregunta ${id}`,
   help: null,
   options: null,
+  packageIds: null,
   required: false,
   role: null,
   position: id,
@@ -185,6 +189,32 @@ describe("what the form offers", () => {
     expect(own.map((q) => q.id)).toEqual([1, 2]);
     expect(common.map((q) => q.id)).toEqual([4, 5]);
     expect(questionsFor(questions, null).own).toEqual([]);
+  });
+
+  test("a question can depend on the package («¿estudio o exterior?»)", () => {
+    const where = question(6, "choice", {
+      label: "¿Estudio o exterior?",
+      options: ["Estudio", "Exterior"],
+      required: true,
+      sessionTypeId: 1,
+      packageIds: [10],
+    });
+    const list = [...questions, where];
+    expect(asksWith(where, 10)).toBe(true);
+    expect(asksWith(where, 11)).toBe(false);
+    expect(asksWith(where, null)).toBe(false);
+    expect(asksWith(questions[0] as BookingQuestion, null)).toBe(true);
+    expect(askedQuestions(list, 1, 10).map((q) => q.id)).toEqual([
+      1, 2, 6, 4, 5,
+    ]);
+    expect(askedQuestions(list, 1, 11).map((q) => q.id)).toEqual([1, 2, 4, 5]);
+  });
+
+  test("package condition from the editor: only the type's packages", () => {
+    expect(packageCondition([], [10, 11])).toBeNull();
+    expect(packageCondition([10, 10, 99], [10, 11])).toEqual([10]);
+    // Every id gone (another type's): asked with every package.
+    expect(packageCondition([99], [10, 11])).toBeNull();
   });
 });
 
@@ -368,6 +398,38 @@ describe("the whole response", () => {
     );
     // Received at 20:15 in Miami (01:15 UTC the next day).
     expect(booking.notes).toContain("27 nov 2026, 20:15");
+  });
+
+  test("a required question of another package is not demanded", () => {
+    const where = question(6, "choice", {
+      label: "¿Estudio o exterior?",
+      options: ["Estudio", "Exterior"],
+      required: true,
+      sessionTypeId: 1,
+      packageIds: [11],
+    });
+    const withWhere = { ...context, questions: [...questions, where] };
+    // Package 10: not asked, so not demanded, and a stray answer is dropped.
+    const other = checkBooking(withWhere, {
+      ...input,
+      answers: { ...input.answers, 6: "Estudio" },
+    });
+    expect(other.ok).toBe(true);
+    expect(other.ok && other.booking.answers.map((a) => a.question_id)).toEqual(
+      [1, 2, 4, 5]
+    );
+    // Package 11: asked, and required.
+    const missing = checkBooking(withWhere, { ...input, packageId: 11 });
+    expect(missing.ok).toBe(false);
+    expect(!missing.ok && missing.problems).toHaveProperty("q6");
+    const answered = checkBooking(withWhere, {
+      ...input,
+      packageId: 11,
+      answers: { ...input.answers, 6: "Exterior" },
+    });
+    expect(answered.ok && answered.booking.notes).toContain(
+      "• ¿Estudio o exterior?: Exterior"
+    );
   });
 
   test("the catalog reads the same choice back from the notes", () => {

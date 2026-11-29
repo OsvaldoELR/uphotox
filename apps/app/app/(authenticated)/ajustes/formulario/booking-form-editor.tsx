@@ -20,6 +20,7 @@ import {
   AlertDialogTrigger,
 } from "@repo/design-system/components/ui/alert-dialog";
 import { Button } from "@repo/design-system/components/ui/button";
+import { Checkbox } from "@repo/design-system/components/ui/checkbox";
 import {
   Dialog,
   DialogContent,
@@ -96,11 +97,24 @@ export interface FormBoard {
   readonly stages: readonly { readonly id: number; readonly name: string }[];
 }
 
+export interface FormPackage {
+  /** False when deactivated in the catalog. */
+  readonly active: boolean;
+  readonly id: number;
+  /** «12 fotos digitales · $345». */
+  readonly label: string;
+}
+
 export interface FormSessionType {
+  /** False when deactivated in the catalog: not offered, questions kept. */
+  readonly active: boolean;
   readonly id: number;
   readonly name: string;
-  readonly packages: number;
+  readonly packages: readonly FormPackage[];
 }
+
+const activeTypes = (types: readonly FormSessionType[]) =>
+  types.filter((type) => type.active);
 
 const COMMON = "common";
 const SPACES = /\s+/g;
@@ -169,7 +183,7 @@ const CreateForm = ({
         puesto.
       </p>
       <p className="text-muted-foreground text-sm">
-        {types.length === 0
+        {activeTypes(types).length === 0
           ? "Primero crea tu catálogo (tipos de sesión y paquetes): el formulario se arma con él."
           : "Se crea apagado y con preguntas sugeridas para cada tipo de sesión, que luego puedes cambiar."}
       </p>
@@ -180,7 +194,7 @@ const CreateForm = ({
         >
           Crear formulario
         </Button>
-        {types.length === 0 ? (
+        {activeTypes(types).length === 0 ? (
           <Button asChild variant="outline">
             <Link href="/ajustes/catalogo">Ir al catálogo</Link>
           </Button>
@@ -474,7 +488,101 @@ const FormSettings = ({
 interface QuestionDialogState {
   readonly question: BookingQuestion | null;
   readonly sessionTypeId: number | null;
+  /** The list's session type (null = common questions). */
+  readonly type: FormSessionType | null;
 }
+
+const ALL_PACKAGES = "all";
+const SOME_PACKAGES = "some";
+
+/**
+ * «¿Con qué paquetes?»: a session type's question can be asked only with
+ * some of its packages («¿Estudio o exterior?» only with the 12-photo ones).
+ */
+const PackagePicker = ({
+  onChange,
+  packages,
+  picked,
+}: {
+  readonly onChange: (picked: readonly number[] | null) => void;
+  readonly packages: readonly FormPackage[];
+  /** Null = every package. */
+  readonly picked: readonly number[] | null;
+}) => (
+  <div className="grid gap-3 border p-3" data-package-picker>
+    <div className="grid gap-1">
+      <Label>¿Con qué paquetes se pregunta?</Label>
+      <p className="text-muted-foreground text-xs">
+        Por ejemplo, «¿Estudio o exterior?» solo con los paquetes que incluyen
+        uno de los dos.
+      </p>
+    </div>
+    <div className="flex flex-wrap gap-2">
+      {(
+        [
+          [ALL_PACKAGES, "Con todos"],
+          [SOME_PACKAGES, "Solo con algunos"],
+        ] as const
+      ).map(([value, text]) => {
+        const selected = (picked === null) === (value === ALL_PACKAGES);
+
+        return (
+          <button
+            aria-pressed={selected}
+            className={cn(
+              tab,
+              selected
+                ? "border-signal-ink bg-signal/10 text-foreground"
+                : "border-border text-muted-foreground hover:text-foreground"
+            )}
+            key={value}
+            onClick={() => {
+              if (!selected) {
+                onChange(value === ALL_PACKAGES ? null : []);
+              }
+            }}
+            type="button"
+          >
+            {text}
+          </button>
+        );
+      })}
+    </div>
+    {picked === null ? null : (
+      <div className="grid gap-2">
+        {packages.map((pkg) => {
+          const id = `question-package-${pkg.id}`;
+          const checked = picked.includes(pkg.id);
+
+          return (
+            <div className="flex items-start gap-2" key={pkg.id}>
+              <Checkbox
+                checked={checked}
+                className="mt-0.5"
+                id={id}
+                onCheckedChange={() =>
+                  onChange(
+                    checked
+                      ? picked.filter((other) => other !== pkg.id)
+                      : [...picked, pkg.id]
+                  )
+                }
+              />
+              <label className="cursor-pointer text-sm" htmlFor={id}>
+                {pkg.label}
+                {pkg.active ? null : (
+                  <span className="ml-2 text-muted-foreground text-xs">
+                    (desactivado)
+                  </span>
+                )}
+              </label>
+            </div>
+          );
+        })}
+      </div>
+    )}
+  </div>
+);
 
 const QuestionDialog = ({
   onClose,
@@ -491,9 +599,22 @@ const QuestionDialog = ({
   const [help, setHelp] = useState(question?.help ?? "");
   const [required, setRequired] = useState(question?.required ?? false);
   const [title, setTitle] = useState(question?.role === "title");
+  const [packageIds, setPackageIds] = useState<readonly number[] | null>(
+    question?.packageIds ?? null
+  );
+  // The type's active packages, plus any deactivated one already picked.
+  const packages = (state.type?.packages ?? []).filter(
+    (pkg) => pkg.active || question?.packageIds?.includes(pkg.id)
+  );
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
+
+    if (packageIds !== null && packageIds.length === 0) {
+      toast.error("Marca al menos un paquete, o elige «Con todos».");
+      return;
+    }
+
     run(
       () =>
         saveBookingQuestion({
@@ -505,6 +626,7 @@ const QuestionDialog = ({
           options: parseOptions(options),
           required,
           title: title && kind === "text",
+          packageIds: packageIds ? [...packageIds] : [],
         }),
       question ? "Pregunta guardada" : "Pregunta añadida",
       onClose
@@ -576,6 +698,13 @@ const QuestionDialog = ({
           value={help}
         />
       </Field>
+      {packages.length > 1 || packageIds !== null ? (
+        <PackagePicker
+          onChange={setPackageIds}
+          packages={packages}
+          picked={packageIds}
+        />
+      ) : null}
       {kind === "consent" ? null : (
         <div className="flex items-center justify-between gap-4 border p-3">
           <Label htmlFor="question-required">Obligatoria</Label>
@@ -612,14 +741,20 @@ const QuestionDialog = ({
 const QuestionRow = ({
   dragging,
   onEdit,
+  packages,
   provided,
   question,
 }: {
   readonly dragging: boolean;
   readonly onEdit: () => void;
+  /** The list's packages, to name the ones the question depends on. */
+  readonly packages: readonly FormPackage[];
   readonly provided: DraggableProvided;
   readonly question: BookingQuestion;
 }) => {
+  const onlyWith = question.packageIds
+    ? packages.filter((pkg) => question.packageIds?.includes(pkg.id))
+    : null;
   const { pending, run } = useRun();
 
   return (
@@ -658,6 +793,14 @@ const QuestionRow = ({
           {question.options ? (
             <p className="text-muted-foreground text-xs">
               {question.options.join(" · ")}
+            </p>
+          ) : null}
+          {onlyWith ? (
+            <p className="text-signal-ink text-xs" data-only-with>
+              Solo con:{" "}
+              {onlyWith.length > 0
+                ? onlyWith.map((pkg) => pkg.label).join(" · ")
+                : "paquetes que ya no existen (no se pregunta)"}
             </p>
           ) : null}
         </div>
@@ -717,7 +860,11 @@ const listIntro = (type: FormSessionType | undefined) => {
     return "Se preguntan con cualquier tipo de sesión, después de las propias de cada tipo.";
   }
 
-  return type.packages === 0
+  if (!type.active) {
+    return `«${type.name}» está desactivado en el catálogo: no sale en el formulario. Sus preguntas se guardan para cuando lo actives.`;
+  }
+
+  return type.packages.every((pkg) => !pkg.active)
     ? `Se preguntan solo a quien elige «${type.name}». Este tipo no tiene paquetes en el catálogo: se reserva sin elegir paquete.`
     : `Se preguntan solo a quien elige «${type.name}», después de elegir el paquete.`;
 };
@@ -730,9 +877,10 @@ const Questions = ({
   readonly types: readonly FormSessionType[];
 }) => {
   const { pending, run } = useRun();
-  const [list, setList] = useState<string>(
-    types[0] ? String(types[0].id) : COMMON
-  );
+  const [list, setList] = useState<string>(() => {
+    const first = activeTypes(types)[0] ?? types[0];
+    return first ? String(first.id) : COMMON;
+  });
   const [dialog, setDialog] = useState<QuestionDialogState | null>(null);
   const sessionTypeId = list === COMMON ? null : Number(list);
   const type = types.find((t) => t.id === sessionTypeId);
@@ -798,7 +946,7 @@ const Questions = ({
             onClick={() => setList(String(option.id))}
             type="button"
           >
-            {option.name}
+            {option.active ? option.name : `${option.name} · desactivado`}
           </button>
         ))}
         <button
@@ -842,7 +990,14 @@ const Questions = ({
                     {(draggable, snapshot) => (
                       <QuestionRow
                         dragging={snapshot.isDragging}
-                        onEdit={() => setDialog({ question, sessionTypeId })}
+                        onEdit={() =>
+                          setDialog({
+                            question,
+                            sessionTypeId,
+                            type: type ?? null,
+                          })
+                        }
+                        packages={type?.packages ?? []}
                         provided={draggable}
                         question={question}
                       />
@@ -857,7 +1012,9 @@ const Questions = ({
       )}
       <div className="flex flex-wrap gap-2">
         <Button
-          onClick={() => setDialog({ question: null, sessionTypeId })}
+          onClick={() =>
+            setDialog({ question: null, sessionTypeId, type: type ?? null })
+          }
           size="sm"
         >
           <PlusIcon />
@@ -984,7 +1141,7 @@ export const BookingFormEditor = ({
           </Link>
           .
         </p>
-        {types.length === 0 ? (
+        {activeTypes(types).length === 0 ? (
           <p className="text-flare text-sm">
             Aún no tienes tipos de sesión en el catálogo: sin ellos no se puede
             reservar.
