@@ -77,7 +77,7 @@ const SearchPage = async ({ searchParams }: SearchPageProperties) => {
               <li key={card.id}>
                 <Link
                   className="flex items-center gap-4 px-4 py-3 transition-colors hover:bg-accent"
-                  href={`/tableros/${card.board_id}`}
+                  href={`/tableros/${card.board_id}?tarjeta=${card.id}`}
                 >
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className="truncate font-medium text-sm">

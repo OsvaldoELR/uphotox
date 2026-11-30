@@ -20,9 +20,9 @@ Documentos relacionados:
 
 ---
 
-## Estado actual (29 nov 2026 · versión 0.23.0)
+## Estado actual (30 nov 2026 · versión 0.23.1)
 
-Versión publicada: **v0.23.0** (historial de versiones en `CHANGELOG.md`).
+Versión publicada: **v0.23.1** (historial de versiones en `CHANGELOG.md`).
 
 | Módulo | Estado | Dónde |
 | --- | --- | --- |
@@ -66,8 +66,9 @@ De desarrollo:
       `verify-types.mjs` (foto y texto por tipo de sesión) y
       `verify-conditions.mjs` (preguntas según el paquete, desactivar) y
       `verify-ai.mjs` (crear el catálogo con IA; llama de verdad a Gemini) y
-      `verify-list.mjs` (Ofertas en lista). De la v0.18.0 a la v0.23.0 solo
-      están probadas en local.
+      `verify-list.mjs` (Ofertas en lista) y `verify-search.mjs` (el buscador
+      abre la tarjeta). De la v0.18.0 a la v0.23.1 solo están probadas en
+      local.
 - [ ] **Aviso de hidratación intermitente** (en local, ~1 de cada 15 cargas
       de página): los dos menús del pie de la barra lateral (usuario y tema)
       reciben de Radix un identificador distinto en el servidor y en el
@@ -244,6 +245,30 @@ editar, paquetes y pagos.
 ---
 
 ## Historial
+
+### 30 nov 2026 · v0.23.1 · La búsqueda abre la tarjeta
+**Pedido**: al buscar un cliente en el buscador general y tocar el
+resultado, llevaba al tablero pero no abría la ficha (el panel lateral de la
+tarjeta).
+
+**Causa**: el enlace de cada resultado (`app/(authenticated)/search/page.tsx`)
+iba a `/tableros/<id>` sin `?tarjeta=<id>`; el tablero ya sabía abrir una
+tarjeta con ese parámetro (lo usan Clientes y Galerías).
+
+**Qué se hizo**:
+- El resultado enlaza a `/tableros/<id>?tarjeta=<id>`: se abre la tarjeta
+  con el cliente (nombre, correo, teléfono).
+- Mismo fallo en el correo a la dueña cuando alguien mueve una tarjeta
+  (`lib/notify.tsx`, plantilla `stage-moved.tsx`): el botón pasa a
+  «Abrir tarjeta» y abre esa tarjeta. Revisados los demás enlaces a
+  tableros: los que apuntan a una tarjeta ya llevaban el parámetro.
+
+**Comprobado en local**: tipos, Biome, 196 pruebas. Navegador,
+`verify-search.mjs`, 7 comprobaciones: buscar por nombre del cliente desde
+otro tablero (el enlace lleva la tarjeta, se abre su panel con nombre y
+teléfono), buscar por título una tarjeta de otro tablero, volver a buscar y
+abrir otra (abre la nueva, no la anterior), y en el móvil. Cada tablero de
+prueba tiene una segunda tarjeta, para que no valga «se abrió alguna».
 
 ### 29 nov 2026 · v0.23.0 · «Ofertas» y vista en lista
 **Pedido**: donde dice «Catálogo», poner «Ofertas», y permitir otras vistas

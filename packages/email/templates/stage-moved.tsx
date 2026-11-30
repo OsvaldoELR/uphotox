@@ -4,8 +4,8 @@ import { colors, Eyebrow, Heading, mono, Shell } from "../components/shell";
 interface StageMovedTemplateProps {
   readonly actorName: string;
   readonly boardName: string;
-  readonly boardUrl: string;
   readonly cardTitle: string;
+  readonly cardUrl: string;
   readonly clientName?: string | null;
   readonly clientNotified: boolean;
   readonly fromStage?: string | null;
@@ -17,7 +17,7 @@ interface StageMovedTemplateProps {
 export const StageMovedTemplate = ({
   actorName,
   boardName,
-  boardUrl,
+  cardUrl,
   cardTitle,
   clientName,
   clientNotified,
@@ -53,7 +53,7 @@ export const StageMovedTemplate = ({
     <Section>
       <Button
         className="px-6 py-3 font-bold text-[13px] uppercase"
-        href={boardUrl}
+        href={cardUrl}
         style={{
           backgroundColor: colors.signal,
           color: colors.ink,
@@ -61,7 +61,7 @@ export const StageMovedTemplate = ({
           letterSpacing: "0.14em",
         }}
       >
-        Abrir tablero
+        Abrir tarjeta
       </Button>
     </Section>
   </Shell>
@@ -70,7 +70,7 @@ export const StageMovedTemplate = ({
 StageMovedTemplate.PreviewProps = {
   actorName: "Luis (Editor)",
   boardName: "Sesiones",
-  boardUrl: "http://localhost:3000/tableros/1",
+  cardUrl: "http://localhost:3000/tableros/1?tarjeta=1",
   cardTitle: "Boda Ana y Luis",
   clientName: "Ana García",
   clientNotified: true,

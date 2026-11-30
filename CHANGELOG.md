@@ -7,6 +7,15 @@ en `docs/bitacora.md`.
 Numeración: el primer número cambia con cambios grandes que rompen la forma de
 trabajar, el segundo con funciones nuevas y el tercero con arreglos.
 
+## [0.23.1] · 30 nov 2026 · La búsqueda abre la tarjeta
+
+**Arreglado**
+- Al tocar un resultado del **buscador general** (por cliente o por título)
+  se abría el tablero pero no la tarjeta. Ahora se abre la tarjeta con los
+  datos del cliente.
+- El correo a la dueña «tarjeta movida» abre también la tarjeta (botón
+  «Abrir tarjeta»), no solo el tablero.
+
 ## [0.23.0] · 29 nov 2026 · «Ofertas» y vista en lista
 
 **Cambiado**

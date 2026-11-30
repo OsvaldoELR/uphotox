@@ -159,8 +159,8 @@ export const notifyStageEntry = async ({
         <StageMovedTemplate
           actorName={actorName}
           boardName={card.boards?.name ?? "Tablero"}
-          boardUrl={`${env.NEXT_PUBLIC_APP_URL}/tableros/${card.board_id}`}
           cardTitle={card.title}
+          cardUrl={`${env.NEXT_PUBLIC_APP_URL}/tableros/${card.board_id}?tarjeta=${cardId}`}
           clientName={client?.full_name}
           clientNotified={clientNotified}
           fromStage={fromStage?.name}
