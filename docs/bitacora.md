@@ -59,16 +59,15 @@ Configuración:
 ## Pendientes
 
 De desarrollo:
-- [ ] **Pasada final en producción** al terminar este bloque: repetir en
-      https://app.uphotox.com todas las pruebas del navegador (marca y
-      portada, formulario, Ajustes, arrastrar preguntas, catálogo, fechas).
-      Incluir `verify-share.mjs` (QR y formulario dentro de otra web) y
-      `verify-types.mjs` (foto y texto por tipo de sesión) y
-      `verify-conditions.mjs` (preguntas según el paquete, desactivar) y
-      `verify-ai.mjs` (crear el catálogo con IA; llama de verdad a Gemini) y
-      `verify-list.mjs` (Ofertas en lista) y `verify-search.mjs` (el buscador
-      abre la tarjeta). De la v0.18.0 a la v0.23.1 solo están probadas en
-      local.
+- [ ] **Pasada final en producción** al terminar este bloque: desde
+      `tools/pruebas-navegador`, `node correr.mjs --produccion` (las 18
+      pruebas; cada una crea y borra su estudio temporal). De la v0.18.0 a
+      la v0.23.1 solo están probadas en local.
+- [ ] **Huecos sin prueba del navegador** (lista ordenada al final de
+      `docs/mapa-funciones.md`): clientes e importar CSV, el resto de
+      galerías (libro y canvas del cliente, galería completa, filtros,
+      Ajustes → Galerías), entrada por webhook, reordenar etapas y foto de la
+      tarjeta, editor, panel de plataforma.
 - [ ] **Aviso de hidratación intermitente** (en local, ~1 de cada 15 cargas
       de página): los dos menús del pie de la barra lateral (usuario y tema)
       reciben de Radix un identificador distinto en el servidor y en el
@@ -245,6 +244,56 @@ editar, paquetes y pagos.
 ---
 
 ## Historial
+
+### 30 nov 2026 · Mapa de funciones y pruebas del navegador en el proyecto
+**Pedido**: un «feature map» para encontrar fallos fácilmente.
+
+**Qué se hizo**:
+- **Las pruebas del navegador se guardan ahora en el proyecto**
+  (`tools/pruebas-navegador/`). Antes vivían en una carpeta temporal de
+  Windows que se puede borrar al reiniciar. La parte común (Supabase,
+  Chrome sin ventana, PASS/FAIL) está en `lib/entorno.mjs` y cada prueba en
+  `pruebas/<nombre>.mjs`, en español: buscador, tableros, equipo,
+  telefono-cliente, zona-horaria-al-crear, recuperar-contrasena, fechas,
+  ajustes, marca, ofertas, ofertas-en-lista, tipos-de-sesion, ofertas-con-ia,
+  preguntas-por-paquete, arrastrar-preguntas, reserva, compartir y galeria.
+  `node correr.mjs` las corre todas y dice BIEN o MAL por prueba
+  (`--produccion` para producción, `--sin-ia`, o solo las que se nombren);
+  la salida completa queda en `capturas/registros/`. Guía:
+  `tools/pruebas-navegador/README.md`. Fuera de Biome a propósito (son
+  scripts densos).
+- Guardadas también cuatro antiguas que no estaban en la pasada final:
+  **galería de punta a punta** (subir a R2, enviar, el cliente elige y
+  confirma, borrar; en producción en los dos dominios), recuperar la
+  contraseña, teléfono en «Añadir cliente» y zona horaria al crear el
+  estudio.
+- **Mapa de funciones** (`docs/mapa-funciones.md`): cada pantalla y acción
+  con su dirección, permiso, archivos y la prueba que la vigila; correos,
+  tareas automáticas y, al final, los huecos ordenados por riesgo. Regla
+  nueva en `CLAUDE.md`: cada función nueva o cambiada actualiza su fila y
+  tiene prueba.
+- **Dos pruebas nuevas** para los huecos más grandes: `tableros` (38
+  comprobaciones: crear tablero desde la plantilla, añadir, configurar y
+  borrar etapa, añadir cliente, el cliente recibe el correo de la etapa,
+  mover con «Mover a…» y arrastrando, una fotógrafa la mueve y la dueña
+  recibe «tarjeta movida», sin permiso no puede editar, notas, historial,
+  borrar tarjeta con el cliente conservado, móvil con una etapa a la vez,
+  renombrar y borrar el tablero) y `equipo` (24: crear una fotógrafa con
+  «solo asignados» y sin «Ver clientes», que solo vea su tarjeta, que no
+  llegue a Clientes, Equipo ni Ajustes ni por la dirección, que la base de
+  datos le niegue leer lo ajeno, editar otra tarjeta, borrar clientes o
+  darse permisos, que otro estudio no vea nada, apagar «solo asignados» y
+  borrarla).
+- Al cruzar el mapa con el código: **el borrado automático de las fotos de
+  galerías a los 60 días no está hecho** (ya estaba en Pendientes, pero
+  `CLAUDE.md` lo daba por hecho; corregido).
+
+**Comprobado en local**: las 18 pruebas en verde con `node correr.mjs`, con
+las mismas comprobaciones que antes de moverlas. Una vieja (galería) fallaba
+porque el título del diálogo se muestra en mayúsculas: arreglada la prueba,
+no la app. Al revisar si una fotógrafa con «solo asignados» podía leer todos
+los clientes, resultó que la base de datos ya lo limita bien a los de sus
+tarjetas; queda como comprobación en `equipo`.
 
 ### 30 nov 2026 · v0.23.1 · La búsqueda abre la tarjeta
 **Pedido**: al buscar un cliente en el buscador general y tocar el

@@ -20,7 +20,8 @@
       "!packages/cms/basehub-types.d.ts",
       "!packages/database/types.ts",
       "!packages/database/supabase/.temp",
-      "!services/editor/worker-configuration.d.ts"
+      "!services/editor/worker-configuration.d.ts",
+      "!tools/pruebas-navegador"
     ]
   }
 }

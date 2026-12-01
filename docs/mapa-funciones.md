@@ -1,0 +1,215 @@
+# Mapa de funciones de Uphotox
+
+Para encontrar rápido dónde vive cada cosa cuando algo falla: qué pantalla,
+quién puede usarla, qué archivos la hacen y qué prueba la vigila. Creado el
+30 nov 2026 (v0.23.1). **Al añadir o cambiar una función, actualizar su fila.**
+
+## Cómo usarlo cuando algo falla
+
+1. Busca la pantalla o la acción en la tabla de su módulo.
+2. Mira la columna **Prueba**:
+   - Si tiene prueba del navegador, córrela (abajo, «Correr las pruebas»).
+     Si pasa, el fallo está en un caso que la prueba no cubre: se añade a la
+     prueba al arreglarlo.
+   - Si dice **sin prueba**, es zona con más riesgo: al arreglar, se le hace
+     una.
+3. Los archivos de la columna **Archivos** son el punto de partida. Las rutas
+   son relativas a `apps/app/` salvo que digan otra cosa.
+
+**Leyenda de la columna Prueba**
+
+- `nombre` = prueba del navegador en `tools/pruebas-navegador/pruebas/nombre.mjs`
+  (Chrome de verdad contra la app; crea un estudio temporal y lo borra).
+- 🧪 = prueba de código en `apps/app/__tests__/` (reglas sin pantalla: precios,
+  fechas, textos). Corren solas en cada `npm run build`.
+- ⚠️ sin prueba = nada la comprueba automáticamente.
+
+**Quién** es el permiso que hace falta (catálogo en `lib/permissions.ts`). La
+dueña los tiene todos. Lo que ve la pantalla es solo comodidad: quien de verdad
+impide hacer algo sin permiso es la base de datos (RLS).
+
+## Correr las pruebas
+
+Desde `tools/pruebas-navegador/` (la primera vez, `npm install`):
+
+| Qué | Comando |
+| --- | --- |
+| Todas contra el servidor local (`npm run dev -- --filter=app` encendido) | `node correr.mjs` |
+| Solo algunas | `node correr.mjs buscador galeria` |
+| Todas contra producción | `node correr.mjs --produccion` |
+| Sin la que llama a Gemini (~$0,01) | `node correr.mjs --sin-ia` |
+
+Cada una deja su salida completa en `capturas/registros/<nombre>.txt` y sus
+capturas de pantalla en `capturas/`. Más detalle en
+`tools/pruebas-navegador/README.md`.
+
+---
+
+## Entrar y crear el estudio
+
+| Función | Dónde | Quién | Archivos | Prueba |
+| --- | --- | --- | --- | --- |
+| Crear cuenta | `/sign-up` | cualquiera | `app/(unauthenticated)/sign-up`, `packages/auth/actions.ts` | 🧪 `sign-up.test.tsx` |
+| Entrar | `/sign-in` | cualquiera | `app/(unauthenticated)/sign-in`, `packages/auth/actions.ts` | 🧪 `sign-in.test.tsx` (lo usan todas las pruebas del navegador) |
+| Mensajes de error de acceso en español | — | — | `packages/auth/errors.ts` | 🧪 `auth-errors.test.ts` |
+| Confirmar correo y recuperar contraseña (enlace del correo) | `/auth/confirm` → `/update-password` | cualquiera | `app/auth/confirm/route.ts`, `docs/supabase-auth-emails/` | `recuperar-contrasena` |
+| Pedir recuperar la contraseña | `/forgot-password` | cualquiera | `app/(unauthenticated)/forgot-password` | ⚠️ sin prueba (el envío del correo) |
+| Crear el estudio (toma la zona horaria del navegador) | `/onboarding` | cuenta nueva | `app/(unauthenticated)/onboarding`, `app/actions/studio.ts` (`createStudio`) | `zona-horaria-al-crear` |
+| Guardián de rutas (sin sesión → `/sign-in`; rutas públicas) | todas | — | `proxy.ts`, `packages/auth/proxy.ts` | indirecta (todas) |
+| Estudio pausado por la plataforma | `/estudio-pausado` | — | `lib/studio.ts` (`requireStudio`) | ⚠️ sin prueba |
+
+## Panel y navegación
+
+| Función | Dónde | Quién | Archivos | Prueba |
+| --- | --- | --- | --- | --- |
+| Panel: saludo, avisos de configuración, embudo de cada tablero | `/` | miembro | `app/(authenticated)/page.tsx`, `components/board-pipeline.tsx`, `lib/board-summary.ts` | `ajustes` (aviso de WhatsApp) |
+| Menú lateral y submenú de Ajustes | todas | miembro | `app/(authenticated)/components/sidebar.tsx`, `lib/settings-sections.ts` | `ajustes` |
+| **Buscador general** (por título o cliente) → abre la tarjeta | barra lateral → `/search` | `boards.view` | `components/search.tsx`, `app/(authenticated)/search/page.tsx` | `buscador` |
+
+## Tableros y tarjetas
+
+| Función | Dónde | Quién | Archivos | Prueba |
+| --- | --- | --- | --- | --- |
+| Lista de tableros, crear tablero (plantillas) | `/tableros` | `boards.manage` | `app/(authenticated)/tableros/page.tsx`, `create-board-dialog.tsx`, `app/actions/boards.ts`, `lib/board-templates.ts` | `tableros` |
+| Renombrar o borrar tablero | menú del tablero | `boards.manage` | `tableros/[boardId]/components/board-menu.tsx`, `app/actions/boards.ts` | `tableros` |
+| Etapas: crear, editar (aviso al cliente, mensaje, papel en galerías), reordenar, borrar | tablero | `boards.manage` | `components/add-stage.tsx`, `stage-dialog.tsx`, `stage-order-dialog.tsx`, `app/actions/boards.ts` | `tableros` (crear, mensaje, borrar); ⚠️ reordenar sin prueba |
+| Añadir cliente/tarjeta (con teléfono, sin correo) | tablero → «Añadir cliente» | `cards.create` | `components/quick-add.tsx`, `app/actions/cards.ts` (`createCard`) | `telefono-cliente`, `tableros` |
+| Mover tarjeta (arrastrar o «Mover a…»; en el móvil una etapa a la vez) | tablero | `cards.move` | `components/kanban-board.tsx`, `stage-column.tsx`, `board-card.tsx`, `app/actions/cards.ts` (`moveCard`) | `tableros` (menú, arrastrar, móvil) |
+| Correo al cliente al entrar en una etapa con aviso; correo a la dueña «tarjeta movida» | al mover | — | `lib/notify.tsx`, `packages/email/templates/stage-update.tsx`, `stage-moved.tsx` | `tableros` (que se envían; el contenido no se puede leer) |
+| Ficha de la tarjeta: título, cliente, fecha, notas, responsable | panel lateral | `cards.edit` | `components/card-sheet.tsx`, `app/actions/cards.ts` (`updateCard`) | `tableros` (notas, sin permiso de editar), `fechas` (fecha), `ofertas` (paquete) |
+| Abrir una tarjeta desde un enlace (`?tarjeta=<id>`) | tablero | `boards.view` | `tableros/[boardId]/page.tsx` | `buscador`, `galeria` |
+| Foto de la tarjeta (comprimida en el navegador, bucket privado) | ficha | `cards.edit` | `components/cover-field.tsx`, `lib/compress-image.ts`, `app/actions/cards.ts` | ⚠️ sin prueba |
+| Paquete y extras de la tarjeta («Leído en las notas» → «Usar») | ficha → «Paquete» | `cards.edit` | `components/card-package.tsx`, `lib/catalog.ts` | `ofertas` · 🧪 `catalog.test.ts` |
+| Historial de la tarjeta | ficha | `boards.view` | `app/actions/cards.ts` (`getCardHistory`) | `tableros` |
+| Borrar tarjeta (y sus archivos) | ficha | `cards.delete` | `app/actions/cards.ts` (`deleteCard`), `lib/storage-cleanup.ts` | `tableros` (sin foto) |
+| Solo tarjetas asignadas (`only_assigned`): sus tarjetas y los clientes de ellas | tablero | — | RLS + `lib/studio.ts` | `equipo` |
+
+## Clientes
+
+| Función | Dónde | Quién | Archivos | Prueba |
+| --- | --- | --- | --- | --- |
+| Lista con búsqueda (también por el nombre del niño/a) | `/clientes` | `clients.view` | `clientes/components/client-list.tsx` | ⚠️ sin prueba |
+| Ficha: sesiones, WhatsApp/llamar, editar, borrar | `/clientes` → cliente | `clients.manage` | `clientes/components/client-sheet.tsx`, `app/actions/clients.ts` | ⚠️ sin prueba |
+| Importar CSV (vista previa fila a fila, sin duplicados al repetir, sin correos) | `/clientes/importar` | `clients.manage` + `cards.create` | `clientes/importar/`, `lib/csv.ts`, `lib/client-import.ts`, RPC `import_cards` | 🧪 `client-import.test.ts` (sin prueba del navegador) |
+| Entrada por webhook (Typeform/Make → cliente + tarjeta) | `POST` a la API | token secreto | `apps/api/app/webhooks/clients/[token]/route.ts`, `apps/api/lib/inbound-client.ts` | 🧪 `apps/api/__tests__/inbound-client.test.ts` (sin prueba de punta a punta) |
+| Configurar la entrada (dirección secreta, etapa) | `/ajustes/entrada` | `settings.manage` | `ajustes/webhook-settings.tsx`, `app/actions/integrations.ts` | ⚠️ sin prueba |
+
+## Equipo
+
+| Función | Dónde | Quién | Archivos | Prueba |
+| --- | --- | --- | --- | --- |
+| Crear miembro (rol + permisos, correo de bienvenida) | `/equipo` | `team.manage` | `equipo/components/team-manager.tsx`, `member-sheet.tsx`, `app/actions/team.ts`, `packages/email/templates/team-welcome.tsx` | `equipo` (el correo no se puede leer) |
+| Cambiar permisos o quitar miembro (borra su cuenta) | `/equipo` | `team.manage` | `app/actions/team.ts` | `equipo` |
+| Lo que no puede hacer un miembro sin permiso | toda la app | — | RLS (`private.has_permission`), `lib/studio.ts` | `equipo` (menú, direcciones, base de datos, otro estudio); también `ajustes`, `ofertas`, `tipos-de-sesion`, `ofertas-con-ia` |
+
+## Galerías (módulo `galleries`)
+
+| Función | Dónde | Quién | Archivos | Prueba |
+| --- | --- | --- | --- | --- |
+| Crear galería desde la tarjeta | ficha → «Crear galería» | `galleries.manage` | `tableros/[boardId]/components/card-gallery.tsx`, `app/actions/galleries.ts` | `galeria`, `ofertas` |
+| Subir fotos directo a R2 (firmadas) | `/galerias/<id>` | `galleries.manage` | `galerias/[galleryId]/components/photo-uploader.tsx`, `app/actions/galleries.ts` (`prepareGalleryUploads`, `confirmGalleryUploads`), `packages/storage` | `galeria` |
+| Enviar al cliente (60 días, mueve la tarjeta, correo «galería lista») | `/galerias/<id>` | `galleries.manage` | `app/actions/galleries.ts` (`sendGallery`), `lib/gallery-notify.tsx` | `galeria` · 🧪 `gallery-emails.test.tsx` |
+| Página del cliente: elegir favoritas, extras, confirmar | `/g/<código>` | cliente sin cuenta | `app/g/[token]/`, `app/actions/client-gallery.ts`, RPC `submit_gallery_selection` | `galeria` · 🧪 `gallery.test.ts` |
+| Libro y canvas: el cliente elige portada, contraportada y foto | `/g/<código>` → «Tu libro y tu canvas» | cliente | `app/g/[token]/components/product-picker.tsx`, `lib/gallery-products.ts` | 🧪 `gallery-products.test.ts` (sin prueba del navegador) |
+| Paquete de la galería (fotos incluidas, libro, canvas) | `/galerias/<id>` → «Paquete» | `galleries.manage` | `galerias/[galleryId]/components/product-panel.tsx` | `ofertas` (desde el paquete) |
+| Galería completa sin editar («La quiero», pedida/entregada) | `/g/<código>`, `/galerias/<id>` | cliente / `galleries.manage` | `app/actions/client-gallery.ts` (`requestFullGallery`), `components/full-gallery-status.tsx` | 🧪 `gallery-offer.test.ts` (sin prueba del navegador) |
+| Lista para Lightroom (nombres sin extensión) | `/galerias/<id>` | `galleries.view` | `lib/gallery.ts` | 🧪 `gallery.test.ts` |
+| Reabrir, borrar fotos, borrar galería (vacía R2) | `/galerias/<id>` | `galleries.manage` | `app/actions/galleries.ts`, `lib/storage-cleanup.ts` | `galeria` (borrar galería) |
+| Lista de galerías con filtros y búsqueda | `/galerias` | `galleries.view` | `galerias/components/gallery-list.tsx`, `lib/gallery-list.ts` | 🧪 `gallery-list.test.ts` (sin prueba del navegador) |
+| Ajustes: precio por foto extra, formatos de libro, oferta de galería completa | `/ajustes/galerias` | `settings.manage` | `ajustes/gallery-settings.tsx`, `app/actions/gallery-settings.ts` | ⚠️ sin prueba |
+| **Borrado automático de fotos a los 60 días** | tarea diaria | — | **no está hecho** (pendiente en la bitácora; `purged_at` no lo escribe nadie) | — |
+
+## Editor con IA (módulo `editor`)
+
+| Función | Dónde | Quién | Archivos | Prueba |
+| --- | --- | --- | --- | --- |
+| Consumo del mes y galerías | `/editor` | `editor.access` | `app/(authenticated)/editor/page.tsx`, `lib/editor.ts` | 🧪 `editor.test.ts` |
+| Limpiar fondos: subir, revisar (antes/después), aprobar, rehacer, descartar, descargar | `/galerias/<id>/limpieza` | `editor.access` | `galerias/[galleryId]/limpieza/`, `app/actions/editor.ts`, `lib/editor-service.ts` | ⚠️ sin prueba del navegador (cuesta dinero por foto) |
+| Aviso del servicio cuando termina («Fotos limpias listas») | `POST /api/editor/callback` | token del Editor | `app/api/editor/callback/route.ts`, `lib/editor-sync.tsx` | ⚠️ sin prueba |
+| Servicio en Cloudflare (cola + contenedor) | `services/editor` | — | `services/editor/README.md` | `npm run try` (una foto, manual) |
+| Ajustes del editor (modo, nivel, modelo, límite, días) | `/ajustes/editor` | `settings.manage` | `ajustes/editor-settings.tsx`, `components/edit-choice-fields.tsx` | `ajustes` (solo que se oculta con el módulo apagado) |
+| Borrado diario de fotos del editor | `GET /api/cron/purge` (3:30 UTC) | `CRON_SECRET` | `app/api/cron/purge/route.ts` | ⚠️ sin prueba |
+
+## Ofertas (catálogo)
+
+| Función | Dónde | Quién | Archivos | Prueba |
+| --- | --- | --- | --- | --- |
+| Tipos de sesión, paquetes (libro/canvas), extras | `/ajustes/ofertas` | `settings.manage` | `ajustes/ofertas/catalog-editor.tsx`, `app/actions/catalog.ts`, `lib/catalog.ts` | `ofertas` · 🧪 `catalog.test.ts` |
+| Vista en tarjetas o en lista | `/ajustes/ofertas` | `settings.manage` | `catalog-editor.tsx` (`ListView`, `ViewSwitch`) | `ofertas-en-lista` |
+| Desactivar / activar (de temporada), quitar (o archivar si está en uso) | `/ajustes/ofertas` | `settings.manage` | `app/actions/catalog.ts` | `preguntas-por-paquete`, `ofertas`, `ofertas-en-lista` |
+| Foto y texto de cada tipo de sesión | «Editar» del tipo | `settings.manage` | `components/brand-image-field.tsx`, `app/actions/catalog.ts` | `tipos-de-sesion` |
+| Crear con IA (lista de precios o capturas) | «Crear con IA» | `settings.manage` | `ajustes/ofertas/catalog-ai.tsx`, `app/actions/catalog-ai.ts`, `lib/catalog-ai.ts`, `lib/gemini.ts` | `ofertas-con-ia` · 🧪 `catalog-ai.test.ts` |
+| Dirección vieja `/ajustes/catalogo` | — | — | `ajustes/catalogo/page.tsx` | `ofertas` |
+
+## Formulario de reserva
+
+| Función | Dónde | Quién | Archivos | Prueba |
+| --- | --- | --- | --- | --- |
+| Crear, encender, destino (tablero y etapa), textos | `/ajustes/formulario` | `settings.manage` | `ajustes/formulario/booking-form-editor.tsx`, `app/actions/booking-settings.ts`, `lib/booking-form-setup.ts` | `reserva` |
+| Preguntas (tipos, ayuda/condiciones, título de la tarjeta) | `/ajustes/formulario` | `settings.manage` | `booking-form-editor.tsx`, `lib/booking.ts` | `reserva`, `tipos-de-sesion` · 🧪 `booking.test.ts` |
+| Preguntas solo con algunos paquetes | diálogo de la pregunta | `settings.manage` | `booking-form-editor.tsx` (`PackagePicker`), `lib/booking.ts` (`askedQuestions`) | `preguntas-por-paquete` · 🧪 `booking.test.ts` |
+| Reordenar preguntas arrastrando (ratón, teclado, táctil) | `/ajustes/formulario` | `settings.manage` | `booking-form-editor.tsx` | `arrastrar-preguntas` |
+| Página pública: sesión → paquete y extras → preguntas → datos | `/reservar/<slug>` | cliente sin cuenta | `app/reservar/[slug]/`, `lib/booking-data.ts` | `reserva`, `preguntas-por-paquete` |
+| Enviar reserva (antispam, cliente reutilizado, tarjeta, correo «Nueva reserva») | `/reservar/<slug>` | cliente | `app/actions/booking.ts`, RPC `submit_booking`, `lib/booking-notify.tsx`, `lib/turnstile.ts` | `reserva` |
+| Vista previa con el formulario apagado | `?vista=previa` | `settings.manage` | `app/reservar/[slug]/page.tsx` | `reserva` |
+| Compartir: QR (PNG/SVG) y código para la web del estudio | «Compartir» | `settings.manage` | `ajustes/formulario/share-form.tsx`, `lib/booking-share.ts` | `compartir` · 🧪 `booking-share.test.ts` |
+| Portada del formulario | «Apariencia» | `settings.manage` | `app/actions/booking-settings.ts` (`uploadFormCover`) | `marca` |
+
+## Ajustes y marca
+
+| Función | Dónde | Quién | Archivos | Prueba |
+| --- | --- | --- | --- | --- |
+| Índice de Ajustes y apartados | `/ajustes`, `/ajustes/<apartado>` | `settings.manage` | `app/(authenticated)/ajustes/page.tsx`, `section-shell.tsx`, `lib/settings-sections.ts` | `ajustes` |
+| Estudio: nombre, WhatsApp, zona horaria | `/ajustes/estudio` | `settings.manage` | `ajustes/settings-form.tsx`, `app/actions/studio.ts` | `ajustes`, `fechas` |
+| Marca: logo, color (en formulario, galería y correos del cliente) | `/ajustes/marca` | `settings.manage` | `ajustes/marca/brand-editor.tsx`, `app/actions/brand.ts`, `lib/brand.ts`, `components/studio-brand.tsx` | `marca` · 🧪 `brand.test.ts` |
+| Fechas en la zona del estudio (pantallas y correos) | toda la app | — | `lib/dates.ts`, `components/time-zone.tsx` | `fechas` · 🧪 `dates.test.ts` |
+
+## Panel de plataforma (superadmin)
+
+| Función | Dónde | Quién | Archivos | Prueba |
+| --- | --- | --- | --- | --- |
+| Lista de estudios con cifras | `/admin` | administrador de plataforma | `app/admin/page.tsx`, `lib/platform.ts`, `lib/platform-format.ts` | 🧪 `platform-format.test.ts` |
+| Módulos, límite de IA, pausar un estudio | `/admin/estudios/<id>` | administrador de plataforma | `app/admin/estudios/[studioId]/`, `app/admin/actions.ts`, RPC `platform_set_studio_access` | 🧪 `platform-access.test.ts` (sin prueba del navegador) |
+
+## Correos
+
+Todos en `packages/email/templates/`, enviados con `lib/email.ts` (Resend).
+
+| Correo | A quién | Cuándo | Lo envía |
+| --- | --- | --- | --- |
+| `stage-update` | cliente | la tarjeta entra en una etapa con aviso | `lib/notify.tsx`, `lib/gallery-notify.tsx` |
+| `stage-moved` | dueña | alguien del equipo mueve o añade una tarjeta | `lib/notify.tsx` |
+| `gallery-ready` | cliente | se envía la galería | `lib/gallery-notify.tsx` |
+| `selection-received` | equipo (y cliente si la etapa avisa) | el cliente confirma | `lib/gallery-notify.tsx` |
+| `full-gallery-requested` | equipo | el cliente pide la galería completa | `lib/gallery-notify.tsx` |
+| `booking-received` | dueña | llega una reserva del formulario | `lib/booking-notify.tsx` |
+| `editor-ready` | equipo | el editor termina una galería | `lib/editor-sync.tsx` |
+| `team-welcome` | miembro nuevo | se crea desde Equipo | `app/actions/team.ts` |
+| Confirmar cuenta, recuperar contraseña | usuario | Supabase Auth | plantillas en Supabase (`docs/supabase-auth-emails/`) |
+
+## Tareas automáticas
+
+| Tarea | Cuándo | Archivos |
+| --- | --- | --- |
+| Borrar fotos del Editor caducadas y vaciar la cola de borrado de R2 | cada día 3:30 UTC | `apps/app/vercel.json`, `app/api/cron/purge/route.ts` |
+| Mantener despierta la base de datos | cada día | `apps/api/app/cron/keep-alive/route.ts` |
+
+---
+
+## Huecos: lo que no vigila ninguna prueba
+
+Por orden de riesgo (lo que más se usa cada día, primero):
+
+1. **Clientes**: lista, ficha, borrar e importar CSV.
+2. **Galerías**: libro y canvas en la página del cliente, galería completa,
+   filtros de la lista y Ajustes → Galerías.
+3. **Entrada por webhook** de punta a punta y Ajustes → Entrada.
+4. **Tableros**, lo que queda: reordenar etapas y la foto de la tarjeta.
+5. **Editor** (cuesta dinero por foto: mejor una prueba que falsee el
+   servicio).
+6. **Panel de plataforma** y estudio pausado.
+7. **Borrado automático de las fotos de galerías a los 60 días**: no está
+   hecho todavía.
+
+Cubiertos el 30 nov 2026: tableros (`tableros`) y equipo y permisos
+(`equipo`).
