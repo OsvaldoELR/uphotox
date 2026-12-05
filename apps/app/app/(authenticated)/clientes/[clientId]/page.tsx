@@ -1,0 +1,161 @@
+import { createClient } from "@repo/database/server";
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import {
+  ageLabel,
+  clientStatus,
+  estimatedValue,
+  nextMilestone,
+  tagCatalog,
+} from "@/lib/crm";
+import { loadTasks, loadTeam, loadTimeline } from "@/lib/crm-data";
+import { dayKey } from "@/lib/dates";
+import { requirePermission } from "@/lib/studio";
+import { Header } from "../../components/header";
+import { ClientRecord } from "./components/client-record";
+
+export const metadata: Metadata = {
+  title: "Cliente · Uphotox",
+  description:
+    "Ficha del cliente: familia, seguimientos, sesiones e historial.",
+};
+
+interface ClientPageProperties {
+  readonly params: Promise<{ clientId: string }>;
+}
+
+const ClientPage = async ({ params }: ClientPageProperties) => {
+  const context = await requirePermission("clients.view");
+  const clientId = Number((await params).clientId);
+
+  if (!Number.isInteger(clientId) || clientId <= 0) {
+    notFound();
+  }
+
+  const supabase = await createClient();
+  const { data: client } = await supabase
+    .from("clients")
+    .select(
+      "id, full_name, email, phone, notes, created_at, tags:client_tags(name), people:client_people(id, name, relation, birth_date), cards(id, title, session_at, board_id, created_at, boards(name), board_stages!cards_stage_id_board_id_fkey(name), package:packages!cards_package_fkey(name, price), card_extras(extra:extras!card_extras_extra_fkey(price)))"
+    )
+    .eq("id", clientId)
+    .maybeSingle();
+
+  // RLS hides other studios' clients (and, for «only assigned» members,
+  // clients without a card of theirs).
+  if (!client) {
+    notFound();
+  }
+
+  const now = new Date();
+  const timeZone = context.studio.timeZone;
+  const today = dayKey(now, timeZone);
+  const cards = [...client.cards].sort((a, b) =>
+    b.created_at.localeCompare(a.created_at)
+  );
+
+  const [tasks, team, tagRows] = await Promise.all([
+    loadTasks(supabase, { clientId, doneSince: "1970-01-01T00:00:00Z" }),
+    loadTeam(supabase),
+    supabase.from("client_tags").select("name").limit(5000),
+  ]);
+  const timeline = await loadTimeline(
+    supabase,
+    {
+      id: client.id,
+      createdAt: client.created_at,
+      cards: cards.map((card) => ({
+        id: card.id,
+        title: card.title,
+        boardId: card.board_id,
+      })),
+    },
+    tasks,
+    team
+  );
+
+  return (
+    <>
+      <Header
+        page={client.full_name}
+        trail={[
+          { label: "Panel", href: "/" },
+          { label: "Clientes", href: "/clientes" },
+        ]}
+      />
+      <ClientRecord
+        access={{
+          canManage: context.can("clients.manage"),
+          canDeleteCards: context.can("cards.delete"),
+          userId: context.userId,
+        }}
+        client={{
+          id: client.id,
+          fullName: client.full_name,
+          email: client.email,
+          phone: client.phone,
+          notes: client.notes,
+          createdAt: client.created_at,
+          status: clientStatus(
+            cards.map((card) => card.session_at),
+            now.getTime()
+          ),
+          value: estimatedValue(
+            cards.map((card) => ({
+              packagePrice: card.package?.price ?? null,
+              extraPrices: card.card_extras.flatMap((row) =>
+                row.extra ? [row.extra.price] : []
+              ),
+            }))
+          ),
+          tags: client.tags
+            .map((tag) => tag.name)
+            .sort((a, b) => a.localeCompare(b, "es")),
+          people: [...client.people]
+            .sort((a, b) =>
+              (a.birth_date ?? "9999").localeCompare(b.birth_date ?? "9999")
+            )
+            .map((person) => ({
+              id: person.id,
+              name: person.name,
+              relation: person.relation,
+              birthDate: person.birth_date,
+              age: person.birth_date
+                ? ageLabel(person.birth_date, today)
+                : null,
+              next: person.birth_date
+                ? nextMilestone(person.birth_date, today)
+                : null,
+            })),
+          sessions: cards.map((card) => ({
+            id: card.id,
+            title: card.title,
+            sessionAt: card.session_at,
+            boardId: card.board_id,
+            boardName: card.boards?.name ?? "",
+            stageName: card.board_stages?.name ?? "",
+            packageName: card.package?.name ?? null,
+          })),
+        }}
+        now={now.toISOString()}
+        tagSuggestions={tagCatalog(
+          (tagRows.data ?? []).map((row) => row.name)
+        ).map((tag) => tag.name)}
+        tasks={tasks.map((task) => ({
+          id: task.id,
+          title: task.title,
+          notes: task.notes,
+          dueAt: task.dueAt,
+          doneAt: task.doneAt,
+          assignedTo: task.assignedTo,
+          client: task.client,
+          card: task.card,
+        }))}
+        team={team}
+        timeline={timeline}
+      />
+    </>
+  );
+};
+
+export default ClientPage;

@@ -3,6 +3,13 @@
 import { Panel } from "@repo/design-system/components/hud/panel";
 import { Button } from "@repo/design-system/components/ui/button";
 import { Input } from "@repo/design-system/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@repo/design-system/components/ui/select";
 import { cn } from "@repo/design-system/lib/utils";
 import {
   ChevronRightIcon,
@@ -12,12 +19,16 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { StatusChip } from "@/components/client-status";
 import { useTimeZone } from "@/components/time-zone";
 import { normalizeText, phoneDigits } from "@/lib/client-import";
+import { CLIENT_STATUSES, type ClientStatus, tagCatalog } from "@/lib/crm";
 import { startOfDay } from "@/lib/dates";
 import { formatShortDate } from "@/lib/session-date";
-import { ClientSheet } from "./client-sheet";
+import { NewClientButton } from "./new-client";
 import type { ClientListItem, ClientSession, ClientsAccess } from "./types";
+
+const ALL_TAGS = "__all__";
 
 type SortMode = "upcoming" | "recent" | "name";
 
@@ -52,6 +63,8 @@ const searchText = (client: ClientListItem) =>
     [
       client.fullName,
       client.email,
+      ...client.peopleNames,
+      ...client.tags,
       ...client.sessions.map((session) => session.title),
     ].join(" ")
   );
@@ -126,7 +139,8 @@ interface ClientListProperties {
 export const ClientList = ({ access, clients }: ClientListProperties) => {
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<SortMode>("upcoming");
-  const [openId, setOpenId] = useState<number | null>(null);
+  const [status, setStatus] = useState<ClientStatus | null>(null);
+  const [tag, setTag] = useState(ALL_TAGS);
   const timeZone = useTimeZone();
   // Start of today in the studio's zone (same on the server and here).
   const from = useMemo(() => startOfDay(new Date(), timeZone), [timeZone]);
@@ -147,20 +161,36 @@ export const ClientList = ({ access, clients }: ClientListProperties) => {
     const matches = indexed
       .filter(
         (entry) =>
-          words.every((word) => entry.text.includes(word)) ||
-          (digits.length >= 3 && entry.digits.includes(digits))
+          (!status || entry.client.status === status) &&
+          (tag === ALL_TAGS ||
+            entry.client.tags.some(
+              (name) => name.toLowerCase() === tag.toLowerCase()
+            )) &&
+          (words.every((word) => entry.text.includes(word)) ||
+            (digits.length >= 3 && entry.digits.includes(digits)))
       )
       .map((entry) => entry.client);
 
     return sortClients(matches, sort, from);
-  }, [indexed, query, sort, from]);
+  }, [indexed, query, sort, from, status, tag]);
+
+  const tags = useMemo(
+    () => tagCatalog(clients.flatMap((client) => client.tags)),
+    [clients]
+  );
+
+  const statusCounts = useMemo(() => {
+    const counts = new Map<ClientStatus, number>();
+    for (const client of clients) {
+      counts.set(client.status, (counts.get(client.status) ?? 0) + 1);
+    }
+    return counts;
+  }, [clients]);
 
   const upcomingCount = useMemo(
     () => clients.filter((client) => nextSession(client, from)).length,
     [clients, from]
   );
-
-  const openClient = clients.find((client) => client.id === openId) ?? null;
 
   if (clients.length === 0) {
     return (
@@ -170,17 +200,21 @@ export const ClientList = ({ access, clients }: ClientListProperties) => {
           Todavía no hay clientes
         </p>
         <p className="max-w-sm text-muted-foreground text-sm">
-          Importa los clientes que ya tienen su sesión agendada y aparecerán en
-          el tablero, en la etapa que elijas.
+          Añade a quien te escribe pidiendo precios, o importa los clientes que
+          ya tienen su sesión agendada y aparecerán en el tablero, en la etapa
+          que elijas.
         </p>
-        {access.canImport && (
-          <Button asChild className="mt-2">
-            <Link href="/clientes/importar">
-              <FileUpIcon />
-              Importar CSV
-            </Link>
-          </Button>
-        )}
+        <div className="mt-2 flex flex-wrap justify-center gap-2">
+          {access.canManage && <NewClientButton />}
+          {access.canImport && (
+            <Button asChild variant="outline">
+              <Link href="/clientes/importar">
+                <FileUpIcon />
+                Importar CSV
+              </Link>
+            </Button>
+          )}
+        </div>
       </Panel>
     );
   }
@@ -194,11 +228,26 @@ export const ClientList = ({ access, clients }: ClientListProperties) => {
             aria-label="Buscar clientes"
             className="pl-9"
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Nombre, teléfono, correo o niño/a…"
+            placeholder="Nombre, teléfono, correo, hijo/a o etiqueta…"
             type="search"
             value={query}
           />
         </div>
+        {tags.length > 0 && (
+          <Select onValueChange={setTag} value={tag}>
+            <SelectTrigger aria-label="Filtrar por etiqueta" className="w-48">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ALL_TAGS}>Todas las etiquetas</SelectItem>
+              {tags.map((option) => (
+                <SelectItem key={option.name} value={option.name}>
+                  {option.name} · {option.count}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        )}
         {access.canImport && (
           <Button asChild variant="outline">
             <Link href="/clientes/importar">
@@ -207,6 +256,33 @@ export const ClientList = ({ access, clients }: ClientListProperties) => {
             </Link>
           </Button>
         )}
+        {access.canManage && <NewClientButton />}
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2">
+        {[
+          { id: null, label: "Todos", count: clients.length },
+          ...CLIENT_STATUSES.map((option) => ({
+            id: option.id,
+            label: option.label,
+            count: statusCounts.get(option.id) ?? 0,
+          })),
+        ].map((option) => (
+          <button
+            aria-pressed={status === option.id}
+            className={cn(
+              "border px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] transition-colors",
+              status === option.id
+                ? "border-signal-ink/60 bg-signal/15 text-foreground"
+                : "bg-secondary/80 text-muted-foreground hover:text-foreground"
+            )}
+            key={option.label}
+            onClick={() => setStatus(option.id)}
+            type="button"
+          >
+            {option.label} · <span className="tabular">{option.count}</span>
+          </button>
+        ))}
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
@@ -248,21 +324,28 @@ export const ClientList = ({ access, clients }: ClientListProperties) => {
 
             return (
               <li key={client.id}>
-                <button
+                <Link
                   className="flex w-full items-center gap-4 px-4 py-3 text-left transition-colors hover:bg-accent"
-                  onClick={() => setOpenId(client.id)}
-                  type="button"
+                  href={`/clientes/${client.id}`}
                 >
                   <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-signal/15 font-bold font-mono text-signal-ink text-xs">
                     {initials(client.fullName)}
                   </span>
                   <span className="flex min-w-0 flex-1 flex-col">
-                    <span className="truncate font-medium text-sm">
-                      {client.fullName}
+                    <span className="flex min-w-0 items-center gap-2">
+                      <span className="truncate font-medium text-sm">
+                        {client.fullName}
+                      </span>
+                      <StatusChip status={client.status} />
                     </span>
                     <span className="truncate text-muted-foreground text-xs">
                       {contact || "Sin datos de contacto"}
                     </span>
+                    {client.tags.length > 0 && (
+                      <span className="truncate font-mono text-[10px] text-flare uppercase tracking-[0.12em]">
+                        {client.tags.join(" · ")}
+                      </span>
+                    )}
                     <span className="mt-1 flex min-w-0 flex-col sm:hidden">
                       <SessionSummary
                         session={featured}
@@ -277,24 +360,15 @@ export const ClientList = ({ access, clients }: ClientListProperties) => {
                     />
                   </span>
                   <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" />
-                </button>
+                </Link>
               </li>
             );
           })}
         </ul>
       ) : (
         <Panel className="px-6 py-10 text-center text-muted-foreground text-sm">
-          Nadie coincide con «{query}».
+          {query ? `Nadie coincide con «${query}».` : "Nadie con ese filtro."}
         </Panel>
-      )}
-
-      {openClient && (
-        <ClientSheet
-          access={access}
-          client={openClient}
-          key={openClient.id}
-          onClose={() => setOpenId(null)}
-        />
       )}
     </>
   );

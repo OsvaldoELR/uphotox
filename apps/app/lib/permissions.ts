@@ -29,6 +29,16 @@ export const PERMISSION_GROUPS = [
     ],
   },
   {
+    id: "tasks",
+    label: "Seguimientos",
+    permissions: [
+      {
+        key: "tasks.manage",
+        label: "Ver y organizar los seguimientos de todo el equipo",
+      },
+    ],
+  },
+  {
     id: "galleries",
     label: "Galerías",
     permissions: [
@@ -189,5 +199,6 @@ export const ROLE_DEFAULTS: Record<MemberRole, Permission[]> = {
     "cards.move",
     "clients.view",
     "clients.manage",
+    "tasks.manage",
   ],
 };

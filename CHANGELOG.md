@@ -7,6 +7,32 @@ en `docs/bitacora.md`.
 Numeración: el primer número cambia con cambios grandes que rompen la forma de
 trabajar, el segundo con funciones nuevas y el tercero con arreglos.
 
+## [0.24.0] · 4 dic 2026 · CRM: ficha del cliente y seguimientos
+
+**Nuevo**
+- **Ficha del cliente** (`/clientes/<id>`, al tocar un cliente de la
+  lista): estado (interesado, cliente, recurrente o inactivo), lo que lleva
+  gastado en sesiones según tus Ofertas, botones de WhatsApp, llamar y
+  correo, sus sesiones, sus datos y un **historial** con todo lo que pasó:
+  notas, llamadas, conversaciones de WhatsApp o reuniones que apunte el
+  equipo, los movimientos y correos de sus tarjetas, la galería y los
+  seguimientos terminados.
+- **Etiquetas** en cada cliente (VIP, newborn 2026…), que se guardan al
+  momento; la lista filtra por etiqueta y por estado.
+- **Familia** con fecha de nacimiento: edad («4 meses», «3 años») y la
+  próxima fecha para proponer sesión (3, 6, 9 y 12 meses, y cada
+  cumpleaños).
+- **Seguimientos** (menú propio, con el número de pendientes de hoy):
+  llamadas y recordatorios con día, hora opcional, responsable, cliente y
+  sesión, en grupos (atrasados, hoy, próximos, sin fecha, hechos). Cada
+  persona ve los suyos y los que encargó a otros; con el permiso nuevo
+  «Ver y organizar los seguimientos de todo el equipo», los de todos.
+  Al lado, las **próximas fechas** de los 30 días siguientes con un botón
+  para crear el seguimiento.
+- **Nuevo cliente** sin sesión, para quien escribe pidiendo precios.
+- La búsqueda de clientes encuentra también por el nombre de los hijos y
+  por etiqueta.
+
 ## [0.23.1] · 30 nov 2026 · La búsqueda abre la tarjeta
 
 **Arreglado**

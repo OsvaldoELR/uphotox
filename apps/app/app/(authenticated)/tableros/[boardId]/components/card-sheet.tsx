@@ -32,13 +32,9 @@ import { Textarea } from "@repo/design-system/components/ui/textarea";
 import { cn } from "@repo/design-system/lib/utils";
 import { type FormEvent, useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
-import {
-  type CardHistoryEntry,
-  deleteCard,
-  getCardHistory,
-  updateCard,
-} from "@/app/actions/cards";
+import { deleteCard, getCardHistory, updateCard } from "@/app/actions/cards";
 import { useTimeZone } from "@/components/time-zone";
+import { type CardHistoryEntry, describeCardEvent } from "@/lib/card-history";
 import type { Catalog } from "@/lib/catalog";
 import { ROLES } from "@/lib/permissions";
 import { CardGallery } from "./card-gallery";
@@ -66,37 +62,6 @@ interface CardSheetProperties {
   readonly stage: BoardStage | undefined;
   readonly stages: BoardStage[];
 }
-
-const describeEvent = (event: CardHistoryEntry) => {
-  const who = event.actor ?? "Alguien";
-
-  switch (event.kind) {
-    case "created":
-      return `${who} la creó en «${event.to ?? "—"}»`;
-    case "moved":
-      // No actor: moved by the system (e.g. the client confirming photos).
-      return event.actor
-        ? `${who} la movió de «${event.from ?? "—"}» a «${event.to ?? "—"}»`
-        : `Pasó de «${event.from ?? "—"}» a «${event.to ?? "—"}»`;
-    case "email_sent":
-      return `Correo enviado · ${event.detail ?? ""}`;
-    case "email_failed":
-      return `Correo fallido · ${event.detail ?? ""}`;
-    case "gallery_sent":
-      return `${who} envió la galería al cliente`;
-    case "gallery_submitted":
-      return `El cliente confirmó su selección · ${event.detail ?? ""}`;
-    case "full_gallery_requested":
-      // No actor: the client asked from the gallery page.
-      return event.actor
-        ? `${who} anotó que el cliente quiere la galería completa`
-        : "El cliente pidió la galería completa sin editar";
-    case "full_gallery_delivered":
-      return `${who} entregó la galería completa`;
-    default:
-      return `${who} reabrió la selección`;
-  }
-};
 
 const History = ({ cardId }: { readonly cardId: number }) => {
   const timeZone = useTimeZone();
@@ -132,7 +97,7 @@ const History = ({ cardId }: { readonly cardId: number }) => {
               event.kind === "email_failed" && "text-destructive"
             )}
           >
-            {describeEvent(event)}
+            {describeCardEvent(event)}
           </span>
           <time
             className="font-mono text-[10px] text-muted-foreground uppercase tracking-[0.12em]"

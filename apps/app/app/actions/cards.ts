@@ -5,6 +5,11 @@ import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { z } from "zod";
 import { POSITION_STEP } from "@/lib/board-templates";
+import {
+  CARD_EVENT_COLUMNS,
+  type CardHistoryEntry,
+  toCardHistoryEntry,
+} from "@/lib/card-history";
 import { type CardCatalogChoice, choiceProblem } from "@/lib/catalog";
 import { loadCatalog } from "@/lib/catalog-data";
 import { notifyStageEntry } from "@/lib/notify";
@@ -430,25 +435,6 @@ export const deleteCard = async (cardId: number): Promise<ActionResult> => {
 
 // --- History ---------------------------------------------------------------
 
-export interface CardHistoryEntry {
-  readonly actor: string | null;
-  readonly at: string;
-  readonly detail: string | null;
-  readonly from: string | null;
-  readonly id: number;
-  readonly kind:
-    | "created"
-    | "moved"
-    | "email_sent"
-    | "email_failed"
-    | "gallery_sent"
-    | "gallery_submitted"
-    | "gallery_reopened"
-    | "full_gallery_requested"
-    | "full_gallery_delivered";
-  readonly to: string | null;
-}
-
 export const getCardHistory = async (
   cardId: number
 ): Promise<CardHistoryEntry[]> => {
@@ -457,22 +443,12 @@ export const getCardHistory = async (
   const supabase = await createClient();
   const { data } = await supabase
     .from("card_events")
-    .select(
-      "id, kind, detail, created_at, actor:profiles!card_events_actor_id_fkey(full_name, email), from:board_stages!card_events_from_stage_id_fkey(name), to:board_stages!card_events_to_stage_id_fkey(name)"
-    )
+    .select(CARD_EVENT_COLUMNS)
     .eq("card_id", cardId)
     .order("id", { ascending: false })
     .limit(50);
 
-  return (data ?? []).map((event) => ({
-    id: event.id,
-    kind: event.kind as CardHistoryEntry["kind"],
-    detail: event.detail,
-    at: event.created_at,
-    actor: event.actor?.full_name ?? event.actor?.email ?? null,
-    from: event.from?.name ?? null,
-    to: event.to?.name ?? null,
-  }));
+  return (data ?? []).map(toCardHistoryEntry);
 };
 
 // --- Cover photo -----------------------------------------------------------

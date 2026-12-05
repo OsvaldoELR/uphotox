@@ -1,0 +1,163 @@
+"use client";
+
+import { Panel } from "@repo/design-system/components/hud/panel";
+import { Button } from "@repo/design-system/components/ui/button";
+import { PlusIcon } from "lucide-react";
+import { useState } from "react";
+import { StatusChip } from "@/components/client-status";
+import {
+  type TaskContext,
+  TaskDialog,
+  TaskList,
+  type TaskView,
+} from "@/components/tasks";
+import { useTimeZone } from "@/components/time-zone";
+import type { TeamMember, TimelineEntry } from "@/lib/crm-data";
+import { formatInZone } from "@/lib/dates";
+import { ClientDetails, ContactLinks, Sessions } from "./client-details";
+import { Family } from "./family";
+import { TagsEditor } from "./tags-editor";
+import { Timeline } from "./timeline";
+import type { RecordAccess, RecordClient } from "./types";
+
+const sectionLabel =
+  "font-mono text-[10px] text-signal-ink uppercase tracking-[0.3em]";
+
+const SINCE: Intl.DateTimeFormatOptions = { month: "long", year: "numeric" };
+
+const money = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+  maximumFractionDigits: 0,
+});
+
+const ClientTasks = ({
+  context,
+  tasks,
+}: {
+  readonly context: TaskContext;
+  readonly tasks: readonly TaskView[];
+}) => {
+  const [creating, setCreating] = useState(false);
+  const open = tasks.filter((task) => !task.doneAt);
+
+  return (
+    <section className="grid gap-3">
+      <div className="flex items-center justify-between gap-2">
+        <span className={sectionLabel}>
+          Seguimientos · {String(open.length).padStart(2, "0")}
+        </span>
+        <Button onClick={() => setCreating(true)} size="sm" variant="outline">
+          <PlusIcon />
+          Nuevo
+        </Button>
+      </div>
+      {open.length === 0 ? (
+        <p className="text-muted-foreground text-sm">
+          Nada pendiente con este cliente. Los seguimientos hechos quedan en el
+          historial.
+        </p>
+      ) : (
+        <TaskList context={context} hideClient tasks={open} />
+      )}
+      <TaskDialog
+        context={context}
+        onOpenChange={setCreating}
+        open={creating}
+        task={null}
+      />
+    </section>
+  );
+};
+
+interface ClientRecordProperties {
+  readonly access: RecordAccess;
+  readonly client: RecordClient;
+  readonly now: string;
+  readonly tagSuggestions: readonly string[];
+  readonly tasks: readonly TaskView[];
+  readonly team: readonly TeamMember[];
+  readonly timeline: readonly TimelineEntry[];
+}
+
+export const ClientRecord = ({
+  access,
+  client,
+  now,
+  tagSuggestions,
+  tasks,
+  team,
+  timeline,
+}: ClientRecordProperties) => {
+  const timeZone = useTimeZone();
+  const sessionCount = client.sessions.length;
+  const taskContext: TaskContext = {
+    now,
+    team,
+    userId: access.userId,
+    fixedClient: { id: client.id, name: client.fullName },
+    cards: client.sessions.map((session) => ({
+      id: session.id,
+      title: session.title,
+    })),
+  };
+
+  return (
+    <div className="flex flex-1 flex-col gap-6 px-4 pt-4 pb-12 md:px-10">
+      <Panel className="grid gap-4 p-5">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="grid gap-2">
+            <h1 className="font-black font-mono text-2xl uppercase leading-tight tracking-[-0.01em] md:text-3xl">
+              {client.fullName}
+            </h1>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[10px] text-muted-foreground uppercase tracking-[0.14em]">
+              <StatusChip status={client.status} />
+              <span>
+                Desde {formatInZone(client.createdAt, timeZone, SINCE)}
+              </span>
+              <span>
+                {sessionCount} {sessionCount === 1 ? "sesión" : "sesiones"}
+              </span>
+              {client.value > 0 && (
+                <span title="Paquetes y extras de sus tarjetas, a los precios actuales de Ofertas">
+                  <span className="tabular font-bold text-foreground">
+                    {money.format(client.value)}
+                  </span>{" "}
+                  en sesiones
+                </span>
+              )}
+            </div>
+          </div>
+          <ContactLinks client={client} />
+        </div>
+        <TagsEditor
+          clientId={client.id}
+          editable={access.canManage}
+          suggestions={tagSuggestions}
+          tags={client.tags}
+        />
+      </Panel>
+
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
+        <div className="grid gap-8">
+          <ClientTasks context={taskContext} tasks={tasks} />
+          <Timeline
+            canManage={access.canManage}
+            clientId={client.id}
+            entries={timeline}
+            userId={access.userId}
+          />
+        </div>
+        <div className="grid gap-8">
+          <Family
+            clientId={client.id}
+            editable={access.canManage}
+            people={client.people}
+          />
+          <Sessions client={client} />
+          <ClientDetails access={access} client={client} />
+        </div>
+      </div>
+    </div>
+  );
+};

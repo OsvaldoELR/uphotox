@@ -88,11 +88,25 @@ capturas de pantalla en `capturas/`. Más detalle en
 
 | Función | Dónde | Quién | Archivos | Prueba |
 | --- | --- | --- | --- | --- |
-| Lista con búsqueda (también por el nombre del niño/a) | `/clientes` | `clients.view` | `clientes/components/client-list.tsx` | ⚠️ sin prueba |
-| Ficha: sesiones, WhatsApp/llamar, editar, borrar | `/clientes` → cliente | `clients.manage` | `clientes/components/client-sheet.tsx`, `app/actions/clients.ts` | ⚠️ sin prueba |
+| Lista con búsqueda (nombre, teléfono, correo, hijo/a, etiqueta), filtros por estado (interesado, cliente, recurrente, inactivo) y etiqueta | `/clientes` | `clients.view` | `clientes/components/client-list.tsx`, `lib/crm.ts` (`clientStatus`, `tagCatalog`) | `crm` · 🧪 `crm.test.ts` |
+| Nuevo cliente sin tarjeta (quien pide precios) | `/clientes` → «Nuevo cliente» | `clients.manage` | `clientes/components/new-client.tsx`, `app/actions/crm.ts` (`addClient`) | `crm` |
+| Ficha del cliente: estado, valor en sesiones, contacto, sesiones, editar y borrar | `/clientes/<id>` | `clients.view` (editar: `clients.manage`) | `clientes/[clientId]/`, `app/actions/clients.ts` | `crm` (borrar: ⚠️ sin prueba) |
+| Etiquetas (se guardan al instante, «vip» = «VIP») | ficha | `clients.manage` | `clientes/[clientId]/components/tags-editor.tsx`, `setClientTags`, tabla `client_tags` | `crm` |
+| Familia con fecha de nacimiento: edad y próximo hito (3, 6, 9, 12 meses y cumpleaños) | ficha → Familia | `clients.manage` | `clientes/[clientId]/components/family.tsx`, `saveClientPerson`, `lib/crm.ts` (`ageLabel`, `nextMilestone`), tabla `client_people` | `crm` · 🧪 `crm.test.ts` |
+| Historial: apuntar nota, llamada, WhatsApp, correo o reunión; junto a lo que pasó en sus tarjetas y los seguimientos hechos | ficha → Historial | ver al cliente (editar/borrar: su autor o `clients.manage`) | `clientes/[clientId]/components/timeline.tsx`, `lib/crm-data.ts` (`loadTimeline`), `lib/card-history.ts`, tabla `client_activities` | `crm` |
 | Importar CSV (vista previa fila a fila, sin duplicados al repetir, sin correos) | `/clientes/importar` | `clients.manage` + `cards.create` | `clientes/importar/`, `lib/csv.ts`, `lib/client-import.ts`, RPC `import_cards` | 🧪 `client-import.test.ts` (sin prueba del navegador) |
 | Entrada por webhook (Typeform/Make → cliente + tarjeta) | `POST` a la API | token secreto | `apps/api/app/webhooks/clients/[token]/route.ts`, `apps/api/lib/inbound-client.ts` | 🧪 `apps/api/__tests__/inbound-client.test.ts` (sin prueba de punta a punta) |
 | Configurar la entrada (dirección secreta, etapa) | `/ajustes/entrada` | `settings.manage` | `ajustes/webhook-settings.tsx`, `app/actions/integrations.ts` | ⚠️ sin prueba |
+
+## Seguimientos
+
+| Función | Dónde | Quién | Archivos | Prueba |
+| --- | --- | --- | --- | --- |
+| Crear, editar, borrar un seguimiento (día y hora opcional, responsable, cliente, sesión) | `/seguimientos`, ficha del cliente | cualquiera (ve los suyos: asignados o creados por él) | `components/tasks.tsx`, `app/actions/tasks.ts`, tabla `tasks` | `crm` |
+| «Hoy»: atrasados, hoy, próximos, sin fecha, hechos (7 días); míos, encargados a otros, todo el equipo | `/seguimientos` | todo el equipo: `tasks.manage` | `seguimientos/`, `lib/crm.ts` (`taskBucket`), `lib/crm-data.ts` | `crm` · 🧪 `crm.test.ts` |
+| Próximas fechas (cumpleaños y meses de los próximos 30 días) con «Crear seguimiento» | `/seguimientos` | `clients.view` o `boards.view` | `seguimientos/tasks-board.tsx`, `upcomingMilestones` | `crm` |
+| Contador en el menú (mis pendientes de hoy o atrasados) | menú lateral | — | `components/sidebar.tsx`, `countDueTasks` | `crm` |
+| Al borrar una tarjeta su seguimiento se queda (sin la tarjeta) | — | — | migración `tasks_keep_on_card_delete` | `crm` |
 
 ## Equipo
 
@@ -200,7 +214,7 @@ Todos en `packages/email/templates/`, enviados con `lib/email.ts` (Resend).
 
 Por orden de riesgo (lo que más se usa cada día, primero):
 
-1. **Clientes**: lista, ficha, borrar e importar CSV.
+1. **Clientes**: borrar un cliente e importar CSV.
 2. **Galerías**: libro y canvas en la página del cliente, galería completa,
    filtros de la lista y Ajustes → Galerías.
 3. **Entrada por webhook** de punta a punta y Ajustes → Entrada.
@@ -212,4 +226,5 @@ Por orden de riesgo (lo que más se usa cada día, primero):
    hecho todavía.
 
 Cubiertos el 30 nov 2026: tableros (`tableros`) y equipo y permisos
-(`equipo`).
+(`equipo`). El 4 dic 2026: lista y ficha de clientes, etiquetas, familia,
+historial y seguimientos (`crm`).

@@ -1,6 +1,7 @@
 import { createClient } from "@repo/database/server";
 import { HudLabel } from "@repo/design-system/components/hud/hud-label";
 import type { Metadata } from "next";
+import { clientStatus } from "@/lib/crm";
 import { requirePermission } from "@/lib/studio";
 import { Header } from "../components/header";
 import { ClientList } from "./components/client-list";
@@ -20,11 +21,12 @@ const ClientsPage = async () => {
   const { data } = await supabase
     .from("clients")
     .select(
-      "id, full_name, email, phone, notes, created_at, cards(id, title, session_at, board_id, created_at, boards(name), board_stages!cards_stage_id_board_id_fkey(name))"
+      "id, full_name, email, phone, notes, created_at, tags:client_tags(name), people:client_people(name), cards(id, title, session_at, board_id, created_at, boards(name), board_stages!cards_stage_id_board_id_fkey(name))"
     )
     .order("created_at", { ascending: false })
     .limit(LIMIT);
 
+  const now = Date.now();
   const clients: ClientListItem[] = (data ?? []).map((client) => ({
     id: client.id,
     fullName: client.full_name,
@@ -32,6 +34,14 @@ const ClientsPage = async () => {
     phone: client.phone,
     notes: client.notes,
     createdAt: client.created_at,
+    tags: client.tags
+      .map((tag) => tag.name)
+      .sort((a, b) => a.localeCompare(b, "es")),
+    peopleNames: client.people.map((person) => person.name),
+    status: clientStatus(
+      client.cards.map((card) => card.session_at),
+      now
+    ),
     sessions: [...client.cards]
       .sort((a, b) => b.created_at.localeCompare(a.created_at))
       .map((card) => ({
@@ -54,8 +64,9 @@ const ClientsPage = async () => {
             {clients.length === LIMIT && "+"}
           </HudLabel>
           <p className="max-w-prose text-muted-foreground text-sm">
-            Cada cliente con sus sesiones. Se crean al añadir una tarjeta en un
-            tablero, al llegar por la entrada de clientes o importando un CSV.
+            Cada cliente con su familia, sus sesiones y su historial. Se crean
+            con «Nuevo cliente», al añadir una tarjeta en un tablero, al
+            reservar en el formulario o importando un CSV.
           </p>
         </div>
         <ClientList
@@ -65,7 +76,6 @@ const ClientsPage = async () => {
               context.can("clients.manage") &&
               context.can("cards.create") &&
               context.can("boards.view"),
-            canDeleteCards: context.can("cards.delete"),
           }}
           clients={clients}
         />

@@ -20,16 +20,17 @@ Documentos relacionados:
 
 ---
 
-## Estado actual (30 nov 2026 · versión 0.23.1)
+## Estado actual (4 dic 2026 · versión 0.24.0)
 
-Versión publicada: **v0.23.1** (historial de versiones en `CHANGELOG.md`).
+Versión publicada: **v0.24.0** (historial de versiones en `CHANGELOG.md`).
 
 | Módulo | Estado | Dónde |
 | --- | --- | --- |
 | Login, registro y onboarding | Hecho | `/sign-in`, `/sign-up`, `/onboarding` |
 | Panel | Hecho: saludo, avisos de configuración, embudo de cada tablero | `/` |
 | Tableros (tipo Trello) | Hecho: etapas (se pueden reordenar), arrastrar o «Mover a…», añadir arriba o abajo, foto, avisos por correo, historial | `/tableros` |
-| Clientes | Hecho: lista, ficha, importación CSV | `/clientes`, `/clientes/importar` |
+| Clientes (CRM) | Hecho: lista con filtros por estado y etiqueta, importación CSV. v0.24.0: ficha completa (familia con fechas, etiquetas, historial), «Nuevo cliente». Plan del CRM en `docs/plan-crm.md` (siguiente: conversaciones de Instagram y Messenger) | `/clientes`, `/clientes/<id>`, `/clientes/importar` |
+| Seguimientos | Hecho (v0.24.0): tareas con fecha y responsable, «Hoy», próximas fechas de cumpleaños y meses | `/seguimientos` |
 | Equipo | Hecho: usuarios con rol y permisos tipo GoHighLevel | `/equipo` |
 | Ofertas (antes «Catálogo») | Publicado (v0.14.0): tipos de sesión, paquetes (precio, fotos, libro/canvas) y extras; el paquete se elige en la tarjeta (propone el que lee en las notas) y la galería lo usa. v0.20.0: foto y texto por tipo de sesión; v0.21.0: desactivar sin borrar (sesiones de temporada); v0.22.0: «Crear con IA» desde la lista de precios o capturas; v0.23.0: se llama «Ofertas» y tiene vista en lista | `/ajustes/catalogo` |
 | Formulario de reserva | Publicado (v0.16.0): enlace propio por estudio, sesión → paquete y extras → preguntas → datos, tarjeta con el paquete puesto y correo «Nueva reserva». v0.18.0: con el logo y el color del estudio; v0.18.1: la portada es del formulario («Apariencia»); v0.19.0: código QR y código para ponerlo en la web del estudio («Compartir»); v0.20.0: foto y texto por tipo de sesión, condiciones largas en las casillas de aceptación; v0.21.0: preguntas según el paquete elegido. El de Lente Libre está creado (apagado) con el catálogo y las preguntas de su Typeform. Faltan las claves de Turnstile | `/ajustes/formulario`, `/reservar/<dirección>` |
@@ -60,11 +61,11 @@ Configuración:
 
 De desarrollo:
 - [ ] **Pasada final en producción** al terminar este bloque: desde
-      `tools/pruebas-navegador`, `node correr.mjs --produccion` (las 18
+      `tools/pruebas-navegador`, `node correr.mjs --produccion` (las 19
       pruebas; cada una crea y borra su estudio temporal). De la v0.18.0 a
-      la v0.23.1 solo están probadas en local.
+      la v0.24.0 solo están probadas en local.
 - [ ] **Huecos sin prueba del navegador** (lista ordenada al final de
-      `docs/mapa-funciones.md`): clientes e importar CSV, el resto de
+      `docs/mapa-funciones.md`): borrar cliente e importar CSV, el resto de
       galerías (libro y canvas del cliente, galería completa, filtros,
       Ajustes → Galerías), entrada por webhook, reordenar etapas y foto de la
       tarjeta, editor, panel de plataforma.
@@ -75,7 +76,25 @@ De desarrollo:
       aviso. No rompe nada (el menú funciona); baja prioridad. Prueba que lo
       reproduce: `hydr2.mjs` (carga 36 páginas).
 
+Del CRM (`docs/plan-crm.md`):
+- [ ] **Usuario · trámites con Meta** (fase 0, tardan semanas, en
+      paralelo): verificar Upgradix en el Business Manager de Meta, crear la
+      app de Meta y pedir el alta de **Tech Provider** (necesario para
+      WhatsApp con coexistencia). Con eso arranca la bandeja de
+      conversaciones.
+- [ ] Fase 1b: que el formulario de reserva y la importación de CSV
+      rellenen la familia (nombre y fecha de nacimiento del niño/a).
+- [ ] Fase 2: bandeja de Conversaciones con Instagram y Messenger (piloto
+      con Lente Libre en modo desarrollo de la app de Meta).
+- [ ] Antes de campañas por correo: plan de pago de Resend y subdominio
+      propio para el marketing.
+
 Del usuario:
+- [ ] **CRM · probar la v0.24.0**: abrir un cliente desde Clientes, añadir
+      la familia con fechas de nacimiento, etiquetas y una nota, crear un
+      seguimiento y mirar «Seguimientos». A quien deba ver los seguimientos
+      de todo el equipo, darle en Equipo el permiso nuevo «Ver y organizar
+      los seguimientos de todo el equipo».
 - [ ] **Lente Libre · revisar el formulario cargado del Typeform**
       (v0.20.0). Ya está creado y **apagado** en Ajustes → Formulario de
       reserva (dirección `/reservar/lente-libre`), con el catálogo completo,
@@ -244,6 +263,64 @@ editar, paquetes y pagos.
 ---
 
 ## Historial
+
+### 4 dic 2026 · CRM, fase 1: ficha del cliente y seguimientos (v0.24.0)
+**Pedido**: convertir Clientes en un CRM sencillo (seguimientos, campañas,
+correos con Resend…) y pensar bien cómo hacerlo.
+
+**Decisiones del usuario**: público = estudios en EE. UU. (~1000 clientes o
+menos); los clientes escriben sobre todo por WhatsApp (WhatsApp Business,
+contestan varias personas), también Instagram y Messenger; cada estudio
+conecta sus canales; empezar por la fase 1.
+
+**Plan** (`docs/plan-crm.md`): fase 1 ficha y seguimientos (hecha); 2
+bandeja de conversaciones con Instagram y Messenger; 3 WhatsApp por
+«coexistencia» (hace falta que Uphotox sea Tech Provider de Meta); 4
+segmentos y campañas **solo por correo** (Meta no entrega plantillas de
+marketing de WhatsApp a números de EE. UU. desde abril 2025; Resend gratis
+no alcanza: 100/día); 5 automatizaciones (cumpleaños, reseñas,
+reactivación) con un cron del Worker de Cloudflare.
+
+**Qué se hizo**:
+- Migraciones `crm_phase1` y `tasks_keep_on_card_delete`: tablas
+  `client_tags`, `client_people` (familia con fecha de nacimiento),
+  `client_activities` (lo que apunta el equipo en el historial) y `tasks`
+  (seguimientos), con RLS; permiso nuevo `tasks.manage`. Borrar una tarjeta
+  ya no borra su seguimiento (se queda sin la tarjeta).
+- **Ficha del cliente** `/clientes/<id>` (la lista ya no abre un panel):
+  estado calculado, valor en sesiones (paquete + extras a precios de
+  Ofertas), contacto, etiquetas al instante, familia con edad y próximo
+  hito (3, 6, 9, 12 meses y cumpleaños), seguimientos del cliente,
+  sesiones, datos e **historial** (notas, llamadas, WhatsApp, correos,
+  reuniones + los movimientos, correos y galería de sus tarjetas + los
+  seguimientos hechos).
+- **Seguimientos** `/seguimientos` (menú con el número de pendientes de hoy
+  o atrasados): atrasados, hoy, próximos, sin fecha y hechos (7 días);
+  «Míos», «Encargados a otros» y, con `tasks.manage`, «Todo el equipo».
+  Cualquiera puede encargar uno a otro miembro. Al lado, **próximas fechas**
+  de 30 días con «Crear seguimiento».
+- Lista de clientes: «Nuevo cliente» sin tarjeta, filtros por estado y por
+  etiqueta, búsqueda también por hijos y etiquetas.
+- Código: reglas puras `lib/crm.ts` (🧪 `crm.test.ts`, 15 pruebas), datos
+  `lib/crm-data.ts`, acciones `app/actions/crm.ts` y `app/actions/tasks.ts`,
+  componentes `components/tasks.tsx` y `clientes/[clientId]/`. Las frases del
+  historial de una tarjeta pasaron a `lib/card-history.ts` (las usan la
+  tarjeta y la ficha).
+
+**Cómo se comprobó**: tipos, Biome en los archivos tocados, 211 pruebas de
+código; prueba del navegador nueva `crm` (29 comprobaciones: crear cliente,
+etiquetas, familia, nota, seguimiento con contador, «Hoy», marcar hecho,
+filtros, búsqueda por el hijo, RLS de un miembro sin permisos, la tarjeta
+borrada conserva su seguimiento y otro estudio no ve nada); la batería
+completa en local (19 pruebas): bien salvo `galeria` y `marca`, que cargan
+fotos de R2 y no pueden pasar en el puerto 3005 (el CORS del bucket solo
+admite localhost:3000; no tocan nada de este cambio); `compartir` pasó al
+arrancar el servidor con `NEXT_PUBLIC_APP_URL=http://localhost:3005`, y
+`telefono-cliente` y `tipos-de-sesion` pasaron al repetirlas (fallo puntual
+de Chrome y de tiempo). Build de producción correcto.
+Capturas revisadas de la ficha, Seguimientos y la lista. Ojo: en este PC el
+puerto 3000 lo usa otro proyecto (ABAR); las pruebas se corrieron contra
+`APP_URL=http://localhost:3005`.
 
 ### 30 nov 2026 · Mapa de funciones y pruebas del navegador en el proyecto
 **Pedido**: un «feature map» para encontrar fallos fácilmente.

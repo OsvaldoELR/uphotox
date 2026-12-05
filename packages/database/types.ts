@@ -27,6 +27,7 @@ export type Database = {
           studio_id: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           board_id: number
           client_message?: string | null
@@ -71,6 +72,7 @@ export type Database = {
           studio_id: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -116,6 +118,7 @@ export type Database = {
           studio_id: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           back_cover?: boolean
           created_at?: string
@@ -161,6 +164,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           board_id?: number | null
           cover_path?: string | null
@@ -234,6 +238,7 @@ export type Database = {
           studio_id: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           form_id: number
@@ -292,15 +297,16 @@ export type Database = {
       }
       booking_submissions: {
         Row: {
-          answers: Json
+          answers: NonNullable<Json>
           card_id: number
           created_at: string
           form_id: number | null
           id: number
           studio_id: number
         }
+        ComputedFields: never
         Insert: {
-          answers?: Json
+          answers?: NonNullable<Json>
           card_id: number
           created_at?: string
           form_id?: number | null
@@ -308,7 +314,7 @@ export type Database = {
           studio_id: number
         }
         Update: {
-          answers?: Json
+          answers?: NonNullable<Json>
           card_id?: number
           created_at?: string
           form_id?: number | null
@@ -351,6 +357,7 @@ export type Database = {
           studio_id: number
           to_stage_id: number | null
         }
+        ComputedFields: never
         Insert: {
           actor_id?: string | null
           card_id: number
@@ -411,6 +418,7 @@ export type Database = {
           extra_id: number
           studio_id: number
         }
+        ComputedFields: never
         Insert: {
           card_id: number
           created_at?: string
@@ -470,6 +478,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           assigned_to?: string | null
           board_id: number
@@ -584,6 +593,7 @@ export type Database = {
           studio_id: number
           succeeded: boolean
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: never
@@ -614,6 +624,154 @@ export type Database = {
           },
         ]
       }
+      client_activities: {
+        Row: {
+          author_id: string | null
+          body: string
+          client_id: number
+          created_at: string
+          id: number
+          kind: string
+          occurred_at: string
+          studio_id: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          author_id?: string | null
+          body: string
+          client_id: number
+          created_at?: string
+          id?: never
+          kind?: string
+          occurred_at?: string
+          studio_id: number
+          updated_at?: string
+        }
+        Update: {
+          author_id?: string | null
+          body?: string
+          client_id?: number
+          created_at?: string
+          id?: never
+          kind?: string
+          occurred_at?: string
+          studio_id?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "client_activities_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "client_activities_client_id_studio_id_fkey"
+            columns: ["client_id", "studio_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id", "studio_id"]
+          },
+          {
+            foreignKeyName: "client_activities_studio_id_fkey"
+            columns: ["studio_id"]
+            isOneToOne: false
+            referencedRelation: "studios"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      client_people: {
+        Row: {
+          birth_date: string | null
+          client_id: number
+          created_at: string
+          id: number
+          name: string
+          relation: string
+          studio_id: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          birth_date?: string | null
+          client_id: number
+          created_at?: string
+          id?: never
+          name: string
+          relation?: string
+          studio_id: number
+          updated_at?: string
+        }
+        Update: {
+          birth_date?: string | null
+          client_id?: number
+          created_at?: string
+          id?: never
+          name?: string
+          relation?: string
+          studio_id?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "client_people_client_id_studio_id_fkey"
+            columns: ["client_id", "studio_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id", "studio_id"]
+          },
+          {
+            foreignKeyName: "client_people_studio_id_fkey"
+            columns: ["studio_id"]
+            isOneToOne: false
+            referencedRelation: "studios"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      client_tags: {
+        Row: {
+          client_id: number
+          created_at: string
+          id: number
+          name: string
+          studio_id: number
+        }
+        ComputedFields: never
+        Insert: {
+          client_id: number
+          created_at?: string
+          id?: never
+          name: string
+          studio_id: number
+        }
+        Update: {
+          client_id?: number
+          created_at?: string
+          id?: never
+          name?: string
+          studio_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "client_tags_client_id_studio_id_fkey"
+            columns: ["client_id", "studio_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id", "studio_id"]
+          },
+          {
+            foreignKeyName: "client_tags_studio_id_fkey"
+            columns: ["studio_id"]
+            isOneToOne: false
+            referencedRelation: "studios"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       clients: {
         Row: {
           created_at: string
@@ -626,6 +784,7 @@ export type Database = {
           studio_id: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -692,6 +851,7 @@ export type Database = {
           studio_id: number
           winner: string | null
         }
+        ComputedFields: never
         Insert: {
           bytes: number
           created_at?: string
@@ -786,6 +946,7 @@ export type Database = {
           studio_id: number
           succeeded: boolean
         }
+        ComputedFields: never
         Insert: {
           cost: number
           created_at?: string
@@ -842,6 +1003,7 @@ export type Database = {
           studio_id: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           archived_at?: string | null
           created_at?: string
@@ -901,6 +1063,7 @@ export type Database = {
           token: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           card_id: number
           client_note?: string | null
@@ -976,6 +1139,7 @@ export type Database = {
           uploaded_at: string | null
           width: number | null
         }
+        ComputedFields: never
         Insert: {
           bytes: number
           created_at?: string
@@ -1024,6 +1188,7 @@ export type Database = {
           studio_id: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           back_cover?: boolean
           back_photo_id?: number | null
@@ -1084,6 +1249,7 @@ export type Database = {
           size_short: number
           studio_id: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: never
@@ -1133,6 +1299,7 @@ export type Database = {
           studio_id: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           archived_at?: string | null
           created_at?: string
@@ -1181,6 +1348,7 @@ export type Database = {
           created_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           user_id: string
@@ -1204,15 +1372,16 @@ export type Database = {
           action: string
           actor_id: string | null
           created_at: string
-          detail: Json
+          detail: NonNullable<Json>
           id: number
           studio_id: number
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_id?: string | null
           created_at?: string
-          detail?: Json
+          detail?: NonNullable<Json>
           id?: never
           studio_id: number
         }
@@ -1220,7 +1389,7 @@ export type Database = {
           action?: string
           actor_id?: string | null
           created_at?: string
-          detail?: Json
+          detail?: NonNullable<Json>
           id?: never
           studio_id?: number
         }
@@ -1250,6 +1419,7 @@ export type Database = {
           id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -1280,6 +1450,7 @@ export type Database = {
           studio_id: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           archived_at?: string | null
           created_at?: string
@@ -1318,6 +1489,7 @@ export type Database = {
           id: number
           object_key: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: never
@@ -1344,6 +1516,7 @@ export type Database = {
           token: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           board_id?: number | null
           created_at?: string
@@ -1404,6 +1577,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           only_assigned?: boolean
@@ -1465,6 +1639,7 @@ export type Database = {
           updated_at: string
           whatsapp: string | null
         }
+        ComputedFields: never
         Insert: {
           brand_color?: string | null
           brand_logo_path?: string | null
@@ -1521,6 +1696,98 @@ export type Database = {
             columns: ["owner_id"]
             isOneToOne: true
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tasks: {
+        Row: {
+          assigned_to: string | null
+          card_id: number | null
+          client_id: number | null
+          created_at: string
+          created_by: string | null
+          done_at: string | null
+          done_by: string | null
+          due_at: string | null
+          id: number
+          notes: string | null
+          studio_id: number
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          assigned_to?: string | null
+          card_id?: number | null
+          client_id?: number | null
+          created_at?: string
+          created_by?: string | null
+          done_at?: string | null
+          done_by?: string | null
+          due_at?: string | null
+          id?: never
+          notes?: string | null
+          studio_id: number
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          assigned_to?: string | null
+          card_id?: number | null
+          client_id?: number | null
+          created_at?: string
+          created_by?: string | null
+          done_at?: string | null
+          done_by?: string | null
+          due_at?: string | null
+          id?: never
+          notes?: string | null
+          studio_id?: number
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tasks_assigned_to_studio_id_fkey"
+            columns: ["assigned_to", "studio_id"]
+            isOneToOne: false
+            referencedRelation: "studio_members"
+            referencedColumns: ["user_id", "studio_id"]
+          },
+          {
+            foreignKeyName: "tasks_card_id_studio_id_fkey"
+            columns: ["card_id", "studio_id"]
+            isOneToOne: false
+            referencedRelation: "cards"
+            referencedColumns: ["id", "studio_id"]
+          },
+          {
+            foreignKeyName: "tasks_client_id_studio_id_fkey"
+            columns: ["client_id", "studio_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id", "studio_id"]
+          },
+          {
+            foreignKeyName: "tasks_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tasks_done_by_fkey"
+            columns: ["done_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tasks_studio_id_fkey"
+            columns: ["studio_id"]
+            isOneToOne: false
+            referencedRelation: "studios"
             referencedColumns: ["id"]
           },
         ]

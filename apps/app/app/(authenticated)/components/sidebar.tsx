@@ -26,6 +26,7 @@ import {
   ImagesIcon,
   KanbanIcon,
   LayoutDashboardIcon,
+  ListChecksIcon,
   type LucideIcon,
   Settings2Icon,
   ShieldCheckIcon,
@@ -41,6 +42,8 @@ import { Search } from "./search";
 
 interface GlobalSidebarProperties {
   readonly children: ReactNode;
+  /** The member's open follow-ups due today or earlier. */
+  readonly dueTasks: number;
   /** Studio modules on (some Ajustes sections depend on them). */
   readonly modules: readonly string[];
   readonly permissions: Permission[];
@@ -58,6 +61,8 @@ interface NavLink {
 }
 
 interface NavItem {
+  /** Count shown at the right edge (hidden when 0). */
+  readonly badge?: number;
   readonly icon: LucideIcon;
   /** Submenu, shown while the item is open (e.g. Ajustes → its sections). */
   readonly items?: readonly NavLink[];
@@ -82,6 +87,7 @@ const studio: NavItem[] = [
     icon: UsersIcon,
     permission: "clients.view",
   },
+  { title: "Seguimientos", url: "/seguimientos", icon: ListChecksIcon },
   {
     title: "Galerías",
     url: "/galerias",
@@ -185,6 +191,11 @@ const NavGroup = ({
                 </SidebarMenuBadge>
               </>
             )}
+            {item.url && item.badge ? (
+              <SidebarMenuBadge className="tabular font-bold font-mono text-[10px] text-signal-ink">
+                {item.badge > 99 ? "99+" : item.badge}
+              </SidebarMenuBadge>
+            ) : null}
             {item.items && item.url && isActive(pathname, item.url) ? (
               <SubMenu items={item.items} pathname={pathname} />
             ) : null}
@@ -197,6 +208,7 @@ const NavGroup = ({
 
 export const GlobalSidebar = ({
   children,
+  dueTasks,
   modules,
   permissions,
   studioName,
@@ -244,7 +256,9 @@ export const GlobalSidebar = ({
         {permissions.includes("boards.view") && <Search />}
         <SidebarContent>
           <NavGroup
-            items={visible(studio)}
+            items={visible(studio).map((item) =>
+              item.url === "/seguimientos" ? { ...item, badge: dueTasks } : item
+            )}
             label="Estudio"
             pathname={pathname}
           />

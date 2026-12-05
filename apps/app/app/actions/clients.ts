@@ -20,7 +20,8 @@ const optional = <T extends z.ZodType>(schema: T) =>
   );
 
 const revalidateClients = () => {
-  revalidatePath("/clientes");
+  // The list and every client page (/clientes/<id>).
+  revalidatePath("/clientes", "layout");
   revalidatePath("/");
 };
 

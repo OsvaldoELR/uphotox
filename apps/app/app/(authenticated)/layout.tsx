@@ -1,10 +1,12 @@
 import { currentUser } from "@repo/auth/server";
+import { createClient } from "@repo/database/server";
 import { SidebarProvider } from "@repo/design-system/components/ui/sidebar";
 import { secure } from "@repo/security";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { TimeZoneProvider } from "@/components/time-zone";
 import { env } from "@/env";
+import { countDueTasks } from "@/lib/crm-data";
 import { requireStudio } from "@/lib/studio";
 import { GlobalSidebar } from "./components/sidebar";
 
@@ -25,10 +27,16 @@ const AppLayout = async ({ children }: AppLayoutProperties) => {
 
   // No studio yet (first sign-in) → onboarding.
   const context = await requireStudio();
+  const dueTasks = await countDueTasks(
+    await createClient(),
+    context.userId,
+    context.studio.timeZone
+  );
 
   return (
     <SidebarProvider>
       <GlobalSidebar
+        dueTasks={dueTasks}
         modules={context.studio.modules}
         permissions={context.permissions}
         studioName={context.studio.name}

@@ -1,0 +1,42 @@
+import type { ClientStatus, Milestone } from "@/lib/crm";
+
+export interface RecordPerson {
+  /** «4 meses», «3 años»; null without a birth date. */
+  readonly age: string | null;
+  readonly birthDate: string | null;
+  readonly id: number;
+  readonly name: string;
+  readonly next: Milestone | null;
+  readonly relation: string;
+}
+
+export interface RecordSession {
+  readonly boardId: number;
+  readonly boardName: string;
+  readonly id: number;
+  readonly packageName: string | null;
+  readonly sessionAt: string | null;
+  readonly stageName: string;
+  readonly title: string;
+}
+
+export interface RecordClient {
+  readonly createdAt: string;
+  readonly email: string | null;
+  readonly fullName: string;
+  readonly id: number;
+  readonly notes: string | null;
+  readonly people: readonly RecordPerson[];
+  readonly phone: string | null;
+  readonly sessions: readonly RecordSession[];
+  readonly status: ClientStatus;
+  readonly tags: readonly string[];
+  /** Packages + extras at today's catalog prices. */
+  readonly value: number;
+}
+
+export interface RecordAccess {
+  readonly canDeleteCards: boolean;
+  readonly canManage: boolean;
+  readonly userId: string;
+}
