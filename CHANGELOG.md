@@ -7,6 +7,15 @@ en `docs/bitacora.md`.
 Numeración: el primer número cambia con cambios grandes que rompen la forma de
 trabajar, el segundo con funciones nuevas y el tercero con arreglos.
 
+## [0.25.1] · 6 dic 2026 · El logo se ve en los correos
+
+**Arreglado**
+- El logo del estudio no se veía en los correos a clientes (campañas, avisos
+  de etapa, galería): salía roto o como un recuadro negro. Se guardaba como
+  WebP, que Outlook y Gmail no muestran bien. Ahora los logos se guardan
+  siempre como PNG con su fondo transparente, y los que ya estaban subidos se
+  convirtieron.
+
 ## [0.25.0] · 6 dic 2026 · Campañas de correo y canales
 
 **Nuevo**

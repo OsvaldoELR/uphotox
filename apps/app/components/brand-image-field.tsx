@@ -43,15 +43,24 @@ const sectionLabel =
 const kilobytes = (bytes: number) =>
   `${Math.max(1, Math.round(bytes / 1024))} KB`;
 
-/** Logo keeps transparency; the cover is a JPEG (link previews read it). */
+/** The server's cap for a logo (lib/brand-files.ts). */
+const MAX_LOGO = 500 * 1024;
+
+/**
+ * Logo: PNG with its transparency (every email program shows it; WebP breaks
+ * in Outlook and Gmail). The cover is a JPEG (link previews read it).
+ */
 const shrink = async (kind: BrandImageKind, file: File) => {
   if (kind === "logo") {
-    return compressImage(file, {
-      alpha: true,
+    const logo = await compressImage(file, {
       maxSide: 600,
       name: "logo",
-      quality: 0.9,
+      png: true,
     });
+
+    return logo.size <= MAX_LOGO
+      ? logo
+      : compressImage(file, { maxSide: 400, name: "logo", png: true });
   }
 
   // The session photo shows smaller than the cover: 1200 px is plenty.

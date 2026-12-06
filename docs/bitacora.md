@@ -20,9 +20,9 @@ Documentos relacionados:
 
 ---
 
-## Estado actual (6 dic 2026 · versión 0.25.0)
+## Estado actual (6 dic 2026 · versión 0.25.1)
 
-Versión publicada: **v0.25.0** (historial de versiones en `CHANGELOG.md`).
+Versión publicada: **v0.25.1** (historial de versiones en `CHANGELOG.md`).
 
 | Módulo | Estado | Dónde |
 | --- | --- | --- |
@@ -276,6 +276,27 @@ editar, paquetes y pagos.
 ---
 
 ## Historial
+
+### 6 dic 2026 · v0.25.1 · El logo no salía en los correos
+
+- **Qué pasaba**: en los correos (prueba de campaña de Lente Libre) el logo
+  salía roto o como un recuadro negro con letras apenas visibles. Los logos se
+  guardaban como **WebP** (`compress-image.ts` elegía WebP si el navegador
+  podía): Outlook no lo abre y otros (p. ej. el proxy de imágenes de Gmail)
+  pintan su transparencia de negro; el logo de Lente Libre es negro sobre
+  transparente, de ahí el recuadro negro. Afectaba a todos los correos con
+  logo (campañas, avisos de etapa, galería lista), no solo a campañas.
+- **Arreglo**: opción `png` en `compressImage` (sustituye a `alpha`); el logo
+  se sube siempre como PNG de 600 px con transparencia, y si pasa de 500 KB se
+  reintenta a 400 px (`components/brand-image-field.tsx`). La portada y las
+  fotos de sesión siguen en JPEG.
+- **Logos ya subidos**: los 3 que había en WebP (estudios 6, 24 Lente Libre y
+  34 Memories by Lis) se convirtieron a PNG con sharp (mismo tamaño y
+  transparencia), se cambió `brand_logo_path` y se borró el WebP viejo
+  (script de un solo uso, fuera del repo).
+- **Comprobado**: prueba del navegador `marca` (68 bien) ahora exige que el
+  logo se guarde como PNG; tipos y Biome de los archivos tocados.
+
 
 ### 6 dic 2026 · Campañas de correo y canales (v0.25.0)
 **Pedido**: publicar la v0.24.0 para ver el CRM, y tener ya canales que se

@@ -76,7 +76,7 @@ try {
   check("logo saved in its studio folder", Boolean(logoRow?.startsWith(`${studio.id}/logo-`)), logoRow);
   let files = await listBrand(studio.id);
   const logoObj = files.find((f) => logoRow?.endsWith(f.name));
-  check("logo stored compressed, keeping transparency (WebP or PNG)", Boolean(logoObj) && ["image/webp", "image/png"].includes(logoObj.metadata?.mimetype) && logoObj.metadata?.size < 512 * 1024, `${logoObj?.metadata?.mimetype} ${logoObj?.metadata?.size}`);
+  check("logo stored as PNG (emails: Outlook/Gmail break WebP), compressed", Boolean(logoObj) && logoObj.name.endsWith(".png") && logoObj.metadata?.mimetype === "image/png" && logoObj.metadata?.size < 512 * 1024, `${logoObj?.metadata?.mimetype} ${logoObj?.metadata?.size}`);
   const logoUrl = `${env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/studio-brand/${logoRow}`;
   const logoMeta = await sharp(Buffer.from(await (await fetch(logoUrl)).arrayBuffer())).metadata();
   check("logo resized to 600 px and has alpha", logoMeta.width === 600 && logoMeta.hasAlpha === true, `${logoMeta.width}x${logoMeta.height} alpha=${logoMeta.hasAlpha}`);

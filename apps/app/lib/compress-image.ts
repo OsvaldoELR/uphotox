@@ -1,12 +1,15 @@
 interface CompressOptions {
-  /** Keep transparency (logos): WebP, or PNG where WebP can't be encoded. */
-  readonly alpha?: boolean;
   /** Always JPEG (link previews read it everywhere). */
   readonly jpeg?: boolean;
   /** Longest side in pixels. */
   readonly maxSide?: number;
   /** File name without extension. */
   readonly name?: string;
+  /**
+   * Always PNG, keeping transparency (logos): they go in client emails, and
+   * Outlook and Gmail either break WebP or paint its transparency black.
+   */
+  readonly png?: boolean;
   readonly quality?: number;
 }
 
@@ -26,8 +29,12 @@ const encode = (canvas: HTMLCanvasElement, type: string, quality: number) =>
 
 const encodeBest = async (
   canvas: HTMLCanvasElement,
-  { alpha, jpeg, quality }: CompressOptions & { quality: number }
+  { jpeg, png, quality }: CompressOptions & { quality: number }
 ) => {
+  if (png) {
+    return encode(canvas, "image/png", quality);
+  }
+
   if (jpeg) {
     return encode(canvas, "image/jpeg", quality);
   }
@@ -35,12 +42,8 @@ const encodeBest = async (
   // Browsers that cannot encode WebP silently return PNG.
   const webp = await encode(canvas, "image/webp", quality);
 
-  if (webp?.type === "image/webp") {
-    return webp;
-  }
-
-  return alpha
-    ? encode(canvas, "image/png", quality)
+  return webp?.type === "image/webp"
+    ? webp
     : encode(canvas, "image/jpeg", quality);
 };
 
