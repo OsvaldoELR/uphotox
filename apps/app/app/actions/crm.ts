@@ -231,7 +231,7 @@ export const saveClientPerson = async (
   }
 
   revalidateClient(clientId);
-  revalidatePath("/seguimientos");
+  revalidatePath("/campanas/tareas");
   return { ok: true };
 };
 
@@ -258,7 +258,7 @@ export const deleteClientPerson = async (
   }
 
   revalidateClient(clientId);
-  revalidatePath("/seguimientos");
+  revalidatePath("/campanas/tareas");
   return { ok: true };
 };
 

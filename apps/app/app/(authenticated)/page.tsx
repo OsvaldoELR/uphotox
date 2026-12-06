@@ -6,11 +6,14 @@ import { KanbanIcon, MailWarningIcon, MessageCircleIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getBoardSummaries } from "@/lib/board-summary";
+import { compareTasks, taskBucket } from "@/lib/crm";
+import { loadTasks, loadTeam } from "@/lib/crm-data";
 import { isEmailEnabled } from "@/lib/email";
 import { ROLES } from "@/lib/permissions";
 import { requireStudio } from "@/lib/studio";
 import { BoardPipeline } from "./components/board-pipeline";
 import { Header } from "./components/header";
+import { TodayTasks } from "./components/today-tasks";
 
 export const metadata: Metadata = {
   title: "Panel · Uphotox",
@@ -26,6 +29,22 @@ const Dashboard = async () => {
   const showEmailNotice = context.can("settings.manage") && !isEmailEnabled();
   const showWhatsappNotice =
     context.can("settings.manage") && !context.studio.whatsapp;
+  // Marketing: the member's open tasks due today or earlier.
+  const withTasks = context.studio.modules.includes("campaigns");
+  const now = new Date();
+  const [myTasks, team] = withTasks
+    ? await Promise.all([
+        loadTasks(supabase, { assignedTo: context.userId }),
+        loadTeam(supabase),
+      ])
+    : [[], []];
+  const dueTasks = myTasks
+    .filter((task) =>
+      ["overdue", "today"].includes(
+        taskBucket(task, now, context.studio.timeZone)
+      )
+    )
+    .sort(compareTasks);
 
   return (
     <>
@@ -79,6 +98,22 @@ const Dashboard = async () => {
               <Link href="/ajustes/estudio">Ir a Ajustes</Link>
             </Button>
           </Panel>
+        )}
+
+        {withTasks && (
+          <TodayTasks
+            context={{ now: now.toISOString(), team, userId: context.userId }}
+            tasks={dueTasks.map((task) => ({
+              id: task.id,
+              title: task.title,
+              notes: task.notes,
+              dueAt: task.dueAt,
+              doneAt: task.doneAt,
+              assignedTo: task.assignedTo,
+              client: task.client,
+              card: task.card,
+            }))}
+          />
         )}
 
         <section className="flex flex-col gap-5">

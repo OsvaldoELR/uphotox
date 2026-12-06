@@ -4,14 +4,15 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { loadCampaignOptions, loadSendStats } from "@/lib/campaign-data";
 import { toAudience, toTrigger } from "@/lib/campaigns";
-import { requirePermission } from "@/lib/studio";
+import { loadTeam } from "@/lib/crm-data";
+import { requireModule } from "@/lib/studio";
 import { Header } from "../../components/header";
 import { CampaignEditor } from "../components/campaign-editor";
 import { CampaignReport } from "../components/campaign-report";
 
 export const metadata: Metadata = {
-  title: "Campaña · Uphotox",
-  description: "Una campaña de correo del estudio.",
+  title: "Marketing · Uphotox",
+  description: "Una automatización o un envío del estudio.",
 };
 
 interface CampaignPageProperties {
@@ -19,7 +20,7 @@ interface CampaignPageProperties {
 }
 
 const CampaignPage = async ({ params }: CampaignPageProperties) => {
-  const context = await requirePermission("campaigns.manage");
+  const context = await requireModule("campaigns", "campaigns.manage");
   const id = Number((await params).campaignId);
 
   if (!Number.isInteger(id) || id <= 0) {
@@ -28,21 +29,23 @@ const CampaignPage = async ({ params }: CampaignPageProperties) => {
 
   const supabase = await createClient();
   const admin = createAdminClient();
-  const [{ data: campaign }, { data: studio }, options] = await Promise.all([
-    supabase
-      .from("email_campaigns")
-      .select(
-        "id, kind, name, subject, heading, body, button_label, button_url, audience, trigger, enabled, status, sent_at"
-      )
-      .eq("id", id)
-      .maybeSingle(),
-    supabase
-      .from("studios")
-      .select("email_campaigns_enabled")
-      .eq("id", context.studio.id)
-      .single(),
-    loadCampaignOptions(admin, context.studio.id),
-  ]);
+  const [{ data: campaign }, { data: studio }, options, team] =
+    await Promise.all([
+      supabase
+        .from("email_campaigns")
+        .select(
+          "id, kind, name, subject, heading, body, button_label, button_url, audience, trigger, enabled, status, sent_at, send_email, task_title, task_assignee"
+        )
+        .eq("id", id)
+        .maybeSingle(),
+      supabase
+        .from("studios")
+        .select("email_campaigns_enabled")
+        .eq("id", context.studio.id)
+        .single(),
+      loadCampaignOptions(admin, context.studio.id),
+      loadTeam(supabase),
+    ]);
 
   if (!campaign) {
     notFound();
@@ -63,7 +66,11 @@ const CampaignPage = async ({ params }: CampaignPageProperties) => {
         page={campaign.name}
         trail={[
           { label: "Panel", href: "/" },
-          { label: "Campañas", href: "/campanas" },
+          {
+            label: "Marketing",
+            href:
+              campaign.kind === "automation" ? "/campanas" : "/campanas/envios",
+          },
         ]}
       />
       <div className="flex flex-1 flex-col gap-6 px-4 pt-4 pb-12 md:px-10">
@@ -72,7 +79,7 @@ const CampaignPage = async ({ params }: CampaignPageProperties) => {
             campaign={{
               kind: campaign.kind as "broadcast" | "automation",
               status: campaign.status,
-              subject: campaign.subject,
+              subject: campaign.subject ?? "",
               sentAt: campaign.sent_at,
             }}
             sends={(recent ?? []).map((send) => ({
@@ -93,17 +100,20 @@ const CampaignPage = async ({ params }: CampaignPageProperties) => {
               id: campaign.id,
               kind: campaign.kind as "broadcast" | "automation",
               name: campaign.name,
-              subject: campaign.subject,
+              subject: campaign.subject ?? "",
               heading: campaign.heading ?? "",
-              body: campaign.body,
+              body: campaign.body ?? "",
               buttonLabel: campaign.button_label ?? "",
               buttonUrl: campaign.button_url ?? "",
               audience: toAudience(campaign.audience),
               trigger: toTrigger(campaign.trigger),
               enabled: campaign.enabled,
+              sendEmail: campaign.send_email,
+              taskTitle: campaign.task_title,
+              taskAssignee: campaign.task_assignee,
             }}
             memberEmail={context.member.email}
-            options={options}
+            options={{ ...options, team }}
           />
         )}
       </div>

@@ -18,7 +18,7 @@ import { ClientRecord } from "./components/client-record";
 export const metadata: Metadata = {
   title: "Cliente · Uphotox",
   description:
-    "Ficha del cliente: familia, seguimientos, sesiones e historial.",
+    "Ficha del cliente: fechas importantes, tareas, sesiones e historial.",
 };
 
 interface ClientPageProperties {
@@ -55,25 +55,33 @@ const ClientPage = async ({ params }: ClientPageProperties) => {
     b.created_at.localeCompare(a.created_at)
   );
 
+  const crm = context.studio.modules.includes("crm");
+  const marketing = context.studio.modules.includes("campaigns");
   const [tasks, team, tagRows] = await Promise.all([
-    loadTasks(supabase, { clientId, doneSince: "1970-01-01T00:00:00Z" }),
+    marketing
+      ? loadTasks(supabase, { clientId, doneSince: "1970-01-01T00:00:00Z" })
+      : Promise.resolve([]),
     loadTeam(supabase),
-    supabase.from("client_tags").select("name").limit(5000),
+    crm
+      ? supabase.from("client_tags").select("name").limit(5000)
+      : Promise.resolve({ data: [] }),
   ]);
-  const timeline = await loadTimeline(
-    supabase,
-    {
-      id: client.id,
-      createdAt: client.created_at,
-      cards: cards.map((card) => ({
-        id: card.id,
-        title: card.title,
-        boardId: card.board_id,
-      })),
-    },
-    tasks,
-    team
-  );
+  const timeline = crm
+    ? await loadTimeline(
+        supabase,
+        {
+          id: client.id,
+          createdAt: client.created_at,
+          cards: cards.map((card) => ({
+            id: card.id,
+            title: card.title,
+            boardId: card.board_id,
+          })),
+        },
+        tasks,
+        team
+      )
+    : [];
 
   return (
     <>
@@ -88,6 +96,8 @@ const ClientPage = async ({ params }: ClientPageProperties) => {
         access={{
           canManage: context.can("clients.manage"),
           canDeleteCards: context.can("cards.delete"),
+          crm,
+          marketing,
           userId: context.userId,
         }}
         client={{

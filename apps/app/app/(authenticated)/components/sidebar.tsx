@@ -26,7 +26,6 @@ import {
   ImagesIcon,
   KanbanIcon,
   LayoutDashboardIcon,
-  ListChecksIcon,
   type LucideIcon,
   MegaphoneIcon,
   Settings2Icon,
@@ -67,6 +66,8 @@ interface NavItem {
   readonly icon: LucideIcon;
   /** Submenu, shown while the item is open (e.g. Ajustes → its sections). */
   readonly items?: readonly NavLink[];
+  /** Hidden while the platform has this module off for the studio. */
+  readonly module?: string;
   /** Hidden unless the member has this permission (or any of these). */
   readonly permission?: Permission | readonly Permission[];
   readonly title: string;
@@ -88,12 +89,13 @@ const studio: NavItem[] = [
     icon: UsersIcon,
     permission: "clients.view",
   },
-  { title: "Seguimientos", url: "/seguimientos", icon: ListChecksIcon },
+  // Automations, broadcasts and tasks; without campaigns.manage it opens
+  // straight on the member's tasks (see GlobalSidebar).
   {
-    title: "Campañas",
+    title: "Marketing",
     url: "/campanas",
     icon: MegaphoneIcon,
-    permission: "campaigns.manage",
+    module: "campaigns",
   },
   {
     title: "Galerías",
@@ -222,7 +224,11 @@ export const GlobalSidebar = ({
   user,
 }: GlobalSidebarProperties) => {
   const pathname = usePathname();
-  const allowed = ({ permission }: NavItem) => {
+  const allowed = ({ module, permission }: NavItem) => {
+    if (module && !modules.includes(module)) {
+      return false;
+    }
+
     if (!permission) {
       return true;
     }
@@ -264,7 +270,15 @@ export const GlobalSidebar = ({
         <SidebarContent>
           <NavGroup
             items={visible(studio).map((item) =>
-              item.url === "/seguimientos" ? { ...item, badge: dueTasks } : item
+              item.url === "/campanas"
+                ? {
+                    ...item,
+                    badge: dueTasks,
+                    url: permissions.includes("campaigns.manage")
+                      ? "/campanas"
+                      : "/campanas/tareas",
+                  }
+                : item
             )}
             label="Estudio"
             pathname={pathname}

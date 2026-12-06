@@ -75,14 +75,17 @@ import { useTimeZone } from "@/components/time-zone";
 import {
   type BookingQuestion,
   hasOptions,
+  isQuestionFill,
   isQuestionKind,
   MAX_FORM_TEXT,
   MAX_FORM_TITLE,
   MAX_QUESTION_HELP,
   MAX_QUESTION_LABEL,
   parseOptions,
+  QUESTION_FILLS,
   QUESTION_KIND_LABELS,
   QUESTION_KINDS,
+  type QuestionFill,
   type QuestionKind,
   questionsFor,
   slugProblem,
@@ -599,6 +602,12 @@ const QuestionDialog = ({
   const [help, setHelp] = useState(question?.help ?? "");
   const [required, setRequired] = useState(question?.required ?? false);
   const [title, setTitle] = useState(question?.role === "title");
+  const [fills, setFills] = useState<QuestionFill | null>(
+    question?.fills ?? null
+  );
+  // Only the fills that suit the answer type (text: the name; date: dates).
+  const fillOptions = QUESTION_FILLS.filter((fill) => fill.kind === kind);
+  const fill = fillOptions.some((option) => option.id === fills) ? fills : null;
   const [packageIds, setPackageIds] = useState<readonly number[] | null>(
     question?.packageIds ?? null
   );
@@ -626,6 +635,7 @@ const QuestionDialog = ({
           options: parseOptions(options),
           required,
           title: title && kind === "text",
+          fills: fill,
           packageIds: packageIds ? [...packageIds] : [],
         }),
       question ? "Pregunta guardada" : "Pregunta añadida",
@@ -731,6 +741,32 @@ const QuestionDialog = ({
           />
         </div>
       ) : null}
+      {fillOptions.length > 0 ? (
+        <Field
+          hint="La reserva la guarda sola en «Fechas importantes» del cliente: con ella salen las automatizaciones de Marketing (meses, cumpleaños, fecha de parto)."
+          htmlFor="question-fills"
+          label="Guardar en la ficha del cliente"
+        >
+          <Select
+            onValueChange={(value) =>
+              setFills(isQuestionFill(value) ? value : null)
+            }
+            value={fill ?? "none"}
+          >
+            <SelectTrigger className="w-full" id="question-fills">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="none">No, solo en la tarjeta</SelectItem>
+              {fillOptions.map((option) => (
+                <SelectItem key={option.id} value={option.id}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </Field>
+      ) : null}
       <Button className="w-fit" disabled={pending} type="submit">
         {question ? "Guardar" : "Añadir"}
       </Button>
@@ -788,6 +824,13 @@ const QuestionRow = ({
             <span>{question.required ? "Obligatoria" : "Opcional"}</span>
             {question.role === "title" ? (
               <span className="text-signal-ink">Título de la tarjeta</span>
+            ) : null}
+            {question.fills ? (
+              <span className="text-signal-ink" data-question-fills>
+                Ficha:{" "}
+                {QUESTION_FILLS.find((entry) => entry.id === question.fills)
+                  ?.label ?? ""}
+              </span>
             ) : null}
           </p>
           {question.options ? (

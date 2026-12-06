@@ -8,6 +8,7 @@ import { z } from "zod";
 import { type Answer, type Answers, checkBooking } from "@/lib/booking";
 import { loadPublicBookingForm } from "@/lib/booking-data";
 import { notifyBookingReceived } from "@/lib/booking-notify";
+import { saveBookingPeople } from "@/lib/booking-people";
 import { passesTurnstile } from "@/lib/turnstile";
 
 /**
@@ -200,7 +201,15 @@ export const submitBooking = async (
 
   if (result && !result.duplicate) {
     const cardId = result.card_id;
-    after(() => notifyBookingReceived({ answers: booking.answers, cardId }));
+    after(async () => {
+      // «Fechas importantes» from the questions marked to fill them.
+      await saveBookingPeople(admin, {
+        cardId,
+        people: booking.people,
+        studioId: form.studioId,
+      });
+      await notifyBookingReceived({ answers: booking.answers, cardId });
+    });
   }
 
   return { ok: true };

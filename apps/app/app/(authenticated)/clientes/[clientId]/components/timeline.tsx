@@ -318,7 +318,7 @@ const SystemItem = ({ entry }: { readonly entry: TimelineEntry }) => {
     return (
       <div className="grid gap-0.5">
         <span className="text-sm">
-          Seguimiento hecho: <span className="font-medium">{entry.title}</span>
+          Tarea hecha: <span className="font-medium">{entry.title}</span>
         </span>
         <span className="font-mono text-[10px] text-muted-foreground uppercase tracking-[0.12em]">
           {entry.by ?? "Alguien"} · {when}

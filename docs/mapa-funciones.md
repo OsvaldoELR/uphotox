@@ -88,33 +88,41 @@ capturas de pantalla en `capturas/`. Más detalle en
 
 | Función | Dónde | Quién | Archivos | Prueba |
 | --- | --- | --- | --- | --- |
-| Lista con búsqueda (nombre, teléfono, correo, hijo/a, etiqueta), filtros por estado (interesado, cliente, recurrente, inactivo) y etiqueta | `/clientes` | `clients.view` | `clientes/components/client-list.tsx`, `lib/crm.ts` (`clientStatus`, `tagCatalog`) | `crm` · 🧪 `crm.test.ts` |
+| Lista con búsqueda (nombre, teléfono, correo, hijo/a, etiqueta), filtros por estado (interesado, cliente, recurrente, inactivo) y etiqueta (filtros: módulo `crm`) | `/clientes` | `clients.view` | `clientes/components/client-list.tsx`, `lib/crm.ts` (`clientStatus`, `tagCatalog`) | `crm` · 🧪 `crm.test.ts` |
 | Nuevo cliente sin tarjeta (quien pide precios) | `/clientes` → «Nuevo cliente» | `clients.manage` | `clientes/components/new-client.tsx`, `app/actions/crm.ts` (`addClient`) | `crm` |
-| Ficha del cliente: estado, valor en sesiones, contacto, sesiones, editar y borrar | `/clientes/<id>` | `clients.view` (editar: `clients.manage`) | `clientes/[clientId]/`, `app/actions/clients.ts` | `crm` (borrar: ⚠️ sin prueba) |
-| Etiquetas (se guardan al instante, «vip» = «VIP») | ficha | `clients.manage` | `clientes/[clientId]/components/tags-editor.tsx`, `setClientTags`, tabla `client_tags` | `crm` |
-| Familia con fecha de nacimiento (o «Bebé en camino» con fecha prevista de parto): edad y próximo hito (3, 6, 9, 12 meses y cumpleaños) | ficha → Familia | `clients.manage` | `clientes/[clientId]/components/family.tsx`, `saveClientPerson`, `lib/crm.ts` (`ageLabel`, `nextMilestone`), tabla `client_people` | `crm` · 🧪 `crm.test.ts` |
-| Historial: apuntar nota, llamada, WhatsApp, correo o reunión; junto a lo que pasó en sus tarjetas y los seguimientos hechos | ficha → Historial | ver al cliente (editar/borrar: su autor o `clients.manage`) | `clientes/[clientId]/components/timeline.tsx`, `lib/crm-data.ts` (`loadTimeline`), `lib/card-history.ts`, tabla `client_activities` | `crm` |
+| Ficha del cliente: estado, valor en sesiones, contacto, sesiones, editar y borrar. Sin el módulo `crm`: solo datos y sesiones; sin `campaigns`: sin tareas | `/clientes/<id>` | `clients.view` (editar: `clients.manage`) | `clientes/[clientId]/`, `app/actions/clients.ts` | `crm`, `modulos` (borrar: ⚠️ sin prueba) |
+| Etiquetas (se guardan al instante, «vip» = «VIP»; módulo `crm`) | ficha | `clients.manage` | `clientes/[clientId]/components/tags-editor.tsx`, `setClientTags`, tabla `client_tags` | `crm` |
+| «Fechas importantes» (antes «Familia»): hijo/a con fecha de nacimiento o «Bebé en camino» con fecha prevista de parto; edad y próximo hito (3, 6, 9, 12 meses y cumpleaños). Las rellena el formulario de reserva (preguntas «Guardar en la ficha») o se añaden a mano | ficha → Fechas importantes | `clients.manage` | `clientes/[clientId]/components/important-dates.tsx`, `saveClientPerson`, `lib/crm.ts` (`ageLabel`, `nextMilestone`), tabla `client_people` | `crm`, `reserva` · 🧪 `crm.test.ts` |
+| Historial: apuntar nota, llamada, WhatsApp, correo o reunión; junto a lo que pasó en sus tarjetas y las tareas hechas (módulo `crm`) | ficha → Historial | ver al cliente (editar/borrar: su autor o `clients.manage`) | `clientes/[clientId]/components/timeline.tsx`, `lib/crm-data.ts` (`loadTimeline`), `lib/card-history.ts`, tabla `client_activities` | `crm` |
 | Importar CSV (vista previa fila a fila, sin duplicados al repetir, sin correos) | `/clientes/importar` | `clients.manage` + `cards.create` | `clientes/importar/`, `lib/csv.ts`, `lib/client-import.ts`, RPC `import_cards` | 🧪 `client-import.test.ts` (sin prueba del navegador) |
 | Entrada por webhook (Typeform/Make → cliente + tarjeta) | `POST` a la API | token secreto | `apps/api/app/webhooks/clients/[token]/route.ts`, `apps/api/lib/inbound-client.ts` | 🧪 `apps/api/__tests__/inbound-client.test.ts` (sin prueba de punta a punta) |
 | Configurar la entrada (dirección secreta, etapa) | `/ajustes/entrada` | `settings.manage` | `ajustes/webhook-settings.tsx`, `app/actions/integrations.ts` | ⚠️ sin prueba |
 
-## Seguimientos
+## Marketing (módulo `campaigns`): automatizaciones, envíos y tareas
+
+Un solo menú «Marketing» con tres pestañas (Automatizaciones · Envíos ·
+Tareas). Antes de v0.26.0 eran «Campañas» y «Seguimientos» por separado;
+`/seguimientos` redirige a `/campanas/tareas`.
 
 | Función | Dónde | Quién | Archivos | Prueba |
 | --- | --- | --- | --- | --- |
-| Crear, editar, borrar un seguimiento (día y hora opcional, responsable, cliente, sesión) | `/seguimientos`, ficha del cliente | cualquiera (ve los suyos: asignados o creados por él) | `components/tasks.tsx`, `app/actions/tasks.ts`, tabla `tasks` | `crm` |
-| «Hoy»: atrasados, hoy, próximos, sin fecha, hechos (7 días); míos, encargados a otros, todo el equipo | `/seguimientos` | todo el equipo: `tasks.manage` | `seguimientos/`, `lib/crm.ts` (`taskBucket`), `lib/crm-data.ts` | `crm` · 🧪 `crm.test.ts` |
-| Próximas fechas (cumpleaños y meses de los próximos 30 días) con «Crear seguimiento» | `/seguimientos` | `clients.view` o `boards.view` | `seguimientos/tasks-board.tsx`, `upcomingMilestones` | `crm` |
-| Contador en el menú (mis pendientes de hoy o atrasados) | menú lateral | — | `components/sidebar.tsx`, `countDueTasks` | `crm` |
-| Al borrar una tarjeta su seguimiento se queda (sin la tarjeta) | — | — | migración `tasks_keep_on_card_delete` | `crm` |
+| Crear, editar, borrar una tarea (día y hora opcional, responsable, cliente, sesión) | Marketing → Tareas (`/campanas/tareas`), ficha del cliente | cualquiera (ve las suyas: asignadas o creadas por él) | `components/tasks.tsx`, `app/actions/tasks.ts`, tabla `tasks` | `crm` |
+| «Hoy»: atrasadas, hoy, próximas, sin fecha, hechas (7 días); mías, encargadas a otros, todo el equipo | `/campanas/tareas` | todo el equipo: `tasks.manage` | `campanas/tareas/`, `lib/crm.ts` (`taskBucket`), `lib/crm-data.ts` | `crm` · 🧪 `crm.test.ts` |
+| Próximas fechas (cumpleaños y meses de los próximos 30 días) con «Crear tarea» | `/campanas/tareas` | `clients.view` o `boards.view` | `campanas/tareas/tasks-board.tsx`, `upcomingMilestones` | `crm` |
+| «Tus tareas de hoy» en el Panel | `/` | cualquiera | `components/today-tasks.tsx`, `page.tsx` | `crm`, `campanas` |
+| Contador en «Marketing» del menú (mis pendientes de hoy o atrasadas); sin `campaigns.manage` el menú abre en Tareas | menú lateral | — | `components/sidebar.tsx`, `countDueTasks` | `crm`, `campanas` |
+| Al borrar una tarjeta su tarea se queda (sin la tarjeta) | — | — | migración `tasks_keep_on_card_delete` | `crm` |
+| Tareas creadas por automatizaciones (una por cliente y fecha; asignadas a quien diga la automatización o a la dueña) | cron diario | — | `lib/campaign-send.ts` (`automationRows`, `insertTasks`), `tasks.campaign_id/occurrence` | `campanas` |
 
 ## Campañas y canales
 
 | Función | Dónde | Quién | Archivos | Prueba |
 | --- | --- | --- | --- | --- |
 | Canal de correo: encender con la dirección postal (CAN-SPAM); WhatsApp, Instagram y Messenger «Próximamente» | `/ajustes/canales` | `settings.manage` | `ajustes/canales/`, `app/actions/channels.ts` | `campanas` |
-| Lista de campañas con plantillas, automáticas (encender/apagar) y envíos con sus números | `/campanas` | `campaigns.manage` (módulo «Campañas») | `campanas/page.tsx`, `lib/campaign-presets.ts`, `lib/campaign-data.ts` | `campanas` |
-| Envío a quien elijas: etapa, etiqueta, estado, tipo de sesión, familia; cuenta en vivo, vista previa, prueba a mi correo, «Enviar ahora» | `/campanas/nueva?plantilla=…`, `/campanas/<id>` | `campaigns.manage` | `campanas/components/campaign-editor.tsx`, `app/actions/campaigns.ts`, `lib/campaigns.ts` (`matchesAudience`), `lib/campaign-send.ts` | `campanas` · 🧪 `campaigns.test.ts` |
+| Automatizaciones: plantillas, lista con qué hace (correo, tarea o las dos), encender/apagar, correos enviados y tareas creadas | `/campanas` | `campaigns.manage` (módulo «Marketing») | `campanas/page.tsx`, `campanas/components/campaign-blocks.tsx`, `marketing-tabs.tsx`, `lib/campaign-presets.ts`, `lib/campaign-data.ts` | `campanas` |
+| Envíos: plantillas y lista con sus números | `/campanas/envios` | `campaigns.manage` | `campanas/envios/page.tsx` | `campanas` |
+| «Qué hace» una automatización: mandar el correo, crear una tarea (título con campos, para quién) o las dos; «Aviso al equipo» solo crea la tarea | `/campanas/nueva?plantilla=…`, `/campanas/<id>` | `campaigns.manage` | `campaign-editor.tsx` (`ActionsEditor`), `saveCampaign`, columnas `send_email`, `task_title`, `task_assignee` | `campanas` |
+| Envío a quien elijas: etapa, etiqueta, estado, tipo de sesión, fechas importantes; cuenta en vivo, vista previa, prueba a mi correo, «Enviar ahora» | `/campanas/nueva?plantilla=…`, `/campanas/<id>` | `campaigns.manage` | `campanas/components/campaign-editor.tsx`, `app/actions/campaigns.ts`, `lib/campaigns.ts` (`matchesAudience`), `lib/campaign-send.ts` | `campanas` · 🧪 `campaigns.test.ts` |
 | Automáticas: meses y cumpleaños del niño/a, fecha prevista de parto, días tras entrar en una etapa; una vez por cliente y fecha | `/campanas/<id>` | `campaigns.manage` | `lib/campaigns.ts` (`occurrences`), `lib/campaign-send.ts` (`queueAutomations`) | `campanas` · 🧪 `campaigns.test.ts` |
 | Envío diario (cola, lotes de 100 con Resend, se para en el cupo y sigue al día siguiente) | cron 14:00 UTC | `CRON_SECRET` | `app/api/cron/campaigns/route.ts`, `vercel.json` | `campanas` |
 | Informe de una campaña (enviados, en cola, fallidos, omitidos y los últimos 100) | `/campanas/<id>` | `campaigns.manage` | `campanas/components/campaign-report.tsx` | `campanas` |
@@ -158,7 +166,7 @@ capturas de pantalla en `capturas/`. Más detalle en
 | Ajustes del editor (modo, nivel, modelo, límite, días) | `/ajustes/editor` | `settings.manage` | `ajustes/editor-settings.tsx`, `components/edit-choice-fields.tsx` | `ajustes` (solo que se oculta con el módulo apagado) |
 | Borrado diario de fotos del editor | `GET /api/cron/purge` (3:30 UTC) | `CRON_SECRET` | `app/api/cron/purge/route.ts` | ⚠️ sin prueba |
 
-## Ofertas (catálogo)
+## Ofertas (catálogo, módulo `catalog`)
 
 | Función | Dónde | Quién | Archivos | Prueba |
 | --- | --- | --- | --- | --- |
@@ -169,12 +177,13 @@ capturas de pantalla en `capturas/`. Más detalle en
 | Crear con IA (lista de precios o capturas) | «Crear con IA» | `settings.manage` | `ajustes/ofertas/catalog-ai.tsx`, `app/actions/catalog-ai.ts`, `lib/catalog-ai.ts`, `lib/gemini.ts` | `ofertas-con-ia` · 🧪 `catalog-ai.test.ts` |
 | Dirección vieja `/ajustes/catalogo` | — | — | `ajustes/catalogo/page.tsx` | `ofertas` |
 
-## Formulario de reserva
+## Formulario de reserva (módulo `booking`, necesita `catalog`)
 
 | Función | Dónde | Quién | Archivos | Prueba |
 | --- | --- | --- | --- | --- |
 | Crear, encender, destino (tablero y etapa), textos | `/ajustes/formulario` | `settings.manage` | `ajustes/formulario/booking-form-editor.tsx`, `app/actions/booking-settings.ts`, `lib/booking-form-setup.ts` | `reserva` |
 | Preguntas (tipos, ayuda/condiciones, título de la tarjeta) | `/ajustes/formulario` | `settings.manage` | `booking-form-editor.tsx`, `lib/booking.ts` | `reserva`, `tipos-de-sesion` · 🧪 `booking.test.ts` |
+| «Guardar en la ficha del cliente»: nombre del niño/a, fecha de nacimiento o fecha prevista de parto → «Fechas importantes» al reservar | diálogo de la pregunta | `settings.manage` | `booking-form-editor.tsx`, `lib/booking.ts` (`peopleFromAnswers`), `lib/booking-people.ts`, `booking_questions.fills` | `reserva` · 🧪 `booking.test.ts` |
 | Preguntas solo con algunos paquetes | diálogo de la pregunta | `settings.manage` | `booking-form-editor.tsx` (`PackagePicker`), `lib/booking.ts` (`askedQuestions`) | `preguntas-por-paquete` · 🧪 `booking.test.ts` |
 | Reordenar preguntas arrastrando (ratón, teclado, táctil) | `/ajustes/formulario` | `settings.manage` | `booking-form-editor.tsx` | `arrastrar-preguntas` |
 | Página pública: sesión → paquete y extras → preguntas → datos | `/reservar/<slug>` | cliente sin cuenta | `app/reservar/[slug]/`, `lib/booking-data.ts` | `reserva`, `preguntas-por-paquete` |
@@ -197,7 +206,7 @@ capturas de pantalla en `capturas/`. Más detalle en
 | Función | Dónde | Quién | Archivos | Prueba |
 | --- | --- | --- | --- | --- |
 | Lista de estudios con cifras | `/admin` | administrador de plataforma | `app/admin/page.tsx`, `lib/platform.ts`, `lib/platform-format.ts` | 🧪 `platform-format.test.ts` |
-| Módulos, límite de IA, pausar un estudio | `/admin/estudios/<id>` | administrador de plataforma | `app/admin/estudios/[studioId]/`, `app/admin/actions.ts`, RPC `platform_set_studio_access` | 🧪 `platform-access.test.ts` (sin prueba del navegador) |
+| Módulos (Galerías, Editor, CRM, Marketing, Ofertas, Formulario de reserva; Marketing necesita el CRM y el formulario Ofertas), límite de IA, pausar un estudio | `/admin/estudios/<id>` | administrador de plataforma | `app/admin/estudios/[studioId]/`, `app/admin/actions.ts` (`withRequirements`), RPC `platform_set_studio_access`, triggers `private.require_module` | `modulos` · 🧪 `platform-access.test.ts` (pausar: sin prueba del navegador) |
 
 ## Correos
 

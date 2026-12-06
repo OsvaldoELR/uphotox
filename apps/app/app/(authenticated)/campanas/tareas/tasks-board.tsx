@@ -38,19 +38,19 @@ export interface UpcomingDate {
 }
 
 const SCOPES: { id: TaskScope; label: string; href: string }[] = [
-  { id: "mine", label: "Míos", href: "/seguimientos" },
+  { id: "mine", label: "Míos", href: "/campanas/tareas" },
   {
     id: "handed",
     label: "Encargados a otros",
-    href: "/seguimientos?ver=encargados",
+    href: "/campanas/tareas?ver=encargados",
   },
-  { id: "team", label: "Todo el equipo", href: "/seguimientos?ver=equipo" },
+  { id: "team", label: "Todo el equipo", href: "/campanas/tareas?ver=equipo" },
 ];
 
 const EMPTY_TEXT: Record<TaskScope, string> = {
-  mine: "No tienes nada pendiente. Crea un seguimiento para no olvidar una llamada o un mensaje.",
-  handed: "No has encargado seguimientos a nadie del equipo.",
-  team: "El equipo no tiene seguimientos pendientes.",
+  mine: "No tienes nada pendiente. Las automatizaciones crean tareas solas; también puedes crear una a mano.",
+  handed: "No has encargado tareas a nadie del equipo.",
+  team: "El equipo no tiene tareas pendientes.",
 };
 
 const DAY_MONTH: Intl.DateTimeFormatOptions = {
@@ -86,7 +86,7 @@ const UpcomingDates = ({
       {upcoming.length === 0 ? (
         <p className="text-muted-foreground text-sm">
           Nadie cumple años ni meses ni nace en los próximos 30 días. Las fechas
-          salen de la familia de cada cliente (en su ficha).
+          salen de las fechas importantes de cada cliente (en su ficha).
         </p>
       ) : (
         <ul className="grid gap-2">
@@ -132,7 +132,7 @@ const UpcomingDates = ({
                 size="sm"
                 variant="outline"
               >
-                Crear seguimiento
+                Crear tarea
               </Button>
             </li>
           ))}
@@ -183,16 +183,17 @@ export const TasksBoard = ({
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex flex-col gap-2">
           <HudLabel align="start">
-            Seguimientos · {String(pending).padStart(2, "0")} pendientes
+            Tareas · {String(pending).padStart(2, "0")} pendientes
           </HudLabel>
           <p className="max-w-prose text-muted-foreground text-sm">
-            Llamadas, mensajes y recordatorios con fecha y responsable. Al
-            marcarlos como hechos quedan en la ficha del cliente.
+            Llamadas, mensajes y recordatorios con fecha y responsable. Las
+            crean tus automatizaciones (o tú a mano); al marcarlas como hechas
+            quedan en la ficha del cliente.
           </p>
         </div>
         <Button onClick={() => setCreating({})}>
           <PlusIcon />
-          Nuevo seguimiento
+          Nueva tarea
         </Button>
       </div>
 

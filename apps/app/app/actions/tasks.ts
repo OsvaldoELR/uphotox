@@ -7,7 +7,7 @@ import { zonedTimeToIso } from "@/lib/dates";
 import { requireStudio } from "@/lib/studio";
 import type { ActionResult } from "./boards";
 
-// Follow-ups («Seguimientos», docs/plan-crm.md). Every member sees and
+// Tasks (Marketing → Tareas, docs/plan-crm.md). Every member sees and
 // manages the tasks assigned to them or created by them; tasks.manage sees
 // the whole team's. RLS enforces it.
 
@@ -114,7 +114,7 @@ export const createTask = async (input: TaskInput): Promise<ActionResult> => {
   });
 
   if (error) {
-    return { error: "No se pudo crear el seguimiento." };
+    return { error: "No se pudo crear la tarea." };
   }
 
   revalidateTasks();
@@ -147,7 +147,7 @@ export const updateTask = async (
     .eq("id", taskId);
 
   if (error || !count) {
-    return { error: "No se pudo guardar el seguimiento." };
+    return { error: "No se pudo guardar la tarea." };
   }
 
   revalidateTasks();
@@ -171,7 +171,7 @@ export const setTaskDone = async (
     .eq("id", taskId);
 
   if (error || !count) {
-    return { error: "No se pudo cambiar el seguimiento." };
+    return { error: "No se pudo cambiar la tarea." };
   }
 
   revalidateTasks();
@@ -188,7 +188,7 @@ export const deleteTask = async (taskId: number): Promise<ActionResult> => {
     .eq("id", taskId);
 
   if (error || !count) {
-    return { error: "No se pudo borrar el seguimiento." };
+    return { error: "No se pudo borrar la tarea." };
   }
 
   revalidateTasks();

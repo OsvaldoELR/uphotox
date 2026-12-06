@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import {
   COMMON_TEMPLATE,
+  isQuestionFill,
   isQuestionKind,
   MAX_FORM_TEXT,
   MAX_FORM_TITLE,
@@ -219,6 +220,8 @@ const questionSchema = z.object({
   options: z.array(z.string().trim().max(200)).max(50),
   required: z.boolean(),
   title: z.boolean(),
+  // Where the answer goes in the client record; null = only on the card.
+  fills: z.string().nullable().default(null),
   // Only with these packages of its type; empty = with every package.
   packageIds: z.array(z.number().int().positive()).max(50).default([]),
 });
@@ -262,6 +265,21 @@ const questionPackages = async (
   );
 };
 
+/** The dialog's values as a question (fields that do not apply cleared). */
+const questionDraft = (values: z.output<typeof questionSchema>) => {
+  const kind = values.kind as QuestionDraft["kind"];
+  const draft: QuestionDraft = {
+    label: values.label,
+    help: values.help || null,
+    kind,
+    options: kind === "choice" || kind === "multi" ? values.options : null,
+    required: kind === "consent" ? true : values.required,
+    role: values.title && kind === "text" ? "title" : null,
+    fills: isQuestionFill(values.fills) ? values.fills : null,
+  };
+  return draft;
+};
+
 export const saveBookingQuestion = async (
   input: z.input<typeof questionSchema>
 ): Promise<ActionResult> => {
@@ -278,15 +296,7 @@ export const saveBookingQuestion = async (
   }
 
   const values = parsed.data;
-  const kind = values.kind as QuestionDraft["kind"];
-  const draft: QuestionDraft = {
-    label: values.label,
-    help: values.help || null,
-    kind,
-    options: kind === "choice" || kind === "multi" ? values.options : null,
-    required: kind === "consent" ? true : values.required,
-    role: values.title && kind === "text" ? "title" : null,
-  };
+  const draft = questionDraft(values);
   const problem = questionProblem(draft);
 
   if (problem) {
@@ -332,6 +342,7 @@ export const saveBookingQuestion = async (
     options: draft.options ? [...draft.options] : null,
     required: draft.required,
     role: draft.role,
+    fills: draft.fills ?? null,
     package_ids: await questionPackages(
       supabase,
       values.sessionTypeId,

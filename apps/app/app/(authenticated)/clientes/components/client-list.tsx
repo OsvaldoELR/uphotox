@@ -233,7 +233,7 @@ export const ClientList = ({ access, clients }: ClientListProperties) => {
             value={query}
           />
         </div>
-        {tags.length > 0 && (
+        {access.crm && tags.length > 0 && (
           <Select onValueChange={setTag} value={tag}>
             <SelectTrigger aria-label="Filtrar por etiqueta" className="w-48">
               <SelectValue />
@@ -259,7 +259,12 @@ export const ClientList = ({ access, clients }: ClientListProperties) => {
         {access.canManage && <NewClientButton />}
       </div>
 
-      <div className="flex flex-wrap items-center gap-2">
+      <div
+        className={cn(
+          "flex flex-wrap items-center gap-2",
+          !access.crm && "hidden"
+        )}
+      >
         {[
           { id: null, label: "Todos", count: clients.length },
           ...CLIENT_STATUSES.map((option) => ({
@@ -336,12 +341,12 @@ export const ClientList = ({ access, clients }: ClientListProperties) => {
                       <span className="truncate font-medium text-sm">
                         {client.fullName}
                       </span>
-                      <StatusChip status={client.status} />
+                      {access.crm && <StatusChip status={client.status} />}
                     </span>
                     <span className="truncate text-muted-foreground text-xs">
                       {contact || "Sin datos de contacto"}
                     </span>
-                    {client.tags.length > 0 && (
+                    {access.crm && client.tags.length > 0 && (
                       <span className="truncate font-mono text-[10px] text-flare uppercase tracking-[0.12em]">
                         {client.tags.join(" · ")}
                       </span>

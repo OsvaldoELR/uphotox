@@ -12,10 +12,11 @@ import { moduleAvailable } from "@/lib/permissions";
 export const maxDuration = 300;
 
 /**
- * Daily (vercel.json): queues what each studio's automatic campaigns pick
- * today (birthdays, due dates, days after a stage) and sends everything
- * queued, including one-off campaigns that hit the Resend limit yesterday.
- * Public route (proxy.ts): Vercel sends CRON_SECRET as a Bearer token.
+ * Daily (vercel.json): for each studio with Marketing on, queues what its
+ * automations pick today (birthdays, due dates, days after a stage): emails
+ * while its email channel is on, and tasks. Then sends everything queued,
+ * including one-off emails that hit the Resend limit yesterday. Public route
+ * (proxy.ts): Vercel sends CRON_SECRET as a Bearer token.
  */
 export const GET = async (request: Request) => {
   if (
@@ -25,15 +26,15 @@ export const GET = async (request: Request) => {
     return new Response("No autorizado", { status: 401 });
   }
 
-  if (!campaignsCanSend()) {
-    return Response.json({ skipped: "email not configured" });
-  }
-
+  const canSend = campaignsCanSend();
   const admin = createAdminClient();
   const { data: studios, error } = await admin
     .from("studios")
-    .select("id, timezone, modules, suspended_at")
-    .eq("email_campaigns_enabled", true);
+    .select(
+      "id, name, owner_id, timezone, modules, suspended_at, email_campaigns_enabled, postal_address"
+    )
+    .contains("modules", ["campaigns"])
+    .is("suspended_at", null);
 
   if (error) {
     log.error("Campaigns: could not read studios", { error: error.message });
@@ -41,7 +42,8 @@ export const GET = async (request: Request) => {
   }
 
   const now = new Date();
-  let queued = 0;
+  let emails = 0;
+  let tasks = 0;
 
   for (const studio of studios) {
     if (!moduleAvailable(studio, "campaigns")) {
@@ -51,11 +53,22 @@ export const GET = async (request: Request) => {
     const timeZone = safeTimeZone(studio.timezone);
 
     try {
-      queued += await queueAutomations(
+      const queued = await queueAutomations(
         admin,
-        { id: studio.id, timeZone },
+        {
+          id: studio.id,
+          name: studio.name,
+          ownerId: studio.owner_id,
+          timeZone,
+          emailOn:
+            canSend &&
+            studio.email_campaigns_enabled &&
+            Boolean(studio.postal_address),
+        },
         dayKey(now, timeZone)
       );
+      emails += queued.emails;
+      tasks += queued.tasks;
     } catch (queueError) {
       log.error("Campaigns: could not queue automations", {
         studioId: studio.id,
@@ -64,7 +77,9 @@ export const GET = async (request: Request) => {
     }
   }
 
-  const result = await processPending(admin, { limit: 5000 });
-  log.info("Campaigns: daily run", { queued, ...result });
-  return Response.json({ queued, ...result });
+  const result = canSend
+    ? await processPending(admin, { limit: 5000 })
+    : { skipped: "email not configured" };
+  log.info("Campaigns: daily run", { emails, tasks, ...result });
+  return Response.json({ emails, tasks, ...result });
 };

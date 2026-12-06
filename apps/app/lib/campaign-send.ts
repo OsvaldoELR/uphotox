@@ -20,6 +20,7 @@ import {
   occurrences,
   toTrigger,
 } from "./campaigns";
+import { zonedTimeToIso } from "./dates";
 import { moduleAvailable } from "./permissions";
 import { whatsappUrl } from "./whatsapp";
 
@@ -184,18 +185,107 @@ export const queueBroadcast = async (
   return rows.length;
 };
 
+interface AutomationRow {
+  readonly id: number;
+  readonly send_email: boolean;
+  readonly task_assignee: string | null;
+  readonly task_title: string | null;
+  readonly trigger: unknown;
+}
+
+/** The emails and tasks one automation makes today. */
+const automationRows = (
+  automation: AutomationRow,
+  clients: readonly Recipient[],
+  studio: {
+    readonly dueAt: string | null;
+    readonly emailOn: boolean;
+    readonly id: number;
+    readonly name: string;
+    readonly ownerId: string;
+    readonly timeZone: string;
+  },
+  today: string
+) => {
+  const emails: SendRow[] = [];
+  const tasks: TaskRow[] = [];
+  const trigger = toTrigger(automation.trigger);
+  const emailing = automation.send_email && studio.emailOn;
+  const taskTitle = automation.task_title;
+
+  if (!(trigger && (emailing || taskTitle))) {
+    return { emails, tasks };
+  }
+
+  for (const client of clients) {
+    const reachable = emailing && canReceive(client);
+
+    if (!(reachable || taskTitle)) {
+      continue;
+    }
+
+    for (const occurrence of occurrences(
+      trigger,
+      client,
+      today,
+      studio.timeZone
+    )) {
+      const vars = { hijo: firstChild(client), ...occurrence.vars };
+
+      if (reachable) {
+        emails.push({
+          studio_id: studio.id,
+          campaign_id: automation.id,
+          client_id: client.id,
+          email: client.email as string,
+          occurrence: occurrence.key,
+          vars,
+        });
+      }
+
+      if (taskTitle) {
+        tasks.push({
+          studio_id: studio.id,
+          campaign_id: automation.id,
+          client_id: client.id,
+          occurrence: occurrence.key,
+          title: fillTemplate(taskTitle, {
+            ...vars,
+            nombre: firstName(client.fullName),
+            estudio: studio.name,
+          }).slice(0, 200),
+          assigned_to: automation.task_assignee ?? studio.ownerId,
+          due_at: studio.dueAt,
+        });
+      }
+    }
+  }
+
+  return { emails, tasks };
+};
+
 /**
- * Queues what the studio's automatic campaigns pick today (and the days the
- * job may have missed: CATCH_UP_DAYS). Already queued ones are ignored.
+ * What the studio's automations pick today (and the days the job may have
+ * missed: CATCH_UP_DAYS): an email queued for each client who can receive
+ * it (only while the email channel is on) and/or a task. Each campaign,
+ * client and occurrence happens once: repeats are ignored.
  */
 export const queueAutomations = async (
   admin: Admin,
-  studio: { readonly id: number; readonly timeZone: string },
+  studio: {
+    readonly id: number;
+    /** Email channel on and email configured: emails are queued. */
+    readonly emailOn: boolean;
+    readonly name: string;
+    /** Gets the tasks of automations without an assignee. */
+    readonly ownerId: string;
+    readonly timeZone: string;
+  },
   today: string
 ) => {
   const { data: automations, error } = await admin
     .from("email_campaigns")
-    .select("id, trigger")
+    .select("id, trigger, send_email, task_title, task_assignee")
     .eq("studio_id", studio.id)
     .eq("kind", "automation")
     .eq("enabled", true);
@@ -205,42 +295,55 @@ export const queueAutomations = async (
   }
 
   if (!automations.length) {
-    return 0;
+    return { emails: 0, tasks: 0 };
   }
 
-  const clients = (await loadCampaignClients(admin, studio.id)).filter(
-    canReceive
-  );
-  const rows: SendRow[] = [];
+  const clients = await loadCampaignClients(admin, studio.id);
+  // Tasks are for today, the whole day (00:00 in the studio's zone).
+  const dueAt = zonedTimeToIso(`${today}T00:00`, studio.timeZone);
+  const emails: SendRow[] = [];
+  const tasks: TaskRow[] = [];
 
   for (const automation of automations) {
-    const trigger = toTrigger(automation.trigger);
-
-    if (!trigger) {
-      continue;
-    }
-
-    for (const client of clients) {
-      for (const occurrence of occurrences(
-        trigger,
-        client,
-        today,
-        studio.timeZone
-      )) {
-        rows.push({
-          studio_id: studio.id,
-          campaign_id: automation.id,
-          client_id: client.id,
-          email: client.email as string,
-          occurrence: occurrence.key,
-          vars: { hijo: firstChild(client), ...occurrence.vars },
-        });
-      }
-    }
+    const rows = automationRows(
+      automation,
+      clients,
+      { ...studio, dueAt },
+      today
+    );
+    emails.push(...rows.emails);
+    tasks.push(...rows.tasks);
   }
 
-  await queueRows(admin, rows);
-  return rows.length;
+  await queueRows(admin, emails);
+  await insertTasks(admin, tasks);
+  return { emails: emails.length, tasks: tasks.length };
+};
+
+interface TaskRow {
+  readonly assigned_to: string;
+  readonly campaign_id: number;
+  readonly client_id: number;
+  readonly due_at: string | null;
+  readonly occurrence: string;
+  readonly studio_id: number;
+  readonly title: string;
+}
+
+/** An automation's tasks; one per campaign, client and occurrence, ever. */
+const insertTasks = async (admin: Admin, rows: readonly TaskRow[]) => {
+  for (let index = 0; index < rows.length; index += INSERT_CHUNK) {
+    const { error } = await admin
+      .from("tasks")
+      .upsert(rows.slice(index, index + INSERT_CHUNK), {
+        onConflict: "campaign_id,client_id,occurrence",
+        ignoreDuplicates: true,
+      });
+
+    if (error) {
+      throw new Error(error.message);
+    }
+  }
 };
 
 // --- Sending -------------------------------------------------------------------
@@ -318,7 +421,7 @@ export interface ProcessResult {
 const QUOTA_ERRORS = /quota|rate_limit|daily|too many/i;
 
 const PENDING_COLUMNS =
-  "id, campaign_id, email, vars, client:clients!email_campaign_sends_client_id_studio_id_fkey(full_name, email_token, unsubscribed_at), campaign:email_campaigns!email_campaign_sends_campaign_id_studio_id_fkey(kind, enabled, subject, heading, body, button_label, button_url), studio:studios(name, whatsapp, postal_address, brand_logo_path, email_campaigns_enabled, modules, suspended_at)";
+  "id, campaign_id, email, vars, client:clients!email_campaign_sends_client_id_studio_id_fkey(full_name, email_token, unsubscribed_at), campaign:email_campaigns!email_campaign_sends_campaign_id_studio_id_fkey(kind, enabled, send_email, subject, heading, body, button_label, button_url), studio:studios(name, whatsapp, postal_address, brand_logo_path, email_campaigns_enabled, modules, suspended_at)";
 
 const loadPending = async (admin: Admin, limit: number, studioId?: number) => {
   let query = admin
@@ -374,7 +477,10 @@ const prepare = async (row: PendingRow): Promise<Prepared> => {
     Boolean(studio.postal_address) &&
     moduleAvailable(studio, "campaigns");
 
-  if (!channelOn || (campaign.kind === "automation" && !campaign.enabled)) {
+  if (
+    !(channelOn && campaign.send_email && campaign.subject && campaign.body) ||
+    (campaign.kind === "automation" && !campaign.enabled)
+  ) {
     return { kind: "skip", reason: CHANNEL_OFF };
   }
 

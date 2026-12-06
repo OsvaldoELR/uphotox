@@ -23,7 +23,7 @@ import type { ActionResult } from "./boards";
 // (campaigns.manage); counting, previews and sending read every client of
 // the studio with the admin client, after that permission check.
 
-const NO_ACCESS = "No tienes permiso para gestionar campañas.";
+const NO_ACCESS = "No tienes permiso para gestionar el marketing.";
 
 const firstIssue = (error: z.ZodError) =>
   error.issues[0]?.message ?? "Revisa los datos.";
@@ -41,19 +41,15 @@ const campaignSchema = z
     name: z
       .string()
       .trim()
-      .min(1, "Ponle un nombre a la campaña.")
+      .min(1, "Ponle un nombre.")
       .max(120, "Máximo 120 caracteres en el nombre."),
-    subject: z
-      .string()
-      .trim()
-      .min(1, "Escribe el asunto.")
-      .max(200, "Máximo 200 caracteres en el asunto."),
+    subject: optional(
+      z.string().trim().max(200, "Máximo 200 caracteres en el asunto.")
+    ),
     heading: optional(z.string().trim().max(120, "Máximo 120 en el título.")),
-    body: z
-      .string()
-      .trim()
-      .min(1, "Escribe el texto del correo.")
-      .max(5000, "Máximo 5000 caracteres en el texto."),
+    body: optional(
+      z.string().trim().max(5000, "Máximo 5000 caracteres en el texto.")
+    ),
     buttonLabel: optional(
       z.string().trim().max(40, "Máximo 40 caracteres en el botón.")
     ),
@@ -66,10 +62,29 @@ const campaignSchema = z
     audience: z.unknown().transform(toAudience),
     trigger: z.unknown().transform(toTrigger),
     enabled: z.boolean().default(false),
+    // Automations: send the email, create a task, or both.
+    sendEmail: z.boolean().default(true),
+    taskTitle: optional(
+      z.string().trim().max(200, "Máximo 200 caracteres en la tarea.")
+    ),
+    taskAssignee: optional(z.uuid()),
   })
   .refine((value) => value.kind === "broadcast" || value.trigger !== null, {
     message: "Elige cuándo se envía.",
   })
+  .refine(
+    (value) => value.kind === "broadcast" || value.sendEmail || value.taskTitle,
+    { message: "Elige qué hace: mandar el correo, crear una tarea o las dos." }
+  )
+  .refine(
+    (value) =>
+      (value.kind === "automation" && !value.sendEmail) || value.subject,
+    { message: "Escribe el asunto." }
+  )
+  .refine(
+    (value) => (value.kind === "automation" && !value.sendEmail) || value.body,
+    { message: "Escribe el texto del correo." }
+  )
   .refine((value) => Boolean(value.buttonLabel) === Boolean(value.buttonUrl), {
     message: "El botón necesita texto y enlace (o ninguno de los dos).",
   });
@@ -84,7 +99,7 @@ const requireCampaigns = async (): Promise<
 };
 
 const revalidateCampaigns = (id?: number) => {
-  revalidatePath("/campanas");
+  revalidatePath("/campanas", "layout");
 
   if (id) {
     revalidatePath(`/campanas/${id}`);
@@ -119,6 +134,10 @@ export const saveCampaign = async (
     audience: data.kind === "broadcast" ? data.audience : {},
     trigger: data.kind === "automation" ? data.trigger : null,
     enabled: data.kind === "automation" && data.enabled,
+    send_email: data.kind === "broadcast" || data.sendEmail,
+    task_title: data.kind === "automation" ? data.taskTitle : null,
+    task_assignee:
+      data.kind === "automation" && data.taskTitle ? data.taskAssignee : null,
   };
   const supabase = await createClient();
   const { data: rows, error } = id
@@ -141,8 +160,8 @@ export const saveCampaign = async (
   if (error || !saved) {
     return {
       error: id
-        ? "No se pudo guardar (una campaña ya enviada no se puede cambiar)."
-        : "No se pudo crear la campaña.",
+        ? "No se pudo guardar (un envío ya mandado no se puede cambiar)."
+        : "No se pudo crear.",
     };
   }
 

@@ -29,22 +29,16 @@ export const PERMISSION_GROUPS = [
     ],
   },
   {
-    id: "tasks",
-    label: "Seguimientos",
-    permissions: [
-      {
-        key: "tasks.manage",
-        label: "Ver y organizar los seguimientos de todo el equipo",
-      },
-    ],
-  },
-  {
     id: "campaigns",
-    label: "Campañas",
+    label: "Marketing",
     permissions: [
       {
         key: "campaigns.manage",
-        label: "Crear y enviar campañas de correo a los clientes",
+        label: "Crear automatizaciones y enviar correos a los clientes",
+      },
+      {
+        key: "tasks.manage",
+        label: "Ver y repartir las tareas de todo el equipo",
       },
     ],
   },
@@ -94,9 +88,11 @@ export const isPermission = (value: string): value is Permission =>
   (ALL_PERMISSIONS as string[]).includes(value);
 
 // Modules the platform can switch off per studio (studios.modules). A
-// module's key is the prefix of its permissions. Keep in sync with the
-// studios.modules check constraint and private.has_permission. Boards,
-// clients, team and settings are always on.
+// module's key is the prefix of its permissions (tasks.* belongs to
+// campaigns, «Marketing»). Keep in sync with the studios.modules check
+// constraint, private.has_permission and the private.require_module triggers
+// on the module's tables. Boards, the client list, team and settings are
+// always on.
 export const MODULES = [
   {
     key: "galleries",
@@ -111,13 +107,43 @@ export const MODULES = [
     description: "Limpieza de fondos y edición con IA (gasta en modelos).",
   },
   {
-    key: "campaigns",
-    label: "Campañas de correo",
-    short: "Campañas",
+    key: "crm",
+    label: "CRM",
+    short: "CRM",
     description:
-      "Correos a los clientes: envíos y automáticos (gasta envíos de Resend).",
+      "Ficha completa del cliente: estado, etiquetas, fechas importantes e historial.",
   },
-] as const;
+  {
+    key: "campaigns",
+    label: "Marketing",
+    short: "Marketing",
+    description:
+      "Automatizaciones (correos y tareas), envíos de correo y tareas del equipo (gasta envíos de Resend). Necesita el CRM.",
+    requires: "crm",
+  },
+  {
+    key: "catalog",
+    label: "Ofertas",
+    short: "Ofertas",
+    description:
+      "Tipos de sesión, paquetes y extras; el paquete de cada tarjeta y «Crear con IA».",
+  },
+  {
+    key: "booking",
+    label: "Formulario de reserva",
+    short: "Reservas",
+    description:
+      "Página pública para que los clientes reserven. Necesita Ofertas.",
+    requires: "catalog",
+  },
+] as const satisfies readonly {
+  readonly description: string;
+  readonly key: string;
+  readonly label: string;
+  /** Another module this one needs (turned on with it, off without it). */
+  readonly requires?: string;
+  readonly short: string;
+}[];
 
 export type Module = (typeof MODULES)[number]["key"];
 
@@ -130,11 +156,34 @@ export const isModule = (value: string): value is Module =>
 export const toModules = (stored: readonly string[] | null | undefined) =>
   ALL_MODULES.filter((module) => stored?.includes(module));
 
+/** Permissions whose prefix is not their module's key. */
+const PERMISSION_MODULES: Partial<Record<string, Module>> = {
+  tasks: "campaigns",
+};
+
 /** The module a permission belongs to, or null when it is always on. */
 export const moduleOf = (permission: Permission): Module | null => {
   const prefix = permission.split(".")[0] ?? "";
-  return isModule(prefix) ? prefix : null;
+  return PERMISSION_MODULES[prefix] ?? (isModule(prefix) ? prefix : null);
 };
+
+/** The module another one needs, if any. */
+export const requiredModule = (module: Module): Module | null => {
+  const entry = MODULES.find((item) => item.key === module);
+  return entry && "requires" in entry ? (entry.requires as Module) : null;
+};
+
+/**
+ * A module list made consistent: one whose required module is off is
+ * dropped (the platform panel turns both on together).
+ */
+export const withRequirements = (modules: readonly Module[]) =>
+  toModules(
+    modules.filter((module) => {
+      const needs = requiredModule(module);
+      return !needs || modules.includes(needs);
+    })
+  );
 
 /**
  * For service-role code, which skips RLS (client gallery, notifications):

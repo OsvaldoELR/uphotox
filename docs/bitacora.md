@@ -20,18 +20,17 @@ Documentos relacionados:
 
 ---
 
-## Estado actual (6 dic 2026 · versión 0.25.1)
+## Estado actual (6 dic 2026 · versión 0.26.0)
 
-Versión publicada: **v0.25.1** (historial de versiones en `CHANGELOG.md`).
+Versión publicada: **v0.26.0** (historial de versiones en `CHANGELOG.md`).
 
 | Módulo | Estado | Dónde |
 | --- | --- | --- |
 | Login, registro y onboarding | Hecho | `/sign-in`, `/sign-up`, `/onboarding` |
 | Panel | Hecho: saludo, avisos de configuración, embudo de cada tablero | `/` |
 | Tableros (tipo Trello) | Hecho: etapas (se pueden reordenar), arrastrar o «Mover a…», añadir arriba o abajo, foto, avisos por correo, historial | `/tableros` |
-| Clientes (CRM) | Hecho: lista con filtros por estado y etiqueta, importación CSV. v0.24.0: ficha completa (familia con fechas, etiquetas, historial), «Nuevo cliente». Plan del CRM en `docs/plan-crm.md` (siguiente: conversaciones de Instagram y Messenger) | `/clientes`, `/clientes/<id>`, `/clientes/importar` |
-| Seguimientos | Hecho (v0.24.0): tareas con fecha y responsable, «Hoy», próximas fechas de cumpleaños y meses (v0.25.0: y fechas de parto) | `/seguimientos` |
-| Campañas y canales | Hecho (v0.25.0): canal de correo en Ajustes → Canales; envíos con filtros y automáticas (meses y cumpleaños, fecha de parto, días tras una etapa) con cron diario; baja de un clic. WhatsApp, Instagram y Messenger: próximamente | `/campanas`, `/ajustes/canales` |
+| Clientes (CRM, módulo `crm`) | Hecho: lista con filtros por estado y etiqueta, importación CSV. v0.24.0: ficha completa (etiquetas, historial), «Nuevo cliente». v0.26.0: «Fechas importantes» (antes «Familia»), que rellena el formulario de reserva. Plan del CRM en `docs/plan-crm.md` (siguiente: conversaciones de Instagram y Messenger) | `/clientes`, `/clientes/<id>`, `/clientes/importar` |
+| Marketing (módulo `campaigns`) | v0.26.0: un solo menú con Automatizaciones (correo y/o tarea: meses y cumpleaños, fecha de parto, días tras una etapa), Envíos (con filtros) y Tareas (antes «Seguimientos»; también en el Panel). Canal de correo en Ajustes → Canales; cron diario; baja de un clic. WhatsApp, Instagram y Messenger: próximamente | `/campanas`, `/campanas/envios`, `/campanas/tareas`, `/ajustes/canales` |
 | Equipo | Hecho: usuarios con rol y permisos tipo GoHighLevel | `/equipo` |
 | Ofertas (antes «Catálogo») | Publicado (v0.14.0): tipos de sesión, paquetes (precio, fotos, libro/canvas) y extras; el paquete se elige en la tarjeta (propone el que lee en las notas) y la galería lo usa. v0.20.0: foto y texto por tipo de sesión; v0.21.0: desactivar sin borrar (sesiones de temporada); v0.22.0: «Crear con IA» desde la lista de precios o capturas; v0.23.0: se llama «Ofertas» y tiene vista en lista | `/ajustes/catalogo` |
 | Formulario de reserva | Publicado (v0.16.0): enlace propio por estudio, sesión → paquete y extras → preguntas → datos, tarjeta con el paquete puesto y correo «Nueva reserva». v0.18.0: con el logo y el color del estudio; v0.18.1: la portada es del formulario («Apariencia»); v0.19.0: código QR y código para ponerlo en la web del estudio («Compartir»); v0.20.0: foto y texto por tipo de sesión, condiciones largas en las casillas de aceptación; v0.21.0: preguntas según el paquete elegido. El de Lente Libre está creado (apagado) con el catálogo y las preguntas de su Typeform. Faltan las claves de Turnstile | `/ajustes/formulario`, `/reservar/<dirección>` |
@@ -39,7 +38,7 @@ Versión publicada: **v0.25.1** (historial de versiones en `CHANGELOG.md`).
 | Entrada de clientes (Make/Typeform) | Hecho y publicado | `apps/api` |
 | Galerías (selección, sustituye a Pixieset) | Publicado (v0.4.0): subir fotos a Cloudflare R2, enviar al cliente, página del cliente con guía de primera visita, confirmar, lista para Lightroom, reabrir. v0.10.0: el cliente elige portada y contraportada del libro y la foto del canvas. v0.12.0: quién pidió la galería completa y filtros en la lista. Falta el borrado automático diario | `/galerias`, `/g/<código>` |
 | Editor de imágenes | Publicado (v0.7.0): limpieza de fondos o edición completa (todo menos las caras) en Cloudflare, exigencia 1–3 y elección de modelo, subida, revisión, visor, descarga, correo, ajustes y consumo | `/editor`, `/galerias/<id>/limpieza`, `services/editor` |
-| Superadmin (plataforma) | Publicado (v0.9.0): ver todos los estudios; apagar Galerías o Editor, tope de IA y pausar cada estudio, con registro de cambios | `/admin`, `docs/plan-superadmin.md` |
+| Superadmin (plataforma) | Publicado (v0.9.0): ver todos los estudios; tope de IA y pausar cada estudio, con registro de cambios. Módulos que enciende por estudio (v0.26.0): Galerías, Editor, CRM, Marketing (necesita el CRM), Ofertas y Formulario de reserva (necesita Ofertas) | `/admin`, `docs/plan-superadmin.md` |
 
 Publicado en Vercel (equipo «Upgradix's projects», plan Hobby):
 - **App**: https://app.uphotox.com (proyecto `uphotox-app`, carpeta `apps/app`).
@@ -83,8 +82,10 @@ Del CRM (`docs/plan-crm.md`):
       app de Meta y pedir el alta de **Tech Provider** (necesario para
       WhatsApp con coexistencia). Con eso arranca la bandeja de
       conversaciones.
-- [ ] Fase 1b: que el formulario de reserva y la importación de CSV
-      rellenen la familia (nombre y fecha de nacimiento del niño/a).
+- [ ] Fase 1b, lo que falta (el formulario ya rellena «Fechas importantes»
+      desde v0.26.0): que la importación de CSV también las rellene, y
+      varios niños en una misma reserva (Navidad: «¿Cómo se llaman los
+      niños?» + edades en texto; hoy solo se guarda uno).
 - [ ] Fase 2: bandeja de Conversaciones con Instagram y Messenger (piloto
       con Lente Libre en modo desarrollo de la app de Meta).
 - [ ] **Resend · plan y subdominio** antes de mandar campañas grandes: el
@@ -97,17 +98,24 @@ Del CRM (`docs/plan-crm.md`):
       campaña.
 
 Del usuario:
-- [ ] **Campañas · encender** (v0.25.0): Ajustes → Canales → encender el
-      correo con la dirección postal del estudio. En Campañas, crear «Meses
-      y cumpleaños» y «Bebé en camino», revisar el texto, «Enviarme una
-      prueba» y encenderlas. Necesitan la familia con fechas en la ficha de
-      cada cliente. Para que el equipo las use, darles en Equipo «Crear y
-      enviar campañas de correo».
-- [ ] **CRM · probar la v0.24.0**: abrir un cliente desde Clientes, añadir
-      la familia con fechas de nacimiento, etiquetas y una nota, crear un
-      seguimiento y mirar «Seguimientos». A quien deba ver los seguimientos
-      de todo el equipo, darle en Equipo el permiso nuevo «Ver y organizar
-      los seguimientos de todo el equipo».
+- [ ] **Marketing · encender** (v0.26.0): Ajustes → Canales → encender el
+      correo con la dirección postal del estudio. En Marketing →
+      Automatizaciones, crear «Meses y cumpleaños», «Bebé en camino» y/o
+      «Aviso al equipo» (solo tarea), revisar el texto, «Enviarme una
+      prueba» y encenderlas. Para el equipo: en Equipo, «Crear
+      automatizaciones y enviar correos» y «Ver y repartir las tareas de
+      todo el equipo».
+- [ ] **Lente Libre · que el formulario rellene las fechas** (v0.26.0, el
+      usuario decidió no tocarlo por ahora): en Ajustes → Formulario de
+      reserva, en «Niños y familia» y «Smash Cake» cambiar «¿Cuándo es su
+      cumpleaños?» a tipo **Fecha** y marcar «Guardar en la ficha → Fecha de
+      nacimiento» (el nombre ya sale de «¿Cómo se llama el niño o la
+      niña?», que da el título); en «Embarazadas», cambiar «¿Cuánto tiempo
+      de embarazo tienes?» por «¿Cuál es tu fecha prevista de parto?» (tipo
+      Fecha, «Fecha prevista de parto»).
+- [ ] **CRM · probar la v0.24.0–0.26.0**: abrir un cliente, añadir fechas
+      importantes, etiquetas y una nota, crear una tarea y mirar Marketing →
+      Tareas y el Panel.
 - [ ] **Lente Libre · revisar el formulario cargado del Typeform**
       (v0.20.0). Ya está creado y **apagado** en Ajustes → Formulario de
       reserva (dirección `/reservar/lente-libre`), con el catálogo completo,
@@ -276,6 +284,68 @@ editar, paquetes y pagos.
 ---
 
 ## Historial
+
+### 6 dic 2026 · v0.26.0 · Módulos por estudio, «Marketing» y «Fechas importantes»
+
+Pedido del usuario tras ver la v0.25: (1) todo lo que se construye debe
+poder encenderse por estudio desde el superadmin; (2) no le gustó Campañas y
+Seguimientos separados («nadie va a crear seguimientos»), hay que guiarse por
+GoHighLevel; (3) «Familia» no se entendía: ¿se rellena sola? (no: Lente
+Libre tenía 0 personas, las preguntas del formulario eran texto libre).
+Decidió: un módulo y un menú; «Fechas importantes»; interruptores para CRM,
+Ofertas y Formulario; que el formulario las rellene, sin tocar el formulario
+de Lente Libre.
+
+- **Módulos** (migración `20261206213000_modules_crm_catalog_booking`):
+  `crm`, `catalog`, `booking` nuevos en `studios.modules` (encendidos en todos
+  los estudios y por defecto); `has_permission` cuenta `tasks.*` como de
+  `campaigns`; trigger `private.require_module('<módulo>')` en las tablas de
+  cada módulo (client_tags/people/activities, tasks, session_types, packages,
+  package_products, extras, card_extras, booking_forms, booking_questions):
+  bloquea escrituras de miembros con el módulo apagado (el service role y las
+  cascadas pasan). En la app: `MODULES` con `requires` (Marketing → CRM,
+  Formulario → Ofertas; `withRequirements` en la acción del superadmin y el
+  formulario de acceso enciende/apaga los dos), `requireModule()` en las
+  páginas, `module` en el menú y en los apartados de Ajustes; el formulario
+  público se cierra con `moduleAvailable` (booking y catalog); la tarjeta
+  oculta «Paquete» sin Ofertas; la ficha del cliente sin CRM muestra solo
+  datos y sesiones, y la lista oculta estados y etiquetas.
+- **Marketing** (módulo `campaigns`): menú único con pestañas
+  (`campanas/components/marketing-tabs.tsx`): Automatizaciones (`/campanas`),
+  Envíos (`/campanas/envios`), Tareas (`/campanas/tareas`, antes
+  `/seguimientos`, que redirige). Sin `campaigns.manage` el menú abre en
+  Tareas. Una automatización manda el correo, crea una tarea o las dos
+  (`email_campaigns.send_email`, `task_title`, `task_assignee`; `subject` y
+  `body` pueden ser null si solo crea tareas); editor «Qué hace»
+  (`ActionsEditor`); plantilla nueva «Aviso al equipo: escribir por
+  WhatsApp» (solo tarea) y «Bebé en camino» crea además «Llamar a {nombre}».
+  El cron recorre todos los estudios con Marketing: correos solo con el
+  canal encendido, tareas siempre (`tasks.campaign_id` + `occurrence`, una
+  vez por cliente y fecha; para la dueña si no se elige a nadie). El Panel
+  muestra «Tus tareas de hoy»; el contador del menú va en «Marketing».
+- **Fechas importantes**: la sección de la ficha (`important-dates.tsx`) y
+  todos los textos; en el formulario de reserva cada pregunta de texto o
+  fecha tiene «Guardar en la ficha del cliente» (`booking_questions.fills`:
+  nombre del niño/a, fecha de nacimiento, fecha prevista de parto).
+  `peopleFromAnswers` (`lib/booking.ts`) arma las fechas (el nombre sale de
+  la pregunta «nombre», si no del título de la tarjeta) y
+  `saveBookingPeople` (`lib/booking-people.ts`) las guarda tras la reserva
+  sin duplicar (un hijo con el mismo nombre solo recibe la fecha si no tenía;
+  el bebé en camino se actualiza). El formulario de Lente Libre no se tocó:
+  para usarlo, el estudio cambia «¿Cuándo es su cumpleaños?» a tipo fecha y
+  marca «Fecha de nacimiento», y en Embarazadas pregunta la fecha prevista.
+- **Comprobado**: 235 pruebas de código (nuevas: módulos y dependencias,
+  `tasks.manage` → Marketing, fechas desde el formulario); prueba del
+  navegador nueva `modulos` (superadmin: interruptores y dependencias; sin
+  CRM, Marketing, Ofertas o Formulario: menú, páginas, base de datos y
+  formulario cerrado; y todo de vuelta); `crm`, `campanas` (tareas de las
+  automatizaciones, pestañas, quien no gestiona va a Tareas), `reserva` (la
+  reserva rellena «Fechas importantes») y `ajustes` ampliadas; el resto de
+  la suite (ofertas, preguntas, compartir, fechas, galería, marca, equipo,
+  tableros…) en local, todo bien (`buscador` falló una vez esperando la
+  página y pasó al repetirla). Advisors de Supabase: solo el aviso de
+  siempre (contraseñas filtradas).
+
 
 ### 6 dic 2026 · v0.25.1 · El logo no salía en los correos
 

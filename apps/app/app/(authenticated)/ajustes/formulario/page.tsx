@@ -5,7 +5,7 @@ import { env } from "@/env";
 import { loadStudioBookingForm } from "@/lib/booking-data";
 import { studioBrand } from "@/lib/brand-assets";
 import { formatMoney } from "@/lib/gallery";
-import { requirePermission } from "@/lib/studio";
+import { requireModule } from "@/lib/studio";
 import { Header } from "../../components/header";
 import {
   BookingFormEditor,
@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 };
 
 const BookingFormPage = async () => {
-  const context = await requirePermission("settings.manage");
+  const context = await requireModule("booking", "settings.manage");
   const supabase = await createClient();
   const [
     form,

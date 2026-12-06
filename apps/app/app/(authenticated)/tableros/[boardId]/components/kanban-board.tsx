@@ -19,7 +19,8 @@ interface KanbanBoardProperties {
   readonly boardId: number;
   readonly boardName: string;
   readonly cards: BoardCard[];
-  readonly catalog: Catalog;
+  /** Null while the platform has Ofertas (module «catalog») off. */
+  readonly catalog: Catalog | null;
   readonly emailEnabled: boolean;
   /** Card to open on arrival (?tarjeta=…), already checked to be here. */
   readonly initialCardId: number | null;

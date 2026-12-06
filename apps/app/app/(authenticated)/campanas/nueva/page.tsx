@@ -5,13 +5,14 @@ import { redirect } from "next/navigation";
 import { loadCampaignOptions } from "@/lib/campaign-data";
 import { presetById } from "@/lib/campaign-presets";
 import { EMPTY_AUDIENCE } from "@/lib/campaigns";
-import { requirePermission } from "@/lib/studio";
+import { loadTeam } from "@/lib/crm-data";
+import { requireModule } from "@/lib/studio";
 import { Header } from "../../components/header";
 import { CampaignEditor } from "../components/campaign-editor";
 
 export const metadata: Metadata = {
-  title: "Nueva campaña · Uphotox",
-  description: "Prepara un correo para tus clientes.",
+  title: "Nueva · Marketing · Uphotox",
+  description: "Prepara una automatización o un envío para tus clientes.",
 };
 
 interface NewCampaignPageProperties {
@@ -19,7 +20,7 @@ interface NewCampaignPageProperties {
 }
 
 const NewCampaignPage = async ({ searchParams }: NewCampaignPageProperties) => {
-  const context = await requirePermission("campaigns.manage");
+  const context = await requireModule("campaigns", "campaigns.manage");
   const preset = presetById((await searchParams).plantilla);
 
   if (!preset) {
@@ -27,8 +28,9 @@ const NewCampaignPage = async ({ searchParams }: NewCampaignPageProperties) => {
   }
 
   const supabase = await createClient();
-  const [options, { data: studio }] = await Promise.all([
+  const [options, team, { data: studio }] = await Promise.all([
     loadCampaignOptions(createAdminClient(), context.studio.id),
+    loadTeam(supabase),
     supabase
       .from("studios")
       .select("email_campaigns_enabled")
@@ -43,7 +45,11 @@ const NewCampaignPage = async ({ searchParams }: NewCampaignPageProperties) => {
         page={preset.name}
         trail={[
           { label: "Panel", href: "/" },
-          { label: "Campañas", href: "/campanas" },
+          {
+            label: "Marketing",
+            href:
+              preset.kind === "automation" ? "/campanas" : "/campanas/envios",
+          },
         ]}
       />
       <div className="flex flex-1 flex-col gap-6 px-4 pt-4 pb-12 md:px-10">
@@ -72,9 +78,12 @@ const NewCampaignPage = async ({ searchParams }: NewCampaignPageProperties) => {
                   }
                 : null),
             enabled: false,
+            sendEmail: preset.sendEmail,
+            taskTitle: preset.task,
+            taskAssignee: context.userId,
           }}
           memberEmail={context.member.email}
-          options={options}
+          options={{ ...options, team }}
         />
       </div>
     </>

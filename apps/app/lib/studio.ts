@@ -134,3 +134,22 @@ export const requirePermission = async (permission: Permission) => {
 
   return context;
 };
+
+/**
+ * Pages of a module the platform can switch off (studios.modules): a 404
+ * while it is off, and for a member without the permission when one is given.
+ */
+export const requireModule = async (
+  module: Module,
+  permission?: Permission
+) => {
+  const context = permission
+    ? await requirePermission(permission)
+    : await requireStudio();
+
+  if (!context.studio.modules.includes(module)) {
+    notFound();
+  }
+
+  return context;
+};

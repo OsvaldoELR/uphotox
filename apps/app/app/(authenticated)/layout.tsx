@@ -27,11 +27,14 @@ const AppLayout = async ({ children }: AppLayoutProperties) => {
 
   // No studio yet (first sign-in) → onboarding.
   const context = await requireStudio();
-  const dueTasks = await countDueTasks(
-    await createClient(),
-    context.userId,
-    context.studio.timeZone
-  );
+  // Tasks live in Marketing (module «campaigns»).
+  const dueTasks = context.studio.modules.includes("campaigns")
+    ? await countDueTasks(
+        await createClient(),
+        context.userId,
+        context.studio.timeZone
+      )
+    : 0;
 
   return (
     <SidebarProvider>

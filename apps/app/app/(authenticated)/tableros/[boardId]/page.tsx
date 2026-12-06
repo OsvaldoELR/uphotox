@@ -47,7 +47,10 @@ const BoardPage = async ({ params, searchParams }: BoardPageProperties) => {
     supabase
       .from("studio_members")
       .select("user_id, role, profiles(full_name, email)"),
-    loadCatalog(supabase),
+    // Ofertas (module «catalog»): without it cards have no «Paquete» block.
+    context.studio.modules.includes("catalog")
+      ? loadCatalog(supabase)
+      : Promise.resolve(null),
   ]);
 
   // RLS hides boards from other studios, so this is also the access check.

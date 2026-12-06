@@ -17,7 +17,7 @@ import { useTimeZone } from "@/components/time-zone";
 import type { TeamMember, TimelineEntry } from "@/lib/crm-data";
 import { formatInZone } from "@/lib/dates";
 import { ClientDetails, ContactLinks, Sessions } from "./client-details";
-import { Family } from "./family";
+import { ImportantDates } from "./important-dates";
 import { TagsEditor } from "./tags-editor";
 import { Timeline } from "./timeline";
 import type { RecordAccess, RecordClient } from "./types";
@@ -47,7 +47,7 @@ const ClientTasks = ({
     <section className="grid gap-3">
       <div className="flex items-center justify-between gap-2">
         <span className={sectionLabel}>
-          Seguimientos · {String(open.length).padStart(2, "0")}
+          Tareas · {String(open.length).padStart(2, "0")}
         </span>
         <Button onClick={() => setCreating(true)} size="sm" variant="outline">
           <PlusIcon />
@@ -56,7 +56,7 @@ const ClientTasks = ({
       </div>
       {open.length === 0 ? (
         <p className="text-muted-foreground text-sm">
-          Nada pendiente con este cliente. Los seguimientos hechos quedan en el
+          Nada pendiente con este cliente. Las tareas hechas quedan en el
           historial.
         </p>
       ) : (
@@ -154,14 +154,14 @@ export const ClientRecord = ({
               {client.fullName}
             </h1>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[10px] text-muted-foreground uppercase tracking-[0.14em]">
-              <StatusChip status={client.status} />
+              {access.crm && <StatusChip status={client.status} />}
               <span>
                 Desde {formatInZone(client.createdAt, timeZone, SINCE)}
               </span>
               <span>
                 {sessionCount} {sessionCount === 1 ? "sesión" : "sesiones"}
               </span>
-              {client.value > 0 && (
+              {access.crm && client.value > 0 && (
                 <span title="Paquetes y extras de sus tarjetas, a los precios actuales de Ofertas">
                   <span className="tabular font-bold text-foreground">
                     {money.format(client.value)}
@@ -173,37 +173,53 @@ export const ClientRecord = ({
           </div>
           <ContactLinks client={client} />
         </div>
-        {client.unsubscribedAt && (
+        {access.marketing && client.unsubscribedAt && (
           <Unsubscribed canManage={access.canManage} clientId={client.id} />
         )}
-        <TagsEditor
-          clientId={client.id}
-          editable={access.canManage}
-          suggestions={tagSuggestions}
-          tags={client.tags}
-        />
-      </Panel>
-
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
-        <div className="grid gap-8">
-          <ClientTasks context={taskContext} tasks={tasks} />
-          <Timeline
-            canManage={access.canManage}
-            clientId={client.id}
-            entries={timeline}
-            userId={access.userId}
-          />
-        </div>
-        <div className="grid gap-8">
-          <Family
+        {access.crm && (
+          <TagsEditor
             clientId={client.id}
             editable={access.canManage}
-            people={client.people}
+            suggestions={tagSuggestions}
+            tags={client.tags}
           />
+        )}
+      </Panel>
+
+      {access.crm || access.marketing ? (
+        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
+          <div className="grid gap-8">
+            {access.marketing && (
+              <ClientTasks context={taskContext} tasks={tasks} />
+            )}
+            {access.crm && (
+              <Timeline
+                canManage={access.canManage}
+                clientId={client.id}
+                entries={timeline}
+                userId={access.userId}
+              />
+            )}
+          </div>
+          <div className="grid gap-8">
+            {access.crm && (
+              <ImportantDates
+                clientId={client.id}
+                editable={access.canManage}
+                people={client.people}
+              />
+            )}
+            <Sessions client={client} />
+            <ClientDetails access={access} client={client} />
+          </div>
+        </div>
+      ) : (
+        // Without the CRM: the client's data and sessions, as before v0.24.
+        <div className="grid items-start gap-6 lg:grid-cols-2">
           <Sessions client={client} />
           <ClientDetails access={access} client={client} />
         </div>
-      </div>
+      )}
     </div>
   );
 };

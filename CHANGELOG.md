@@ -7,6 +7,28 @@ en `docs/bitacora.md`.
 Numeración: el primer número cambia con cambios grandes que rompen la forma de
 trabajar, el segundo con funciones nuevas y el tercero con arreglos.
 
+## [0.26.0] · 6 dic 2026 · Módulos por estudio, «Marketing» y «Fechas importantes»
+
+**Nuevo**
+- **Superadmin**: además de Galerías y Editor, se encienden o apagan por
+  estudio el **CRM**, **Marketing**, **Ofertas** y el **Formulario de
+  reserva**. Marketing necesita el CRM y el formulario necesita Ofertas: al
+  encender uno se enciende el otro.
+- **Marketing**: Campañas y Seguimientos pasan a ser un solo menú con
+  **Automatizaciones**, **Envíos** y **Tareas**. Una automatización puede
+  mandar el correo, **crear una tarea** para alguien del equipo (por ejemplo,
+  «Escribir a Ana por WhatsApp: Teo cumple 6 meses»), o las dos cosas. Las
+  tareas de hoy salen también en el **Panel**.
+- **Formulario de reserva**: cada pregunta de texto o fecha puede **guardarse
+  en la ficha del cliente** (nombre del niño/a, fecha de nacimiento o fecha
+  prevista de parto). Así las automatizaciones de cumpleaños y de parto
+  tienen fechas sin que nadie las escriba a mano.
+
+**Cambiado**
+- «Familia» en la ficha del cliente se llama ahora **«Fechas importantes»**.
+- «Seguimientos» ahora se llaman **tareas** (Marketing → Tareas; la dirección
+  antigua lleva allí).
+
 ## [0.25.1] · 6 dic 2026 · El logo se ve en los correos
 
 **Arreglado**

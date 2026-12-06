@@ -256,8 +256,8 @@ export const ClientDetails = ({
                 </AlertDialogTitle>
                 <AlertDialogDescription>
                   {cardCount > 0
-                    ? `También se borran sus ${cardCount} tarjetas, con su historial y fotos, su familia, sus seguimientos y su historial. No se puede deshacer.`
-                    : "También se borran su familia, sus seguimientos y su historial. No se puede deshacer."}
+                    ? `También se borran sus ${cardCount} tarjetas, con su historial y fotos, sus fechas importantes, sus tareas y su historial. No se puede deshacer.`
+                    : "También se borran sus fechas importantes, sus tareas y su historial. No se puede deshacer."}
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>

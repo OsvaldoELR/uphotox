@@ -64,13 +64,14 @@ const ClientsPage = async () => {
             {clients.length === LIMIT && "+"}
           </HudLabel>
           <p className="max-w-prose text-muted-foreground text-sm">
-            Cada cliente con su familia, sus sesiones y su historial. Se crean
-            con «Nuevo cliente», al añadir una tarjeta en un tablero, al
-            reservar en el formulario o importando un CSV.
+            Cada cliente con sus sesiones, sus fechas importantes y su
+            historial. Se crean con «Nuevo cliente», al añadir una tarjeta en un
+            tablero, al reservar en el formulario o importando un CSV.
           </p>
         </div>
         <ClientList
           access={{
+            crm: context.studio.modules.includes("crm"),
             canManage: context.can("clients.manage"),
             canImport:
               context.can("clients.manage") &&

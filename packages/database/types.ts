@@ -224,6 +224,7 @@ export type Database = {
       booking_questions: {
         Row: {
           created_at: string
+          fills: string | null
           form_id: number
           help: string | null
           id: number
@@ -241,6 +242,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           created_at?: string
+          fills?: string | null
           form_id: number
           help?: string | null
           id?: never
@@ -257,6 +259,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          fills?: string | null
           form_id?: number
           help?: string | null
           id?: never
@@ -1071,7 +1074,7 @@ export type Database = {
       email_campaigns: {
         Row: {
           audience: NonNullable<Json>
-          body: string
+          body: string | null
           button_label: string | null
           button_url: string | null
           created_at: string
@@ -1081,17 +1084,20 @@ export type Database = {
           id: number
           kind: string
           name: string
+          send_email: boolean
           sent_at: string | null
           status: string
           studio_id: number
-          subject: string
+          subject: string | null
+          task_assignee: string | null
+          task_title: string | null
           trigger: Json | null
           updated_at: string
         }
         ComputedFields: never
         Insert: {
           audience?: NonNullable<Json>
-          body: string
+          body?: string | null
           button_label?: string | null
           button_url?: string | null
           created_at?: string
@@ -1101,16 +1107,19 @@ export type Database = {
           id?: never
           kind: string
           name: string
+          send_email?: boolean
           sent_at?: string | null
           status?: string
           studio_id: number
-          subject: string
+          subject?: string | null
+          task_assignee?: string | null
+          task_title?: string | null
           trigger?: Json | null
           updated_at?: string
         }
         Update: {
           audience?: NonNullable<Json>
-          body?: string
+          body?: string | null
           button_label?: string | null
           button_url?: string | null
           created_at?: string
@@ -1120,10 +1129,13 @@ export type Database = {
           id?: never
           kind?: string
           name?: string
+          send_email?: boolean
           sent_at?: string | null
           status?: string
           studio_id?: number
-          subject?: string
+          subject?: string | null
+          task_assignee?: string | null
+          task_title?: string | null
           trigger?: Json | null
           updated_at?: string
         }
@@ -1141,6 +1153,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "studios"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "email_campaigns_task_assignee_fkey"
+            columns: ["task_assignee", "studio_id"]
+            isOneToOne: false
+            referencedRelation: "studio_members"
+            referencedColumns: ["user_id", "studio_id"]
           },
         ]
       }
@@ -1862,6 +1881,7 @@ export type Database = {
       tasks: {
         Row: {
           assigned_to: string | null
+          campaign_id: number | null
           card_id: number | null
           client_id: number | null
           created_at: string
@@ -1871,6 +1891,7 @@ export type Database = {
           due_at: string | null
           id: number
           notes: string | null
+          occurrence: string | null
           studio_id: number
           title: string
           updated_at: string
@@ -1878,6 +1899,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           assigned_to?: string | null
+          campaign_id?: number | null
           card_id?: number | null
           client_id?: number | null
           created_at?: string
@@ -1887,12 +1909,14 @@ export type Database = {
           due_at?: string | null
           id?: never
           notes?: string | null
+          occurrence?: string | null
           studio_id: number
           title: string
           updated_at?: string
         }
         Update: {
           assigned_to?: string | null
+          campaign_id?: number | null
           card_id?: number | null
           client_id?: number | null
           created_at?: string
@@ -1902,6 +1926,7 @@ export type Database = {
           due_at?: string | null
           id?: never
           notes?: string | null
+          occurrence?: string | null
           studio_id?: number
           title?: string
           updated_at?: string
@@ -1913,6 +1938,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "studio_members"
             referencedColumns: ["user_id", "studio_id"]
+          },
+          {
+            foreignKeyName: "tasks_campaign_id_fkey"
+            columns: ["campaign_id", "studio_id"]
+            isOneToOne: false
+            referencedRelation: "email_campaigns"
+            referencedColumns: ["id", "studio_id"]
           },
           {
             foreignKeyName: "tasks_card_id_studio_id_fkey"

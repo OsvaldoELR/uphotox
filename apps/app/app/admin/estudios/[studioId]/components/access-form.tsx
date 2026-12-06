@@ -10,7 +10,7 @@ import { type FormEvent, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { updateStudioAccess } from "@/app/admin/actions";
 import { formatCost } from "@/lib/editor";
-import { MODULES, type Module } from "@/lib/permissions";
+import { MODULES, type Module, requiredModule } from "@/lib/permissions";
 
 export interface StudioAccess {
   readonly aiLimit: number | null;
@@ -81,10 +81,19 @@ export const AccessForm = ({
   });
   const pausing = paused && !access.paused;
 
+  // Turning one on turns on what it needs; turning one off turns off what
+  // needs it (Marketing needs the CRM, the booking form needs Ofertas).
   const toggleModule = (key: Module, on: boolean) =>
-    setModules((current) =>
-      on ? [...current, key] : current.filter((module) => module !== key)
-    );
+    setModules((current) => {
+      if (on) {
+        const needs = requiredModule(key);
+        return [...current, key, ...(needs ? [needs] : [])];
+      }
+
+      return current.filter(
+        (module) => module !== key && requiredModule(module) !== key
+      );
+    });
 
   const save = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -124,8 +133,8 @@ export const AccessForm = ({
         ))}
         <p className="text-muted-foreground text-xs">
           Apagado: desaparece del menú y la base de datos lo bloquea. Lo que ya
-          tenía se guarda y vuelve al activarlo. Si se apagan las Galerías, sus
-          clientes tampoco pueden abrir su enlace.
+          tenía se guarda y vuelve al activarlo. Si se apagan las Galerías o el
+          Formulario de reserva, sus clientes tampoco pueden abrir su enlace.
         </p>
       </div>
 

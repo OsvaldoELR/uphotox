@@ -1,8 +1,8 @@
 import type { Trigger } from "./campaigns";
 
 /**
- * Starting points for new campaigns (Campañas → «Nueva»). The studio edits
- * every word; {fields} are filled for each client (lib/campaigns.ts).
+ * Starting points for new automations and broadcasts (Marketing). The studio
+ * edits every word; {fields} are filled for each client (lib/campaigns.ts).
  */
 export interface CampaignPreset {
   readonly body: string;
@@ -16,7 +16,11 @@ export interface CampaignPreset {
   readonly id: string;
   readonly kind: "broadcast" | "automation";
   readonly name: string;
+  /** Automations: false = it only creates the task. */
+  readonly sendEmail: boolean;
   readonly subject: string;
+  /** Automations: title of the task it also creates, or null. */
+  readonly task: string | null;
   /** Automations: stage triggers need the studio to pick the stage. */
   readonly trigger: Trigger | null;
 }
@@ -33,6 +37,22 @@ export const CAMPAIGN_PRESETS: readonly CampaignPreset[] = [
     heading: "¡{hijo} cumple {edad}!",
     body: "Hola {nombre},\n\n¡Qué rápido pasa el tiempo! {hijo} está a punto de cumplir {edad} y es el momento perfecto para guardar este recuerdo.\n\nReserva su sesión y nosotros nos encargamos del resto.",
     button: { label: "Reservar sesión", link: "booking" },
+    sendEmail: true,
+    task: null,
+  },
+  {
+    id: "aviso-whatsapp",
+    kind: "automation",
+    name: "Aviso al equipo: escribir por WhatsApp",
+    description:
+      "Sin correo: una tarea para quien elijas una semana antes de los meses y cumpleaños, para escribir a la familia.",
+    trigger: { type: "milestone", daysBefore: 7, which: "all" },
+    subject: "",
+    heading: "",
+    body: "",
+    button: { label: "", link: "none" },
+    sendEmail: false,
+    task: "Escribir a {nombre} por WhatsApp: {hijo} cumple {edad}",
   },
   {
     id: "bebe-en-camino",
@@ -45,6 +65,8 @@ export const CAMPAIGN_PRESETS: readonly CampaignPreset[] = [
     heading: "Ya casi llega {hijo}",
     body: "Hola {nombre},\n\nFaltan pocas semanas para conocer a {hijo}. Las mejores fotos newborn se hacen en sus primeros 15 días, así que conviene reservar la fecha antes del parto.\n\nTe guardamos el hueco y lo ajustamos al día en que nazca.",
     button: { label: "Reservar sesión newborn", link: "booking" },
+    sendEmail: true,
+    task: "Llamar a {nombre}: reservar la sesión newborn de {hijo}",
   },
   {
     id: "resena",
@@ -57,6 +79,8 @@ export const CAMPAIGN_PRESETS: readonly CampaignPreset[] = [
     heading: "¿Nos ayudas con una reseña?",
     body: "Hola {nombre},\n\nEsperamos que estés disfrutando de las fotos de {sesion}. Si te gustó la experiencia, una reseña nos ayuda muchísimo a que otras familias nos encuentren.\n\n¡Gracias de corazón!",
     button: { label: "Dejar una reseña", link: "none" },
+    sendEmail: true,
+    task: null,
   },
   {
     id: "temporada",
@@ -69,6 +93,8 @@ export const CAMPAIGN_PRESETS: readonly CampaignPreset[] = [
     heading: "Mini sesiones de Navidad",
     body: "Hola {nombre},\n\nYa abrimos las fechas de las mini sesiones de Navidad. Son pocas y vuelan cada año.\n\nReserva la tuya y te enviamos todos los detalles.",
     button: { label: "Reservar mi fecha", link: "booking" },
+    sendEmail: true,
+    task: null,
   },
   {
     id: "en-blanco",
@@ -80,6 +106,8 @@ export const CAMPAIGN_PRESETS: readonly CampaignPreset[] = [
     heading: "",
     body: "Hola {nombre},\n\n",
     button: { label: "", link: "none" },
+    sendEmail: true,
+    task: null,
   },
 ];
 

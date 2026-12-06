@@ -27,4 +27,6 @@ export interface ClientListItem {
 export interface ClientsAccess {
   readonly canImport: boolean;
   readonly canManage: boolean;
+  /** Module «crm»: status and tag filters. */
+  readonly crm: boolean;
 }

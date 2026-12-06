@@ -13,6 +13,7 @@ import {
   normalizePhone,
   packageCondition,
   parseOptions,
+  peopleFromAnswers,
   questionProblem,
   questionsFor,
   sessionProblems,
@@ -561,5 +562,96 @@ describe("editor", () => {
         expect(questionProblem(draft)).toBeNull();
       }
     }
+  });
+});
+
+describe("important dates from the form («Guardar en la ficha»)", () => {
+  const name = question(20, "text", { fills: "person_name" });
+  const birth = question(21, "date", { fills: "birth_date" });
+  const due = question(22, "date", { fills: "due_date" });
+
+  test("a birth date with the name question makes a child", () => {
+    expect(
+      peopleFromAnswers(
+        [name, birth],
+        { 20: "  Teo  ", 21: "2026-06-03" },
+        null
+      )
+    ).toEqual([{ name: "Teo", relation: "child", birthDate: "2026-06-03" }]);
+  });
+
+  test("without a name question the child takes the card's title answer", () => {
+    expect(peopleFromAnswers([birth], { 21: "2025-12-01" }, "Mateo")).toEqual([
+      { name: "Mateo", relation: "child", birthDate: "2025-12-01" },
+    ]);
+    expect(peopleFromAnswers([birth], { 21: "2025-12-01" }, null)).toEqual([
+      { name: "Hijo/a", relation: "child", birthDate: "2025-12-01" },
+    ]);
+  });
+
+  test("a due date makes a baby on the way", () => {
+    expect(peopleFromAnswers([due], { 22: "2027-01-10" }, "Ana")).toEqual([
+      { name: "Bebé", relation: "expected", birthDate: "2027-01-10" },
+    ]);
+    expect(
+      peopleFromAnswers([name, due], { 20: "Luna", 22: "2027-01-10" }, null)
+    ).toEqual([
+      { name: "Luna", relation: "expected", birthDate: "2027-01-10" },
+    ]);
+  });
+
+  test("nothing without an answer, a valid day or a marked question", () => {
+    expect(peopleFromAnswers([name, birth], { 20: "Teo" }, null)).toEqual([]);
+    expect(peopleFromAnswers([birth], { 21: "3 de junio" }, null)).toEqual([]);
+    expect(
+      peopleFromAnswers([question(23, "date")], { 23: "2026-06-03" }, null)
+    ).toEqual([]);
+  });
+
+  test("checkBooking carries them, only from asked questions", () => {
+    const withDates: BookingContext = {
+      ...context,
+      questions: [
+        ...questions,
+        question(24, "date", { fills: "birth_date", sessionTypeId: 1 }),
+        question(25, "date", { fills: "due_date", sessionTypeId: 2 }),
+      ],
+    };
+    const result = checkBooking(withDates, {
+      sessionTypeId: 1,
+      packageId: 10,
+      extraIds: [],
+      answers: {
+        1: "Mateo",
+        2: "2026-12-06",
+        5: true,
+        24: "2025-12-06",
+        25: "2027-01-10",
+      },
+      contact,
+    });
+    expect(result.ok && result.booking.people).toEqual([
+      { name: "Mateo", relation: "child", birthDate: "2025-12-06" },
+    ]);
+  });
+
+  test("the answer type must suit what it fills", () => {
+    const base = {
+      label: "¿Cuándo nació?",
+      help: null,
+      kind: "text" as const,
+      options: null,
+      required: false,
+      role: null,
+    };
+    expect(questionProblem({ ...base, fills: "birth_date" })).toContain(
+      "fecha"
+    );
+    expect(
+      questionProblem({ ...base, kind: "date", fills: "birth_date" })
+    ).toBeNull();
+    expect(
+      questionProblem({ ...base, kind: "date", fills: "person_name" })
+    ).toContain("texto");
   });
 });

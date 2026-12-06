@@ -87,7 +87,7 @@ const PersonForm = ({
         return;
       }
 
-      toast.success(person ? "Guardado" : "Añadido a la familia");
+      toast.success(person ? "Guardado" : "Fecha añadida");
       onDone();
     });
   };
@@ -105,7 +105,7 @@ const PersonForm = ({
         return;
       }
 
-      toast.success(`${person.name} quitado de la familia`);
+      toast.success(`${person.name} quitado`);
       onDone();
     });
   };
@@ -113,7 +113,7 @@ const PersonForm = ({
   return (
     <form className="grid gap-4" onSubmit={submit}>
       <div className="grid gap-2">
-        <Label htmlFor="person-name">Nombre</Label>
+        <Label htmlFor="person-name">De quién (nombre)</Label>
         <Input
           autoFocus
           defaultValue={person?.name ?? ""}
@@ -125,7 +125,7 @@ const PersonForm = ({
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="grid gap-2">
-          <Label htmlFor="person-relation">Relación</Label>
+          <Label htmlFor="person-relation">Quién es</Label>
           <Select
             onValueChange={(value) => setRelation(value as Relation)}
             value={relation}
@@ -159,10 +159,11 @@ const PersonForm = ({
         </div>
       </div>
       <p className="text-muted-foreground text-xs">
-        Con la fecha, Uphotox calcula la edad y avisa en «Seguimientos» (y en
-        las campañas automáticas) cuando se acercan los 3, 6, 9 y 12 meses, cada
-        cumpleaños o la fecha prevista de parto. Cuando nazca el bebé, cámbialo
-        a «Hijo/a» con su fecha real.
+        Con la fecha, Uphotox calcula la edad y tus automatizaciones de
+        Marketing escriben o te crean una tarea cuando se acercan los 3, 6, 9 y
+        12 meses, cada cumpleaños o la fecha prevista de parto. El formulario de
+        reserva las rellena solo si sus preguntas lo indican. Cuando nazca el
+        bebé, cámbialo a «Hijo/a» con su fecha real.
       </p>
       <div className="flex items-center justify-between gap-3">
         {person ? (
@@ -176,7 +177,7 @@ const PersonForm = ({
               <AlertDialogHeader>
                 <AlertDialogTitle>¿Quitar a {person.name}?</AlertDialogTitle>
                 <AlertDialogDescription>
-                  Solo se quita de la familia del cliente.
+                  Solo se quita de las fechas importantes del cliente.
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
@@ -217,13 +218,21 @@ const nextText = (person: RecordPerson, dayText: (day: string) => string) => {
     : `Cumple ${next.label} el ${dayText(next.date)} · en ${inDays(next.inDays)}`;
 };
 
-interface FamilyProperties {
+interface ImportantDatesProperties {
   readonly clientId: number;
   readonly editable: boolean;
   readonly people: readonly RecordPerson[];
 }
 
-export const Family = ({ clientId, editable, people }: FamilyProperties) => {
+/**
+ * «Fechas importantes» of a client (client_people): children's birthdays and
+ * a baby's due date, which Marketing's automations run on.
+ */
+export const ImportantDates = ({
+  clientId,
+  editable,
+  people,
+}: ImportantDatesProperties) => {
   // undefined = closed, null = new person.
   const [editing, setEditing] = useState<RecordPerson | null | undefined>(
     undefined
@@ -233,7 +242,7 @@ export const Family = ({ clientId, editable, people }: FamilyProperties) => {
   return (
     <section className="grid gap-3">
       <div className="flex items-center justify-between gap-2">
-        <span className={sectionLabel}>Familia</span>
+        <span className={sectionLabel}>Fechas importantes</span>
         {editable && (
           <Button onClick={() => setEditing(null)} size="sm" variant="outline">
             <PlusIcon />
@@ -243,8 +252,9 @@ export const Family = ({ clientId, editable, people }: FamilyProperties) => {
       </div>
       {people.length === 0 ? (
         <p className="text-muted-foreground text-sm">
-          Añade a los hijos (o a quien se fotografía) con su fecha de nacimiento
-          para recordar sus cumpleaños y sus meses.
+          Ninguna todavía. Cumpleaños de los niños y fecha prevista de parto:
+          las rellena el formulario de reserva (si sus preguntas lo indican) o
+          las añades aquí.
         </p>
       ) : (
         <ul className="grid gap-2">
@@ -297,10 +307,13 @@ export const Family = ({ clientId, editable, people }: FamilyProperties) => {
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>
-              {editing ? `Editar a ${editing.name}` : "Añadir a la familia"}
+              {editing
+                ? `Editar a ${editing.name}`
+                : "Añadir una fecha importante"}
             </DialogTitle>
             <DialogDescription>
-              Hijos, pareja u otras personas que se fotografían.
+              El nacimiento de un hijo/a, la fecha prevista de parto o el
+              cumpleaños de quien se fotografía.
             </DialogDescription>
           </DialogHeader>
           {editing !== undefined && (

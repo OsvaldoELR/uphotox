@@ -6,6 +6,7 @@ import { cache } from "react";
 import {
   type BookingQuestion,
   countryCodeOf,
+  isQuestionFill,
   isQuestionKind,
   slugProblem,
 } from "./booking";
@@ -13,14 +14,16 @@ import { brandAssetUrl, type StudioBrand, studioBrand } from "./brand-assets";
 import type { Catalog } from "./catalog";
 import { loadCatalog } from "./catalog-data";
 import { safeTimeZone } from "./dates";
+import { moduleAvailable } from "./permissions";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 type AdminClient = ReturnType<typeof createAdminClient>;
 
 const QUESTION_COLUMNS =
-  "id, session_type_id, label, help, kind, options, package_ids, required, role, position";
+  "id, session_type_id, label, help, kind, options, package_ids, required, role, fills, position";
 
 interface QuestionRow {
+  readonly fills: string | null;
   readonly help: string | null;
   readonly id: number;
   readonly kind: string;
@@ -43,6 +46,7 @@ export const toQuestion = (row: QuestionRow): BookingQuestion => ({
   packageIds: row.package_ids,
   required: row.required,
   role: row.role === "title" ? "title" : null,
+  fills: isQuestionFill(row.fills) ? row.fills : null,
   position: row.position,
 });
 
@@ -167,7 +171,7 @@ export const loadPublicBookingForm = cache(
     const { data: form } = await admin
       .from("booking_forms")
       .select(
-        "id, studio_id, slug, enabled, board_id, title, intro, thanks, email_required, cover_path, studio:studios(name, whatsapp, timezone, suspended_at, brand_color, brand_logo_path)"
+        "id, studio_id, slug, enabled, board_id, title, intro, thanks, email_required, cover_path, studio:studios(name, whatsapp, timezone, modules, suspended_at, brand_color, brand_logo_path)"
       )
       .eq("slug", slug)
       .maybeSingle();
@@ -185,7 +189,12 @@ export const loadPublicBookingForm = cache(
       formId: form.id,
       studioId: form.studio_id,
       slug: form.slug,
-      open: form.enabled && form.board_id !== null && !form.studio.suspended_at,
+      // Off while the platform has the booking form (or Ofertas) off.
+      open:
+        form.enabled &&
+        form.board_id !== null &&
+        moduleAvailable(form.studio, "booking") &&
+        moduleAvailable(form.studio, "catalog"),
       title: form.title,
       intro: form.intro,
       thanks: form.thanks,

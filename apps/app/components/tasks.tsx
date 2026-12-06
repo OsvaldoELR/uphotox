@@ -60,7 +60,8 @@ import { type TaskBucket, taskBucket } from "@/lib/crm";
 import { dayKey, formatInZone, isDayOnly, zonedParts } from "@/lib/dates";
 import { formatShortDate } from "@/lib/session-date";
 
-// Follow-ups («Seguimientos»), shared by /seguimientos and the client page.
+// Tasks (Marketing → Tareas), shared by /campanas/tareas, the Panel and the
+// client page.
 // Plain data in, server actions out; RLS decides what each member may do.
 
 export interface TaskView {
@@ -159,7 +160,7 @@ export const TaskRow = ({
         return;
       }
 
-      toast.success(done ? "Hecho" : "Seguimiento reabierto");
+      toast.success(done ? "Hecho" : "Tarea reabierta");
     });
   };
 
@@ -373,7 +374,7 @@ const TaskForm = ({
         return;
       }
 
-      toast.success(task ? "Seguimiento guardado" : "Seguimiento creado");
+      toast.success(task ? "Tarea guardada" : "Tarea creada");
       onDone();
     });
   };
@@ -391,7 +392,7 @@ const TaskForm = ({
         return;
       }
 
-      toast.success("Seguimiento borrado");
+      toast.success("Tarea borrada");
       onDone();
     });
   };
@@ -496,7 +497,7 @@ const TaskForm = ({
             </AlertDialogTrigger>
             <AlertDialogContent>
               <AlertDialogHeader>
-                <AlertDialogTitle>¿Borrar este seguimiento?</AlertDialogTitle>
+                <AlertDialogTitle>¿Borrar esta tarea?</AlertDialogTitle>
                 <AlertDialogDescription>
                   «{task.title}». No se puede deshacer.
                 </AlertDialogDescription>
@@ -534,9 +535,7 @@ export const TaskDialog = ({
   <Dialog onOpenChange={onOpenChange} open={open}>
     <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
       <DialogHeader>
-        <DialogTitle>
-          {task ? "Editar seguimiento" : "Nuevo seguimiento"}
-        </DialogTitle>
+        <DialogTitle>{task ? "Editar tarea" : "Nueva tarea"}</DialogTitle>
         <DialogDescription>
           {context.fixedClient
             ? context.fixedClient.name

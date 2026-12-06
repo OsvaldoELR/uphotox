@@ -1,5 +1,5 @@
 
-import { APP, admin, userClient, sleep, check, fail, finish, logs, browser, pick } from "../lib/entorno.mjs";
+import { APP, admin, userClient, sleep, waitFor, check, fail, finish, logs, browser, pick } from "../lib/entorno.mjs";
 
 const stamp = Date.now();
 const users = [];
@@ -94,6 +94,19 @@ try {
   check("form on, entry stage and texts saved", saved.enabled && saved.stage_id === entry.id && saved.title === "Reserva tu sesión de fotos" && saved.intro?.startsWith("Elige"), JSON.stringify(saved));
   await S.shot("booking-01-ajustes.png");
 
+  // «Guardar en la ficha»: a birth-date question for Smash Cake fills the
+  // client's «Fechas importantes» (the child's name comes from the title).
+  const { data: bornQ } = await admin.from("booking_questions").insert({ studio_id: studio.id, form_id: form.id, session_type_id: types["Smash Cake"], label: "¿Cuándo nació?", kind: "date", fills: "birth_date", position: 50 }).select("id").single();
+  await S.go(`${APP}/ajustes/formulario`, 8000);
+  await S.evaluate(`[...document.querySelectorAll("button")].find((b) => b.textContent.trim().startsWith("Smash Cake"))?.click(); true`); await sleep(800);
+  check("editor: the question says where it goes («Ficha: Fecha de nacimiento»)", (await S.evaluate(`[...document.querySelectorAll("[data-question-fills]")].map((e) => e.textContent).join("|")`)).includes("Ficha: Fecha de nacimiento"));
+  await S.click(`[aria-label="Editar «¿Cuándo nació?»"]`); await sleep(1200);
+  check("dialog: «Guardar en la ficha del cliente» shows it", (await S.evaluate(`document.querySelector("#question-fills")?.textContent ?? ""`)).includes("Fecha de nacimiento"));
+  await S.evaluate(`document.querySelector("#question-label").form.requestSubmit(); true`); await sleep(3000);
+  check("saving the dialog keeps it", (await admin.from("booking_questions").select("fills").eq("id", bornQ.id).single()).data.fills === "birth_date");
+  const { error: badFill } = await admin.from("booking_questions").update({ fills: "birth_date", kind: "text" }).eq("id", bornQ.id);
+  check("database: a birth date needs a date answer", Boolean(badFill));
+
   // --- Client books Smash Cake -----------------------------------------------------------
   await C.go(`${APP}/reservar/${form.slug}`, 7000);
   text = await C.text();
@@ -123,6 +136,7 @@ try {
   check("answering hides that question's problem", ((await C.text()).match(/Responde esta pregunta./g) ?? []).length === 1);
   await C.type(`#q-${await qId("¿Cuándo cumple un año?")}`, "2026-12-06");
   await C.type(`#q-${await qId("¿Qué temática quieres para la decoración?")}`, "Safari, tonos verdes");
+  await C.type(`#q-${bornQ.id}`, "2025-12-06");
   await C.press("Instagram");
   await C.click(`#q-${await qId("Acepto la política de cancelación")}`); await sleep(400);
   await C.shot("booking-04-detalles.png");
@@ -154,7 +168,9 @@ try {
   const { data: client } = await admin.from("clients").select("id, full_name, email, phone").eq("id", card.client_id).single();
   check("existing client reused by email (any case), phone filled in, name kept", client.id === known.id && client.phone === "+17865550101" && client.full_name === "Ana Conocida", JSON.stringify(client));
   const { data: subs } = await admin.from("booking_submissions").select("answers").eq("card_id", card.id);
-  check("answers kept in booking_submissions", subs?.length === 1 && subs[0].answers.length === 5 && subs[0].answers[0].answer === "Mateo", JSON.stringify(subs?.[0]?.answers?.map((a) => a.answer)));
+  check("answers kept in booking_submissions", subs?.length === 1 && subs[0].answers.length === 6 && subs[0].answers[0].answer === "Mateo", JSON.stringify(subs?.[0]?.answers?.map((a) => a.answer)));
+  const people = await waitFor(async () => (await admin.from("client_people").select("name, relation, birth_date").eq("client_id", client.id)).data?.length ? (await admin.from("client_people").select("name, relation, birth_date").eq("client_id", client.id)).data : null);
+  check("«Fechas importantes» filled by the booking: Mateo, born 6 dec 2025", people?.length === 1 && people[0].name === "Mateo" && people[0].relation === "child" && people[0].birth_date === "2025-12-06", JSON.stringify(people));
   const { data: events } = await admin.from("card_events").select("kind, detail").eq("card_id", card.id).order("id");
   check("history: created + «Nueva reserva» emailed to the owner", events.some((e) => e.kind === "created") && events.some((e) => e.kind === "email_sent" && e.detail === `Equipo ${owner.email}`), JSON.stringify(events));
   const { data: formAfter } = await admin.from("booking_forms").select("last_received_at").eq("id", form.id).single();

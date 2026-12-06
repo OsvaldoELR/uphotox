@@ -18,6 +18,16 @@ hacen los tableros.
 - 6 dic 2026: lo siguiente, **campañas de correo ya** (por etapa, por
   cumpleaños del niño, por fecha de parto) y una pantalla de canales que se
   encienden; los canales de Meta, después.
+- 6 dic 2026 (tras ver v0.25): **cada parte es un módulo que el superadmin
+  enciende por estudio** (CRM, Marketing, Ofertas, Formulario de reserva,
+  además de Galerías y Editor). Campañas y Seguimientos **juntos en un solo
+  módulo y menú, «Marketing»** (Automatizaciones · Envíos · Tareas): nadie va
+  a crear seguimientos a mano, las tareas las crean las automatizaciones,
+  como en GoHighLevel. «Familia» pasa a llamarse **«Fechas importantes»** y
+  la rellena el **formulario de reserva** (preguntas marcadas «Guardar en la
+  ficha»); el formulario de Lente Libre no se toca: lo ajusta el estudio.
+  Guiarse por GoHighLevel y los CRM de fotografía: datos que se llenan solos,
+  automatizaciones que hacen el trabajo.
 
 ## La idea
 
@@ -29,8 +39,9 @@ hacen los tableros.
 - «Clientes» crece: ficha completa por cliente, **Seguimientos** (tareas con
   la pantalla «Hoy»), luego **Conversaciones**, **Segmentos**, **Campañas** y
   **Automatizaciones**.
-- Campañas y automatizaciones (fases 4–5) serán un módulo (`marketing`) que
-  la plataforma puede apagar, como Galerías y Editor.
+- Módulos que la plataforma enciende por estudio: `crm` (ficha completa) y
+  `campaigns`, «Marketing» (automatizaciones, envíos y tareas; necesita el
+  CRM). Hechos en v0.26.0.
 
 ## Lo que impone cada canal
 
@@ -49,7 +60,7 @@ Messenger, para conversar desde una bandeja única.
 | --- | --- | --- |
 | 0 | Trámites con Meta (usuario, en paralelo): verificar Upgradix en el Business Manager, crear la app de Meta, pedir el alta de Tech Provider | Pendiente |
 | 1 | **Ficha completa** (`/clientes/<id>`): datos, familia con fechas de nacimiento (edad y próximo cumpleaños), etiquetas, estado calculado (interesado, cliente, recurrente, inactivo), valor estimado, línea de tiempo (notas, llamadas, WhatsApp, sesiones, correos, galería). **Seguimientos**: tareas con fecha, responsable y cliente o tarjeta; pantalla «Hoy» (atrasados, hoy, próximos) y cumpleaños de los próximos 30 días. Lista de clientes con filtros por etiqueta y estado | ✅ Hecho (v0.24.0) |
-| 1b | El formulario de reserva rellena la familia (tipo de pregunta «nombre y fecha de nacimiento») y la importación de CSV también | — |
+| 1b | El formulario de reserva rellena las fechas importantes (preguntas «Guardar en la ficha»: nombre, fecha de nacimiento, fecha prevista de parto). Falta: la importación de CSV, y varios niños en una misma reserva (Navidad «¿Cómo se llaman los niños?») | ✅ Formulario hecho (v0.26.0) |
 | 2 | **Conversaciones** con Instagram y Messenger: bandeja única, asignar, respuestas rápidas, notas internas, crear tarjeta o vincular cliente desde el chat, fotos y audios a R2, en vivo (Supabase Realtime). Webhooks de Meta en `apps/api`; claves de cada estudio cifradas | — |
 | 3 | **WhatsApp por coexistencia** (cuando Meta apruebe) y plantillas de servicio (recordatorio de sesión, galería lista) | — |
 | 4 | ✅ Hecha en parte (v0.25.0, adelantada a petición del usuario): Ajustes → Canales, envíos con filtros, automáticas (meses y cumpleaños, fecha de parto, días tras una etapa), baja de un clic, cron diario de Vercel. Falta: segmentos guardados, programar a una hora, aperturas y clics (webhook de Resend), subdominio propio. Detalle original: **Segmentos y campañas de email**: filtros guardados, editor por bloques con la marca del estudio, prueba, programar, envío en lotes de 100 por un proceso aparte, bajas y rebotes (webhook de Resend), reservas atribuidas a la campaña (`/reservar/<slug>?c=<campaña>`) | — |

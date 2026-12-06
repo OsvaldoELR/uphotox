@@ -50,7 +50,30 @@ export const isQuestionKind = (value: string): value is QuestionKind =>
 export const hasOptions = (kind: QuestionKind) =>
   kind === "choice" || kind === "multi";
 
+/** What a question's answer fills in the client's important dates. */
+export type QuestionFill = "person_name" | "birth_date" | "due_date";
+
+export const QUESTION_FILLS: readonly {
+  readonly id: QuestionFill;
+  /** The answer type it needs. */
+  readonly kind: "text" | "date";
+  readonly label: string;
+}[] = [
+  { id: "person_name", kind: "text", label: "Nombre del niño/a o del bebé" },
+  { id: "birth_date", kind: "date", label: "Fecha de nacimiento" },
+  { id: "due_date", kind: "date", label: "Fecha prevista de parto" },
+];
+
+export const isQuestionFill = (value: unknown): value is QuestionFill =>
+  QUESTION_FILLS.some((fill) => fill.id === value);
+
 export interface BookingQuestion {
+  /**
+   * Where the answer also goes in the client record («Fechas importantes»,
+   * client_people): the child's name, birth date or the due date. Missing or
+   * null = only on the card.
+   */
+  readonly fills?: QuestionFill | null;
   readonly help: string | null;
   readonly id: number;
   readonly kind: QuestionKind;
@@ -194,6 +217,14 @@ export const questionProblem = (draft: QuestionDraft) => {
 
   if (draft.role === "title" && draft.kind !== "text") {
     return "Solo una pregunta de texto corto puede dar el título de la tarjeta.";
+  }
+
+  const fill = QUESTION_FILLS.find((entry) => entry.id === draft.fills);
+
+  if (fill && fill.kind !== draft.kind) {
+    return fill.kind === "date"
+      ? `«${fill.label}» necesita una respuesta de tipo fecha.`
+      : `«${fill.label}» necesita una respuesta de texto corto.`;
   }
 
   return null;
@@ -534,7 +565,15 @@ export interface BookingAnswer {
   readonly question_id: number;
 }
 
-/** What the RPC writes (public.submit_booking). */
+/** An important date for the client record (client_people). */
+export interface BookingPerson {
+  /** YYYY-MM-DD: birth date, or the due date when relation = expected. */
+  readonly birthDate: string;
+  readonly name: string;
+  readonly relation: "child" | "expected";
+}
+
+/** What the RPC writes (public.submit_booking), plus the important dates. */
 export interface Booking {
   readonly answers: readonly BookingAnswer[];
   readonly clientName: string;
@@ -542,10 +581,68 @@ export interface Booking {
   readonly extraIds: readonly number[];
   readonly notes: string;
   readonly packageId: number | null;
+  /** Added to the client's important dates after the RPC. */
+  readonly people: readonly BookingPerson[];
   readonly phone: string;
   readonly sessionTypeId: number;
   readonly title: string;
 }
+
+const MAX_PERSON_NAME = 80;
+
+/**
+ * The important dates a response fills (questions marked «Guardar en la
+ * ficha»): a birth date becomes a child, a due date a baby on the way. The
+ * name comes from the «nombre» question, else (for a child) from the card's
+ * title question, else a generic one the studio can edit.
+ */
+export const peopleFromAnswers = (
+  questions: readonly BookingQuestion[],
+  answers: Answers,
+  titleAnswer: string | null
+): BookingPerson[] => {
+  const first = (fill: QuestionFill) => {
+    for (const question of questions) {
+      const answer = answers[question.id];
+
+      if (question.fills === fill && typeof answer === "string") {
+        const text = answer.trim().replace(SPACE_RUN, " ");
+
+        if (text) {
+          return text;
+        }
+      }
+    }
+
+    return null;
+  };
+  const day = (fill: QuestionFill) => {
+    const value = first(fill);
+    return value && DAY.test(value) ? value : null;
+  };
+  const name = first("person_name");
+  const people: BookingPerson[] = [];
+  const birth = day("birth_date");
+  const due = day("due_date");
+
+  if (birth) {
+    people.push({
+      name: clip(name ?? titleAnswer?.trim() ?? "Hijo/a", MAX_PERSON_NAME),
+      relation: "child",
+      birthDate: birth,
+    });
+  }
+
+  if (due) {
+    people.push({
+      name: clip(birth ? "Bebé" : (name ?? "Bebé"), MAX_PERSON_NAME),
+      relation: "expected",
+      birthDate: due,
+    });
+  }
+
+  return people;
+};
 
 const clip = (text: string, max: number) =>
   text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text;
@@ -694,6 +791,7 @@ export const checkBooking = (
         typeName: type.name,
       }),
       packageId: pkg?.id ?? null,
+      people: peopleFromAnswers(questions, input.answers, titleAnswer),
       phone,
       sessionTypeId: type.id,
       title: cardTitle(titleAnswer, clientName, type.name),

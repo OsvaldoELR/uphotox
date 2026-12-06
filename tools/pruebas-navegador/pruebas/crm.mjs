@@ -1,7 +1,9 @@
 // CRM, phase 1 (docs/plan-crm.md): the owner creates a client without a
 // card from /clientes, tags them, adds a child whose 6-month milestone is in
-// 5 days, writes a note and a follow-up due today on the client's page; the
-// sidebar counts it, /seguimientos lists it under «Hoy» with the milestone,
+// 5 days («Fechas importantes»), writes a note and a task due today on the
+// client's page; the sidebar counts it on «Marketing», the Panel shows it,
+// /campanas/tareas (Marketing → Tareas; /seguimientos redirects there) lists
+// it under «Hoy» with the milestone,
 // and ticking it moves it to «Hechos» and onto the timeline. The list
 // filters by status and tag. In the database: a member without
 // «tasks.manage» sees only her tasks and cannot tag or edit the family
@@ -75,7 +77,8 @@ try {
   check("tag removed", (await waitFor(async () => (await admin.from("client_tags").select("name").eq("client_id", client.id)).data?.length === 1)) === true);
 
   // 3. Family with a birth date.
-  check("«Añadir» in Familia", (await S.exact("Añadir")) === "ok"); await sleep(1200);
+  check("section «Fechas importantes» (not «Familia»)", (await S.text()).toUpperCase().includes("FECHAS IMPORTANTES") && !(await S.text()).toUpperCase().includes("FAMILIA"));
+  check("«Añadir» in Fechas importantes", (await S.exact("Añadir")) === "ok"); await sleep(1200);
   await S.type("#person-name", "Teo");
   await S.type("#person-birth", birthDate);
   await S.exact("Guardar", dialog);
@@ -103,18 +106,23 @@ try {
   const badge = await S.evaluate(`[...document.querySelectorAll('[data-sidebar="menu-badge"]')].map((b) => b.textContent.trim())`);
   check("sidebar counts it", JSON.stringify(badge) === JSON.stringify(["1"]), JSON.stringify(badge));
 
-  // 6. /seguimientos: under «Hoy», with the milestone; tick it.
+  check("sidebar: «Marketing», no «Seguimientos» or «Campañas»", await S.evaluate(`(() => { const t = [...document.querySelectorAll('[data-sidebar="menu-button"]')].map((b) => b.textContent.trim()); return t.includes("Marketing") && !t.includes("Seguimientos") && !t.includes("Campañas"); })()`) === true);
+  await S.go(`${APP}/`, 8000);
+  check("Panel: «Tus tareas de hoy» lists it", (await S.evaluate(`document.querySelector("[data-today-tasks]")?.textContent ?? ""`)).includes(`Llamar a Ana ${stamp}`));
+
+  // 6. Marketing → Tareas: under «Hoy», with the milestone; tick it.
   await S.go(`${APP}/seguimientos`, 8000);
+  check("/seguimientos redirects to Marketing → Tareas", (await S.path()) === "/campanas/tareas", await S.path());
   let text = await S.text();
   check("listed under «Hoy»", /HOY · 01/i.test(text) && text.includes(`Llamar a Ana ${stamp}`), text.slice(0, 300).replace(/\s+/g, " "));
   check("«Próximas fechas»: Teo cumple 6 meses", text.includes("Teo") && /cumple\s+6 meses/i.test(text));
   await S.clickLabel("Marcar como hecho"); await sleep(3000);
   check("done in the database", (await waitFor(async () => (await admin.from("tasks").select("done_at, done_by").eq("id", task.id).single()).data?.done_by === owner.id)) === true);
-  await S.go(`${APP}/seguimientos`, 6000);
+  await S.go(`${APP}/campanas/tareas`, 6000);
   text = await S.text();
   check("now under «Hechos», badge gone", /HECHOS · 01/i.test(text) && (await S.evaluate(`document.querySelectorAll('[data-sidebar="menu-badge"]').length`)) === 0);
   await S.go(`${APP}/clientes/${client.id}`, 6000);
-  check("finished follow-up on the timeline", (await S.text()).includes(`Seguimiento hecho: Llamar a Ana ${stamp}`));
+  check("finished task on the timeline", (await S.text()).includes(`Tarea hecha: Llamar a Ana ${stamp}`));
 
   // 7. The list: status and tag filters, search by the child's name.
   await S.go(`${APP}/clientes`, 8000);

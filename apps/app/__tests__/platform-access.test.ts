@@ -4,8 +4,10 @@ import {
   ALL_PERMISSIONS,
   moduleAvailable,
   moduleOf,
+  requiredModule,
   toModules,
   withModules,
+  withRequirements,
 } from "@/lib/permissions";
 import { accessNotes, describeAccessChange } from "@/lib/platform-format";
 
@@ -17,6 +19,24 @@ describe("modules", () => {
     expect(moduleOf("settings.manage")).toBeNull();
   });
 
+  test("tasks belong to Marketing (campaigns)", () => {
+    expect(moduleOf("tasks.manage")).toBe("campaigns");
+    expect(moduleOf("campaigns.manage")).toBe("campaigns");
+    expect(moduleOf("clients.view")).toBeNull();
+  });
+
+  test("Marketing needs the CRM and the booking form needs Ofertas", () => {
+    expect(requiredModule("campaigns")).toBe("crm");
+    expect(requiredModule("booking")).toBe("catalog");
+    expect(requiredModule("crm")).toBeNull();
+    expect(withRequirements(["campaigns", "booking", "galleries"])).toEqual([
+      "galleries",
+    ]);
+    expect(
+      withRequirements(["booking", "catalog", "campaigns", "crm"])
+    ).toEqual(["crm", "campaigns", "catalog", "booking"]);
+  });
+
   test("drops only the permissions of modules that are off", () => {
     const kept = withModules(ALL_PERMISSIONS, ["editor"]);
     expect(kept).not.toContain("galleries.view");
@@ -25,8 +45,9 @@ describe("modules", () => {
     expect(kept).toContain("boards.view");
     expect(kept).toContain("team.manage");
     expect(kept).not.toContain("campaigns.manage");
+    expect(kept).not.toContain("tasks.manage");
     expect(withModules(ALL_PERMISSIONS, [])).toHaveLength(
-      ALL_PERMISSIONS.length - 4
+      ALL_PERMISSIONS.length - 5
     );
   });
 
@@ -123,7 +144,14 @@ describe("accessNotes", () => {
   test("nothing to say when everything is on", () => {
     expect(
       accessNotes({
-        modules: ["galleries", "editor", "campaigns"],
+        modules: [
+          "galleries",
+          "editor",
+          "campaigns",
+          "crm",
+          "catalog",
+          "booking",
+        ],
         suspended_at: null,
       })
     ).toEqual([]);
@@ -136,6 +164,14 @@ describe("accessNotes", () => {
         editor_platform_limit: 15,
         suspended_at: "2026-10-20T10:00:00Z",
       }).map((note) => note.label)
-    ).toEqual(["Pausado", "Sin Editor", "Sin Campañas", "Tope IA $15.00"]);
+    ).toEqual([
+      "Pausado",
+      "Sin Editor",
+      "Sin CRM",
+      "Sin Marketing",
+      "Sin Ofertas",
+      "Sin Reservas",
+      "Tope IA $15.00",
+    ]);
   });
 });

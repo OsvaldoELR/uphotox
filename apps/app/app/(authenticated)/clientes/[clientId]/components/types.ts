@@ -40,5 +40,9 @@ export interface RecordClient {
 export interface RecordAccess {
   readonly canDeleteCards: boolean;
   readonly canManage: boolean;
+  /** Module «crm»: status, value, tags, important dates and timeline. */
+  readonly crm: boolean;
+  /** Module «campaigns» (Marketing): tasks and the unsubscribe notice. */
+  readonly marketing: boolean;
   readonly userId: string;
 }

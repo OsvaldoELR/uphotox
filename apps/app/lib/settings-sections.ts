@@ -27,11 +27,13 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
     href: "/ajustes/ofertas",
     title: "Ofertas",
     description: "Tipos de sesión, paquetes y extras.",
+    module: "catalog",
   },
   {
     href: "/ajustes/formulario",
     title: "Formulario de reserva",
     description: "Tu enlace para que los clientes reserven.",
+    module: "booking",
   },
   {
     href: "/ajustes/canales",

@@ -1,12 +1,15 @@
-// Campaigns (docs/plan-crm.md): the owner turns the email channel on in
+// Marketing (docs/plan-crm.md): the owner turns the email channel on in
 // Ajustes → Canales (refused without the postal address), sends a one-off
 // campaign to the clients in «Entregado» (the count leaves out who has no
 // email or unsubscribed; one real email to delivered+…@resend.dev), and
-// switches on two automatic ones: baby milestones (a child turns 6 months
-// in 7 days) and a due date (a baby on the way in 45 days). The daily job
-// sends each once (running it again sends nothing). The client's unsubscribe
-// page and the one-click link work, the client's timeline shows the campaign,
-// and a member without «campaigns.manage» cannot read campaigns.
+// switches on three automations: baby milestones by email (a child turns 6
+// months in 7 days), a due date (a baby on the way in 45 days) by email plus
+// a task, and a task-only one («Aviso al equipo»), which also covers the
+// client without email. The daily job sends and creates each once (running
+// it again does nothing). The tasks show on the Panel and in Marketing →
+// Tareas. The client's unsubscribe page and the one-click link work, the
+// client's timeline shows the campaign, and a member without
+// «campaigns.manage» cannot read campaigns and lands on «Tareas».
 // Temporary studio (6 dec 2026).
 import { APP, admin, env, userClient, sleep, waitFor, check, fail, finish, logs, browser, pick } from "../lib/entorno.mjs";
 
@@ -66,6 +69,7 @@ try {
   await admin.from("client_people").insert([
     { studio_id: studio.id, client_id: ana.id, name: "Teo", relation: "child", birth_date: birth },
     { studio_id: studio.id, client_id: bea.id, name: "Luna", relation: "expected", birth_date: due },
+    { studio_id: studio.id, client_id: sinCorreo.id, name: "Leo", relation: "child", birth_date: birth },
   ]);
 
   // 1. The email channel.
@@ -81,10 +85,13 @@ try {
   await S.exact("Guardar"); await sleep(2500);
   check("channel on with the address", (await waitFor(async () => (await admin.from("studios").select("email_campaigns_enabled, postal_address").eq("id", studio.id).single()).data.email_campaigns_enabled === true)) === true);
 
-  // 2. A one-off campaign to «Entregado».
+  // 2. A one-off email («Envíos») to «Entregado».
   await S.go(`${APP}/campanas`, 8000);
   text = (await S.text()).toLowerCase();
-  check("Campañas page with the presets", text.includes("sesiones de temporada") && text.includes("meses y cumpleaños"));
+  check("Marketing opens on «Automatizaciones» with its templates", text.includes("meses y cumpleaños") && text.includes("aviso al equipo") && !text.includes("sesiones de temporada"));
+  check("tabs: Automatizaciones · Envíos · Tareas", (await S.evaluate(`[...document.querySelectorAll('nav[aria-label="Marketing"] a')].map((a) => a.textContent.trim()).join("|")`)) === "Automatizaciones|Envíos|Tareas");
+  await S.go(`${APP}/campanas/envios`, 8000);
+  check("«Envíos» has the one-off templates", (await S.text()).toLowerCase().includes("sesiones de temporada"));
   await S.go(`${APP}/campanas/nueva?plantilla=temporada`, 9000);
   await S.click(`#stage-${stageId("Entregado")}`); await sleep(2500);
   const count = await waitFor(async () => { const t = await S.evaluate(`document.querySelector('[data-testid="audience-count"]')?.textContent`); return t?.includes("Llegará") ? t : null; });
@@ -103,27 +110,45 @@ try {
   await S.go(`${APP}/campanas/${campaign.id}`, 7000);
   check("report shows it", /1\s*ENVIADOS/i.test((await S.text()).replace(/\s+/g, " ")));
 
-  // 3. Automatic campaigns.
-  for (const preset of ["meses-y-cumple", "bebe-en-camino"]) {
+  // 3. Automations: email, email + task, task only.
+  for (const preset of ["meses-y-cumple", "bebe-en-camino", "aviso-whatsapp"]) {
     await S.go(`${APP}/campanas/nueva?plantilla=${preset}`, 9000);
+    if (preset === "aviso-whatsapp") {
+      check("task-only template: no email section, says it only makes the task", (await S.evaluate(`document.querySelector("#campaign-subject")?.closest("section")?.classList.contains("hidden")`)) === true && (await S.text()).includes("no escribe al cliente"));
+    }
     await S.click("#campaign-enabled"); await sleep(400);
     await S.exact("Guardar"); await sleep(4000);
   }
-  const automations = (await admin.from("email_campaigns").select("id, name, enabled, trigger").eq("studio_id", studio.id).eq("kind", "automation")).data;
-  check("two automations saved and on", automations?.length === 2 && automations.every((a) => a.enabled), JSON.stringify(automations?.map((a) => a.trigger)));
+  const automations = (await admin.from("email_campaigns").select("id, name, enabled, trigger, send_email, task_title, task_assignee, subject").eq("studio_id", studio.id).eq("kind", "automation")).data;
+  check("three automations saved and on", automations?.length === 3 && automations.every((a) => a.enabled), JSON.stringify(automations?.map((a) => a.trigger)));
+  const aviso = automations.find((a) => !a.send_email);
+  check("task-only automation: no email, a task for the owner", aviso?.subject === null && aviso.task_title?.includes("{hijo}") && aviso.task_assignee === owner.id, JSON.stringify(aviso));
   const cron1 = await runCron();
-  check("daily job runs", typeof cron1.queued === "number", JSON.stringify(cron1));
+  check("daily job runs", typeof cron1.emails === "number" && typeof cron1.tasks === "number", JSON.stringify(cron1));
   const autoSends = (await admin.from("email_campaign_sends").select("client_id, occurrence, status, subject, vars").in("campaign_id", automations.map((a) => a.id))).data;
   const teo = autoSends.find((r) => r.client_id === ana.id);
   const luna = autoSends.find((r) => r.client_id === bea.id);
   check("milestone email to Ana: «¡Teo cumple 6 meses!»", teo?.status === "sent" && teo.subject === "¡Teo cumple 6 meses!" && teo.occurrence.startsWith("m:"), JSON.stringify(teo));
   check("due-date email to Bea for Luna", luna?.status === "sent" && luna.subject.includes("Luna") && luna.occurrence.startsWith("d:"), JSON.stringify(luna));
   check("nobody else got them", autoSends.length === 2, JSON.stringify(autoSends.map((r) => r.client_id)));
+  const autoTasks = (await admin.from("tasks").select("title, client_id, assigned_to, due_at, campaign_id").eq("studio_id", studio.id).not("campaign_id", "is", null)).data ?? [];
+  const taskTitles = autoTasks.map((t) => t.title).sort();
+  check("tasks: newborn call for Bea, WhatsApp for Ana and for the client without email", JSON.stringify(taskTitles) === JSON.stringify([
+    "Escribir a Ana por WhatsApp: Teo cumple 6 meses",
+    "Escribir a Sin por WhatsApp: Leo cumple 6 meses",
+    "Llamar a Bea: reservar la sesión newborn de Luna",
+  ]), JSON.stringify(taskTitles));
+  check("tasks for the owner, due today (whole day)", autoTasks.every((t) => t.assigned_to === owner.id && nyDay(new Date(t.due_at)) === today), JSON.stringify(autoTasks.map((t) => t.due_at)));
   await runCron();
   check("running the job again sends nothing new", ((await admin.from("email_campaign_sends").select("id").in("campaign_id", automations.map((a) => a.id))).data ?? []).length === 2);
+  check("…and creates no task twice", ((await admin.from("tasks").select("id").eq("studio_id", studio.id).not("campaign_id", "is", null)).data ?? []).length === 3);
   await S.go(`${APP}/campanas`, 7000);
   text = (await S.text()).toLowerCase();
-  check("list shows the automations with their trigger", text.includes("7 días antes") && text.includes("45 días antes de la fecha prevista"));
+  check("list shows the automations with their trigger and action", text.includes("7 días antes") && text.includes("45 días antes de la fecha prevista") && text.includes("correo + tarea") && text.includes("2 tareas"));
+  await S.go(`${APP}/`, 8000);
+  check("Panel: the automation's tasks under «Tus tareas de hoy»", (await S.evaluate(`document.querySelector("[data-today-tasks]")?.textContent ?? ""`)).includes("Escribir a Ana por WhatsApp: Teo cumple 6 meses"));
+  await S.go(`${APP}/campanas/tareas`, 8000);
+  check("Marketing → Tareas lists them", (await S.text()).includes("Llamar a Bea: reservar la sesión newborn de Luna"));
 
   // 4. The client's timeline.
   await S.go(`${APP}/clientes/${ana.id}`, 8000);
@@ -154,6 +179,14 @@ try {
   check("RLS: she sees what was sent to her clients", ((await db.from("email_campaign_sends").select("id").eq("client_id", ana.id)).data ?? []).length === 2);
   const { error: writeError } = await db.from("email_campaigns").insert({ studio_id: studio.id, kind: "broadcast", name: "x", subject: "x", body: "x" });
   check("RLS: she cannot create one", Boolean(writeError));
+  const M = await browser("asistente");
+  await signIn(M, mate.email, mate.password);
+  await M.go(`${APP}/campanas`, 8000);
+  check("without «campaigns.manage», Marketing opens on her tasks (no tabs)", (await M.path()) === "/campanas/tareas" && (await M.evaluate(`document.querySelectorAll('nav[aria-label="Marketing"]').length`)) === 0, await M.path());
+  await M.go(`${APP}/campanas/envios`, 6000);
+  const notFound = (await M.text()).toLowerCase();
+  check("…and «Envíos» is not found", notFound.includes("404") || notFound.includes("no encontr") || notFound.includes("no existe"), notFound.slice(0, 120));
+  M.close();
 } catch (error) {
   fail();
   console.log("ERROR", error.stack ?? error);

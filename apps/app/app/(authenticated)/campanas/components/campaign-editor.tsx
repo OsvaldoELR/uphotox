@@ -60,7 +60,13 @@ export interface CampaignDraft {
   readonly id: number | null;
   readonly kind: "broadcast" | "automation";
   readonly name: string;
+  /** Automations: false = it only creates the task. */
+  readonly sendEmail: boolean;
   readonly subject: string;
+  /** Automations: who gets the task (null = the studio owner). */
+  readonly taskAssignee: string | null;
+  /** Automations: title of the task it creates; null = no task. */
+  readonly taskTitle: string | null;
   readonly trigger: Trigger | null;
 }
 
@@ -69,6 +75,8 @@ export interface EditorOptions {
   readonly sessionTypes: readonly { id: number; name: string }[];
   readonly stages: readonly { id: number; label: string }[];
   readonly tags: readonly string[];
+  /** Who can get an automation's tasks. */
+  readonly team: readonly { id: string; name: string }[];
 }
 
 const sectionLabel =
@@ -215,7 +223,7 @@ const AudienceEditor = ({
       )}
 
       <div className="grid gap-2">
-        <Label>Familia</Label>
+        <Label>Fechas importantes</Label>
         <div className="flex flex-wrap gap-1.5">
           {FAMILY_FILTERS.map((family) => (
             <button
@@ -463,8 +471,9 @@ const TriggerEditor = ({
 
       <p className="text-muted-foreground text-xs">
         Sale cada mañana (sobre las 9 o 10, hora del Este) a quien le toque ese
-        día; a cada cliente, una sola vez por fecha. Las fechas salen de la
-        familia de cada cliente (en su ficha).
+        día; a cada cliente, una sola vez por fecha. Las fechas salen de las
+        fechas importantes de cada cliente (en su ficha; las rellena el
+        formulario de reserva).
       </p>
       <div className="flex items-center justify-between gap-3 border p-3">
         <Label className="cursor-pointer" htmlFor="campaign-enabled">
@@ -479,6 +488,110 @@ const TriggerEditor = ({
     </section>
   );
 };
+
+// --- Actions (automations) -----------------------------------------------------------
+
+const DEFAULT_TASK = "Escribir a {nombre} por WhatsApp";
+
+const ActionsEditor = ({
+  draft,
+  onChange,
+  team,
+}: {
+  readonly draft: CampaignDraft;
+  readonly onChange: (changes: Partial<CampaignDraft>) => void;
+  readonly team: EditorOptions["team"];
+}) => (
+  <section className="grid gap-4">
+    <span className={sectionLabel}>Qué hace</span>
+    <div className="flex items-center justify-between gap-3 border p-3">
+      <div className="grid gap-0.5">
+        <Label className="cursor-pointer" htmlFor="campaign-send-email">
+          Mandar un correo al cliente
+        </Label>
+        <span className="text-muted-foreground text-xs">
+          Con la marca de tu estudio. Solo a quien tiene correo y no se dio de
+          baja.
+        </span>
+      </div>
+      <Switch
+        checked={draft.sendEmail}
+        id="campaign-send-email"
+        onCheckedChange={(sendEmail) => onChange({ sendEmail })}
+      />
+    </div>
+    <div className="grid gap-3 border p-3">
+      <div className="flex items-center justify-between gap-3">
+        <div className="grid gap-0.5">
+          <Label className="cursor-pointer" htmlFor="campaign-task">
+            Crear una tarea para el equipo
+          </Label>
+          <span className="text-muted-foreground text-xs">
+            Sale en Marketing → Tareas, en el Panel y en la ficha del cliente:
+            para llamar o escribir por WhatsApp. También para clientes sin
+            correo.
+          </span>
+        </div>
+        <Switch
+          checked={draft.taskTitle !== null}
+          id="campaign-task"
+          onCheckedChange={(on) =>
+            onChange({ taskTitle: on ? DEFAULT_TASK : null })
+          }
+        />
+      </div>
+      {draft.taskTitle !== null && (
+        <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_14rem]">
+          <div className="grid gap-2">
+            <Label htmlFor="campaign-task-title">Tarea</Label>
+            <Input
+              id="campaign-task-title"
+              maxLength={200}
+              onChange={(event) => onChange({ taskTitle: event.target.value })}
+              value={draft.taskTitle}
+            />
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-muted-foreground text-xs">Insertar:</span>
+              {MERGE_FIELDS.map((field) => (
+                <button
+                  className={chip(false)}
+                  key={field.key}
+                  onClick={() =>
+                    onChange({
+                      taskTitle: `${draft.taskTitle ?? ""}{${field.key}}`,
+                    })
+                  }
+                  title={field.hint}
+                  type="button"
+                >
+                  {`{${field.key}}`}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="grid content-start gap-2">
+            <Label htmlFor="campaign-task-assignee">Para</Label>
+            <Select
+              onValueChange={(value) => onChange({ taskAssignee: value })}
+              value={draft.taskAssignee ?? undefined}
+            >
+              <SelectTrigger className="w-full" id="campaign-task-assignee">
+                <SelectValue placeholder="La dueña del estudio" />
+              </SelectTrigger>
+              <SelectContent>
+                {team.map((member) => (
+                  <SelectItem key={member.id} value={member.id}>
+                    {member.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+      )}
+    </div>
+  </section>
+);
 
 // --- Editor ------------------------------------------------------------------------
 
@@ -501,6 +614,8 @@ export const CampaignEditor = ({
   const [pending, startTransition] = useTransition();
   const [previewing, startPreview] = useTransition();
   const bodyRef = useRef<HTMLTextAreaElement>(null);
+  // Broadcasts always email; an automation may only create tasks.
+  const emailOn = draft.kind === "broadcast" || draft.sendEmail;
 
   const set = <K extends keyof CampaignDraft>(
     key: K,
@@ -519,6 +634,9 @@ export const CampaignEditor = ({
       audience: draft.audience,
       trigger: draft.trigger,
       enabled: draft.enabled,
+      sendEmail: draft.sendEmail,
+      taskTitle: draft.taskTitle,
+      taskAssignee: draft.taskAssignee,
     }),
     [draft]
   );
@@ -565,7 +683,11 @@ export const CampaignEditor = ({
         return;
       }
 
-      toast.success("Campaña guardada");
+      toast.success(
+        draft.kind === "automation"
+          ? "Automatización guardada"
+          : "Envío guardado"
+      );
 
       if (draft.id === null) {
         router.replace(`/campanas/${result.id}`);
@@ -619,8 +741,10 @@ export const CampaignEditor = ({
         return;
       }
 
-      toast.success("Campaña borrada");
-      router.push("/campanas");
+      toast.success("Borrado");
+      router.push(
+        draft.kind === "automation" ? "/campanas" : "/campanas/envios"
+      );
     });
   };
 
@@ -653,7 +777,17 @@ export const CampaignEditor = ({
           />
         )}
 
-        <section className="grid gap-4">
+        {draft.kind === "automation" && (
+          <ActionsEditor
+            draft={draft}
+            onChange={(changes) =>
+              setDraft((current) => ({ ...current, ...changes }))
+            }
+            team={options.team}
+          />
+        )}
+
+        <section className={cn("grid gap-4", !emailOn && "hidden")}>
           <span className={sectionLabel}>El correo</span>
           <div className="grid gap-2">
             <Label htmlFor="campaign-subject">Asunto</Label>
@@ -769,6 +903,7 @@ export const CampaignEditor = ({
           )}
           <div className="flex flex-wrap gap-2">
             <Button
+              className={cn(!emailOn && "hidden")}
               disabled={pending || !memberEmail}
               onClick={sendTest}
               title={memberEmail ? `A ${memberEmail}` : undefined}
@@ -815,7 +950,21 @@ export const CampaignEditor = ({
         </div>
       </Panel>
 
-      <div className="grid gap-2 xl:sticky xl:top-4">
+      {!emailOn && (
+        <Panel className="grid gap-2 p-5 text-sm">
+          <span className={sectionLabel}>Sin correo</span>
+          <p className="text-muted-foreground">
+            Esta automatización no escribe al cliente: cada mañana crea la tarea
+            «{draft.taskTitle}» para{" "}
+            {options.team.find((member) => member.id === draft.taskAssignee)
+              ?.name ?? "la dueña del estudio"}{" "}
+            con cada cliente al que le toca.
+          </p>
+        </Panel>
+      )}
+      <div
+        className={cn("grid gap-2 xl:sticky xl:top-4", !emailOn && "hidden")}
+      >
         <div className="flex items-center justify-between gap-2">
           <span className={sectionLabel}>
             Vista previa · con datos de ejemplo

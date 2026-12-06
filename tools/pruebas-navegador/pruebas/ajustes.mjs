@@ -72,13 +72,20 @@ try {
   check("…nor in the submenu", !(await subLinks(O)).includes("/ajustes/editor"));
   await O.go(`${APP}/ajustes/editor`, 7000);
   check("…and its page is not found", (await O.text()).includes("404") || (await O.text()).toLowerCase().includes("no encontr") || (await O.text()).toLowerCase().includes("no existe"), (await O.text()).slice(0, 120));
+  check("Ofertas, Formulario and Canales off too: no cards", (await cards(O)).every((href) => !["/ajustes/ofertas", "/ajustes/formulario", "/ajustes/canales"].includes(href)), JSON.stringify(await cards(O)));
+  for (const href of ["/ajustes/ofertas", "/ajustes/formulario"]) {
+    await O.go(`${APP}${href}`, 7000);
+    const t = (await O.text()).toLowerCase();
+    check(`${href} off: not found`, t.includes("404") || t.includes("no encontr") || t.includes("no existe"), t.slice(0, 120));
+  }
 
   // Phone.
   M = await browser("phone", { width: 390, height: 844, mobile: true, touch: true });
   await login(M, owner);
   await M.go(`${APP}/ajustes`, 8000);
   await M.shot("ajustes-03-movil.png");
-  check("phone: the index lists the sections", (await cards(M)).length === 6);
+  // Only «galleries» is on now: Estudio, Marca, Entrada and Galerías.
+  check("phone: the index lists the sections", (await cards(M)).length === 4, JSON.stringify(await cards(M)));
 
   // A member without settings.manage.
   const helper = await makeUser("ayudante");

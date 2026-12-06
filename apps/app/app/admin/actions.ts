@@ -3,7 +3,7 @@
 import { log } from "@repo/observability/log";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { toModules } from "@/lib/permissions";
+import { toModules, withRequirements } from "@/lib/permissions";
 import { requirePlatformAdmin } from "@/lib/platform";
 import type { ActionResult } from "../actions/boards";
 
@@ -12,8 +12,12 @@ const MAX_REASON_LENGTH = 300;
 
 const accessSchema = z.object({
   studioId: z.number().int().positive(),
-  // Unknown keys are dropped; the order is the catalog's.
-  modules: z.array(z.string()).max(10).transform(toModules),
+  // Unknown keys are dropped; the order is the catalog's; a module whose
+  // required one is off is dropped too.
+  modules: z
+    .array(z.string())
+    .max(10)
+    .transform((keys) => withRequirements(toModules(keys))),
   aiLimit: z.number().min(0).max(MAX_AI_CAP).nullable(),
   paused: z.boolean(),
   reason: z.string().trim().max(MAX_REASON_LENGTH),
