@@ -1,0 +1,87 @@
+import type { Trigger } from "./campaigns";
+
+/**
+ * Starting points for new campaigns (Campañas → «Nueva»). The studio edits
+ * every word; {fields} are filled for each client (lib/campaigns.ts).
+ */
+export interface CampaignPreset {
+  readonly body: string;
+  /** «booking» = the studio's booking form, when it has one. */
+  readonly button: {
+    readonly label: string;
+    readonly link: "booking" | "none";
+  };
+  readonly description: string;
+  readonly heading: string;
+  readonly id: string;
+  readonly kind: "broadcast" | "automation";
+  readonly name: string;
+  readonly subject: string;
+  /** Automations: stage triggers need the studio to pick the stage. */
+  readonly trigger: Trigger | null;
+}
+
+export const CAMPAIGN_PRESETS: readonly CampaignPreset[] = [
+  {
+    id: "meses-y-cumple",
+    kind: "automation",
+    name: "Meses y cumpleaños",
+    description:
+      "Una semana antes de los 3, 6, 9 meses y de cada cumpleaños del niño/a.",
+    trigger: { type: "milestone", daysBefore: 7, which: "all" },
+    subject: "¡{hijo} cumple {edad}!",
+    heading: "¡{hijo} cumple {edad}!",
+    body: "Hola {nombre},\n\n¡Qué rápido pasa el tiempo! {hijo} está a punto de cumplir {edad} y es el momento perfecto para guardar este recuerdo.\n\nReserva su sesión y nosotros nos encargamos del resto.",
+    button: { label: "Reservar sesión", link: "booking" },
+  },
+  {
+    id: "bebe-en-camino",
+    kind: "automation",
+    name: "Bebé en camino: sesión newborn",
+    description:
+      "45 días antes de la fecha prevista de parto, para reservar la sesión newborn a tiempo.",
+    trigger: { type: "due", days: -45 },
+    subject: "Ya casi llega {hijo}: reserva su sesión newborn",
+    heading: "Ya casi llega {hijo}",
+    body: "Hola {nombre},\n\nFaltan pocas semanas para conocer a {hijo}. Las mejores fotos newborn se hacen en sus primeros 15 días, así que conviene reservar la fecha antes del parto.\n\nTe guardamos el hueco y lo ajustamos al día en que nazca.",
+    button: { label: "Reservar sesión newborn", link: "booking" },
+  },
+  {
+    id: "resena",
+    kind: "automation",
+    name: "Pedir reseña tras la entrega",
+    description:
+      "Unos días después de que la sesión entre en la etapa de entrega. Pon el enlace de tus reseñas de Google.",
+    trigger: null,
+    subject: "¿Qué te parecieron tus fotos, {nombre}?",
+    heading: "¿Nos ayudas con una reseña?",
+    body: "Hola {nombre},\n\nEsperamos que estés disfrutando de las fotos de {sesion}. Si te gustó la experiencia, una reseña nos ayuda muchísimo a que otras familias nos encuentren.\n\n¡Gracias de corazón!",
+    button: { label: "Dejar una reseña", link: "none" },
+  },
+  {
+    id: "temporada",
+    kind: "broadcast",
+    name: "Sesiones de temporada",
+    description:
+      "Un envío a quien elijas: mini sesiones de Navidad, Día de las Madres…",
+    trigger: null,
+    subject: "Mini sesiones de Navidad: pocas fechas",
+    heading: "Mini sesiones de Navidad",
+    body: "Hola {nombre},\n\nYa abrimos las fechas de las mini sesiones de Navidad. Son pocas y vuelan cada año.\n\nReserva la tuya y te enviamos todos los detalles.",
+    button: { label: "Reservar mi fecha", link: "booking" },
+  },
+  {
+    id: "en-blanco",
+    kind: "broadcast",
+    name: "Envío en blanco",
+    description: "Un correo a quien elijas, escrito desde cero.",
+    trigger: null,
+    subject: "",
+    heading: "",
+    body: "Hola {nombre},\n\n",
+    button: { label: "", link: "none" },
+  },
+];
+
+export const presetById = (id: string | undefined) =>
+  CAMPAIGN_PRESETS.find((preset) => preset.id === id) ?? null;

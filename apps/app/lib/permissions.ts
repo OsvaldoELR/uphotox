@@ -39,6 +39,16 @@ export const PERMISSION_GROUPS = [
     ],
   },
   {
+    id: "campaigns",
+    label: "Campañas",
+    permissions: [
+      {
+        key: "campaigns.manage",
+        label: "Crear y enviar campañas de correo a los clientes",
+      },
+    ],
+  },
+  {
     id: "galleries",
     label: "Galerías",
     permissions: [
@@ -99,6 +109,13 @@ export const MODULES = [
     label: "Editor de imágenes",
     short: "Editor",
     description: "Limpieza de fondos y edición con IA (gasta en modelos).",
+  },
+  {
+    key: "campaigns",
+    label: "Campañas de correo",
+    short: "Campañas",
+    description:
+      "Correos a los clientes: envíos y automáticos (gasta envíos de Resend).",
   },
 ] as const;
 

@@ -34,6 +34,13 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
     description: "Tu enlace para que los clientes reserven.",
   },
   {
+    href: "/ajustes/canales",
+    title: "Canales",
+    description:
+      "Por dónde hablas con tus clientes: correo, WhatsApp, Instagram…",
+    module: "campaigns",
+  },
+  {
     href: "/ajustes/entrada",
     title: "Entrada de clientes",
     description: "Reservas que llegan de Typeform, Google Forms… por webhook.",

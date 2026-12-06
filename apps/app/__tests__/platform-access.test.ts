@@ -24,8 +24,9 @@ describe("modules", () => {
     expect(kept).toContain("editor.access");
     expect(kept).toContain("boards.view");
     expect(kept).toContain("team.manage");
+    expect(kept).not.toContain("campaigns.manage");
     expect(withModules(ALL_PERMISSIONS, [])).toHaveLength(
-      ALL_PERMISSIONS.length - 3
+      ALL_PERMISSIONS.length - 4
     );
   });
 
@@ -121,7 +122,10 @@ describe("describeAccessChange", () => {
 describe("accessNotes", () => {
   test("nothing to say when everything is on", () => {
     expect(
-      accessNotes({ modules: ["galleries", "editor"], suspended_at: null })
+      accessNotes({
+        modules: ["galleries", "editor", "campaigns"],
+        suspended_at: null,
+      })
     ).toEqual([]);
   });
 
@@ -132,6 +136,6 @@ describe("accessNotes", () => {
         editor_platform_limit: 15,
         suspended_at: "2026-10-20T10:00:00Z",
       }).map((note) => note.label)
-    ).toEqual(["Pausado", "Sin Editor", "Tope IA $15.00"]);
+    ).toEqual(["Pausado", "Sin Editor", "Sin Campañas", "Tope IA $15.00"]);
   });
 });

@@ -31,6 +31,8 @@ export interface RecordClient {
   readonly sessions: readonly RecordSession[];
   readonly status: ClientStatus;
   readonly tags: readonly string[];
+  /** The client opted out of campaigns (link in every campaign). */
+  readonly unsubscribedAt: string | null;
   /** Packages + extras at today's catalog prices. */
   readonly value: number;
 }

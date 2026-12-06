@@ -6,7 +6,8 @@ const securityHeaders = securityMiddleware(noseconeOptions);
 
 // /g/<token> is the client's selection gallery: no account, the token is
 // the credential (checked by the page and its actions). /reservar/<slug> is
-// a studio's public booking form. The Editor service
+// a studio's public booking form. /baja/<token> (and its one-click
+// /api/baja/<token>) lets a client stop getting campaigns. The Editor service
 // on Cloudflare calls /api/editor/callback with its own token, and Vercel's
 // daily jobs (/api/cron) bring CRON_SECRET.
 const auth = authMiddleware({
@@ -15,6 +16,8 @@ const auth = authMiddleware({
     "/.well-known",
     "/g",
     "/reservar",
+    "/baja",
+    "/api/baja",
     "/api/editor/callback",
     "/api/cron",
   ],

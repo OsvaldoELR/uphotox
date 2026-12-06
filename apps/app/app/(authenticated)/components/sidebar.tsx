@@ -28,6 +28,7 @@ import {
   LayoutDashboardIcon,
   ListChecksIcon,
   type LucideIcon,
+  MegaphoneIcon,
   Settings2Icon,
   ShieldCheckIcon,
   UsersIcon,
@@ -88,6 +89,12 @@ const studio: NavItem[] = [
     permission: "clients.view",
   },
   { title: "Seguimientos", url: "/seguimientos", icon: ListChecksIcon },
+  {
+    title: "Campañas",
+    url: "/campanas",
+    icon: MegaphoneIcon,
+    permission: "campaigns.manage",
+  },
   {
     title: "Galerías",
     url: "/galerias",

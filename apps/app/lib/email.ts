@@ -7,16 +7,19 @@ import { env } from "@/env";
 /** Notifications are skipped (not failed) until Resend is configured. */
 export const isEmailEnabled = () => Boolean(resend && env.RESEND_FROM);
 
-interface SendEmailInput {
+type SendEmailInput = {
   /** Display name, e.g. the studio's name. The address is RESEND_FROM. */
   readonly fromName: string;
   /** `<event-type>/<entity-id>`: Resend drops repeats for 24h. */
   readonly idempotencyKey: string;
-  readonly react: ReactElement;
   readonly replyTo?: string | null;
   readonly subject: string;
   readonly to: string;
-}
+} & (
+  | { readonly react: ReactElement }
+  /** Already rendered (campaign previews and tests). */
+  | { readonly html: string; readonly text: string }
+);
 
 export type SendEmailResult =
   | { status: "disabled" }
@@ -24,14 +27,10 @@ export type SendEmailResult =
   | { status: "sent"; id: string | undefined };
 
 // The SDK returns { data, error } instead of throwing.
-export const sendEmail = async ({
-  fromName,
-  idempotencyKey,
-  react,
-  replyTo,
-  subject,
-  to,
-}: SendEmailInput): Promise<SendEmailResult> => {
+export const sendEmail = async (
+  input: SendEmailInput
+): Promise<SendEmailResult> => {
+  const { fromName, idempotencyKey, replyTo, subject, to } = input;
   if (!(resend && env.RESEND_FROM)) {
     return { status: "disabled" };
   }
@@ -42,7 +41,9 @@ export const sendEmail = async ({
       from: `${name} <${env.RESEND_FROM}>`,
       to,
       subject,
-      react,
+      ...("react" in input
+        ? { react: input.react }
+        : { html: input.html, text: input.text }),
       replyTo: replyTo ?? undefined,
     },
     { idempotencyKey }

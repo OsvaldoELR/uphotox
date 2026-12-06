@@ -20,9 +20,9 @@ Documentos relacionados:
 
 ---
 
-## Estado actual (4 dic 2026 · versión 0.24.0)
+## Estado actual (6 dic 2026 · versión 0.25.0)
 
-Versión publicada: **v0.24.0** (historial de versiones en `CHANGELOG.md`).
+Versión publicada: **v0.25.0** (historial de versiones en `CHANGELOG.md`).
 
 | Módulo | Estado | Dónde |
 | --- | --- | --- |
@@ -30,7 +30,8 @@ Versión publicada: **v0.24.0** (historial de versiones en `CHANGELOG.md`).
 | Panel | Hecho: saludo, avisos de configuración, embudo de cada tablero | `/` |
 | Tableros (tipo Trello) | Hecho: etapas (se pueden reordenar), arrastrar o «Mover a…», añadir arriba o abajo, foto, avisos por correo, historial | `/tableros` |
 | Clientes (CRM) | Hecho: lista con filtros por estado y etiqueta, importación CSV. v0.24.0: ficha completa (familia con fechas, etiquetas, historial), «Nuevo cliente». Plan del CRM en `docs/plan-crm.md` (siguiente: conversaciones de Instagram y Messenger) | `/clientes`, `/clientes/<id>`, `/clientes/importar` |
-| Seguimientos | Hecho (v0.24.0): tareas con fecha y responsable, «Hoy», próximas fechas de cumpleaños y meses | `/seguimientos` |
+| Seguimientos | Hecho (v0.24.0): tareas con fecha y responsable, «Hoy», próximas fechas de cumpleaños y meses (v0.25.0: y fechas de parto) | `/seguimientos` |
+| Campañas y canales | Hecho (v0.25.0): canal de correo en Ajustes → Canales; envíos con filtros y automáticas (meses y cumpleaños, fecha de parto, días tras una etapa) con cron diario; baja de un clic. WhatsApp, Instagram y Messenger: próximamente | `/campanas`, `/ajustes/canales` |
 | Equipo | Hecho: usuarios con rol y permisos tipo GoHighLevel | `/equipo` |
 | Ofertas (antes «Catálogo») | Publicado (v0.14.0): tipos de sesión, paquetes (precio, fotos, libro/canvas) y extras; el paquete se elige en la tarjeta (propone el que lee en las notas) y la galería lo usa. v0.20.0: foto y texto por tipo de sesión; v0.21.0: desactivar sin borrar (sesiones de temporada); v0.22.0: «Crear con IA» desde la lista de precios o capturas; v0.23.0: se llama «Ofertas» y tiene vista en lista | `/ajustes/catalogo` |
 | Formulario de reserva | Publicado (v0.16.0): enlace propio por estudio, sesión → paquete y extras → preguntas → datos, tarjeta con el paquete puesto y correo «Nueva reserva». v0.18.0: con el logo y el color del estudio; v0.18.1: la portada es del formulario («Apariencia»); v0.19.0: código QR y código para ponerlo en la web del estudio («Compartir»); v0.20.0: foto y texto por tipo de sesión, condiciones largas en las casillas de aceptación; v0.21.0: preguntas según el paquete elegido. El de Lente Libre está creado (apagado) con el catálogo y las preguntas de su Typeform. Faltan las claves de Turnstile | `/ajustes/formulario`, `/reservar/<dirección>` |
@@ -86,10 +87,22 @@ Del CRM (`docs/plan-crm.md`):
       rellenen la familia (nombre y fecha de nacimiento del niño/a).
 - [ ] Fase 2: bandeja de Conversaciones con Instagram y Messenger (piloto
       con Lente Libre en modo desarrollo de la app de Meta).
-- [ ] Antes de campañas por correo: plan de pago de Resend y subdominio
-      propio para el marketing.
+- [ ] **Resend · plan y subdominio** antes de mandar campañas grandes: el
+      plan gratis corta en 100 correos al día (lo que pase queda en cola
+      para el día siguiente). Plan de pago y, mejor, un subdominio solo para
+      campañas (p. ej. `noticias.uphotox.com`, verificado en Resend) puesto
+      en `RESEND_MARKETING_FROM` en Vercel (`uphotox-app`).
+- [ ] Campañas, lo que falta: aperturas y clics (webhook de Resend),
+      programar a una hora, segmentos guardados, reservas atribuidas a la
+      campaña.
 
 Del usuario:
+- [ ] **Campañas · encender** (v0.25.0): Ajustes → Canales → encender el
+      correo con la dirección postal del estudio. En Campañas, crear «Meses
+      y cumpleaños» y «Bebé en camino», revisar el texto, «Enviarme una
+      prueba» y encenderlas. Necesitan la familia con fechas en la ficha de
+      cada cliente. Para que el equipo las use, darles en Equipo «Crear y
+      enviar campañas de correo».
 - [ ] **CRM · probar la v0.24.0**: abrir un cliente desde Clientes, añadir
       la familia con fechas de nacimiento, etiquetas y una nota, crear un
       seguimiento y mirar «Seguimientos». A quien deba ver los seguimientos
@@ -263,6 +276,61 @@ editar, paquetes y pagos.
 ---
 
 ## Historial
+
+### 6 dic 2026 · Campañas de correo y canales (v0.25.0)
+**Pedido**: publicar la v0.24.0 para ver el CRM, y tener ya canales que se
+encienden y **campañas de correo**: según la etapa, el cumpleaños del niño o
+la fecha de parto de una embarazada.
+
+**Qué se hizo**:
+- Publicada la **v0.24.0** (push de `main` y la etiqueta; las dos apps de
+  Vercel en READY).
+- Migraciones `email_campaigns` y `campaign_send_subject`: módulo nuevo
+  **«campaigns»** (encendido en todos los estudios, se apaga desde el panel
+  de plataforma) con el permiso `campaigns.manage`; en `studios`,
+  `email_campaigns_enabled` y `postal_address` (no se enciende sin
+  dirección); en `clients`, `unsubscribed_at` y `email_token` (enlace de
+  baja); relación nueva **«Bebé en camino»** (`expected`, la fecha es la
+  prevista de parto); tablas `email_campaigns` y `email_campaign_sends`
+  (cada correo, escrito solo por el servidor, una vez por cliente y fecha).
+- **Ajustes → Canales**: interruptor del correo con la dirección postal
+  (CAN-SPAM) y el remitente; WhatsApp, Instagram y Messenger
+  «Próximamente».
+- **Campañas** (`/campanas`, menú propio): cinco plantillas (meses y
+  cumpleaños, bebé en camino, pedir reseña, temporada, en blanco); editor
+  con destinatarios (etapa, etiqueta, estado, tipo de sesión, familia, con
+  la cuenta en vivo) o disparador (días antes de los 3/6/9/12 meses y
+  cumpleaños, días antes o después del parto, días tras entrar en una
+  etapa), texto con {nombre} {hijo} {edad} {sesion} {estudio}, botón (con
+  atajo al formulario de reserva), vista previa con la marca, «Enviarme
+  una prueba» y «Enviar ahora»; informe de cada campaña.
+- Envío: lotes de 100 con la API de lotes de Resend y cabecera de baja de
+  un clic; si Resend corta por el cupo, lo que falta queda en cola. Cron
+  diario `/api/cron/campaigns` a las 14:00 UTC (9–10 h en Miami): pone en
+  cola las automáticas del día (y de los 2 días anteriores si falló) y
+  envía todo lo pendiente.
+- Baja: `/baja/<token>` (con la marca del estudio, también para volver a
+  recibirlas) y `POST /api/baja/<token>`; la ficha del cliente lo muestra
+  («me pidió volver» para `clients.manage`) y el historial enseña cada
+  campaña recibida.
+- Código: `lib/campaigns.ts` (reglas, 🧪 `campaigns.test.ts`),
+  `lib/campaign-send.ts`, `lib/campaign-data.ts`, `lib/campaign-presets.ts`,
+  `app/actions/campaigns.ts`, `channels.ts`, `unsubscribe.ts`, plantilla
+  `packages/email/templates/campaign.tsx`.
+
+**Cómo se comprobó**: tipos, Biome, 227 pruebas de código; prueba del
+navegador nueva `campanas` (28 comprobaciones) con correos de verdad a
+`delivered+…@resend.dev`: canal rechazado sin dirección y encendido con
+ella, envío a «Entregado» (cuenta 1 · 1 sin correo · 1 dado de baja; sale
+solo a quien toca), dos automáticas (Teo cumple 6 meses en 7 días; Luna
+nace en 45 días) que el cron manda una sola vez, historial del cliente,
+página de baja y un clic, y permisos. Las pruebas de lo que se tocó
+(crm, equipo, ajustes, tableros, reserva, buscador, fechas), en local en el
+puerto 3005: bien; `ajustes` se actualizó por la sección nueva «Canales» y
+`tableros` falló una vez esperando el correo «tarjeta movida» y pasó al
+repetirla. Build de producción correcto. Capturas revisadas de
+Canales, Campañas, el editor y la ficha (de ahí salió un arreglo: «Bebé en
+camino» decía «nació el»).
 
 ### 4 dic 2026 · CRM, fase 1: ficha del cliente y seguimientos (v0.24.0)
 **Pedido**: convertir Clientes en un CRM sencillo (seguimientos, campañas,

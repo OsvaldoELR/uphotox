@@ -21,6 +21,7 @@ const SECTIONS = [
   ["/ajustes/marca", "MARCA", "#brand-color"],
   ["/ajustes/ofertas", "OFERTAS", '[aria-label="Nuevo tipo de sesión"]'],
   ["/ajustes/formulario", "FORMULARIO DE RESERVA", "button"],
+  ["/ajustes/canales", "CANALES", "#email-enabled"],
   ["/ajustes/entrada", "ENTRADA DE CLIENTES", "button"],
   ["/ajustes/galerias", "GALERÍAS", "#extra-photo-price, input"],
   ["/ajustes/editor", "EDITOR", "button"],

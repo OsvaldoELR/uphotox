@@ -777,11 +777,13 @@ export type Database = {
           created_at: string
           created_by: string | null
           email: string | null
+          email_token: string
           full_name: string
           id: number
           notes: string | null
           phone: string | null
           studio_id: number
+          unsubscribed_at: string | null
           updated_at: string
         }
         ComputedFields: never
@@ -789,22 +791,26 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           email?: string | null
+          email_token?: string
           full_name: string
           id?: never
           notes?: string | null
           phone?: string | null
           studio_id: number
+          unsubscribed_at?: string | null
           updated_at?: string
         }
         Update: {
           created_at?: string
           created_by?: string | null
           email?: string | null
+          email_token?: string
           full_name?: string
           id?: never
           notes?: string | null
           phone?: string | null
           studio_id?: number
+          unsubscribed_at?: string | null
           updated_at?: string
         }
         Relationships: [
@@ -984,6 +990,153 @@ export type Database = {
           },
           {
             foreignKeyName: "edit_usage_studio_id_fkey"
+            columns: ["studio_id"]
+            isOneToOne: false
+            referencedRelation: "studios"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      email_campaign_sends: {
+        Row: {
+          campaign_id: number
+          client_id: number | null
+          created_at: string
+          email: string
+          error: string | null
+          id: number
+          occurrence: string
+          resend_id: string | null
+          sent_at: string | null
+          status: string
+          studio_id: number
+          subject: string | null
+          vars: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          campaign_id: number
+          client_id?: number | null
+          created_at?: string
+          email: string
+          error?: string | null
+          id?: never
+          occurrence?: string
+          resend_id?: string | null
+          sent_at?: string | null
+          status?: string
+          studio_id: number
+          subject?: string | null
+          vars?: NonNullable<Json>
+        }
+        Update: {
+          campaign_id?: number
+          client_id?: number | null
+          created_at?: string
+          email?: string
+          error?: string | null
+          id?: never
+          occurrence?: string
+          resend_id?: string | null
+          sent_at?: string | null
+          status?: string
+          studio_id?: number
+          subject?: string | null
+          vars?: NonNullable<Json>
+        }
+        Relationships: [
+          {
+            foreignKeyName: "email_campaign_sends_campaign_id_studio_id_fkey"
+            columns: ["campaign_id", "studio_id"]
+            isOneToOne: false
+            referencedRelation: "email_campaigns"
+            referencedColumns: ["id", "studio_id"]
+          },
+          {
+            foreignKeyName: "email_campaign_sends_client_id_studio_id_fkey"
+            columns: ["client_id", "studio_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id", "studio_id"]
+          },
+          {
+            foreignKeyName: "email_campaign_sends_studio_id_fkey"
+            columns: ["studio_id"]
+            isOneToOne: false
+            referencedRelation: "studios"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      email_campaigns: {
+        Row: {
+          audience: NonNullable<Json>
+          body: string
+          button_label: string | null
+          button_url: string | null
+          created_at: string
+          created_by: string | null
+          enabled: boolean
+          heading: string | null
+          id: number
+          kind: string
+          name: string
+          sent_at: string | null
+          status: string
+          studio_id: number
+          subject: string
+          trigger: Json | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          audience?: NonNullable<Json>
+          body: string
+          button_label?: string | null
+          button_url?: string | null
+          created_at?: string
+          created_by?: string | null
+          enabled?: boolean
+          heading?: string | null
+          id?: never
+          kind: string
+          name: string
+          sent_at?: string | null
+          status?: string
+          studio_id: number
+          subject: string
+          trigger?: Json | null
+          updated_at?: string
+        }
+        Update: {
+          audience?: NonNullable<Json>
+          body?: string
+          button_label?: string | null
+          button_url?: string | null
+          created_at?: string
+          created_by?: string | null
+          enabled?: boolean
+          heading?: string | null
+          id?: never
+          kind?: string
+          name?: string
+          sent_at?: string | null
+          status?: string
+          studio_id?: number
+          subject?: string
+          trigger?: Json | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "email_campaigns_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "email_campaigns_studio_id_fkey"
             columns: ["studio_id"]
             isOneToOne: false
             referencedRelation: "studios"
@@ -1626,6 +1779,7 @@ export type Database = {
           editor_model: string
           editor_monthly_limit: number | null
           editor_platform_limit: number | null
+          email_campaigns_enabled: boolean
           extra_photo_price: number
           full_gallery_note: string | null
           full_gallery_price: number | null
@@ -1633,6 +1787,7 @@ export type Database = {
           modules: string[]
           name: string
           owner_id: string
+          postal_address: string | null
           suspended_at: string | null
           suspended_reason: string | null
           timezone: string
@@ -1652,6 +1807,7 @@ export type Database = {
           editor_model?: string
           editor_monthly_limit?: number | null
           editor_platform_limit?: number | null
+          email_campaigns_enabled?: boolean
           extra_photo_price?: number
           full_gallery_note?: string | null
           full_gallery_price?: number | null
@@ -1659,6 +1815,7 @@ export type Database = {
           modules?: string[]
           name: string
           owner_id: string
+          postal_address?: string | null
           suspended_at?: string | null
           suspended_reason?: string | null
           timezone?: string
@@ -1677,6 +1834,7 @@ export type Database = {
           editor_model?: string
           editor_monthly_limit?: number | null
           editor_platform_limit?: number | null
+          email_campaigns_enabled?: boolean
           extra_photo_price?: number
           full_gallery_note?: string | null
           full_gallery_price?: number | null
@@ -1684,6 +1842,7 @@ export type Database = {
           modules?: string[]
           name?: string
           owner_id?: string
+          postal_address?: string | null
           suspended_at?: string | null
           suspended_reason?: string | null
           timezone?: string

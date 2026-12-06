@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import {
   ageLabel,
   clientStatus,
+  dueDate,
   estimatedValue,
   nextMilestone,
   tagCatalog,
@@ -36,7 +37,7 @@ const ClientPage = async ({ params }: ClientPageProperties) => {
   const { data: client } = await supabase
     .from("clients")
     .select(
-      "id, full_name, email, phone, notes, created_at, tags:client_tags(name), people:client_people(id, name, relation, birth_date), cards(id, title, session_at, board_id, created_at, boards(name), board_stages!cards_stage_id_board_id_fkey(name), package:packages!cards_package_fkey(name, price), card_extras(extra:extras!card_extras_extra_fkey(price)))"
+      "id, full_name, email, phone, notes, created_at, unsubscribed_at, tags:client_tags(name), people:client_people(id, name, relation, birth_date), cards(id, title, session_at, board_id, created_at, boards(name), board_stages!cards_stage_id_board_id_fkey(name), package:packages!cards_package_fkey(name, price), card_extras(extra:extras!card_extras_extra_fkey(price)))"
     )
     .eq("id", clientId)
     .maybeSingle();
@@ -96,6 +97,7 @@ const ClientPage = async ({ params }: ClientPageProperties) => {
           phone: client.phone,
           notes: client.notes,
           createdAt: client.created_at,
+          unsubscribedAt: client.unsubscribed_at,
           status: clientStatus(
             cards.map((card) => card.session_at),
             now.getTime()
@@ -123,9 +125,15 @@ const ClientPage = async ({ params }: ClientPageProperties) => {
               age: person.birth_date
                 ? ageLabel(person.birth_date, today)
                 : null,
-              next: person.birth_date
-                ? nextMilestone(person.birth_date, today)
-                : null,
+              next: (() => {
+                if (!person.birth_date) {
+                  return null;
+                }
+
+                return person.relation === "expected"
+                  ? dueDate(person.birth_date, today)
+                  : nextMilestone(person.birth_date, today);
+              })(),
             })),
           sessions: cards.map((card) => ({
             id: card.id,

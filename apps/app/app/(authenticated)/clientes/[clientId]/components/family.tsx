@@ -143,7 +143,11 @@ const PersonForm = ({
           </Select>
         </div>
         <div className="grid gap-2">
-          <Label htmlFor="person-birth">Fecha de nacimiento</Label>
+          <Label htmlFor="person-birth">
+            {relation === "expected"
+              ? "Fecha prevista de parto"
+              : "Fecha de nacimiento"}
+          </Label>
           <Input
             defaultValue={person?.birthDate ?? ""}
             id="person-birth"
@@ -155,8 +159,10 @@ const PersonForm = ({
         </div>
       </div>
       <p className="text-muted-foreground text-xs">
-        Con la fecha, Uphotox calcula la edad y avisa en «Seguimientos» cuando
-        se acercan los 3, 6, 9 y 12 meses y cada cumpleaños.
+        Con la fecha, Uphotox calcula la edad y avisa en «Seguimientos» (y en
+        las campañas automáticas) cuando se acercan los 3, 6, 9 y 12 meses, cada
+        cumpleaños o la fecha prevista de parto. Cuando nazca el bebé, cámbialo
+        a «Hijo/a» con su fecha real.
       </p>
       <div className="flex items-center justify-between gap-3">
         {person ? (
@@ -188,6 +194,27 @@ const PersonForm = ({
       </div>
     </form>
   );
+};
+
+const inDays = (days: number) => (days === 1 ? "1 día" : `${days} días`);
+
+/** «Cumple 6 meses el 10 dic · en 6 días», «Nace en 35 días». */
+const nextText = (person: RecordPerson, dayText: (day: string) => string) => {
+  const next = person.next;
+
+  if (!next) {
+    return "";
+  }
+
+  if (person.relation === "expected") {
+    return next.inDays === 0
+      ? "Fecha prevista: hoy"
+      : `Nace en ${inDays(next.inDays)}`;
+  }
+
+  return next.inDays === 0
+    ? `Hoy cumple ${next.label}`
+    : `Cumple ${next.label} el ${dayText(next.date)} · en ${inDays(next.inDays)}`;
 };
 
 interface FamilyProperties {
@@ -239,13 +266,13 @@ export const Family = ({ clientId, editable, people }: FamilyProperties) => {
                 <span className="font-mono text-[10px] text-muted-foreground uppercase tracking-[0.12em]">
                   {relationLabel(person.relation)}
                   {person.birthDate &&
-                    ` · nació el ${dayText(person.birthDate)}`}
+                    (person.relation === "expected"
+                      ? ` · fecha prevista ${dayText(person.birthDate)}`
+                      : ` · nació el ${dayText(person.birthDate)}`)}
                 </span>
                 {person.next && (
                   <span className="font-mono text-[10px] text-signal-ink uppercase tracking-[0.12em]">
-                    {person.next.inDays === 0
-                      ? `Hoy cumple ${person.next.label}`
-                      : `Cumple ${person.next.label} el ${dayText(person.next.date)} · en ${person.next.inDays} ${person.next.inDays === 1 ? "día" : "días"}`}
+                    {nextText(person, dayText)}
                   </span>
                 )}
               </div>

@@ -3,7 +3,9 @@
 import { Panel } from "@repo/design-system/components/hud/panel";
 import { Button } from "@repo/design-system/components/ui/button";
 import { PlusIcon } from "lucide-react";
-import { useState } from "react";
+import { useState, useTransition } from "react";
+import { toast } from "sonner";
+import { resubscribeClient } from "@/app/actions/campaigns";
 import { StatusChip } from "@/components/client-status";
 import {
   type TaskContext,
@@ -70,6 +72,47 @@ const ClientTasks = ({
   );
 };
 
+const Unsubscribed = ({
+  canManage,
+  clientId,
+}: {
+  readonly canManage: boolean;
+  readonly clientId: number;
+}) => {
+  const [pending, startTransition] = useTransition();
+
+  const resubscribe = () => {
+    startTransition(async () => {
+      const result = await resubscribeClient(clientId);
+
+      if ("error" in result) {
+        toast.error(result.error);
+        return;
+      }
+
+      toast.success("Volverá a recibir campañas");
+    });
+  };
+
+  return (
+    <p className="flex flex-wrap items-center gap-x-3 gap-y-1 border border-flare/40 bg-flare/10 px-3 py-2 text-sm">
+      Se dio de baja de las campañas: no le llegan promociones (los avisos de
+      sus sesiones, sí).
+      {canManage && (
+        <button
+          className="text-signal-ink text-xs underline disabled:opacity-50"
+          disabled={pending}
+          onClick={resubscribe}
+          title="Solo si el cliente te lo pidió"
+          type="button"
+        >
+          Me pidió volver a recibirlas
+        </button>
+      )}
+    </p>
+  );
+};
+
 interface ClientRecordProperties {
   readonly access: RecordAccess;
   readonly client: RecordClient;
@@ -130,6 +173,9 @@ export const ClientRecord = ({
           </div>
           <ContactLinks client={client} />
         </div>
+        {client.unsubscribedAt && (
+          <Unsubscribed canManage={access.canManage} clientId={client.id} />
+        )}
         <TagsEditor
           clientId={client.id}
           editable={access.canManage}

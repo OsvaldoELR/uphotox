@@ -92,7 +92,7 @@ capturas de pantalla en `capturas/`. Más detalle en
 | Nuevo cliente sin tarjeta (quien pide precios) | `/clientes` → «Nuevo cliente» | `clients.manage` | `clientes/components/new-client.tsx`, `app/actions/crm.ts` (`addClient`) | `crm` |
 | Ficha del cliente: estado, valor en sesiones, contacto, sesiones, editar y borrar | `/clientes/<id>` | `clients.view` (editar: `clients.manage`) | `clientes/[clientId]/`, `app/actions/clients.ts` | `crm` (borrar: ⚠️ sin prueba) |
 | Etiquetas (se guardan al instante, «vip» = «VIP») | ficha | `clients.manage` | `clientes/[clientId]/components/tags-editor.tsx`, `setClientTags`, tabla `client_tags` | `crm` |
-| Familia con fecha de nacimiento: edad y próximo hito (3, 6, 9, 12 meses y cumpleaños) | ficha → Familia | `clients.manage` | `clientes/[clientId]/components/family.tsx`, `saveClientPerson`, `lib/crm.ts` (`ageLabel`, `nextMilestone`), tabla `client_people` | `crm` · 🧪 `crm.test.ts` |
+| Familia con fecha de nacimiento (o «Bebé en camino» con fecha prevista de parto): edad y próximo hito (3, 6, 9, 12 meses y cumpleaños) | ficha → Familia | `clients.manage` | `clientes/[clientId]/components/family.tsx`, `saveClientPerson`, `lib/crm.ts` (`ageLabel`, `nextMilestone`), tabla `client_people` | `crm` · 🧪 `crm.test.ts` |
 | Historial: apuntar nota, llamada, WhatsApp, correo o reunión; junto a lo que pasó en sus tarjetas y los seguimientos hechos | ficha → Historial | ver al cliente (editar/borrar: su autor o `clients.manage`) | `clientes/[clientId]/components/timeline.tsx`, `lib/crm-data.ts` (`loadTimeline`), `lib/card-history.ts`, tabla `client_activities` | `crm` |
 | Importar CSV (vista previa fila a fila, sin duplicados al repetir, sin correos) | `/clientes/importar` | `clients.manage` + `cards.create` | `clientes/importar/`, `lib/csv.ts`, `lib/client-import.ts`, RPC `import_cards` | 🧪 `client-import.test.ts` (sin prueba del navegador) |
 | Entrada por webhook (Typeform/Make → cliente + tarjeta) | `POST` a la API | token secreto | `apps/api/app/webhooks/clients/[token]/route.ts`, `apps/api/lib/inbound-client.ts` | 🧪 `apps/api/__tests__/inbound-client.test.ts` (sin prueba de punta a punta) |
@@ -107,6 +107,20 @@ capturas de pantalla en `capturas/`. Más detalle en
 | Próximas fechas (cumpleaños y meses de los próximos 30 días) con «Crear seguimiento» | `/seguimientos` | `clients.view` o `boards.view` | `seguimientos/tasks-board.tsx`, `upcomingMilestones` | `crm` |
 | Contador en el menú (mis pendientes de hoy o atrasados) | menú lateral | — | `components/sidebar.tsx`, `countDueTasks` | `crm` |
 | Al borrar una tarjeta su seguimiento se queda (sin la tarjeta) | — | — | migración `tasks_keep_on_card_delete` | `crm` |
+
+## Campañas y canales
+
+| Función | Dónde | Quién | Archivos | Prueba |
+| --- | --- | --- | --- | --- |
+| Canal de correo: encender con la dirección postal (CAN-SPAM); WhatsApp, Instagram y Messenger «Próximamente» | `/ajustes/canales` | `settings.manage` | `ajustes/canales/`, `app/actions/channels.ts` | `campanas` |
+| Lista de campañas con plantillas, automáticas (encender/apagar) y envíos con sus números | `/campanas` | `campaigns.manage` (módulo «Campañas») | `campanas/page.tsx`, `lib/campaign-presets.ts`, `lib/campaign-data.ts` | `campanas` |
+| Envío a quien elijas: etapa, etiqueta, estado, tipo de sesión, familia; cuenta en vivo, vista previa, prueba a mi correo, «Enviar ahora» | `/campanas/nueva?plantilla=…`, `/campanas/<id>` | `campaigns.manage` | `campanas/components/campaign-editor.tsx`, `app/actions/campaigns.ts`, `lib/campaigns.ts` (`matchesAudience`), `lib/campaign-send.ts` | `campanas` · 🧪 `campaigns.test.ts` |
+| Automáticas: meses y cumpleaños del niño/a, fecha prevista de parto, días tras entrar en una etapa; una vez por cliente y fecha | `/campanas/<id>` | `campaigns.manage` | `lib/campaigns.ts` (`occurrences`), `lib/campaign-send.ts` (`queueAutomations`) | `campanas` · 🧪 `campaigns.test.ts` |
+| Envío diario (cola, lotes de 100 con Resend, se para en el cupo y sigue al día siguiente) | cron 14:00 UTC | `CRON_SECRET` | `app/api/cron/campaigns/route.ts`, `vercel.json` | `campanas` |
+| Informe de una campaña (enviados, en cola, fallidos, omitidos y los últimos 100) | `/campanas/<id>` | `campaigns.manage` | `campanas/components/campaign-report.tsx` | `campanas` |
+| Baja del cliente (página y un clic desde el programa de correo) | `/baja/<token>`, `POST /api/baja/<token>` | el cliente (sin cuenta) | `app/baja/`, `app/api/baja/`, `app/actions/unsubscribe.ts` | `campanas` |
+| Ficha: «se dio de baja» y «me pidió volver»; campañas recibidas en el historial | `/clientes/<id>` | `clients.manage` | `client-record.tsx`, `resubscribeClient`, `loadTimeline` | `campanas` (volver: ⚠️ sin prueba) |
+| Plantilla del correo de campaña | — | — | `packages/email/templates/campaign.tsx` | `campanas` |
 
 ## Equipo
 
@@ -199,6 +213,7 @@ Todos en `packages/email/templates/`, enviados con `lib/email.ts` (Resend).
 | `booking-received` | dueña | llega una reserva del formulario | `lib/booking-notify.tsx` |
 | `editor-ready` | equipo | el editor termina una galería | `lib/editor-sync.tsx` |
 | `team-welcome` | miembro nuevo | se crea desde Equipo | `app/actions/team.ts` |
+| `campaign` | clientes | campañas del estudio (envíos y automáticas) | `lib/campaign-send.ts` |
 | Confirmar cuenta, recuperar contraseña | usuario | Supabase Auth | plantillas en Supabase (`docs/supabase-auth-emails/`) |
 
 ## Tareas automáticas
@@ -206,6 +221,7 @@ Todos en `packages/email/templates/`, enviados con `lib/email.ts` (Resend).
 | Tarea | Cuándo | Archivos |
 | --- | --- | --- |
 | Borrar fotos del Editor caducadas y vaciar la cola de borrado de R2 | cada día 3:30 UTC | `apps/app/vercel.json`, `app/api/cron/purge/route.ts` |
+| Campañas automáticas del día y lo que quede en cola | cada día 14:00 UTC (9–10 h en Miami) | `apps/app/vercel.json`, `app/api/cron/campaigns/route.ts` |
 | Mantener despierta la base de datos | cada día | `apps/api/app/cron/keep-alive/route.ts` |
 
 ---

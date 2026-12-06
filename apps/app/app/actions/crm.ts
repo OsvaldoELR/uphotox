@@ -175,7 +175,7 @@ const personSchema = z.object({
     .trim()
     .min(1, "Escribe el nombre.")
     .max(80, "Máximo 80 caracteres."),
-  relation: z.enum(["child", "partner", "other"]),
+  relation: z.enum(["child", "expected", "partner", "other"]),
   birthDate: optional(
     z.iso
       .date("La fecha no es válida.")

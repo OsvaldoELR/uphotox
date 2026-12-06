@@ -69,10 +69,11 @@ export const clientStatus = (
 
 // --- Family: ages and birthdays ----------------------------------------------
 
-export type Relation = "child" | "partner" | "other";
+export type Relation = "child" | "expected" | "partner" | "other";
 
 export const RELATIONS: readonly { id: Relation; label: string }[] = [
   { id: "child", label: "Hijo/a" },
+  { id: "expected", label: "Bebé en camino" },
   { id: "partner", label: "Pareja" },
   { id: "other", label: "Otro" },
 ];
@@ -228,9 +229,28 @@ export const nextMilestone = (
 
 export interface DatedPerson {
   readonly birthDate: string | null;
+  readonly relation?: string;
 }
 
-/** People whose next milestone falls within `days` days, soonest first. */
+/** A baby on the way: the due date, today or later. */
+export const dueDate = (birthDate: string, today: string): Milestone | null => {
+  const due = parseDay(birthDate);
+  const now = parseDay(today);
+
+  if (!(due && now)) {
+    return null;
+  }
+
+  const inDays = daysBetween(now, due);
+  return inDays >= 0
+    ? { date: birthDate, inDays, label: "fecha prevista de parto" }
+    : null;
+};
+
+/**
+ * People whose next date falls within `days` days, soonest first: a
+ * child's milestone or birthday, or the due date of a baby on the way.
+ */
 export const upcomingMilestones = <T extends DatedPerson>(
   people: readonly T[],
   today: string,
@@ -238,11 +258,17 @@ export const upcomingMilestones = <T extends DatedPerson>(
 ) =>
   people
     .flatMap((person) => {
-      const milestone = person.birthDate
-        ? nextMilestone(person.birthDate, today)
-        : null;
+      if (!person.birthDate) {
+        return [];
+      }
+
+      const expected = person.relation === "expected";
+      const milestone = expected
+        ? dueDate(person.birthDate, today)
+        : nextMilestone(person.birthDate, today);
+
       return milestone && milestone.inDays <= days
-        ? [{ person, milestone }]
+        ? [{ person, milestone, expected }]
         : [];
     })
     .sort((a, b) => a.milestone.inDays - b.milestone.inDays);

@@ -207,6 +207,12 @@ export type TimelineEntry =
       readonly title: string;
       readonly type: "task";
     }
+  | {
+      readonly at: string;
+      readonly id: number;
+      readonly subject: string | null;
+      readonly type: "campaign";
+    }
   | { readonly at: string; readonly type: "created" };
 
 /**
@@ -228,7 +234,7 @@ export const loadTimeline = async (
   team: readonly TeamMember[]
 ): Promise<TimelineEntry[]> => {
   const cardIds = client.cards.map((card) => card.id);
-  const [activities, events] = await Promise.all([
+  const [activities, events, campaigns] = await Promise.all([
     supabase
       .from("client_activities")
       .select(
@@ -245,6 +251,13 @@ export const loadTimeline = async (
           .order("id", { ascending: false })
           .limit(300)
       : Promise.resolve({ data: [] }),
+    supabase
+      .from("email_campaign_sends")
+      .select("id, subject, sent_at")
+      .eq("client_id", client.id)
+      .eq("status", "sent")
+      .order("id", { ascending: false })
+      .limit(100),
   ]);
   const cards = new Map(client.cards.map((card) => [card.id, card]));
   const memberName = (id: string | null) =>
@@ -282,6 +295,18 @@ export const loadTimeline = async (
               at: task.doneAt,
               title: task.title,
               by: memberName(task.doneBy),
+            },
+          ]
+        : []
+    ),
+    ...(campaigns.data ?? []).flatMap((send) =>
+      send.sent_at
+        ? [
+            {
+              type: "campaign" as const,
+              id: send.id,
+              at: send.sent_at,
+              subject: send.subject,
             },
           ]
         : []

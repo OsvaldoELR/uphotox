@@ -15,6 +15,9 @@ hacen los tableros.
 - El Instagram de los estudios es profesional y está unido a su página de
   Facebook.
 - Se empieza por la fase 1 (sin enviar nada).
+- 6 dic 2026: lo siguiente, **campañas de correo ya** (por etapa, por
+  cumpleaños del niño, por fecha de parto) y una pantalla de canales que se
+  encienden; los canales de Meta, después.
 
 ## La idea
 
@@ -49,7 +52,7 @@ Messenger, para conversar desde una bandeja única.
 | 1b | El formulario de reserva rellena la familia (tipo de pregunta «nombre y fecha de nacimiento») y la importación de CSV también | — |
 | 2 | **Conversaciones** con Instagram y Messenger: bandeja única, asignar, respuestas rápidas, notas internas, crear tarjeta o vincular cliente desde el chat, fotos y audios a R2, en vivo (Supabase Realtime). Webhooks de Meta en `apps/api`; claves de cada estudio cifradas | — |
 | 3 | **WhatsApp por coexistencia** (cuando Meta apruebe) y plantillas de servicio (recordatorio de sesión, galería lista) | — |
-| 4 | **Segmentos y campañas de email**: filtros guardados, editor por bloques con la marca del estudio, prueba, programar, envío en lotes de 100 por un proceso aparte, bajas y rebotes (webhook de Resend), reservas atribuidas a la campaña (`/reservar/<slug>?c=<campaña>`) | — |
+| 4 | ✅ Hecha en parte (v0.25.0, adelantada a petición del usuario): Ajustes → Canales, envíos con filtros, automáticas (meses y cumpleaños, fecha de parto, días tras una etapa), baja de un clic, cron diario de Vercel. Falta: segmentos guardados, programar a una hora, aperturas y clics (webhook de Resend), subdominio propio. Detalle original: **Segmentos y campañas de email**: filtros guardados, editor por bloques con la marca del estudio, prueba, programar, envío en lotes de 100 por un proceso aparte, bajas y rebotes (webhook de Resend), reservas atribuidas a la campaña (`/reservar/<slug>?c=<campaña>`) | — |
 | 5 | **Automatizaciones** (disparador → esperar → correo o tarea): cumpleaños y meses del bebé, reseña en Google tras la entrega, reactivación, reserva sin agendar en 48 h, tarjeta atascada. Reloj: Cron Trigger del Worker de Cloudflare cada 15 min (el cron de Vercel Hobby es diario). IA: redactar campañas, respuesta sugerida en el chat | — |
 
 ## Fase 1 en detalle

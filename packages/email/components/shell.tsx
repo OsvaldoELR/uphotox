@@ -34,6 +34,8 @@ export const mono =
 interface ShellProps {
   readonly children: ReactNode;
   readonly footer: string;
+  /** More lines under the footer (campaigns: address and unsubscribe). */
+  readonly footerExtra?: ReactNode;
   /** Studio logo (public URL); without it the studio name is shown. */
   readonly logoUrl?: string | null;
   readonly preview: string;
@@ -43,6 +45,7 @@ interface ShellProps {
 export const Shell = ({
   children,
   footer,
+  footerExtra,
   logoUrl,
   preview,
   studioName,
@@ -86,6 +89,7 @@ export const Shell = ({
           <Text className="mt-6 text-xs" style={{ color: colors.muted }}>
             {footer}
           </Text>
+          {footerExtra}
         </Container>
       </Body>
     </Html>

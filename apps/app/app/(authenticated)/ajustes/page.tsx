@@ -82,7 +82,9 @@ const SettingsPage = async () => {
       .maybeSingle(),
     supabase
       .from("studios")
-      .select("extra_photo_price, brand_color, brand_logo_path")
+      .select(
+        "extra_photo_price, brand_color, brand_logo_path, email_campaigns_enabled"
+      )
       .eq("id", context.studio.id)
       .maybeSingle(),
   ]);
@@ -95,6 +97,9 @@ const SettingsPage = async () => {
     "/ajustes/ofertas": catalogStatus(typeCount ?? 0, packageCount ?? 0),
     "/ajustes/formulario": formStatus(bookingForm),
     "/ajustes/entrada": inboundStatus(webhook),
+    "/ajustes/canales": studio?.email_campaigns_enabled
+      ? "Correo encendido"
+      : "Correo apagado",
     "/ajustes/galerias": `Foto extra a ${formatMoney(Number(studio?.extra_photo_price ?? 20))}`,
   };
 

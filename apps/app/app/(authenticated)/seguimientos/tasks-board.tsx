@@ -29,6 +29,8 @@ export type TaskScope = "mine" | "handed" | "team";
 export interface UpcomingDate {
   readonly clientId: number;
   readonly clientName: string;
+  /** A baby on the way: the date is the due date. */
+  readonly expected: boolean;
   readonly milestone: Milestone;
   readonly personId: number;
   readonly personName: string;
@@ -83,8 +85,8 @@ const UpcomingDates = ({
       </div>
       {upcoming.length === 0 ? (
         <p className="text-muted-foreground text-sm">
-          Nadie cumple años ni meses en los próximos 30 días. Las fechas salen
-          de la familia de cada cliente (en su ficha).
+          Nadie cumple años ni meses ni nace en los próximos 30 días. Las fechas
+          salen de la familia de cada cliente (en su ficha).
         </p>
       ) : (
         <ul className="grid gap-2">
@@ -93,12 +95,21 @@ const UpcomingDates = ({
               className="corner-notch grid gap-1 border bg-popover p-3 [--notch:8px]"
               key={date.personId}
             >
-              <span className="text-sm">
-                <span className="font-medium">{date.personName}</span> cumple{" "}
-                <span className="font-semibold text-signal-ink">
-                  {date.milestone.label}
+              {date.expected ? (
+                <span className="text-sm">
+                  <span className="font-medium">{date.personName}</span>:{" "}
+                  <span className="font-semibold text-signal-ink">
+                    fecha prevista de parto
+                  </span>
                 </span>
-              </span>
+              ) : (
+                <span className="text-sm">
+                  <span className="font-medium">{date.personName}</span> cumple{" "}
+                  <span className="font-semibold text-signal-ink">
+                    {date.milestone.label}
+                  </span>
+                </span>
+              )}
               <span className="font-mono text-[10px] text-muted-foreground uppercase tracking-[0.12em]">
                 {inDaysText(date.milestone.inDays)} ·{" "}
                 {formatInZone(
@@ -243,7 +254,9 @@ export const TasksBoard = ({
             onPropose={(date) =>
               setCreating({
                 clientId: date.clientId,
-                title: `Proponer sesión: ${date.personName} cumple ${date.milestone.label}`,
+                title: date.expected
+                  ? `Proponer sesión newborn: ${date.personName} nace pronto`
+                  : `Proponer sesión: ${date.personName} cumple ${date.milestone.label}`,
               })
             }
             upcoming={upcoming}

@@ -7,6 +7,33 @@ en `docs/bitacora.md`.
 Numeración: el primer número cambia con cambios grandes que rompen la forma de
 trabajar, el segundo con funciones nuevas y el tercero con arreglos.
 
+## [0.25.0] · 6 dic 2026 · Campañas de correo y canales
+
+**Nuevo**
+- **Ajustes → Canales**: enciendes el **correo** para campañas (pide la
+  dirección postal del estudio, que la ley de EE. UU. obliga a poner en
+  cada correo). WhatsApp, Instagram y Messenger aparecen como
+  «Próximamente».
+- **Campañas** (menú propio, permiso nuevo «Crear y enviar campañas de
+  correo»):
+  - **Envíos** a quien elijas: por etapa del tablero, etiqueta, estado
+    (interesado, cliente, recurrente, inactivo), tipo de sesión y familia
+    (con hijos, con bebé en camino). Ves cuántos lo recibirán, una vista
+    previa con tu marca, te mandas una prueba y lo envías.
+  - **Automáticas**, que salen solas cada mañana: una semana antes de los
+    **3, 6, 9 meses y de cada cumpleaños** del niño/a, unas semanas antes de
+    la **fecha prevista de parto** (sesión newborn) o **unos días después de
+    entrar en una etapa** (por ejemplo, pedir reseña tras la entrega). A
+    cada cliente, una sola vez por fecha.
+  - Plantillas para empezar y campos que se rellenan solos: {nombre},
+    {hijo}, {edad}, {sesion}, {estudio}.
+- **Baja**: cada campaña lleva el enlace para dejar de recibirlas (también
+  de un clic desde Gmail y otros). Los avisos de las sesiones siguen
+  llegando. La ficha del cliente lo muestra y guarda en el historial cada
+  campaña recibida.
+- **Familia**: nueva relación «Bebé en camino» con la fecha prevista de
+  parto; sale en «Próximas fechas» de Seguimientos.
+
 ## [0.24.0] · 4 dic 2026 · CRM: ficha del cliente y seguimientos
 
 **Nuevo**

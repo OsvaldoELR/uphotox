@@ -67,7 +67,8 @@ const FollowUpsPage = async ({ searchParams }: FollowUpsPageProperties) => {
     family,
     today,
     UPCOMING_DAYS
-  ).map(({ person, milestone }) => ({
+  ).map(({ person, milestone, expected }) => ({
+    expected,
     personId: person.id,
     personName: person.name,
     relation: person.relation,

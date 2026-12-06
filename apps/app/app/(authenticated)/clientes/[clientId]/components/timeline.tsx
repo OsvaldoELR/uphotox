@@ -18,6 +18,7 @@ import {
   CheckIcon,
   KanbanIcon,
   MailIcon,
+  MegaphoneIcon,
   MessageCircleIcon,
   PencilIcon,
   PhoneIcon,
@@ -285,6 +286,8 @@ const iconOf = (entry: TimelineEntry) => {
         : KanbanIcon;
     case "task":
       return CheckIcon;
+    case "campaign":
+      return MegaphoneIcon;
     default:
       return UserPlusIcon;
   }
@@ -324,6 +327,20 @@ const SystemItem = ({ entry }: { readonly entry: TimelineEntry }) => {
     );
   }
 
+  if (entry.type === "campaign") {
+    return (
+      <div className="grid gap-0.5">
+        <span className="text-sm">
+          Recibió la campaña{" "}
+          <span className="font-medium">«{entry.subject ?? "sin asunto"}»</span>
+        </span>
+        <span className="font-mono text-[10px] text-muted-foreground uppercase tracking-[0.12em]">
+          {when}
+        </span>
+      </div>
+    );
+  }
+
   return (
     <div className="grid gap-0.5">
       <span className="text-sm">Se creó el cliente</span>
@@ -342,6 +359,8 @@ const entryKey = (entry: TimelineEntry) => {
       return `c${entry.event.id}`;
     case "task":
       return `t${entry.id}`;
+    case "campaign":
+      return `e${entry.id}`;
     default:
       return "created";
   }
