@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { AnnouncementBar } from "@/components/announcement-bar";
 import { BrandStyle } from "@/components/studio-brand";
+import { loadAnnouncements } from "@/lib/announcements-data";
 import { loadPublicBookingForm } from "@/lib/booking-data";
 import { getStudioContext } from "@/lib/studio";
 import { turnstileSiteKey } from "@/lib/turnstile";
@@ -113,6 +115,12 @@ const BookingPage = async ({ params, searchParams }: BookingPageProperties) => {
   return (
     <>
       <BrandStyle color={form.brand.color} />
+      {/* Not inside the studio's own website (embedded): that page is theirs. */}
+      {!embedded && (
+        <AnnouncementBar
+          items={await loadAnnouncements("booking", form.studioId)}
+        />
+      )}
       <BookingFormView
         embedded={embedded}
         form={{

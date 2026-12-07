@@ -20,9 +20,9 @@ Documentos relacionados:
 
 ---
 
-## Estado actual (6 dic 2026 · versión 0.26.0)
+## Estado actual (7 dic 2026 · versión 0.27.0)
 
-Versión publicada: **v0.26.0** (historial de versiones en `CHANGELOG.md`).
+Versión publicada: **v0.27.0** (historial de versiones en `CHANGELOG.md`).
 
 | Módulo | Estado | Dónde |
 | --- | --- | --- |
@@ -38,7 +38,7 @@ Versión publicada: **v0.26.0** (historial de versiones en `CHANGELOG.md`).
 | Entrada de clientes (Make/Typeform) | Hecho y publicado | `apps/api` |
 | Galerías (selección, sustituye a Pixieset) | Publicado (v0.4.0): subir fotos a Cloudflare R2, enviar al cliente, página del cliente con guía de primera visita, confirmar, lista para Lightroom, reabrir. v0.10.0: el cliente elige portada y contraportada del libro y la foto del canvas. v0.12.0: quién pidió la galería completa y filtros en la lista. Falta el borrado automático diario | `/galerias`, `/g/<código>` |
 | Editor de imágenes | Publicado (v0.7.0): limpieza de fondos o edición completa (todo menos las caras) en Cloudflare, exigencia 1–3 y elección de modelo, subida, revisión, visor, descarga, correo, ajustes y consumo | `/editor`, `/galerias/<id>/limpieza`, `services/editor` |
-| Superadmin (plataforma) | Publicado (v0.9.0): ver todos los estudios; tope de IA y pausar cada estudio, con registro de cambios. Módulos que enciende por estudio (v0.26.0): Galerías, Editor, CRM, Marketing (necesita el CRM), Ofertas y Formulario de reserva (necesita Ofertas) | `/admin`, `docs/plan-superadmin.md` |
+| Superadmin (plataforma) | Publicado (v0.9.0): ver todos los estudios; tope de IA y pausar cada estudio, con registro de cambios. Módulos que enciende por estudio (v0.26.0): Galerías, Editor, CRM, Marketing (necesita el CRM), Ofertas y Formulario de reserva (necesita Ofertas). v0.27.0: **Anuncios** (barra que pasa arriba de las galerías y formularios de todos los estudios, con clics contados) | `/admin`, `/admin/anuncios`, `docs/plan-superadmin.md` |
 
 Publicado en Vercel (equipo «Upgradix's projects», plan Hobby):
 - **App**: https://app.uphotox.com (proyecto `uphotox-app`, carpeta `apps/app`).
@@ -284,6 +284,46 @@ editar, paquetes y pagos.
 ---
 
 ## Historial
+
+### 7 dic 2026 · Superadmin: anuncios en galerías y formularios · v0.27.0
+**Pedido**: desde el superadmin, poner anuncios en las galerías (y en el
+formulario de reserva) que los estudios mandan a sus clientes: una barra
+arriba, fina pero llamativa, tipo marquesina, para anunciar Upgradix
+(automatización, webs, agentes de IA) a esos clientes.
+
+**Qué se hizo**
+- Base de datos (`20261207174853_platform_announcements.sql`): tabla
+  `platform_announcements` (texto ≤160, enlace solo https, texto del
+  enlace, dónde se ve, estudios — null = todos —, fechas, encendido,
+  clics; solo clave de servicio) y RPC `platform_announcement_click`, que
+  suma el clic y devuelve el enlace solo si está encendido.
+- Reglas puras en `lib/announcements.ts` (probadas): estado (apagado,
+  programado, activo, terminado), qué se ve en cada página y estudio (hasta
+  3, los más nuevos), enlace https, UTM, velocidad de la marquesina.
+- Barra `components/announcement-bar.tsx`: oscura (encaja con cualquier
+  color de estudio), etiqueta «Anuncio» con un punto que late, el texto
+  pasando de derecha a izquierda, enlace en dorado que abre en otra
+  pestaña, se para al pasar el ratón, quieta con «reducir movimiento» y
+  × para ocultarla durante la visita (sessionStorage). Va en la galería del
+  cliente (`/g/<código>`) y en el formulario (`/reservar/<dirección>`), no
+  en las pantallas de «no disponible» ni en el formulario incrustado en la
+  web del estudio.
+- Clics: `/a/<id>` (pública en `proxy.ts`) cuenta y redirige al enlace
+  guardado con `utm_source=uphotox`, `utm_medium=gallery|booking`,
+  `utm_campaign=anuncio-<id>`.
+- Panel: «Anuncios» en el menú del superadmin; lista con estado, dónde, a
+  qué estudios, fechas, clics e interruptor; editor (`nuevo` y `<id>`) con
+  vista previa en directo y borrar con confirmación.
+- Documentado en `docs/plan-superadmin.md`, `docs/mapa-funciones.md` y
+  `CLAUDE.md`.
+
+**Prueba**: 6 pruebas de reglas; prueba del navegador nueva `anuncios`
+(21 comprobaciones en local: crear limitado a un estudio temporal, vista
+previa, barra en galería y formulario, no en el incrustado, clic contado
+con UTM, id inventado 404, ocultar y que siga oculto al recargar, apagar
+desde la lista, enlace muerto al apagar, borrar). Capturas en escritorio y
+móvil revisadas. Compilación de app y API con 241 + 8 pruebas en verde;
+revisor de seguridad de Supabase: solo el aviso de siempre.
 
 ### 6 dic 2026 · v0.26.0 · Módulos por estudio, «Marketing» y «Fechas importantes»
 

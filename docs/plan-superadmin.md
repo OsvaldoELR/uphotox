@@ -80,6 +80,36 @@ Cómo funciona por dentro:
   `MODULES` (`apps/app/lib/permissions.ts`), y añadirlo a la restricción de
   `studios.modules` y a la lista de `has_permission` en una migración.
 
+## Anuncios de la plataforma (hecho, v0.27.0)
+
+En `/admin/anuncios` («Anuncios» en el menú del panel): una barra fina y
+oscura que pasa como una marquesina arriba de las galerías que los
+estudios mandan a sus clientes y de sus formularios de reserva. Pensada para
+anunciar Upgradix (automatizaciones, webs, agentes de IA) a los clientes de
+los estudios.
+
+- Cada anuncio: texto (hasta 160), enlace https opcional con su texto
+  («Saber más» por defecto), dónde se ve (galerías, formulario o los dos),
+  a qué estudios (todos, o solo algunos para probarlo antes), fechas
+  opcionales (días UTC) y encendido/apagado. Si hay varios activos, pasan
+  seguidos (hasta 3, los más nuevos).
+- La barra no usa el color del estudio (va oscura, encaja con todos), se
+  para al pasar el ratón, se queda quieta con «reducir movimiento» y el
+  cliente puede ocultarla durante la visita (×). No sale en las pantallas de
+  «galería no disponible» ni en el formulario metido en la web del estudio
+  (`?embed=1`): esa página es suya.
+- Clics: el enlace pasa por `/a/<id>`, que suma el clic y redirige al
+  enlace guardado con `utm_source=uphotox`, `utm_medium=gallery|booking` y
+  `utm_campaign=anuncio-<id>` (sin redirección abierta: el destino nunca
+  sale de la petición). Apagado, el enlace deja de funcionar.
+- Por dentro: tabla `platform_announcements` (solo clave de servicio), RPC
+  `platform_announcement_click`, reglas en `apps/app/lib/announcements.ts`
+  (probadas), carga en `lib/announcements-data.ts`, barra en
+  `components/announcement-bar.tsx`. Prueba del navegador `anuncios`.
+- Ideas para más adelante: contar vistas (no solo clics), imagen pequeña,
+  y que un estudio pueda quedar fuera de los anuncios (por ejemplo, si paga
+  un plan sin anuncios).
+
 ## Fase 3 · Si hace falta
 
 - Verificación en dos pasos (TOTP de Supabase) obligatoria para la cuenta

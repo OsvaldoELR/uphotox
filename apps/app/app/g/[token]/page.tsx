@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { AnnouncementBar } from "@/components/announcement-bar";
 import { BrandStyle } from "@/components/studio-brand";
+import { loadAnnouncements } from "@/lib/announcements-data";
 import { formatInZone } from "@/lib/dates";
 import { ClientGalleryView } from "./components/client-gallery";
 import { GalleryUnavailable } from "./components/gallery-unavailable";
@@ -117,9 +119,13 @@ const ClientGalleryPage = async ({ params }: ClientGalleryPageProperties) => {
     );
   }
 
+  // Uphotox announcements: only on the gallery the client works in.
+  const announcements = await loadAnnouncements("gallery", gallery.studioId);
+
   return (
     <>
       <BrandStyle color={gallery.brand.color} />
+      <AnnouncementBar items={announcements} />
       <ClientGalleryView gallery={gallery} />
     </>
   );

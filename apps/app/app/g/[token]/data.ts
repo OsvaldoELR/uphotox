@@ -58,6 +58,8 @@ export interface ClientGallery {
    * the studio has no Galleries now (switched off or paused by Uphotox).
    */
   readonly state: GalleryState | "purged" | "paused";
+  /** For the platform announcements shown on the page. */
+  readonly studioId: number;
   readonly studioName: string;
   readonly submittedAt: string | null;
   /** The studio's zone: dates are shown in it (lib/dates.ts). */
@@ -192,6 +194,7 @@ export const loadClientGallery = cache(
     }
 
     return {
+      studioId: gallery.studio_id,
       token,
       state,
       cardTitle: gallery.card.title,

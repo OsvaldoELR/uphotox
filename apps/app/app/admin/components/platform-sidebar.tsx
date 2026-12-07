@@ -17,7 +17,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@repo/design-system/components/ui/sidebar";
-import { Building2Icon, type LucideIcon } from "lucide-react";
+import { Building2Icon, type LucideIcon, MegaphoneIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
@@ -32,8 +32,26 @@ interface PlatformSidebarProperties {
   };
 }
 
-const items: { title: string; url: string; icon: LucideIcon }[] = [
-  { title: "Estudios", url: "/admin", icon: Building2Icon },
+// `match`: the paths that light the item up.
+const items: {
+  title: string;
+  url: string;
+  icon: LucideIcon;
+  match: (pathname: string) => boolean;
+}[] = [
+  {
+    title: "Estudios",
+    url: "/admin",
+    icon: Building2Icon,
+    match: (pathname) =>
+      pathname === "/admin" || pathname.startsWith("/admin/estudios"),
+  },
+  {
+    title: "Anuncios",
+    url: "/admin/anuncios",
+    icon: MegaphoneIcon,
+    match: (pathname) => pathname.startsWith("/admin/anuncios"),
+  },
 ];
 
 // Same shell as the studio app (GlobalSidebar), with the platform menu.
@@ -76,10 +94,7 @@ export const PlatformSidebar = ({
                     <SidebarMenuButton
                       asChild
                       className="data-[active=true]:font-semibold data-[active=true]:shadow-[inset_2px_0_0_var(--signal-ink)]"
-                      isActive={
-                        pathname === item.url ||
-                        pathname.startsWith("/admin/estudios")
-                      }
+                      isActive={item.match(pathname)}
                       tooltip={item.title}
                     >
                       <Link href={item.url}>

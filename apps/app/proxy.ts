@@ -16,6 +16,9 @@ const auth = authMiddleware({
     "/.well-known",
     "/g",
     "/reservar",
+    // Clicks on the platform announcements in those pages (counted, then
+    // redirected to the announcement's own link).
+    "/a",
     "/baja",
     "/api/baja",
     "/api/editor/callback",

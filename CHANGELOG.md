@@ -7,6 +7,17 @@ en `docs/bitacora.md`.
 Numeración: el primer número cambia con cambios grandes que rompen la forma de
 trabajar, el segundo con funciones nuevas y el tercero con arreglos.
 
+## [0.27.0] · 7 dic 2026 · Anuncios de la plataforma
+
+**Nuevo**
+- **Anuncios** en el panel de superadmin: una barra fina que pasa como una
+  marquesina arriba de las galerías y los formularios de reserva que los
+  estudios mandan a sus clientes. Con texto, enlace, dónde se ve, a qué
+  estudios (todos o solo algunos), fechas y encendido/apagado.
+- Los clics se cuentan y llegan al enlace con etiquetas UTM.
+- El cliente puede ocultar la barra durante su visita; no sale en el
+  formulario metido en la web del estudio.
+
 ## [0.26.0] · 6 dic 2026 · Módulos por estudio, «Marketing» y «Fechas importantes»
 
 **Nuevo**

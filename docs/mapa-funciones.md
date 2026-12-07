@@ -207,6 +207,7 @@ Tareas). Antes de v0.26.0 eran «Campañas» y «Seguimientos» por separado;
 | --- | --- | --- | --- | --- |
 | Lista de estudios con cifras | `/admin` | administrador de plataforma | `app/admin/page.tsx`, `lib/platform.ts`, `lib/platform-format.ts` | 🧪 `platform-format.test.ts` |
 | Módulos (Galerías, Editor, CRM, Marketing, Ofertas, Formulario de reserva; Marketing necesita el CRM y el formulario Ofertas), límite de IA, pausar un estudio | `/admin/estudios/<id>` | administrador de plataforma | `app/admin/estudios/[studioId]/`, `app/admin/actions.ts` (`withRequirements`), RPC `platform_set_studio_access`, triggers `private.require_module` | `modulos` · 🧪 `platform-access.test.ts` (pausar: sin prueba del navegador) |
+| Anuncios de la plataforma: barra que pasa arriba de las galerías y del formulario de reserva de todos los estudios (o solo de algunos), con enlace, fechas, encendido/apagado, clics contados y UTM; el cliente la oculta durante la visita; no sale en el formulario metido en la web del estudio | `/admin/anuncios`, `/admin/anuncios/nuevo`, `/admin/anuncios/<id>`, `/a/<id>` (clic) | administrador de plataforma (crear); público (ver y clicar) | `app/admin/anuncios/`, `components/announcement-bar.tsx`, `lib/announcements.ts`, `lib/announcements-data.ts`, `app/a/[id]/route.ts`, tabla `platform_announcements`, RPC `platform_announcement_click` | `anuncios` · 🧪 `announcements.test.ts` |
 
 ## Correos
 

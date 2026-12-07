@@ -1539,6 +1539,63 @@ export type Database = {
           },
         ]
       }
+      platform_announcements: {
+        Row: {
+          clicks: number
+          created_at: string
+          created_by: string | null
+          enabled: boolean
+          ends_at: string | null
+          id: number
+          link_label: string | null
+          link_url: string | null
+          message: string
+          placements: string[]
+          starts_at: string | null
+          studio_ids: number[] | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          clicks?: number
+          created_at?: string
+          created_by?: string | null
+          enabled?: boolean
+          ends_at?: string | null
+          id?: never
+          link_label?: string | null
+          link_url?: string | null
+          message: string
+          placements?: string[]
+          starts_at?: string | null
+          studio_ids?: number[] | null
+          updated_at?: string
+        }
+        Update: {
+          clicks?: number
+          created_at?: string
+          created_by?: string | null
+          enabled?: boolean
+          ends_at?: string | null
+          id?: never
+          link_label?: string | null
+          link_url?: string | null
+          message?: string
+          placements?: string[]
+          starts_at?: string | null
+          studio_ids?: number[] | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "platform_announcements_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       platform_audit: {
         Row: {
           action: string
@@ -1997,6 +2054,7 @@ export type Database = {
         }
         Returns: Json
       }
+      platform_announcement_click: { Args: { target: number }; Returns: string }
       platform_set_studio_access: {
         Args: {
           actor: string
