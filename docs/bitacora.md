@@ -63,6 +63,8 @@ Configuración:
 ## Pendientes
 
 De desarrollo:
+- [ ] **Resend Pro ($20/mes) antes de la promo**: el plan gratis (100
+      correos al día) se acaba con pocos estudios y sus campañas.
 - [ ] **Siguiente paso del lanzamiento: el 4** (fecha y hora en el
       formulario de reserva, directa o solicitud, mini sesiones), con
       `freeSlots` de la Agenda. De la Agenda quedan: correo diario al equipo
@@ -326,6 +328,29 @@ editar, paquetes y pagos.
 ---
 
 ## Historial
+
+### 14 dic 2026 · Pruebas sin gastar correos (Resend falso)
+
+Por qué: Resend avisó del 80 % de la cuota (plan gratis: 100 correos al día
+y 3000 al mes, compartidos con los correos reales de los estudios). Las
+pruebas del navegador mandaban correos de verdad (a `delivered+…@resend.dev`,
+que cuentan igual) y hoy dos sesiones corrieron varias pasadas completas.
+
+Qué se hizo:
+- `tools/pruebas-navegador/servidor.mjs`: arranca la app (`next dev -p
+  3000`) con `RESEND_BASE_URL` apuntando a un Resend falso local
+  (127.0.0.1:3999) que contesta como el de verdad y guarda cada correo en
+  `capturas/correos.jsonl`. La app funciona igual (envíos «enviados»), pero
+  nada sale.
+- `correr.mjs` no corre contra localhost sin ese servidor ni contra
+  producción sin `--con-correo`; `recuperar-contrasena` (ese correo lo manda
+  Supabase) solo corre con `--con-correo`.
+- Documentado en `docs/mapa-funciones.md` («Correr las pruebas») y
+  `CLAUDE.md`.
+
+Cómo se comprobó: `campanas` contra el servidor nuevo: 39 comprobaciones
+bien, 3 correos guardados en el archivo y ninguno enviado a Resend.
+
 
 ### 14 dic 2026 · v0.30.0 · Agenda (paso 3 del lanzamiento)
 

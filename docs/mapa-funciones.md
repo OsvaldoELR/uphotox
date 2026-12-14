@@ -34,10 +34,20 @@ Desde `tools/pruebas-navegador/` (la primera vez, `npm install`):
 
 | Qué | Comando |
 | --- | --- |
-| Todas contra el servidor local (`npm run dev -- --filter=app` encendido) | `node correr.mjs` |
+| Arrancar el servidor de pruebas (app en :3000 con un **Resend falso**: no gasta la cuota de correos) | `node servidor.mjs` (en otra terminal; Ctrl+C lo para) |
+| Todas contra ese servidor | `node correr.mjs` |
 | Solo algunas | `node correr.mjs buscador galeria` |
-| Todas contra producción | `node correr.mjs --produccion` |
+| Todas contra producción (los correos salen de verdad) | `node correr.mjs --produccion --con-correo` |
 | Sin la que llama a Gemini (~$0,01) | `node correr.mjs --sin-ia` |
+
+**Correos:** el plan gratis de Resend da 100 correos al día, compartidos
+con los correos reales de los estudios. Por eso `servidor.mjs` pone
+`RESEND_BASE_URL` en un Resend falso local que contesta como el de verdad
+y guarda cada correo en `capturas/correos.jsonl` (destinatario, asunto):
+la app funciona igual (envíos «enviados», avisos registrados) pero nada
+sale. `correr.mjs` no corre contra localhost sin ese servidor, ni contra
+producción sin `--con-correo`; `recuperar-contrasena` (ese correo lo manda
+Supabase) solo corre con `--con-correo`.
 
 Cada una deja su salida completa en `capturas/registros/<nombre>.txt` y sus
 capturas de pantalla en `capturas/`. Más detalle en
