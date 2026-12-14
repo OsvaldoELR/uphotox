@@ -76,6 +76,19 @@ De desarrollo:
       aviso. No rompe nada (el menú funciona); baja prioridad. Prueba que lo
       reproduce: `hydr2.mjs` (carga 36 páginas).
 
+Del lanzamiento (`docs/plan-lanzamiento.md`, en este orden):
+- [ ] Paso 1: Editor apagado por defecto, prueba gratis, suscripción con
+      Stripe (Checkout + portal + webhooks), estado de pago en el
+      superadmin (alargar prueba, cortesía), códigos de promoción.
+- [ ] Paso 2: web pública en `uphotox.com` (precios, términos, privacidad)
+      y «Primeros pasos» en el Panel; pedir la verificación de Google.
+- [ ] Paso 3–4: módulo Agenda (vista, bloqueos, disponibilidad, enlace
+      iCal, recordatorio antes de la sesión) y fecha y hora en el
+      formulario (reserva directa o solicitud, mini sesiones).
+- [ ] Paso 5: depósitos con Stripe Connect (0 % de comisión).
+- [ ] Paso 6–7: Google Calendar de ida y vuelta, contrato con firma,
+      galería de entrega, informes.
+
 Del CRM (`docs/plan-crm.md`):
 - [ ] **Usuario · trámites con Meta** (fase 0, tardan semanas, en
       paralelo): verificar Upgradix en el Business Manager de Meta, crear la
@@ -98,6 +111,14 @@ Del CRM (`docs/plan-crm.md`):
       campaña.
 
 Del usuario:
+- [ ] **Lanzamiento · confirmar precio** (`docs/plan-lanzamiento.md`, punto
+      4): $19/mes de lanzamiento y 14 días gratis sin tarjeta (propuesto).
+- [ ] **Lanzamiento · antes de cobrar**: pasar **Vercel a Pro** ($20/mes; el
+      Hobby no permite uso comercial) y **Supabase a Pro** ($25/mes; hoy en
+      el plan gratis, sin copias de seguridad diarias). Activar Billing y
+      Connect en el Stripe de Upgradix (nombre y logo que verán los
+      estudios) y preguntar al contador por el impuesto de venta del
+      software.
 - [ ] **Marketing · encender** (v0.26.0): Ajustes → Canales → encender el
       correo con la dirección postal del estudio. En Marketing →
       Automatizaciones, crear «Meses y cumpleaños», «Bebé en camino» y/o
@@ -284,6 +305,29 @@ editar, paquetes y pagos.
 ---
 
 ## Historial
+
+### 14 dic 2026 · Plan de lanzamiento (agenda, cobros, suscripción) — sin código
+
+Eliza ya promociona Uphotox. El usuario pidió analizar qué falta para que un
+estudio lleve todo su flujo en Uphotox y para cobrarle. Plan completo en
+**`docs/plan-lanzamiento.md`**: qué damos hoy, comparación con Pixieset,
+HoneyBook, Dubsado, Studio Ninja y GoHighLevel, lo que falta por bloques
+(lanzamiento comercial, agenda, depósitos con Stripe Connect, contratos y
+galería de entrega), costes de infraestructura y precio, orden de trabajo y
+notas técnicas de Stripe.
+
+- **Decidido**: Editor apagado por defecto para estudios nuevos; orden
+  cobro de Uphotox → web → agenda → depósitos; páginas y correos para
+  clientes solo en español por ahora; 0 % de comisión sobre los depósitos.
+- **Precio**: el usuario quiere validar barato ($15–19). Propuesto $19/mes
+  de lanzamiento (para siempre a quien entre ahora), $190/año, 14 días
+  gratis sin tarjeta; pendiente de confirmar.
+- **Costes** (comprobados el 14 dic): Supabase está en el **plan gratis**
+  (sin copias de seguridad diarias); Vercel Hobby **no permite uso
+  comercial**. Al cobrar: Vercel Pro $20 + Supabase Pro $25 + Cloudflare
+  $5 + dominio ≈ $51/mes fijos (≈ $71 con Resend Pro); ~$1–2 por estudio.
+  Con $19 bastan 3–4 estudios para cubrirlo.
+
 
 ### 7 dic 2026 · Superadmin: anuncios en galerías y formularios · v0.27.0
 **Pedido**: desde el superadmin, poner anuncios en las galerías (y en el
