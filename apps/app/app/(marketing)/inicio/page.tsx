@@ -109,6 +109,17 @@ const QUESTIONS = [
   },
 ];
 
+/**
+ * The one-minute presentation (made outside the repo, D:/reels/uphotox/v/r1).
+ * Its subtitles are burned in; the captions track is for screen readers and
+ * players that want text, so it is not on by default.
+ */
+const VIDEO = {
+  src: "/video/uphotox-presentacion.mp4",
+  poster: "/video/uphotox-presentacion.jpg",
+  captions: "/video/uphotox-presentacion.vtt",
+} as const;
+
 const sectionTitle =
   "font-black font-mono text-2xl uppercase tracking-[-0.01em] md:text-3xl";
 
@@ -134,7 +145,7 @@ const LandingPage = () => (
               </a>
             </Button>
             <Button asChild size="lg" variant="outline">
-              <a href="#como-funciona">Cómo funciona</a>
+              <a href="#video">Ver el video</a>
             </Button>
           </div>
           <p className="text-muted-foreground text-sm">
@@ -142,6 +153,33 @@ const LandingPage = () => (
           </p>
         </div>
         <SessionJourney />
+      </div>
+    </section>
+
+    <section
+      className="mx-auto max-w-6xl scroll-mt-20 px-4 pt-16 md:px-8"
+      id="video"
+    >
+      <h2 className={sectionTitle}>Uphotox en un minuto</h2>
+      <p className="mt-3 max-w-[40rem] text-muted-foreground">
+        De la reserva a la entrega: así trabaja un estudio con Uphotox.
+      </p>
+      <div className="corner-notch relative mt-8 overflow-hidden border bg-card [--notch:14px]">
+        <video
+          className="block aspect-video w-full"
+          controls
+          playsInline
+          poster={VIDEO.poster}
+          preload="none"
+        >
+          <source src={VIDEO.src} type="video/mp4" />
+          <track
+            kind="captions"
+            label="Español"
+            src={VIDEO.captions}
+            srcLang="es"
+          />
+        </video>
       </div>
     </section>
 

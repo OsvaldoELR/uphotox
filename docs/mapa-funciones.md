@@ -205,7 +205,7 @@ Tareas). Antes de v0.26.0 eran «Campañas» y «Seguimientos» por separado;
 
 | Función | Dónde | Quién | Archivos | Prueba |
 | --- | --- | --- | --- | --- |
-| Página de inicio: qué es, la sesión que recorre el tablero, antes/con Uphotox, funciones, pasos, precio, preguntas; «Probar gratis» al registro | `uphotox.com` (= `/inicio`) | cualquiera | `app/(marketing)/inicio/`, `components/session-journey.tsx`, `marketing.css`, `lib/site.ts` | `web` |
+| Página de inicio: qué es, la sesión que recorre el tablero, el video «Uphotox en un minuto» (portada, subtítulos; «Ver el video» del inicio lleva a él), antes/con Uphotox, funciones, pasos, precio, preguntas; «Probar gratis» al registro | `uphotox.com` (= `/inicio`) | cualquiera | `app/(marketing)/inicio/`, `components/session-journey.tsx`, `marketing.css`, `lib/site.ts`, `public/video/` (MP4, portada, VTT; `proxy.ts` no toca `.mp4/.vtt`, así que `uphotox.com` los sirve) | `web` |
 | Términos de uso y política de privacidad | `/terminos`, `/privacidad` | cualquiera | `app/(marketing)/terminos/`, `privacidad/` | `web` |
 | Dominio: `uphotox.com/` muestra el inicio, `www` lleva a `uphotox.com`, el resto a `app.uphotox.com` | `proxy.ts` | — | `websiteResponse` | `web` |
 | «Primeros pasos» en el Panel de la dueña (WhatsApp, logo, ofertas, formulario, tablero, equipo, plan), marcados solos; «Ocultar» | `/` | la dueña | `lib/first-steps.ts`, `components/first-steps.tsx` | `web`, `ajustes` · 🧪 `first-steps.test.ts` |

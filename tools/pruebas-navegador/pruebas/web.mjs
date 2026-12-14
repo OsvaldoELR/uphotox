@@ -4,6 +4,8 @@
 // the uphotox.com host every other path goes to app.uphotox.com. A new
 // studio's owner sees «Primeros pasos» on the Panel, each step marked done
 // as it is set up, and can hide it. Temporary studio (14 dec 2026).
+// The landing carries the one-minute video (public/video, served on the
+// uphotox.com host too).
 import http from "node:http";
 import { APP, admin, sleep, check, fail, finish, logs, browser } from "../lib/entorno.mjs";
 
@@ -34,6 +36,9 @@ try {
   check("landing: the session crosses the board (4 stages, 4 events)", (await W.evaluate(`document.querySelectorAll(".journey-stage").length`)) === 4 && (await W.evaluate(`document.querySelectorAll(".journey-event").length`)) === 4);
   const signUps = await W.evaluate(`[...document.querySelectorAll("a")].filter((a) => a.href.endsWith("/sign-up")).length`);
   check("landing: «Probar gratis» links go to sign-up", signUps >= 3, String(signUps));
+  const video = JSON.parse(await W.evaluate(`JSON.stringify((() => { const v = document.querySelector("#video video"); return v && { src: v.querySelector("source")?.getAttribute("src"), poster: v.getAttribute("poster"), track: v.querySelector("track[kind=captions]")?.getAttribute("src"), controls: v.controls, autoplay: v.autoplay, hero: [...document.querySelectorAll("a")].some((a) => a.getAttribute("href") === "#video") }; })())`));
+  check("landing: the one-minute video, with poster, captions track and controls (no autoplay)", video?.src === "/video/uphotox-presentacion.mp4" && video.poster === "/video/uphotox-presentacion.jpg" && video.track === "/video/uphotox-presentacion.vtt" && video.controls && !video.autoplay, JSON.stringify(video));
+  check("landing: «Ver el video» in the hero jumps to it", video?.hero === true);
   check("landing: FAQ and contact email", (await W.evaluate(`document.querySelectorAll("details").length`)) === 6 && text.includes("@"));
   check("landing: footer links to terms and privacy", (await W.evaluate(`["/terminos", "/privacidad"].every((h) => document.querySelector('footer a[href="' + h + '"]'))`)) === true);
   await W.go(`${APP}/terminos`, 8000);
@@ -51,6 +56,10 @@ try {
   check("uphotox.com/terminos stays", legal.status === 200, `${legal.status}`);
   const login = await asHost("uphotox.com", "/sign-in");
   check("uphotox.com/sign-in goes to app.uphotox.com", [307, 308].includes(login.status) && login.location === "https://app.uphotox.com/sign-in", `${login.status} ${login.location}`);
+  for (const file of ["/video/uphotox-presentacion.mp4", "/video/uphotox-presentacion.jpg", "/video/uphotox-presentacion.vtt"]) {
+    const asset = await asHost("uphotox.com", file);
+    check(`uphotox.com${file} is served there (not sent to the app host)`, asset.status === 200, `${asset.status} ${asset.location}`);
+  }
   const www = await asHost("www.uphotox.com", "/terminos");
   check("www.uphotox.com goes to uphotox.com", www.status === 308 && www.location === "https://uphotox.com/terminos", `${www.status} ${www.location}`);
   const app = await asHost("localhost:3000", "/");

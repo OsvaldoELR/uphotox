@@ -20,9 +20,9 @@ Documentos relacionados:
 
 ---
 
-## Estado actual (14 dic 2026 · versión 0.29.0)
+## Estado actual (14 dic 2026 · versión 0.29.1)
 
-Versión publicada: **v0.29.0** (historial de versiones en `CHANGELOG.md`).
+Versión publicada: **v0.29.1** (historial de versiones en `CHANGELOG.md`).
 
 | Módulo | Estado | Dónde |
 | --- | --- | --- |
@@ -31,7 +31,7 @@ Versión publicada: **v0.29.0** (historial de versiones en `CHANGELOG.md`).
 | Tableros (tipo Trello) | Hecho: etapas (se pueden reordenar), arrastrar o «Mover a…», añadir arriba o abajo, foto, avisos por correo, historial | `/tableros` |
 | Clientes (CRM, módulo `crm`) | Hecho: lista con filtros por estado y etiqueta, importación CSV. v0.24.0: ficha completa (etiquetas, historial), «Nuevo cliente». v0.26.0: «Fechas importantes» (antes «Familia»), que rellena el formulario de reserva. Plan del CRM en `docs/plan-crm.md` (siguiente: conversaciones de Instagram y Messenger) | `/clientes`, `/clientes/<id>`, `/clientes/importar` |
 | Marketing (módulo `campaigns`) | v0.26.0: un solo menú con Automatizaciones (correo y/o tarea: meses y cumpleaños, fecha de parto, días tras una etapa), Envíos (con filtros) y Tareas (antes «Seguimientos»; también en el Panel). Canal de correo en Ajustes → Canales; cron diario; baja de un clic. WhatsApp, Instagram y Messenger: próximamente | `/campanas`, `/campanas/envios`, `/campanas/tareas`, `/ajustes/canales` |
-| Web pública | v0.29.0: `uphotox.com` = página de inicio (precio, preguntas, «Probar gratis»), términos y privacidad; «Primeros pasos» en el Panel | `uphotox.com`, `/inicio`, `/terminos`, `/privacidad` |
+| Web pública | v0.29.0: `uphotox.com` = página de inicio (precio, preguntas, «Probar gratis»); v0.29.1: video «Uphotox en un minuto», términos y privacidad; «Primeros pasos» en el Panel | `uphotox.com`, `/inicio`, `/terminos`, `/privacidad` |
 | Suscripción de Uphotox | v0.28.0: 7 días gratis sin tarjeta, luego $19/mes o $190/año con Stripe (cuenta de Upgradix); al terminar se cierra sin borrar nada; correos de la prueba; superadmin alarga pruebas y da cortesía. **Falta poner las claves de Stripe** (sandbox para probar, reales para cobrar) | `/plan`, `/admin/estudios/<id>`, `docs/plan-lanzamiento.md` |
 | Equipo | Hecho: usuarios con rol y permisos tipo GoHighLevel | `/equipo` |
 | Ofertas (antes «Catálogo») | Publicado (v0.14.0): tipos de sesión, paquetes (precio, fotos, libro/canvas) y extras; el paquete se elige en la tarjeta (propone el que lee en las notas) y la galería lo usa. v0.20.0: foto y texto por tipo de sesión; v0.21.0: desactivar sin borrar (sesiones de temporada); v0.22.0: «Crear con IA» desde la lista de precios o capturas; v0.23.0: se llama «Ofertas» y tiene vista en lista | `/ajustes/catalogo` |
@@ -321,6 +321,32 @@ editar, paquetes y pagos.
 ---
 
 ## Historial
+
+### 14 dic 2026 · v0.29.1 · Video de presentación en la web
+
+- **Qué**: sección «Uphotox en un minuto» en `uphotox.com`, justo debajo
+  de la portada, con el video de 52 s (el clon de HeyGen de Osvaldo + escenas
+  animadas del flujo: ofertas con IA, formulario, tablero y correo de etapa,
+  galería, Lightroom, fechas importantes y automatización, equipo, plan). El
+  botón «Cómo funciona» de la portada pasa a «Ver el video» (`#video`).
+- **Dónde**: `app/(marketing)/inicio/page.tsx` (constante `VIDEO`),
+  archivos en `apps/app/public/video/` (`uphotox-presentacion.mp4` 8,7 MB
+  comprimido para web, `.jpg` portada, `.vtt` subtítulos para lectores de
+  pantalla, apagados por defecto porque el video ya los lleva quemados).
+- **`proxy.ts`**: el `matcher` ya no pasa por el proxy los `.mp4`, `.webm` y
+  `.vtt` (como imágenes y fuentes). Sin eso, en el host `uphotox.com` toda
+  ruta que no es página se redirige a `app.uphotox.com`, y el video habría
+  venido de otro origen (bloqueado por COEP `require-corp`).
+- **El video se hace fuera del repo** (`D:/reels/uphotox/v/r1/`, skill
+  `editor-motion`): guion revisado contra el código por un subagente,
+  montaje HyperFrames y auditoría de `video-revisor`. Para cambiarlo, se
+  rehace allí y se sustituyen los tres archivos de `public/video/`.
+- **Prueba**: `web` amplía con el video (portada, pista de subtítulos,
+  controles, sin reproducción automática, enlace desde la portada) y con que
+  `uphotox.com/video/…` responde 200 sin redirigir. Local: 21 comprobaciones
+  bien.
+- **Ojo**: los videos de referencia (`apps/web/video ref/`, ~330 MB) no se
+  suben al repo.
 
 ### 14 dic 2026 · v0.29.0 · Web de Uphotox y primeros pasos (paso 2 del lanzamiento)
 

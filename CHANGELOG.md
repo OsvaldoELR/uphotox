@@ -7,6 +7,13 @@ en `docs/bitacora.md`.
 Numeración: el primer número cambia con cambios grandes que rompen la forma de
 trabajar, el segundo con funciones nuevas y el tercero con arreglos.
 
+## [0.29.1] · 14 dic 2026 · Video de presentación en la web
+
+**Nuevo**
+- **uphotox.com** tiene su video de un minuto, «Uphotox en un minuto»: de la
+  reserva a la entrega, contado por Osvaldo. Con subtítulos y portada; el
+  botón «Ver el video» de arriba lleva a él.
+
 ## [0.29.0] · 14 dic 2026 · Web de Uphotox y primeros pasos
 
 **Nuevo**
