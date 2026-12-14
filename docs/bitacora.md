@@ -20,9 +20,9 @@ Documentos relacionados:
 
 ---
 
-## Estado actual (14 dic 2026 · versión 0.29.1)
+## Estado actual (14 dic 2026 · versión 0.30.0)
 
-Versión publicada: **v0.29.1** (historial de versiones en `CHANGELOG.md`).
+Versión publicada: **v0.30.0** (historial de versiones en `CHANGELOG.md`).
 
 | Módulo | Estado | Dónde |
 | --- | --- | --- |
@@ -31,6 +31,7 @@ Versión publicada: **v0.29.1** (historial de versiones en `CHANGELOG.md`).
 | Tableros (tipo Trello) | Hecho: etapas (se pueden reordenar), arrastrar o «Mover a…», añadir arriba o abajo, foto, avisos por correo, historial | `/tableros` |
 | Clientes (CRM, módulo `crm`) | Hecho: lista con filtros por estado y etiqueta, importación CSV. v0.24.0: ficha completa (etiquetas, historial), «Nuevo cliente». v0.26.0: «Fechas importantes» (antes «Familia»), que rellena el formulario de reserva. Plan del CRM en `docs/plan-crm.md` (siguiente: conversaciones de Instagram y Messenger) | `/clientes`, `/clientes/<id>`, `/clientes/importar` |
 | Marketing (módulo `campaigns`) | v0.26.0: un solo menú con Automatizaciones (correo y/o tarea: meses y cumpleaños, fecha de parto, días tras una etapa), Envíos (con filtros) y Tareas (antes «Seguimientos»; también en el Panel). Canal de correo en Ajustes → Canales; cron diario; baja de un clic. WhatsApp, Instagram y Messenger: próximamente | `/campanas`, `/campanas/envios`, `/campanas/tareas`, `/ajustes/canales` |
+| Agenda (módulo `calendar`) | v0.30.0: mes, semana, día y lista con las sesiones de los tableros; bloqueos y eventos; «Buscar hueco»; horario del estudio y duración por tipo de sesión; enlace privado para Google Calendar (iCal, de ida); recordatorio «N días antes de la sesión» en Marketing | `/agenda`, `/ajustes/agenda` |
 | Web pública | v0.29.0: `uphotox.com` = página de inicio (precio, preguntas, «Probar gratis»); v0.29.1: video «Uphotox en un minuto», términos y privacidad; «Primeros pasos» en el Panel | `uphotox.com`, `/inicio`, `/terminos`, `/privacidad` |
 | Suscripción de Uphotox | v0.28.0: 7 días gratis sin tarjeta, luego $19/mes o $190/año con Stripe (cuenta de Upgradix); al terminar se cierra sin borrar nada; correos de la prueba; superadmin alarga pruebas y da cortesía. **Falta poner las claves de Stripe** (sandbox para probar, reales para cobrar) | `/plan`, `/admin/estudios/<id>`, `docs/plan-lanzamiento.md` |
 | Equipo | Hecho: usuarios con rol y permisos tipo GoHighLevel | `/equipo` |
@@ -62,6 +63,10 @@ Configuración:
 ## Pendientes
 
 De desarrollo:
+- [ ] **Siguiente paso del lanzamiento: el 4** (fecha y hora en el
+      formulario de reserva, directa o solicitud, mini sesiones), con
+      `freeSlots` de la Agenda. De la Agenda quedan: correo diario al equipo
+      con su agenda y disponibilidad por persona.
 - [ ] **Pasada final en producción** al terminar este bloque: desde
       `tools/pruebas-navegador`, `node correr.mjs --produccion` (las 19
       pruebas; cada una crea y borra su estudio temporal). De la v0.18.0 a
@@ -321,6 +326,69 @@ editar, paquetes y pagos.
 ---
 
 ## Historial
+
+### 14 dic 2026 · v0.30.0 · Agenda (paso 3 del lanzamiento)
+
+Qué se hizo (pedido: «empieza el paso 3 con la agenda»):
+- **Módulo `calendar` («Agenda»)** que el superadmin enciende por estudio;
+  encendido en todos los estudios y por defecto en los nuevos. Permisos
+  nuevos `calendar.view` (se dio a quien ya tenía `boards.view`) y
+  `calendar.manage` (bloqueos y eventos para cualquiera); cada persona puede
+  crear sus propios bloqueos y eventos.
+- **`/agenda`**: mes, semana (48 px por hora, como la retícula), día y
+  lista de 30 días; las semanas empiezan en domingo (EE. UU.). Sesiones =
+  tarjetas con fecha (duración del tipo de sesión o la del estudio; las de
+  00:00 son de día entero), color por tablero, horas cerradas y días
+  bloqueados rayados, línea de «ahora», filtro por persona. Pulsar una hora
+  o «Nueva» crea una sesión (tarjeta con fecha y responsable: `createCard`
+  acepta `sessionAt` y `assignedTo`), un bloqueo o un evento; pulsar una
+  sesión enseña sus datos y «Abrir la tarjeta».
+- **Bloqueos y eventos**: tabla `calendar_events` (RLS, `require_module`).
+  Un bloqueo del estudio cierra los huecos; el de una persona solo la marca
+  ocupada.
+- **Horario y reglas** en `studios.calendar_*` (horario por día con hasta 3
+  tramos, duración por defecto, margen, sesiones a la vez, antelación mínima
+  y días hacia delante) y `session_types.duration_minutes`; se cambian en
+  **Ajustes → Agenda**.
+- **«Buscar hueco»** (`findFreeSlots` → `freeSlots`, regla pura con
+  pruebas): las horas libres de 14 en 14 días; al elegir una se abre «Nueva
+  sesión». Es la misma regla que usará el formulario de reserva (paso 4).
+- **Enlace privado de calendario** por persona (`calendar_feeds`,
+  `GET /api/agenda/<token>.ics`, público con el token): «Mis citas» o «Todo
+  el estudio», botón «Añadir a Google Calendar», iPhone/Outlook (webcal) y
+  «Cambiar el enlace». Repite las reglas de RLS (módulo, suscripción,
+  `calendar.view`, solo lo asignado a quien tiene «Solo datos asignados»).
+- **Marketing**: disparador «Días antes de la sesión» (campos `{fecha}` y
+  `{hora}`), plantillas «Recordatorio de la sesión» (correo 2 días antes) y
+  «Aviso al equipo: coordinar la sesión» (tarea 5 días antes). Las tareas
+  automáticas guardan ahora su tarjeta (`card_id`).
+
+Decisiones:
+- La agenda no tiene tabla de citas propia: las sesiones siguen siendo las
+  tarjetas (una sola verdad); solo bloqueos y eventos van aparte.
+- Las sesiones sin hora, los eventos y los bloqueos de una persona no
+  quitan huecos; los bloqueos del estudio, sí.
+- Google Calendar: por ahora solo el enlace iCal (de ida, Google lo
+  refresca cada pocas horas). La sincronización de ida y vuelta espera la
+  verificación de Google (paso 6).
+
+Dónde: migración `20261214200000_calendar.sql`; `lib/calendar.ts`,
+`lib/ical.ts`, `lib/calendar-data.ts`, `app/actions/calendar.ts`,
+`app/(authenticated)/agenda/`, `app/(authenticated)/ajustes/agenda/`,
+`app/api/agenda/[token]/route.ts`; disparador en `lib/campaigns.ts`.
+
+Cómo se comprobó: 285 pruebas unitarias (nuevas `calendar.test.ts`,
+`ical.test.ts` y el disparador en `campaigns.test.ts`); prueba del
+navegador nueva `agenda` (34 comprobaciones: vistas, bloqueo, sesión desde
+la agenda, «Buscar hueco», enlace .ics con sus dos alcances y el cambio de
+enlace, miembro restringido y RLS, Ajustes → Agenda, plantilla de
+recordatorio, módulo apagado) y las de módulos, marketing, tableros,
+equipo, ajustes y CRM. Advisors de Supabase sin avisos nuevos.
+
+Nota: mientras tanto otra sesión estaba subiendo Next.js a 16.5.1 y
+endureciendo la seguridad (CSP, captcha) en la misma carpeta; esos cambios
+no van en esta versión.
+
 
 ### 14 dic 2026 · v0.29.1 · Video de presentación en la web
 

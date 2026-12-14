@@ -4,12 +4,12 @@
  *
  * Two kinds: a broadcast goes once to the clients its audience picks; an
  * automation runs every day (cron) and sends to whoever its trigger picks
- * that day: a baby's 3/6/9/12 months or a birthday, a due date, or some days
- * after a card entered a stage. Days are «YYYY-MM-DD» in the studio's zone.
+ * that day: a baby's 3/6/9/12 months or a birthday, a due date, some days
+ * after a card entered a stage, or some days before a session. Days are «YYYY-MM-DD» in the studio's zone.
  */
 
 import { type ClientStatus, clientStatus, nextMilestone } from "./crm";
-import { dayKey } from "./dates";
+import { addDays, dayKey, formatInZone, isDayOnly } from "./dates";
 
 // --- Data ----------------------------------------------------------------------
 
@@ -185,6 +185,11 @@ export type Trigger =
       readonly daysAfter: number;
       readonly stageId: number;
       readonly type: "stage";
+    }
+  | {
+      /** 0 = the day of the session. */
+      readonly daysBefore: number;
+      readonly type: "session";
     };
 
 export const MILESTONE_SETS: readonly { id: MilestoneSet; label: string }[] = [
@@ -194,6 +199,8 @@ export const MILESTONE_SETS: readonly { id: MilestoneSet; label: string }[] = [
 ];
 
 export const MAX_TRIGGER_DAYS = 365;
+/** A reminder goes at most this many days before the session. */
+export const MAX_SESSION_DAYS = 60;
 
 const clampDays = (value: unknown, min: number, max: number) => {
   const number = Number(value);
@@ -223,6 +230,11 @@ export const toTrigger = (value: unknown): Trigger | null => {
     return days === null ? null : { type: "due", days };
   }
 
+  if (raw.type === "session") {
+    const daysBefore = clampDays(raw.daysBefore, 0, MAX_SESSION_DAYS);
+    return daysBefore === null ? null : { type: "session", daysBefore };
+  }
+
   if (raw.type === "stage") {
     const daysAfter = clampDays(raw.daysAfter, 0, MAX_TRIGGER_DAYS);
     const stageId = Number(raw.stageId);
@@ -234,13 +246,8 @@ export const toTrigger = (value: unknown): Trigger | null => {
   return null;
 };
 
-const DAY_MS = 86_400_000;
-
-/** «2026-12-04» + 3 → «2026-12-07». */
-export const addDays = (day: string, days: number) =>
-  new Date(Date.parse(`${day}T00:00:00Z`) + days * DAY_MS)
-    .toISOString()
-    .slice(0, 10);
+// Kept here for existing imports (tests); it lives in lib/dates.ts.
+export { addDays } from "./dates";
 
 /**
  * How many days back an automation still sends what it missed (the daily
@@ -249,6 +256,8 @@ export const addDays = (day: string, days: number) =>
 export const CATCH_UP_DAYS = 2;
 
 export interface Occurrence {
+  /** The card it is about (stage and session triggers), for the task. */
+  readonly cardId?: number;
   /** Unique per client and campaign: what this email is for. */
   readonly key: string;
   /** Merge values for this email. */
@@ -260,6 +269,54 @@ const inWindow = (fireDay: string, today: string) =>
 
 const isBirthday = (label: string) =>
   label.endsWith("año") || label.endsWith("años");
+
+/** «sábado, 20 de diciembre» and «10:00» (empty without a time). */
+export const sessionVars = (sessionAt: string, timeZone: string) => ({
+  fecha: formatInZone(sessionAt, timeZone, {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  }),
+  hora: isDayOnly(sessionAt, timeZone)
+    ? ""
+    : formatInZone(sessionAt, timeZone, {
+        hour: "2-digit",
+        minute: "2-digit",
+        hourCycle: "h23",
+      }),
+});
+
+/**
+ * Cards whose session is `daysBefore` days from today (or was in the last
+ * CATCH_UP_DAYS of the window), not yet past. A new date is a new
+ * occurrence, so a moved session gets its reminder again.
+ */
+const sessionOccurrences = (
+  daysBefore: number,
+  client: CampaignClient,
+  today: string,
+  timeZone: string
+): Occurrence[] =>
+  client.cards.flatMap((card) => {
+    if (!card.sessionAt) {
+      return [];
+    }
+
+    const day = dayKey(card.sessionAt, timeZone);
+
+    return day >= today && inWindow(addDays(day, -daysBefore), today)
+      ? [
+          {
+            key: `x:${card.id}:${day}`,
+            cardId: card.id,
+            vars: {
+              sesion: card.title,
+              ...sessionVars(card.sessionAt, timeZone),
+            },
+          },
+        ]
+      : [];
+  });
 
 /**
  * What the trigger picks for this client today (and the last
@@ -319,6 +376,10 @@ export const occurrences = (
     );
   }
 
+  if (trigger.type === "session") {
+    return sessionOccurrences(trigger.daysBefore, client, today, timeZone);
+  }
+
   return client.cards.flatMap((card) => {
     if (card.stageId !== trigger.stageId) {
       return [];
@@ -330,6 +391,7 @@ export const occurrences = (
       ? [
           {
             key: `s:${card.id}:${entered}`,
+            cardId: card.id,
             vars: { sesion: card.title },
           },
         ]
@@ -362,6 +424,12 @@ export const describeTrigger = (
       : `${days(trigger.days)} después de la fecha prevista de parto`;
   }
 
+  if (trigger.type === "session") {
+    return trigger.daysBefore === 0
+      ? "El día de la sesión"
+      : `${days(trigger.daysBefore)} antes de la sesión`;
+  }
+
   return trigger.daysAfter === 0
     ? `Al entrar en «${stageName(trigger.stageId)}»`
     : `${days(trigger.daysAfter)} después de entrar en «${stageName(trigger.stageId)}»`;
@@ -373,7 +441,12 @@ export const MERGE_FIELDS: readonly { key: string; hint: string }[] = [
   { key: "nombre", hint: "nombre del cliente" },
   { key: "hijo", hint: "nombre del niño/a o bebé" },
   { key: "edad", hint: "«6 meses», «2 años» (automáticas de cumpleaños)" },
-  { key: "sesion", hint: "título de la sesión (automáticas por etapa)" },
+  {
+    key: "sesion",
+    hint: "título de la sesión (automáticas por etapa o sesión)",
+  },
+  { key: "fecha", hint: "«sábado, 20 de diciembre» (antes de la sesión)" },
+  { key: "hora", hint: "«10:00» (antes de la sesión)" },
   { key: "estudio", hint: "nombre de tu estudio" },
 ];
 

@@ -47,7 +47,7 @@ describe("modules", () => {
     expect(kept).not.toContain("campaigns.manage");
     expect(kept).not.toContain("tasks.manage");
     expect(withModules(ALL_PERMISSIONS, [])).toHaveLength(
-      ALL_PERMISSIONS.length - 5
+      ALL_PERMISSIONS.length - 7
     );
   });
 
@@ -179,6 +179,7 @@ describe("accessNotes", () => {
           "crm",
           "catalog",
           "booking",
+          "calendar",
         ],
         suspended_at: null,
       })
@@ -199,6 +200,7 @@ describe("accessNotes", () => {
       "Sin Marketing",
       "Sin Ofertas",
       "Sin Reservas",
+      "Sin Agenda",
       "Tope IA $15.00",
     ]);
   });

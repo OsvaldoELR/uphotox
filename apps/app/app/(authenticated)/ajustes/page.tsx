@@ -4,6 +4,7 @@ import { Panel } from "@repo/design-system/components/hud/panel";
 import { ChevronRightIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { agendaStatus, toWeekHours } from "@/lib/calendar";
 import { formatMoney } from "@/lib/gallery";
 import { settingsSections } from "@/lib/settings-sections";
 import { requirePermission } from "@/lib/studio";
@@ -83,7 +84,7 @@ const SettingsPage = async () => {
     supabase
       .from("studios")
       .select(
-        "extra_photo_price, brand_color, brand_logo_path, email_campaigns_enabled"
+        "extra_photo_price, brand_color, brand_logo_path, email_campaigns_enabled, calendar_hours, calendar_session_minutes"
       )
       .eq("id", context.studio.id)
       .maybeSingle(),
@@ -100,6 +101,10 @@ const SettingsPage = async () => {
     "/ajustes/canales": studio?.email_campaigns_enabled
       ? "Correo encendido"
       : "Correo apagado",
+    "/ajustes/agenda": agendaStatus(
+      toWeekHours(studio?.calendar_hours),
+      studio?.calendar_session_minutes ?? 60
+    ),
     "/ajustes/galerias": `Foto extra a ${formatMoney(Number(studio?.extra_photo_price ?? 20))}`,
   };
 

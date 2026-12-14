@@ -30,6 +30,17 @@ export const PERMISSION_GROUPS = [
     ],
   },
   {
+    id: "calendar",
+    label: "Agenda",
+    permissions: [
+      { key: "calendar.view", label: "Ver la agenda del estudio" },
+      {
+        key: "calendar.manage",
+        label: "Bloquear días y crear eventos para todo el equipo",
+      },
+    ],
+  },
+  {
     id: "campaigns",
     label: "Marketing",
     permissions: [
@@ -136,6 +147,13 @@ export const MODULES = [
     description:
       "Página pública para que los clientes reserven. Necesita Ofertas.",
     requires: "catalog",
+  },
+  {
+    key: "calendar",
+    label: "Agenda",
+    short: "Agenda",
+    description:
+      "Sesiones en mes, semana y día, bloqueos, horario del estudio, huecos libres y enlace para Google Calendar.",
   },
 ] as const satisfies readonly {
   readonly description: string;
@@ -257,6 +275,7 @@ export const ROLE_DEFAULTS: Record<MemberRole, Permission[]> = {
     "cards.edit",
     "cards.move",
     "clients.view",
+    "calendar.view",
     "galleries.view",
     "galleries.manage",
   ],
@@ -274,6 +293,8 @@ export const ROLE_DEFAULTS: Record<MemberRole, Permission[]> = {
     "cards.move",
     "clients.view",
     "clients.manage",
+    "calendar.view",
+    "calendar.manage",
     "tasks.manage",
   ],
 };

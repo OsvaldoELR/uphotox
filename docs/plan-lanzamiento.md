@@ -290,5 +290,10 @@ impuestos, Turnstile y plan de Resend.
   correo de Upgradix del usuario como contacto (sin WhatsApp), y «Primeros
   pasos» en el Panel. Pendiente del usuario: el proyecto de Google Cloud y
   la verificación de Calendar (paso 6).
+- **Paso 3 hecho** (v0.30.0, 14 dic): módulo «Agenda» (`calendar`) con
+  mes, semana, día y lista, bloqueos y eventos, horario del estudio,
+  «Buscar hueco», enlace privado para Google Calendar (iCal, de ida) y el
+  disparador «Días antes de la sesión». Queda para después: el correo diario
+  al equipo con su agenda y la disponibilidad por persona.
 - Para el paso 1 hacen falta, antes de cobrar: **Vercel Pro** y **Supabase
   Pro** (punto 4).

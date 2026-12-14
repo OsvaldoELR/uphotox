@@ -36,6 +36,12 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
     module: "booking",
   },
   {
+    href: "/ajustes/agenda",
+    title: "Agenda",
+    description: "Horario del estudio, duración de cada sesión y margen.",
+    module: "calendar",
+  },
+  {
     href: "/ajustes/canales",
     title: "Canales",
     description:

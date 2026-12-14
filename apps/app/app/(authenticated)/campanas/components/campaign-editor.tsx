@@ -43,6 +43,7 @@ import type { AudienceCount } from "@/lib/campaign-send";
 import {
   type Audience,
   FAMILY_FILTERS,
+  MAX_SESSION_DAYS,
   MERGE_FIELDS,
   MILESTONE_SETS,
   type MilestoneSet,
@@ -274,6 +275,7 @@ const TRIGGER_TYPES: { id: Trigger["type"]; label: string }[] = [
   { id: "milestone", label: "Meses y cumpleaños del niño/a" },
   { id: "due", label: "Fecha prevista de parto (bebé en camino)" },
   { id: "stage", label: "Días después de entrar en una etapa" },
+  { id: "session", label: "Días antes de la sesión (recordatorio)" },
 ];
 
 const defaultTrigger = (
@@ -286,6 +288,10 @@ const defaultTrigger = (
 
   if (type === "due") {
     return { type, days: -45 };
+  }
+
+  if (type === "session") {
+    return { type, daysBefore: 2 };
   }
 
   const first = stages[0];
@@ -410,6 +416,28 @@ const TriggerEditor = ({
         </div>
       )}
 
+      {trigger?.type === "session" && (
+        <div className="grid gap-2 sm:max-w-[8rem]">
+          <Label htmlFor="trigger-days">Días antes</Label>
+          <Input
+            id="trigger-days"
+            max={MAX_SESSION_DAYS}
+            min={0}
+            onChange={(event) =>
+              onChange({
+                ...trigger,
+                daysBefore: Math.min(
+                  MAX_SESSION_DAYS,
+                  days(event.target.value)
+                ),
+              })
+            }
+            type="number"
+            value={trigger.daysBefore}
+          />
+        </div>
+      )}
+
       {(trigger?.type === "stage" || !trigger) &&
         (stages.length === 0 ? (
           <p className="text-muted-foreground text-sm">
@@ -471,9 +499,10 @@ const TriggerEditor = ({
 
       <p className="text-muted-foreground text-xs">
         Sale cada mañana (sobre las 9 o 10, hora del Este) a quien le toque ese
-        día; a cada cliente, una sola vez por fecha. Las fechas salen de las
-        fechas importantes de cada cliente (en su ficha; las rellena el
-        formulario de reserva).
+        día; a cada cliente, una sola vez por fecha.{" "}
+        {trigger?.type === "session"
+          ? "La fecha es la de la sesión en la tarjeta; si cambia, el recordatorio vuelve a salir para la nueva."
+          : "Las fechas salen de las fechas importantes de cada cliente (en su ficha; las rellena el formulario de reserva)."}
       </p>
       <div className="flex items-center justify-between gap-3 border p-3">
         <Label className="cursor-pointer" htmlFor="campaign-enabled">

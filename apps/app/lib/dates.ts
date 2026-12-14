@@ -193,3 +193,19 @@ export const startOfDay = (value: string | number | Date, timeZone: string) =>
   Date.parse(
     zonedTimeToIso(`${dayKey(value, timeZone)}T00:00`, timeZone) ?? ""
   );
+
+const DAY_MS = 86_400_000;
+
+/** «2026-12-04» + 3 → «2026-12-07» (days as text, no zone involved). */
+export const addDays = (day: string, days: number) =>
+  new Date(Date.parse(`${day}T00:00:00Z`) + days * DAY_MS)
+    .toISOString()
+    .slice(0, 10);
+
+/** Weekday of a «YYYY-MM-DD» day: 0 = Sunday … 6 = Saturday. */
+export const weekdayOf = (day: string) =>
+  new Date(Date.parse(`${day}T00:00:00Z`)).getUTCDay();
+
+/** Instant where a day starts in a zone (ms). */
+export const dayStart = (day: string, timeZone: string) =>
+  Date.parse(zonedTimeToIso(`${day}T00:00`, timeZone) ?? `${day}T00:00:00Z`);

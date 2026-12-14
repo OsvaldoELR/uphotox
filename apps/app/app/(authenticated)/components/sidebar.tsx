@@ -23,6 +23,7 @@ import {
 } from "@repo/design-system/components/ui/sidebar";
 import {
   ApertureIcon,
+  CalendarDaysIcon,
   ImagesIcon,
   KanbanIcon,
   LayoutDashboardIcon,
@@ -82,6 +83,13 @@ const studio: NavItem[] = [
     url: "/tableros",
     icon: KanbanIcon,
     permission: "boards.view",
+  },
+  {
+    title: "Agenda",
+    url: "/agenda",
+    icon: CalendarDaysIcon,
+    module: "calendar",
+    permission: "calendar.view",
   },
   {
     title: "Clientes",

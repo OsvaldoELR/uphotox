@@ -248,6 +248,7 @@ const automationRows = (
           studio_id: studio.id,
           campaign_id: automation.id,
           client_id: client.id,
+          card_id: occurrence.cardId ?? null,
           occurrence: occurrence.key,
           title: fillTemplate(taskTitle, {
             ...vars,
@@ -323,6 +324,7 @@ export const queueAutomations = async (
 interface TaskRow {
   readonly assigned_to: string;
   readonly campaign_id: number;
+  readonly card_id: number | null;
   readonly client_id: number;
   readonly due_at: string | null;
   readonly occurrence: string;

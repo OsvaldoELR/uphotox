@@ -1,0 +1,395 @@
+"use server";
+
+import { createClient } from "@repo/database/server";
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import {
+  busyTimes,
+  freeSlots,
+  MAX_RANGES,
+  minutesOf,
+  toWeekHours,
+  WEEKDAYS,
+} from "@/lib/calendar";
+import { loadAgenda, loadAgendaSettings } from "@/lib/calendar-data";
+import { addDays, dayStart, zonedTimeToIso } from "@/lib/dates";
+import { requireStudio } from "@/lib/studio";
+import type { ActionResult } from "./boards";
+
+const firstIssue = (error: z.ZodError) =>
+  error.issues[0]?.message ?? "Revisa los datos.";
+
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+// --- Blocks and events -----------------------------------------------------------
+
+const eventSchema = z
+  .object({
+    id: z.number().int().positive().optional(),
+    kind: z.enum(["block", "event"]),
+    title: z
+      .string()
+      .trim()
+      .min(1, "Escribe un título.")
+      .max(120, "Máximo 120 caracteres."),
+    allDay: z.boolean(),
+    startDay: z.string().regex(DAY, "Elige el día."),
+    /** Last day, included (whole days) or the same day (timed). */
+    endDay: z.string().regex(DAY, "Elige el día."),
+    startTime: z.string().regex(TIME).optional(),
+    endTime: z.string().regex(TIME).optional(),
+    memberId: z.uuid().nullable(),
+    notes: z
+      .string()
+      .trim()
+      .max(1000, "Máximo 1000 caracteres.")
+      .transform((value) => value || null),
+  })
+  .refine((value) => value.endDay >= value.startDay, {
+    message: "El último día no puede ser antes del primero.",
+  });
+
+const NO_AGENDA = "No tienes permiso para cambiar la agenda.";
+
+/** Whole days: 00:00 of the first to 00:00 after the last; else the hours. */
+const eventTimes = (event: z.output<typeof eventSchema>, timeZone: string) => {
+  if (event.allDay) {
+    return {
+      start: new Date(dayStart(event.startDay, timeZone)).toISOString(),
+      end: new Date(dayStart(addDays(event.endDay, 1), timeZone)).toISOString(),
+    };
+  }
+
+  const start =
+    event.startTime &&
+    zonedTimeToIso(`${event.startDay}T${event.startTime}`, timeZone);
+  const end =
+    event.endTime &&
+    zonedTimeToIso(`${event.endDay}T${event.endTime}`, timeZone);
+
+  return start && end ? { start, end } : null;
+};
+
+export const saveCalendarEvent = async (
+  input: z.input<typeof eventSchema>
+): Promise<ActionResult> => {
+  const context = await requireStudio();
+  const parsed = eventSchema.safeParse(input);
+
+  if (!parsed.success) {
+    return { error: firstIssue(parsed.error) };
+  }
+
+  const event = parsed.data;
+  const ownEntry = event.memberId === context.userId;
+
+  if (
+    !(
+      context.can("calendar.manage") ||
+      (ownEntry && context.can("calendar.view"))
+    )
+  ) {
+    return { error: NO_AGENDA };
+  }
+
+  const times = eventTimes(event, context.studio.timeZone);
+
+  if (!times || Date.parse(times.end) <= Date.parse(times.start)) {
+    return { error: "La hora de fin tiene que ser después de la de inicio." };
+  }
+
+  const row = {
+    kind: event.kind,
+    title: event.title,
+    all_day: event.allDay,
+    starts_at: times.start,
+    ends_at: times.end,
+    member_id: event.memberId,
+    notes: event.notes,
+  };
+  const supabase = await createClient();
+  const { error } = event.id
+    ? await supabase
+        .from("calendar_events")
+        .update(row, { count: "exact" })
+        .eq("id", event.id)
+    : await supabase
+        .from("calendar_events")
+        .insert({ ...row, studio_id: context.studio.id });
+
+  if (error) {
+    return {
+      error:
+        error.code === "42501"
+          ? NO_AGENDA
+          : "No se pudo guardar. Revisa las fechas.",
+    };
+  }
+
+  revalidatePath("/agenda");
+  return { ok: true };
+};
+
+export const deleteCalendarEvent = async (
+  id: number
+): Promise<ActionResult> => {
+  await requireStudio();
+  const supabase = await createClient();
+  const { error, count } = await supabase
+    .from("calendar_events")
+    .delete({ count: "exact" })
+    .eq("id", id);
+
+  if (error || !count) {
+    return { error: NO_AGENDA };
+  }
+
+  revalidatePath("/agenda");
+  return { ok: true };
+};
+
+// --- Private iCal link --------------------------------------------------------------
+
+export type FeedScope = "mine" | "all";
+
+export type FeedResult =
+  | { readonly scope: FeedScope; readonly token: string }
+  | { readonly error: string };
+
+/** The member's link; created the first time they ask for it. */
+export const getCalendarFeed = async (): Promise<FeedResult> => {
+  const context = await requireStudio();
+
+  if (!context.can("calendar.view")) {
+    return { error: "No tienes acceso a la agenda." };
+  }
+
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("calendar_feeds")
+    .select("token, scope")
+    .eq("user_id", context.userId)
+    .maybeSingle();
+
+  if (data) {
+    return { token: data.token, scope: data.scope as FeedScope };
+  }
+
+  const { data: created, error } = await supabase
+    .from("calendar_feeds")
+    .insert({ user_id: context.userId, studio_id: context.studio.id })
+    .select("token, scope")
+    .single();
+
+  return error || !created
+    ? { error: "No se pudo crear tu enlace." }
+    : { token: created.token, scope: created.scope as FeedScope };
+};
+
+/** «Todo el estudio» or «Mis citas». */
+export const setCalendarFeedScope = async (
+  scope: FeedScope
+): Promise<FeedResult> => {
+  const context = await requireStudio();
+  const parsed = z.enum(["mine", "all"]).safeParse(scope);
+
+  if (!parsed.success) {
+    return { error: "Elige qué citas quieres ver." };
+  }
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("calendar_feeds")
+    .update({ scope: parsed.data })
+    .eq("user_id", context.userId)
+    .select("token, scope")
+    .single();
+
+  return error || !data
+    ? { error: "No se pudo guardar." }
+    : { token: data.token, scope: data.scope as FeedScope };
+};
+
+/** A new link; the old one stops working at once. */
+export const renewCalendarFeed = async (): Promise<FeedResult> => {
+  const context = await requireStudio();
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("calendar_feeds")
+    .update({ token: crypto.randomUUID() })
+    .eq("user_id", context.userId)
+    .select("token, scope")
+    .single();
+
+  return error || !data
+    ? { error: "No se pudo cambiar el enlace." }
+    : { token: data.token, scope: data.scope as FeedScope };
+};
+
+// --- Studio hours and rules (Ajustes → Agenda) --------------------------------------
+
+const rangeSchema = z.object({
+  from: z.string().regex(TIME, "Hora no válida."),
+  to: z.string().regex(/^(([01]\d|2[0-3]):[0-5]\d|24:00)$/, "Hora no válida."),
+});
+
+const settingsSchema = z.object({
+  hours: z.array(z.array(rangeSchema).max(MAX_RANGES)).length(7),
+  sessionMinutes: z.number().int().min(15).max(600),
+  bufferMinutes: z.number().int().min(0).max(240),
+  capacity: z.number().int().min(1).max(10),
+  minNoticeHours: z.number().int().min(0).max(720),
+  maxDays: z.number().int().min(1).max(365),
+});
+
+export const saveAgendaSettings = async (
+  input: z.input<typeof settingsSchema>
+): Promise<ActionResult> => {
+  const context = await requireStudio();
+
+  if (!context.can("settings.manage")) {
+    return { error: "No tienes permiso para cambiar los ajustes." };
+  }
+
+  const parsed = settingsSchema.safeParse(input);
+
+  if (!parsed.success) {
+    return { error: firstIssue(parsed.error) };
+  }
+
+  const settings = parsed.data;
+
+  for (const [index, ranges] of settings.hours.entries()) {
+    for (const range of ranges) {
+      if ((minutesOf(range.to) ?? 0) <= (minutesOf(range.from) ?? 0)) {
+        return {
+          error: `${WEEKDAYS[index]}: la hora de cierre tiene que ser después de la de apertura.`,
+        };
+      }
+    }
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("studios")
+    .update({
+      calendar_hours: toWeekHours(settings.hours).map((ranges) =>
+        ranges.map((range) => ({ from: range.from, to: range.to }))
+      ),
+      calendar_session_minutes: settings.sessionMinutes,
+      calendar_buffer_minutes: settings.bufferMinutes,
+      calendar_capacity: settings.capacity,
+      calendar_min_notice_hours: settings.minNoticeHours,
+      calendar_max_days: settings.maxDays,
+    })
+    .eq("id", context.studio.id);
+
+  if (error) {
+    return { error: "No se pudo guardar el horario." };
+  }
+
+  revalidatePath("/ajustes", "layout");
+  revalidatePath("/agenda");
+  return { ok: true };
+};
+
+/** How long one session type takes; null = the studio default. */
+export const saveSessionTypeMinutes = async (
+  typeId: number,
+  minutes: number | null
+): Promise<ActionResult> => {
+  const context = await requireStudio();
+
+  if (!context.can("settings.manage")) {
+    return { error: "No tienes permiso para cambiar los ajustes." };
+  }
+
+  const parsed = z
+    .number()
+    .int()
+    .min(15, "Mínimo 15 minutos.")
+    .max(600, "Máximo 600 minutos.")
+    .nullable()
+    .safeParse(minutes);
+
+  if (!parsed.success) {
+    return { error: firstIssue(parsed.error) };
+  }
+
+  const supabase = await createClient();
+  const { error, count } = await supabase
+    .from("session_types")
+    .update({ duration_minutes: parsed.data }, { count: "exact" })
+    .eq("id", typeId);
+
+  if (error || !count) {
+    return { error: "No se pudo guardar la duración." };
+  }
+
+  revalidatePath("/ajustes", "layout");
+  revalidatePath("/agenda");
+  return { ok: true };
+};
+
+// --- Free slots («Buscar hueco») ---------------------------------------------------------
+
+const slotSchema = z.object({
+  from: z.string().regex(DAY),
+  days: z.number().int().min(1).max(31),
+  minutes: z.number().int().min(15).max(600),
+});
+
+export type SlotsResult =
+  | {
+      readonly days: readonly {
+        readonly day: string;
+        readonly starts: readonly number[];
+      }[];
+    }
+  | { readonly error: string };
+
+/**
+ * Free start times for a session of `minutes`, from the studio hours minus
+ * sessions (with their buffer) and the studio's blocks. Members who only see
+ * their own cards get no answer: they cannot see what is taken.
+ */
+export const findFreeSlots = async (
+  input: z.input<typeof slotSchema>
+): Promise<SlotsResult> => {
+  const context = await requireStudio();
+
+  if (!context.can("calendar.view") || context.member.onlyAssigned) {
+    return { error: "No tienes acceso a toda la agenda." };
+  }
+
+  const parsed = slotSchema.safeParse(input);
+
+  if (!parsed.success) {
+    return { error: firstIssue(parsed.error) };
+  }
+
+  const { from, days, minutes } = parsed.data;
+  const { timeZone } = context.studio;
+  const supabase = await createClient();
+  const settings = await loadAgendaSettings(supabase, context.studio.id);
+  const to = addDays(from, days);
+  const items = await loadAgenda(supabase, {
+    from,
+    to,
+    timeZone,
+    sessionMinutes: settings.sessionMinutes,
+  });
+
+  return {
+    days: freeSlots({
+      busy: busyTimes(items, settings.rules.bufferMinutes),
+      from,
+      to,
+      minutes,
+      now: Date.now(),
+      rules: settings.rules,
+      timeZone,
+    }),
+  };
+};

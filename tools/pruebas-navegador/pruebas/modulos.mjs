@@ -38,7 +38,7 @@ try {
   const owner = await makeUser("duena");
   const { data: studio } = await admin.from("studios").insert({ name: `Estudio Modulos ${stamp}`, owner_id: owner.id }).select("id, modules").single();
   await admin.from("studio_members").insert({ user_id: owner.id, studio_id: studio.id, role: "owner" });
-  check("a new studio has every module on except the Editor (off by default)", ["galleries", "campaigns", "crm", "catalog", "booking"].every((m) => studio.modules.includes(m)) && !studio.modules.includes("editor"), JSON.stringify(studio.modules));
+  check("a new studio has every module on except the Editor (off by default)", ["galleries", "campaigns", "crm", "catalog", "booking", "calendar"].every((m) => studio.modules.includes(m)) && !studio.modules.includes("editor"), JSON.stringify(studio.modules));
   await admin.from("studios").update({ modules: [...studio.modules, "editor"] }).eq("id", studio.id);
   const { data: board } = await admin.from("boards").insert({ studio_id: studio.id, name: "Sesiones" }).select("id").single();
   const { data: stage } = await admin.from("board_stages").insert({ board_id: board.id, studio_id: studio.id, name: "Agendado", position: 1024, notify_client: false }).select("id").single();
@@ -57,14 +57,14 @@ try {
   await signIn(P, platformAdmin.email, platformAdmin.password);
   await P.go(`${APP}/admin/estudios/${studio.id}`, 9000);
   const labels = (await P.text()).toUpperCase();
-  check("admin: a switch per module", ["CRM", "MARKETING", "OFERTAS", "FORMULARIO DE RESERVA", "GALERÍAS", "EDITOR DE IMÁGENES"].every((l) => labels.includes(l)), labels.slice(0, 300));
+  check("admin: a switch per module", ["CRM", "MARKETING", "OFERTAS", "FORMULARIO DE RESERVA", "GALERÍAS", "EDITOR DE IMÁGENES", "AGENDA"].every((l) => labels.includes(l)), labels.slice(0, 300));
   await P.click("#module-crm"); await sleep(400);
   check("turning the CRM off turns Marketing off", (await switchOn(P, "crm")) === false && (await switchOn(P, "campaigns")) === false);
   await P.click("#module-catalog"); await sleep(400);
   check("turning Ofertas off turns the booking form off", (await switchOn(P, "catalog")) === false && (await switchOn(P, "booking")) === false);
   await P.exact("Guardar cambios"); await sleep(4000);
   const saved = await waitFor(async () => { const m = await modulesOf(studio.id); return m.includes("crm") ? null : m; });
-  check("saved: only galleries and editor left", JSON.stringify(saved) === JSON.stringify(["galleries", "editor"]), JSON.stringify(saved));
+  check("saved: only galleries, editor and the agenda left", JSON.stringify(saved) === JSON.stringify(["galleries", "editor", "calendar"]), JSON.stringify(saved));
   const { data: audit } = await admin.from("platform_audit").select("id").eq("studio_id", studio.id);
   check("the change is in the platform log", (audit ?? []).length >= 1);
 
@@ -101,7 +101,7 @@ try {
   await P.click("#module-booking"); await sleep(400);
   check("turning the form on turns Ofertas on", (await switchOn(P, "booking")) === true && (await switchOn(P, "catalog")) === true);
   await P.exact("Guardar cambios"); await sleep(4000);
-  check("saved: all six on", (await waitFor(async () => (await modulesOf(studio.id)).length === 6)) === true, JSON.stringify(await modulesOf(studio.id)));
+  check("saved: all seven on", (await waitFor(async () => (await modulesOf(studio.id)).length === 7)) === true, JSON.stringify(await modulesOf(studio.id)));
   await S.go(`${APP}/clientes/${client.id}`, 8000);
   text = (await S.text()).toUpperCase();
   check("client page: «Fechas importantes» back, Teo kept", text.includes("FECHAS IMPORTANTES") && text.includes("TEO"));

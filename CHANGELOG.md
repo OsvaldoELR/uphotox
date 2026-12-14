@@ -7,6 +7,32 @@ en `docs/bitacora.md`.
 Numeración: el primer número cambia con cambios grandes que rompen la forma de
 trabajar, el segundo con funciones nuevas y el tercero con arreglos.
 
+## [0.30.0] · 14 dic 2026 · Agenda
+
+**Nuevo**
+- **Agenda** en el menú: todas las sesiones de tus tableros en mes, semana,
+  día o lista, con el color de su tablero y la duración de su tipo de
+  sesión. Se puede ver por persona.
+- **Nueva cita desde la agenda**: pulsa una hora libre (o «Nueva») y crea
+  una sesión (la tarjeta entra en el tablero con su fecha y responsable),
+  un **bloqueo** (vacaciones, día cerrado o una persona ocupada) o un
+  **evento** que no es una sesión (una reunión, una entrega).
+- **Buscar hueco**: las horas libres para una sesión según tu horario, el
+  margen entre sesiones y los días bloqueados; eliges una y se crea la
+  sesión. Útil para contestar por WhatsApp.
+- **Ver la agenda en Google Calendar** (o en el iPhone u Outlook) con tu
+  enlace privado: tus citas o las de todo el estudio. Se puede cambiar el
+  enlace si se comparte sin querer.
+- **Ajustes → Agenda**: horario de cada día (con pausa), duración de cada
+  tipo de sesión, margen, sesiones a la vez y desde cuándo hasta cuándo se
+  proponen huecos.
+- **Recordatorio de la sesión** en Marketing: automatizaciones «N días
+  antes de la sesión» con la fecha y la hora en el correo, o una tarea para
+  el equipo («coordinar vestuario»). Las tareas automáticas llevan ahora su
+  tarjeta.
+- La Agenda es un módulo que el superadmin enciende o apaga por estudio
+  (encendida en todos).
+
 ## [0.29.1] · 14 dic 2026 · Video de presentación en la web
 
 **Nuevo**

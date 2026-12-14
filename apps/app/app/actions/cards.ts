@@ -35,6 +35,7 @@ const clientEmail = optional(
 const revalidateBoard = (boardId: number) => {
   revalidatePath(`/tableros/${boardId}`);
   revalidatePath("/");
+  revalidatePath("/agenda");
 };
 
 // --- Create ----------------------------------------------------------------
@@ -54,6 +55,9 @@ const createCardSchema = z.object({
   title: optional(z.string().trim().max(120, "Máximo 120 caracteres.")),
   /** "start" puts the card on top of the stage (header «+» button). */
   placement: z.enum(["start", "end"]).default("end"),
+  /** From the agenda: when the session is (ISO) and who does it. */
+  sessionAt: z.iso.datetime({ offset: true }).nullable().optional(),
+  assignedTo: z.uuid().nullable().optional(),
 });
 
 export const createCard = async (
@@ -112,8 +116,11 @@ export const createCard = async (
       client_id: client.id,
       title: title ?? clientName,
       position,
+      session_at: parsed.data.sessionAt ?? null,
       // Restricted members only see their own cards, so they own new ones.
-      assigned_to: context.member.onlyAssigned ? context.userId : null,
+      assigned_to: context.member.onlyAssigned
+        ? context.userId
+        : (parsed.data.assignedTo ?? null),
     })
     .select("id")
     .single();

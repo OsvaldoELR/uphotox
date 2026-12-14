@@ -348,6 +348,110 @@ export type Database = {
           },
         ]
       }
+      calendar_events: {
+        Row: {
+          all_day: boolean
+          created_at: string
+          created_by: string | null
+          ends_at: string
+          id: number
+          kind: string
+          member_id: string | null
+          notes: string | null
+          starts_at: string
+          studio_id: number
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          all_day?: boolean
+          created_at?: string
+          created_by?: string | null
+          ends_at: string
+          id?: never
+          kind: string
+          member_id?: string | null
+          notes?: string | null
+          starts_at: string
+          studio_id: number
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          all_day?: boolean
+          created_at?: string
+          created_by?: string | null
+          ends_at?: string
+          id?: never
+          kind?: string
+          member_id?: string | null
+          notes?: string | null
+          starts_at?: string
+          studio_id?: number
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "calendar_events_member_id_studio_id_fkey"
+            columns: ["member_id", "studio_id"]
+            isOneToOne: false
+            referencedRelation: "studio_members"
+            referencedColumns: ["user_id", "studio_id"]
+          },
+          {
+            foreignKeyName: "calendar_events_studio_id_fkey"
+            columns: ["studio_id"]
+            isOneToOne: false
+            referencedRelation: "studios"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      calendar_feeds: {
+        Row: {
+          created_at: string
+          scope: string
+          studio_id: number
+          token: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          scope?: string
+          studio_id: number
+          token?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          scope?: string
+          studio_id?: number
+          token?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "calendar_feeds_studio_id_fkey"
+            columns: ["studio_id"]
+            isOneToOne: false
+            referencedRelation: "studios"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "calendar_feeds_user_id_studio_id_fkey"
+            columns: ["user_id", "studio_id"]
+            isOneToOne: false
+            referencedRelation: "studio_members"
+            referencedColumns: ["user_id", "studio_id"]
+          },
+        ]
+      }
       card_events: {
         Row: {
           actor_id: string | null
@@ -1672,6 +1776,7 @@ export type Database = {
           archived_at: string | null
           created_at: string
           description: string | null
+          duration_minutes: number | null
           id: number
           name: string
           photo_path: string | null
@@ -1684,6 +1789,7 @@ export type Database = {
           archived_at?: string | null
           created_at?: string
           description?: string | null
+          duration_minutes?: number | null
           id?: never
           name: string
           photo_path?: string | null
@@ -1695,6 +1801,7 @@ export type Database = {
           archived_at?: string | null
           created_at?: string
           description?: string | null
+          duration_minutes?: number | null
           id?: never
           name?: string
           photo_path?: string | null
@@ -1851,6 +1958,12 @@ export type Database = {
           billing_updated_at: string | null
           brand_color: string | null
           brand_logo_path: string | null
+          calendar_buffer_minutes: number
+          calendar_capacity: number
+          calendar_hours: NonNullable<Json>
+          calendar_max_days: number
+          calendar_min_notice_hours: number
+          calendar_session_minutes: number
           cancel_at_period_end: boolean
           created_at: string
           current_period_end: string | null
@@ -1889,6 +2002,12 @@ export type Database = {
           billing_updated_at?: string | null
           brand_color?: string | null
           brand_logo_path?: string | null
+          calendar_buffer_minutes?: number
+          calendar_capacity?: number
+          calendar_hours?: NonNullable<Json>
+          calendar_max_days?: number
+          calendar_min_notice_hours?: number
+          calendar_session_minutes?: number
           cancel_at_period_end?: boolean
           created_at?: string
           current_period_end?: string | null
@@ -1926,6 +2045,12 @@ export type Database = {
           billing_updated_at?: string | null
           brand_color?: string | null
           brand_logo_path?: string | null
+          calendar_buffer_minutes?: number
+          calendar_capacity?: number
+          calendar_hours?: NonNullable<Json>
+          calendar_max_days?: number
+          calendar_min_notice_hours?: number
+          calendar_session_minutes?: number
           cancel_at_period_end?: boolean
           created_at?: string
           current_period_end?: string | null

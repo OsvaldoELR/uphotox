@@ -84,6 +84,22 @@ capturas de pantalla en `capturas/`. Más detalle en
 | Borrar tarjeta (y sus archivos) | ficha | `cards.delete` | `app/actions/cards.ts` (`deleteCard`), `lib/storage-cleanup.ts` | `tableros` (sin foto) |
 | Solo tarjetas asignadas (`only_assigned`): sus tarjetas y los clientes de ellas | tablero | — | RLS + `lib/studio.ts` | `equipo` |
 
+## Agenda (módulo `calendar`)
+
+Las sesiones son las tarjetas con fecha; además hay bloqueos y eventos
+(`calendar_events`). Paso 3 de `docs/plan-lanzamiento.md` (v0.30.0).
+
+| Función | Dónde | Quién | Archivos | Prueba |
+| --- | --- | --- | --- | --- |
+| Vistas mes, semana, día y lista; horas cerradas y días bloqueados rayados; color por tablero; filtro por persona | `/agenda?vista=&dia=&persona=` | `calendar.view` (sus tarjetas por RLS) | `agenda/page.tsx`, `agenda/components/`, `lib/calendar.ts`, `lib/calendar-data.ts` | `agenda` · 🧪 `calendar.test.ts` |
+| Duración de la sesión según su tipo; la tarjeta sin hora es de día entero | agenda | — | `sessionEntry`, `session_types.duration_minutes` | `agenda` · 🧪 `calendar.test.ts` |
+| «Nueva» o pulsar una hora: sesión (crea la tarjeta con fecha y responsable), bloqueo (estudio o una persona, días enteros u horas) o evento | agenda | sesión: `cards.create`; bloqueos y eventos de todos: `calendar.manage`; los propios: `calendar.view` | `entry-dialog.tsx`, `app/actions/calendar.ts`, `createCard` (`sessionAt`, `assignedTo`) | `agenda` |
+| Pulsar una cita: detalles, «Abrir la tarjeta», «Llamar»; editar o quitar bloqueos y eventos | agenda | — | `entry-dialog.tsx` | `agenda` |
+| «Buscar hueco»: horas libres por tipo de sesión (horario, margen, sesiones a la vez, antelación, bloqueos) → «Nueva sesión» a esa hora | agenda | `cards.create`, sin «Solo datos asignados» | `slot-finder.tsx`, `findFreeSlots`, `freeSlots` | `agenda` · 🧪 `calendar.test.ts` |
+| Enlace privado para Google Calendar / iPhone / Outlook (mis citas o todo el estudio; cambiar el enlace) | agenda → «Google Calendar»; `GET /api/agenda/<token>.ics` (público) | `calendar.view` | `calendar-link.tsx`, `app/api/agenda/[token]/route.ts`, `lib/ical.ts`, tabla `calendar_feeds` | `agenda` · 🧪 `ical.test.ts` |
+| Horario por día (hasta 3 tramos), duración por defecto, margen, sesiones a la vez, antelación y días hacia delante; duración de cada tipo de sesión | `/ajustes/agenda` | `settings.manage` | `ajustes/agenda/page.tsx`, `ajustes/agenda-settings.tsx` | `agenda` |
+| Sin el módulo: sin menú, `/agenda` no existe, el enlace .ics da 404 y la base rechaza bloqueos | — | — | `requireModule`, `private.require_module('calendar')` | `agenda` |
+
 ## Clientes
 
 | Función | Dónde | Quién | Archivos | Prueba |
@@ -113,6 +129,7 @@ Tareas). Antes de v0.26.0 eran «Campañas» y «Seguimientos» por separado;
 | Contador en «Marketing» del menú (mis pendientes de hoy o atrasadas); sin `campaigns.manage` el menú abre en Tareas | menú lateral | — | `components/sidebar.tsx`, `countDueTasks` | `crm`, `campanas` |
 | Al borrar una tarjeta su tarea se queda (sin la tarjeta) | — | — | migración `tasks_keep_on_card_delete` | `crm` |
 | Tareas creadas por automatizaciones (una por cliente y fecha; asignadas a quien diga la automatización o a la dueña) | cron diario | — | `lib/campaign-send.ts` (`automationRows`, `insertTasks`), `tasks.campaign_id/occurrence` | `campanas` |
+| Disparador «Días antes de la sesión» (recordatorio al cliente con `{fecha}` y `{hora}`, tarea «coordinar la sesión»); la tarea lleva su tarjeta | Marketing → Automatizaciones | `campaigns.manage` | `lib/campaigns.ts` (`sessionOccurrences`), `lib/campaign-presets.ts`, `campaign-editor.tsx` | `agenda` · 🧪 `campaigns.test.ts` |
 
 ## Campañas y canales
 

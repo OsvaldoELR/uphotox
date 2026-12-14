@@ -198,7 +198,11 @@ describe("triggers", () => {
     const stage = { type: "stage", stageId: 5, daysAfter: 7 } as const;
     // 2 Dec 03:00 UTC is 1 Dec in New York → fires on 8 Dec.
     expect(occurrences(stage, delivered, "2026-12-08", ZONE)).toEqual([
-      { key: "s:10:2026-12-01", vars: { sesion: "Newborn de Teo" } },
+      {
+        key: "s:10:2026-12-01",
+        cardId: 10,
+        vars: { sesion: "Newborn de Teo" },
+      },
     ]);
     expect(
       occurrences({ ...stage, stageId: 6 }, delivered, "2026-12-08", ZONE)
@@ -269,4 +273,54 @@ test("upcoming dates include due dates", () => {
     ["Teo", false, 6],
     ["Bebé", true, 16],
   ]);
+});
+
+describe("session trigger", () => {
+  const ZONE_NY = "America/New_York";
+  const trigger = { type: "session", daysBefore: 2 } as const;
+  const withSession = (sessionAt: string | null) =>
+    client({ cards: [card({ id: 21, title: "Smash Cake", sessionAt })] });
+
+  test("two days before, once per date, with day and time", () => {
+    const ana = withSession("2026-12-18T15:00:00Z");
+    expect(occurrences(trigger, ana, "2026-12-16", ZONE_NY)).toEqual([
+      {
+        key: "x:21:2026-12-18",
+        cardId: 21,
+        vars: {
+          sesion: "Smash Cake",
+          fecha: "viernes, 18 de diciembre",
+          hora: "10:00",
+        },
+      },
+    ]);
+    expect(occurrences(trigger, ana, "2026-12-15", ZONE_NY)).toEqual([]);
+  });
+
+  test("catch-up stops once the session has passed", () => {
+    const ana = withSession("2026-12-18T15:00:00Z");
+    expect(occurrences(trigger, ana, "2026-12-18", ZONE_NY)).toHaveLength(1);
+    expect(occurrences(trigger, ana, "2026-12-19", ZONE_NY)).toEqual([]);
+  });
+
+  test("a day-only session has no time; no date, nothing", () => {
+    const ana = withSession("2026-12-18T05:00:00Z");
+    expect(occurrences(trigger, ana, "2026-12-16", ZONE_NY)[0]?.vars.hora).toBe(
+      ""
+    );
+    expect(
+      occurrences(trigger, withSession(null), "2026-12-16", ZONE_NY)
+    ).toEqual([]);
+  });
+
+  test("cleaned and described", () => {
+    expect(toTrigger({ type: "session", daysBefore: 99 })).toEqual({
+      type: "session",
+      daysBefore: 60,
+    });
+    expect(describeTrigger({ type: "session", daysBefore: 0 }, String)).toBe(
+      "El día de la sesión"
+    );
+    expect(describeTrigger(trigger, String)).toBe("2 días antes de la sesión");
+  });
 });
