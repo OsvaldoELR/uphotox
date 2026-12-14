@@ -1,6 +1,7 @@
 // Pure text helpers for the platform panel (/admin), kept apart from the
 // server-only gate in platform.ts so they can be tested.
 
+import { billingLabel, billingOpen, daysLeft } from "./billing";
 import { formatCost } from "./editor";
 import { MODULES } from "./permissions";
 
@@ -84,10 +85,12 @@ export const monthsAgo = (back: number, now: Date = new Date()) =>
 
 /** A studio's access as platform_set_studio_access logs it. */
 export interface AccessSnapshot {
+  readonly billing_status?: string | null;
   readonly editor_platform_limit?: number | string | null;
   readonly modules?: readonly string[] | null;
   readonly suspended_at?: string | null;
   readonly suspended_reason?: string | null;
+  readonly trial_ends_at?: string | null;
 }
 
 const amount = (value: number | string | null | undefined) =>
@@ -135,12 +138,66 @@ export const describeAccessChange = (
   return lines;
 };
 
+/** The subscription, for the studio list: «Prueba · 5 días», «Pagando»… */
+const billingNote = (access: AccessSnapshot, now: number) => {
+  const status = access.billing_status ?? "";
+  const row = {
+    billing_status: status,
+    trial_ends_at: access.trial_ends_at ?? null,
+    current_period_end: null,
+  };
+
+  if (status === "trialing") {
+    const left = daysLeft(row, now) ?? 0;
+    return billingOpen(row, now)
+      ? {
+          label: `Prueba · ${left === 1 ? "1 día" : `${left} días`}`,
+          warning: false,
+        }
+      : { label: "Prueba vencida", warning: true };
+  }
+
+  if (status === "active") {
+    return { label: "Pagando", warning: false };
+  }
+
+  return {
+    label: billingLabel(status),
+    warning: status === "past_due" || status === "canceled",
+  };
+};
+
+/** What one billing change from the platform panel did. */
+export const describeBillingChange = (
+  before: AccessSnapshot,
+  after: AccessSnapshot
+) => {
+  if (after.billing_status === "comp" && before.billing_status !== "comp") {
+    return ["Suscripción: cortesía (gratis)"];
+  }
+
+  if (after.billing_status === "trialing") {
+    return [
+      `Suscripción: prueba hasta el ${after.trial_ends_at ? formatDay(after.trial_ends_at) : "?"}`,
+    ];
+  }
+
+  return [];
+};
+
 /** Short notes on a studio's access for the studio list (empty = all on). */
-export const accessNotes = (access: AccessSnapshot) => {
+export const accessNotes = (
+  access: AccessSnapshot,
+  now: number = Date.now()
+) => {
   const notes: { readonly label: string; readonly warning: boolean }[] = [];
 
   if (access.suspended_at) {
     notes.push({ label: "Pausado", warning: true });
+  }
+
+  if (access.billing_status) {
+    notes.push(billingNote(access, now));
   }
 
   for (const module of MODULES) {

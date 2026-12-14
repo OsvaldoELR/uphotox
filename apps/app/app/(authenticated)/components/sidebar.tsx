@@ -297,6 +297,7 @@ export const GlobalSidebar = ({
               <UserButton
                 avatarUrl={user.avatarUrl}
                 email={user.email}
+                links={[{ href: "/plan", label: "Mi plan" }]}
                 name={user.name}
               />
               <ModeToggle />

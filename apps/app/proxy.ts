@@ -9,7 +9,8 @@ const securityHeaders = securityMiddleware(noseconeOptions);
 // a studio's public booking form. /baja/<token> (and its one-click
 // /api/baja/<token>) lets a client stop getting campaigns. The Editor service
 // on Cloudflare calls /api/editor/callback with its own token, and Vercel's
-// daily jobs (/api/cron) bring CRON_SECRET.
+// daily jobs (/api/cron) bring CRON_SECRET. Stripe signs its events to
+// /api/stripe/webhook.
 const auth = authMiddleware({
   publicRoutes: [
     "/auth",
@@ -23,6 +24,7 @@ const auth = authMiddleware({
     "/api/baja",
     "/api/editor/callback",
     "/api/cron",
+    "/api/stripe/webhook",
   ],
 });
 

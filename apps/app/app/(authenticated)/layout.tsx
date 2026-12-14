@@ -8,6 +8,7 @@ import { TimeZoneProvider } from "@/components/time-zone";
 import { env } from "@/env";
 import { countDueTasks } from "@/lib/crm-data";
 import { requireStudio } from "@/lib/studio";
+import { BillingBanner } from "./components/billing-banner";
 import { GlobalSidebar } from "./components/sidebar";
 
 interface AppLayoutProperties {
@@ -49,6 +50,10 @@ const AppLayout = async ({ children }: AppLayoutProperties) => {
           avatarUrl: user.user_metadata.avatar_url ?? null,
         }}
       >
+        <BillingBanner
+          notice={context.studio.billing.notice}
+          owner={context.member.role === "owner"}
+        />
         <TimeZoneProvider timeZone={context.studio.timeZone}>
           {children}
         </TimeZoneProvider>

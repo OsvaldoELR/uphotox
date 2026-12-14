@@ -31,7 +31,8 @@ const cards = (B) => B.evaluate(`[...document.querySelectorAll("main ul a, [data
 
 try {
   const owner = await makeUser("duena");
-  const { data: studio } = await admin.from("studios").insert({ name: `Estudio Ajustes ${stamp}`, owner_id: owner.id }).select("id, modules").single();
+  // The Editor is off for new studios since v0.28: turned on here to see every section.
+  const { data: studio } = await admin.from("studios").insert({ name: `Estudio Ajustes ${stamp}`, owner_id: owner.id, modules: ["galleries", "editor", "campaigns", "crm", "catalog", "booking"] }).select("id, modules").single();
   await admin.from("studio_members").insert({ user_id: owner.id, studio_id: studio.id, role: "owner" });
   console.log("  modules:", JSON.stringify(studio.modules));
 

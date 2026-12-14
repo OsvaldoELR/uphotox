@@ -31,7 +31,7 @@ export const GET = async (request: Request) => {
   const { data: studios, error } = await admin
     .from("studios")
     .select(
-      "id, name, owner_id, timezone, modules, suspended_at, email_campaigns_enabled, postal_address"
+      "id, name, owner_id, timezone, modules, suspended_at, billing_status, trial_ends_at, current_period_end, email_campaigns_enabled, postal_address"
     )
     .contains("modules", ["campaigns"])
     .is("suspended_at", null);

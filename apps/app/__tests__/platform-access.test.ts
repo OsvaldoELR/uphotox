@@ -60,7 +60,13 @@ describe("modules", () => {
   });
 
   test("service-role code sees a module only when it is on and not paused", () => {
-    const studio = { modules: ["galleries"], suspended_at: null };
+    const studio = {
+      modules: ["galleries"],
+      suspended_at: null,
+      billing_status: "active",
+      trial_ends_at: null,
+      current_period_end: null,
+    };
     expect(moduleAvailable(studio, "galleries")).toBe(true);
     expect(moduleAvailable(studio, "editor")).toBe(false);
     expect(
@@ -70,6 +76,28 @@ describe("modules", () => {
       )
     ).toBe(false);
     expect(moduleAvailable(null, "galleries")).toBe(false);
+  });
+
+  test("…and only while its subscription is open (public pages: 7 more days)", () => {
+    const closed3DaysAgo = {
+      modules: ["galleries"],
+      suspended_at: null,
+      billing_status: "trialing",
+      trial_ends_at: new Date(Date.now() - 3 * 86_400_000).toISOString(),
+      current_period_end: null,
+    };
+    expect(moduleAvailable(closed3DaysAgo, "galleries")).toBe(false);
+    expect(moduleAvailable(closed3DaysAgo, "galleries", "public")).toBe(true);
+    expect(
+      moduleAvailable(
+        {
+          ...closed3DaysAgo,
+          trial_ends_at: new Date(Date.now() - 8 * 86_400_000).toISOString(),
+        },
+        "galleries",
+        "public"
+      )
+    ).toBe(false);
   });
 });
 

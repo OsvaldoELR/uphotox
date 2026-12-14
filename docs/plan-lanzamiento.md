@@ -57,7 +57,7 @@ soltar Pixieset del todo.
    defecto de `studios.modules`; los existentes se quedan como están y el
    superadmin lo enciende a quien quiera).
 2. **Suscripción de Uphotox** cobrada a la cuenta de Stripe de Upgradix:
-   - **Prueba gratis sin tarjeta** (recomendado 14 días) que empieza al
+   - **Prueba gratis sin tarjeta** (7 días, decidido) que empieza al
      crear el estudio. Se lleva en nuestra base de datos (`trial_ends_at`),
      sin tocar Stripe hasta que decide pagar.
    - **Un solo plan** (todo incluido menos el Editor con IA), mensual o
@@ -209,7 +209,7 @@ El usuario quiere **validar primero que alguien paga**, con $15 o $19.
 - Para validar, lo que importa es **si pagan**, no $4 de diferencia; y bajar
   un precio es fácil, subirlo a quien ya paga no. El precio normal más
   adelante, $29–39 (sigue por debajo de HoneyBook y de Pixieset + galería).
-- **Prueba gratis de 14 días sin tarjeta** (por confirmar).
+- **Prueba gratis de 7 días sin tarjeta** (decidido el 14 dic).
 - Un solo plan con todo; el Editor con IA, aparte y por uso, cuando se
   active.
 
@@ -281,7 +281,9 @@ impuestos, Turnstile y plan de Resend.
 - **Idioma**: las páginas y correos para los clientes del estudio, **solo
   en español por ahora** (el inglés, más adelante).
 - **Comisión de Uphotox sobre los depósitos: 0 %** al lanzar.
-- **Precio**: validar barato ($15–19). Recomendado $19/mes de lanzamiento
-  (ver punto 4); pendiente de confirmar, igual que los 14 días sin tarjeta.
+- **Precio (confirmado)**: **$19 al mes** o $190 al año, y **7 días gratis
+  sin tarjeta** (no 14).
+- **Paso 1 hecho** (v0.28.0, 14 dic): ver la bitácora. Los 3 estudios que
+  ya existían quedaron de cortesía.
 - Para el paso 1 hacen falta, antes de cobrar: **Vercel Pro** y **Supabase
   Pro** (punto 4).

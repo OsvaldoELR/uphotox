@@ -20,9 +20,9 @@ Documentos relacionados:
 
 ---
 
-## Estado actual (7 dic 2026 · versión 0.27.0)
+## Estado actual (14 dic 2026 · versión 0.28.0)
 
-Versión publicada: **v0.27.0** (historial de versiones en `CHANGELOG.md`).
+Versión publicada: **v0.28.0** (historial de versiones en `CHANGELOG.md`).
 
 | Módulo | Estado | Dónde |
 | --- | --- | --- |
@@ -31,6 +31,7 @@ Versión publicada: **v0.27.0** (historial de versiones en `CHANGELOG.md`).
 | Tableros (tipo Trello) | Hecho: etapas (se pueden reordenar), arrastrar o «Mover a…», añadir arriba o abajo, foto, avisos por correo, historial | `/tableros` |
 | Clientes (CRM, módulo `crm`) | Hecho: lista con filtros por estado y etiqueta, importación CSV. v0.24.0: ficha completa (etiquetas, historial), «Nuevo cliente». v0.26.0: «Fechas importantes» (antes «Familia»), que rellena el formulario de reserva. Plan del CRM en `docs/plan-crm.md` (siguiente: conversaciones de Instagram y Messenger) | `/clientes`, `/clientes/<id>`, `/clientes/importar` |
 | Marketing (módulo `campaigns`) | v0.26.0: un solo menú con Automatizaciones (correo y/o tarea: meses y cumpleaños, fecha de parto, días tras una etapa), Envíos (con filtros) y Tareas (antes «Seguimientos»; también en el Panel). Canal de correo en Ajustes → Canales; cron diario; baja de un clic. WhatsApp, Instagram y Messenger: próximamente | `/campanas`, `/campanas/envios`, `/campanas/tareas`, `/ajustes/canales` |
+| Suscripción de Uphotox | v0.28.0: 7 días gratis sin tarjeta, luego $19/mes o $190/año con Stripe (cuenta de Upgradix); al terminar se cierra sin borrar nada; correos de la prueba; superadmin alarga pruebas y da cortesía. **Falta poner las claves de Stripe** (sandbox para probar, reales para cobrar) | `/plan`, `/admin/estudios/<id>`, `docs/plan-lanzamiento.md` |
 | Equipo | Hecho: usuarios con rol y permisos tipo GoHighLevel | `/equipo` |
 | Ofertas (antes «Catálogo») | Publicado (v0.14.0): tipos de sesión, paquetes (precio, fotos, libro/canvas) y extras; el paquete se elige en la tarjeta (propone el que lee en las notas) y la galería lo usa. v0.20.0: foto y texto por tipo de sesión; v0.21.0: desactivar sin borrar (sesiones de temporada); v0.22.0: «Crear con IA» desde la lista de precios o capturas; v0.23.0: se llama «Ofertas» y tiene vista en lista | `/ajustes/catalogo` |
 | Formulario de reserva | Publicado (v0.16.0): enlace propio por estudio, sesión → paquete y extras → preguntas → datos, tarjeta con el paquete puesto y correo «Nueva reserva». v0.18.0: con el logo y el color del estudio; v0.18.1: la portada es del formulario («Apariencia»); v0.19.0: código QR y código para ponerlo en la web del estudio («Compartir»); v0.20.0: foto y texto por tipo de sesión, condiciones largas en las casillas de aceptación; v0.21.0: preguntas según el paquete elegido. El de Lente Libre está creado (apagado) con el catálogo y las preguntas de su Typeform. Faltan las claves de Turnstile | `/ajustes/formulario`, `/reservar/<dirección>` |
@@ -77,9 +78,9 @@ De desarrollo:
       reproduce: `hydr2.mjs` (carga 36 páginas).
 
 Del lanzamiento (`docs/plan-lanzamiento.md`, en este orden):
-- [ ] Paso 1: Editor apagado por defecto, prueba gratis, suscripción con
-      Stripe (Checkout + portal + webhooks), estado de pago en el
-      superadmin (alargar prueba, cortesía), códigos de promoción.
+- [x] Paso 1 (v0.28.0): Editor apagado por defecto, prueba gratis,
+      suscripción con Stripe, superadmin (prueba, cortesía); pago probado en
+      el sandbox.
 - [ ] Paso 2: web pública en `uphotox.com` (precios, términos, privacidad)
       y «Primeros pasos» en el Panel; pedir la verificación de Google.
 - [ ] Paso 3–4: módulo Agenda (vista, bloqueos, disponibilidad, enlace
@@ -111,8 +112,13 @@ Del CRM (`docs/plan-crm.md`):
       campaña.
 
 Del usuario:
-- [ ] **Lanzamiento · confirmar precio** (`docs/plan-lanzamiento.md`, punto
-      4): $19/mes de lanzamiento y 14 días gratis sin tarjeta (propuesto).
+- [ ] **Stripe · real (antes de la promo)**: clave restringida de la cuenta
+      real con los mismos permisos → `node tools/stripe/configurar.mjs
+      --webhook https://app.uphotox.com/api/stripe/webhook` con esa clave →
+      en Vercel (`uphotox-app`) `STRIPE_SECRET_KEY` y
+      `STRIPE_WEBHOOK_SECRET` → redeploy. **Sin esto, los estudios nuevos
+      no pueden pagar al terminar sus 7 días.** Crear el código de promoción
+      de la promo de Eliza en Stripe (Productos → Cupones).
 - [ ] **Lanzamiento · antes de cobrar**: pasar **Vercel a Pro** ($20/mes; el
       Hobby no permite uso comercial) y **Supabase a Pro** ($25/mes; hoy en
       el plan gratis, sin copias de seguridad diarias). Activar Billing y
@@ -305,6 +311,53 @@ editar, paquetes y pagos.
 ---
 
 ## Historial
+
+### 14 dic 2026 · v0.28.0 · Prueba gratis y plan de Uphotox (paso 1 del lanzamiento)
+
+Decidido por el usuario: **$19/mes** (o $190/año) y **7 días gratis sin
+tarjeta**; el Editor, apagado por defecto. Plan: `docs/plan-lanzamiento.md`.
+
+- **Base de datos** (migración `20261214160000_studio_billing`): en
+  `studios`, `billing_status` (trialing/active/past_due/canceled/comp),
+  `trial_ends_at` (7 días desde que se crea), periodo, intervalo, ids de
+  Stripe, código promo y el último correo de prueba enviado; solo los
+  escribe el servidor. `private.billing_open` dentro de `has_permission`:
+  un estudio cerrado no ve sus datos (RLS) pero no se borra nada. Función
+  `platform_set_studio_billing` (prueba hasta un día o cortesía, con
+  registro). Los **3 estudios que había** (prueba, Lente Libre, Memories by
+  Lis) quedaron de **cortesía**. Módulos por defecto sin `editor`.
+- **App**: reglas puras en `lib/billing.ts` (probadas); `getStudioContext`
+  lleva el estado y sin permisos si está cerrado; `requireStudio` manda a
+  **`/plan`** (página aparte que funciona cerrada): mensual o anual con
+  Stripe Checkout (códigos de promoción; durante la prueba el primer cobro
+  espera a que termine), vuelta con sincronización inmediata y «Gestionar
+  mi plan» (portal de Stripe). Aviso arriba de la app y «Mi plan» en el
+  menú de usuario. `moduleAvailable` exige el plan abierto; formulario y
+  galería, 7 días de gracia (`"public"`). Webhook `/api/stripe/webhook`
+  (firma; siempre vuelve a leer la suscripción de Stripe). Correos de la
+  prueba desde el cron diario de limpieza (`lib/billing-notify.tsx`).
+  Superadmin: sección «Suscripción» y estado en la lista.
+- **Stripe**: SDK `stripe` 23 (API 2026-11-18). `tools/stripe/configurar.mjs`
+  crea el producto «Uphotox», los precios (`uphotox_mensual`,
+  `uphotox_anual`) y el portal, y con `--webhook <url>` el webhook. Sin
+  `STRIPE_SECRET_KEY` la app funciona y «Elegir plan» dice que los pagos aún
+  no están listos.
+- **Sandbox de Stripe** «Uphotox» (cuenta de Upgradix): clave en
+  `apps/app/.env.local`; `tools/stripe/configurar.mjs` creó el producto, los
+  precios ($19 y $190) y el portal.
+- **Comprobado**: 255 pruebas de código (nuevas: `billing.test.ts`, notas
+  del superadmin, `moduleAvailable` con gracia); prueba del navegador nueva
+  **`suscripcion`** (27 bien: prueba de 7 días, aviso, `/plan`, cierre al
+  terminar y RLS, formulario abierto en la gracia y cerrado después,
+  correos una sola vez, superadmin prueba/cortesía con registro, webhook
+  sin firma, y **pago real en el sandbox con la tarjeta de prueba**: vuelve
+  a «¡Gracias! Plan activo», estudio activo mensual, primer cobro al
+  terminar la prueba, y «Gestionar mi plan» abre el portal de Stripe). Los
+  campos de tarjeta de Stripe están en marcos seguros: la prueba hace clic y
+  escribe en su posición. Suite completa en local: todo bien (`ajustes`
+  ajustada al Editor apagado; `tableros` falló una vez el correo «tarjeta
+  movida» y pasó al repetir). Advisors: solo el aviso de siempre.
+
 
 ### 14 dic 2026 · Plan de lanzamiento (agenda, cobros, suscripción) — sin código
 

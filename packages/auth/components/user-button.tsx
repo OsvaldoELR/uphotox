@@ -13,13 +13,15 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@repo/design-system/components/ui/dropdown-menu";
-import { LogOutIcon } from "lucide-react";
+import { CreditCardIcon, LogOutIcon } from "lucide-react";
 import { useTransition } from "react";
 import { signOut } from "../actions";
 
 interface UserButtonProperties {
   readonly avatarUrl?: string | null;
   readonly email?: string | null;
+  /** Extra entries above «Cerrar sesión» (e.g. «Mi plan»). */
+  readonly links?: readonly { readonly href: string; readonly label: string }[];
   readonly name?: string | null;
 }
 
@@ -37,6 +39,7 @@ export const UserButton = ({
   name,
   email,
   avatarUrl,
+  links = [],
 }: UserButtonProperties) => {
   const [pending, startTransition] = useTransition();
   const label = name || email || "Cuenta";
@@ -60,6 +63,14 @@ export const UserButton = ({
           )}
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
+        {links.map((link) => (
+          <DropdownMenuItem asChild key={link.href}>
+            <a href={link.href}>
+              <CreditCardIcon />
+              {link.label}
+            </a>
+          </DropdownMenuItem>
+        ))}
         <DropdownMenuItem
           disabled={pending}
           onSelect={() => startTransition(() => signOut())}

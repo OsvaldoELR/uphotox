@@ -421,7 +421,7 @@ export interface ProcessResult {
 const QUOTA_ERRORS = /quota|rate_limit|daily|too many/i;
 
 const PENDING_COLUMNS =
-  "id, campaign_id, email, vars, client:clients!email_campaign_sends_client_id_studio_id_fkey(full_name, email_token, unsubscribed_at), campaign:email_campaigns!email_campaign_sends_campaign_id_studio_id_fkey(kind, enabled, send_email, subject, heading, body, button_label, button_url), studio:studios(name, whatsapp, postal_address, brand_logo_path, email_campaigns_enabled, modules, suspended_at)";
+  "id, campaign_id, email, vars, client:clients!email_campaign_sends_client_id_studio_id_fkey(full_name, email_token, unsubscribed_at), campaign:email_campaigns!email_campaign_sends_campaign_id_studio_id_fkey(kind, enabled, send_email, subject, heading, body, button_label, button_url), studio:studios(name, whatsapp, postal_address, brand_logo_path, email_campaigns_enabled, modules, suspended_at, billing_status, trial_ends_at, current_period_end)";
 
 const loadPending = async (admin: Admin, limit: number, studioId?: number) => {
   let query = admin

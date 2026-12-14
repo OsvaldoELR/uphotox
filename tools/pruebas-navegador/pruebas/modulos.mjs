@@ -38,7 +38,8 @@ try {
   const owner = await makeUser("duena");
   const { data: studio } = await admin.from("studios").insert({ name: `Estudio Modulos ${stamp}`, owner_id: owner.id }).select("id, modules").single();
   await admin.from("studio_members").insert({ user_id: owner.id, studio_id: studio.id, role: "owner" });
-  check("a new studio has every module on", ["galleries", "editor", "campaigns", "crm", "catalog", "booking"].every((m) => studio.modules.includes(m)), JSON.stringify(studio.modules));
+  check("a new studio has every module on except the Editor (off by default)", ["galleries", "campaigns", "crm", "catalog", "booking"].every((m) => studio.modules.includes(m)) && !studio.modules.includes("editor"), JSON.stringify(studio.modules));
+  await admin.from("studios").update({ modules: [...studio.modules, "editor"] }).eq("id", studio.id);
   const { data: board } = await admin.from("boards").insert({ studio_id: studio.id, name: "Sesiones" }).select("id").single();
   const { data: stage } = await admin.from("board_stages").insert({ board_id: board.id, studio_id: studio.id, name: "Agendado", position: 1024, notify_client: false }).select("id").single();
   const { data: client } = await admin.from("clients").insert({ studio_id: studio.id, full_name: `Ana Modulos ${stamp}` }).select("id").single();

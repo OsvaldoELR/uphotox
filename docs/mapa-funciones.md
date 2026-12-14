@@ -201,12 +201,28 @@ Tareas). Antes de v0.26.0 eran «Campañas» y «Seguimientos» por separado;
 | Marca: logo, color (en formulario, galería y correos del cliente) | `/ajustes/marca` | `settings.manage` | `ajustes/marca/brand-editor.tsx`, `app/actions/brand.ts`, `lib/brand.ts`, `components/studio-brand.tsx` | `marca` · 🧪 `brand.test.ts` |
 | Fechas en la zona del estudio (pantallas y correos) | toda la app | — | `lib/dates.ts`, `components/time-zone.tsx` | `fechas` · 🧪 `dates.test.ts` |
 
+## Suscripción de Uphotox (lo que paga cada estudio)
+
+Prueba gratis de 7 días sin tarjeta; luego $19 al mes o $190 al año con
+Stripe (cuenta de Upgradix). Detalle en `docs/plan-lanzamiento.md`.
+
+| Función | Dónde | Quién | Archivos | Prueba |
+| --- | --- | --- | --- | --- |
+| Prueba gratis de 7 días al crear el estudio (y el Editor apagado) | registro / onboarding | — | migración `studio_billing`, `lib/billing.ts` | `suscripcion` · 🧪 `billing.test.ts` |
+| Aviso arriba de la app: días de prueba, pago fallido, plan cancelado; «Mi plan» en el menú de usuario | toda la app | todos (actuar: la dueña) | `components/billing-banner.tsx`, `packages/auth/components/user-button.tsx` | `suscripcion` |
+| «Tu plan»: elegir mensual o anual (Stripe Checkout, códigos de promoción), volver y quedar activo, «Gestionar mi plan» (portal de Stripe) | `/plan` | la dueña | `app/(unauthenticated)/plan/`, `app/actions/billing.ts`, `lib/stripe.ts` | `suscripcion` (pago con tarjeta de prueba solo con clave de sandbox) |
+| Prueba o plan terminados: todo lleva a `/plan`, la base de datos cierra sus datos (RLS) sin borrar nada; formulario y galería siguen 7 días para sus clientes | toda la app, `/reservar`, `/g` | — | `private.billing_open`, `has_permission`, `requireStudio`, `moduleAvailable(…, "public")` | `suscripcion` · 🧪 `billing.test.ts`, `platform-access.test.ts` |
+| Webhook de Stripe (suscripción, facturas, disputas) | `POST /api/stripe/webhook` | Stripe (firma) | `app/api/stripe/webhook/route.ts`, `syncSubscription` | `suscripcion` (solo que rechaza sin firma) |
+| Correos de la prueba a la dueña: «termina» (2 días antes) y «terminó» | cron diario de limpieza | `CRON_SECRET` | `lib/billing-notify.tsx`, plantilla `trial-notice` | `suscripcion` |
+| Preparar Stripe: producto, precios y portal (y el webhook) | script | Upgradix | `tools/stripe/configurar.mjs` | — |
+
 ## Panel de plataforma (superadmin)
 
 | Función | Dónde | Quién | Archivos | Prueba |
 | --- | --- | --- | --- | --- |
 | Lista de estudios con cifras | `/admin` | administrador de plataforma | `app/admin/page.tsx`, `lib/platform.ts`, `lib/platform-format.ts` | 🧪 `platform-format.test.ts` |
 | Módulos (Galerías, Editor, CRM, Marketing, Ofertas, Formulario de reserva; Marketing necesita el CRM y el formulario Ofertas), límite de IA, pausar un estudio | `/admin/estudios/<id>` | administrador de plataforma | `app/admin/estudios/[studioId]/`, `app/admin/actions.ts` (`withRequirements`), RPC `platform_set_studio_access`, triggers `private.require_module` | `modulos` · 🧪 `platform-access.test.ts` (pausar: sin prueba del navegador) |
+| Suscripción de cada estudio: estado (prueba con días, vencida, pagando, cortesía…) en la lista; en la ficha, plan, próximo cobro, código promo, enlace al cliente de Stripe, «Poner en prueba hasta…» y «Dar cortesía» (con registro) | `/admin`, `/admin/estudios/<id>` | administrador de plataforma | `billing-form.tsx`, `updateStudioBilling`, RPC `platform_set_studio_billing`, `accessNotes` | `suscripcion` · 🧪 `platform-format.test.ts` |
 | Anuncios de la plataforma: barra que pasa arriba de las galerías y del formulario de reserva de todos los estudios (o solo de algunos), con enlace, fechas, encendido/apagado, clics contados y UTM; el cliente la oculta durante la visita; no sale en el formulario metido en la web del estudio | `/admin/anuncios`, `/admin/anuncios/nuevo`, `/admin/anuncios/<id>`, `/a/<id>` (clic) | administrador de plataforma (crear); público (ver y clicar) | `app/admin/anuncios/`, `components/announcement-bar.tsx`, `lib/announcements.ts`, `lib/announcements-data.ts`, `app/a/[id]/route.ts`, tabla `platform_announcements`, RPC `platform_announcement_click` | `anuncios` · 🧪 `announcements.test.ts` |
 
 ## Correos

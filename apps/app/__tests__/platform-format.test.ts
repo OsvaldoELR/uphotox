@@ -1,7 +1,9 @@
 import { describe, expect, test } from "vitest";
 import {
+  accessNotes,
   countOf,
   describeActivity,
+  describeBillingChange,
   formatBytes,
   formatMonth,
   monthsAgo,
@@ -95,5 +97,54 @@ describe("describeActivity", () => {
     expect(
       describeActivity({ ...base, card: null, kind: "gallery_sent" })
     ).toBe("Eliza envió la galería de «tarjeta borrada»");
+  });
+});
+
+describe("subscription in the platform panel", () => {
+  const NOW = Date.parse("2026-12-14T15:00:00Z");
+
+  test("studio list: trial days, expired trial, paying, courtesy", () => {
+    const labels = (billing_status: string, trial_ends_at: string | null) =>
+      accessNotes(
+        {
+          modules: [
+            "galleries",
+            "editor",
+            "campaigns",
+            "crm",
+            "catalog",
+            "booking",
+          ],
+          suspended_at: null,
+          billing_status,
+          trial_ends_at,
+        },
+        NOW
+      ).map((note) => `${note.label}${note.warning ? "!" : ""}`);
+
+    expect(labels("trialing", "2026-12-19T15:00:00Z")).toEqual([
+      "Prueba · 5 días",
+    ]);
+    expect(labels("trialing", "2026-12-10T15:00:00Z")).toEqual([
+      "Prueba vencida!",
+    ]);
+    expect(labels("active", null)).toEqual(["Pagando"]);
+    expect(labels("comp", null)).toEqual(["Cortesía"]);
+    expect(labels("past_due", null)).toEqual(["Pago pendiente!"]);
+  });
+
+  test("log lines for a courtesy and a trial", () => {
+    expect(
+      describeBillingChange(
+        { billing_status: "trialing" },
+        { billing_status: "comp" }
+      )
+    ).toEqual(["Suscripción: cortesía (gratis)"]);
+    expect(
+      describeBillingChange(
+        { billing_status: "comp" },
+        { billing_status: "trialing", trial_ends_at: "2026-12-30T23:59:59Z" }
+      )[0]
+    ).toContain("Suscripción: prueba hasta el ");
   });
 });

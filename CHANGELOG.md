@@ -7,6 +7,25 @@ en `docs/bitacora.md`.
 Numeración: el primer número cambia con cambios grandes que rompen la forma de
 trabajar, el segundo con funciones nuevas y el tercero con arreglos.
 
+## [0.28.0] · 14 dic 2026 · Prueba gratis y plan de Uphotox
+
+**Nuevo**
+- Cada estudio nuevo empieza con **7 días gratis**, sin tarjeta. Arriba de
+  la app se ven los días que quedan.
+- **Plan de Uphotox: $19 al mes o $190 al año**, con todo incluido y equipo
+  sin límite. Se paga con tarjeta en la página segura de Stripe (acepta
+  códigos de promoción). Si eliges el plan durante la prueba, no se cobra
+  hasta que termine. «Mi plan» (en el menú de tu usuario) para cambiar la
+  tarjeta, ver facturas, pasar a anual o cancelar.
+- Al terminar la prueba sin plan, la app pide elegirlo; **no se borra
+  nada**. Tu formulario de reserva y tus galerías siguen abiertos 7 días
+  más para tus clientes.
+- Correos a la dueña dos días antes de que termine la prueba y al terminar.
+
+**Cambiado**
+- El **Editor con IA** viene apagado en los estudios nuevos (Uphotox lo
+  enciende a quien lo pida).
+
 ## [0.27.0] · 7 dic 2026 · Anuncios de la plataforma
 
 **Nuevo**

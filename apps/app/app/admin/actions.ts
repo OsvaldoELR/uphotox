@@ -66,3 +66,64 @@ export const updateStudioAccess = async (
   revalidatePath(`/admin/estudios/${studioId}`);
   return { ok: true };
 };
+
+const billingSchema = z.object({
+  studioId: z.number().int().positive(),
+  status: z.enum(["trialing", "comp"]),
+  // YYYY-MM-DD: the trial ends at the end of that day (UTC, like the panel).
+  trialEndsOn: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .nullable(),
+});
+
+/**
+ * Platform panel: put a studio on a free trial until a day, or make it a
+ * courtesy (free) one. The SQL function refuses while the studio pays
+ * through Stripe and logs the change in platform_audit.
+ */
+export const updateStudioBilling = async (
+  input: z.input<typeof billingSchema>
+): Promise<ActionResult> => {
+  const { admin, userId } = await requirePlatformAdmin();
+  const parsed = billingSchema.safeParse(input);
+
+  if (!parsed.success) {
+    return { error: "Revisa los datos." };
+  }
+
+  const { studioId, status, trialEndsOn } = parsed.data;
+
+  if (status === "trialing" && !trialEndsOn) {
+    return { error: "Elige hasta qué día dura la prueba." };
+  }
+
+  const { data, error } = await admin.rpc("platform_set_studio_billing", {
+    target_studio: studioId,
+    actor: userId,
+    new_status: status,
+    // The generated types make every argument non-null.
+    new_trial_ends_at: (trialEndsOn
+      ? `${trialEndsOn}T23:59:59Z`
+      : null) as string,
+  });
+
+  if (error) {
+    if (error.code === "55000") {
+      return {
+        error: "Este estudio paga con Stripe: se gestiona desde Stripe.",
+      };
+    }
+
+    log.error("Platform billing update failed", { studioId, error });
+    return { error: "No se pudo guardar. Inténtalo de nuevo." };
+  }
+
+  if (!data) {
+    return { error: "No se encontró el estudio." };
+  }
+
+  revalidatePath("/admin");
+  revalidatePath(`/admin/estudios/${studioId}`);
+  return { ok: true };
+};

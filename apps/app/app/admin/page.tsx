@@ -43,7 +43,7 @@ const AdminPage = async () => {
     admin
       .from("studios")
       .select(
-        "id, name, created_at, modules, editor_platform_limit, suspended_at, owner:profiles!studios_owner_id_fkey(full_name, email)"
+        "id, name, created_at, modules, editor_platform_limit, suspended_at, billing_status, trial_ends_at, owner:profiles!studios_owner_id_fkey(full_name, email)"
       )
       .order("created_at"),
     admin.rpc("platform_studio_stats", { since: monthStart() }),

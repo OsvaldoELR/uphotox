@@ -1,3 +1,9 @@
+import {
+  type BillingNotice,
+  type BillingStatus,
+  billingNotice,
+  billingOpen,
+} from "./billing";
 import { safeTimeZone } from "./dates";
 import "server-only";
 
@@ -31,6 +37,17 @@ export interface StudioContext {
    */
   readonly permissions: Permission[];
   readonly studio: {
+    /** Uphotox subscription (lib/billing.ts). Closed = no permissions. */
+    readonly billing: {
+      readonly cancelAtPeriodEnd: boolean;
+      readonly currentPeriodEnd: string | null;
+      readonly hasCustomer: boolean;
+      readonly interval: string | null;
+      readonly notice: BillingNotice;
+      readonly open: boolean;
+      readonly status: BillingStatus;
+      readonly trialEndsAt: string | null;
+    };
     readonly id: number;
     /** Modules the platform left on for this studio. */
     readonly modules: Module[];
@@ -64,7 +81,7 @@ export const getStudioContext = cache(
     const { data } = await supabase
       .from("studio_members")
       .select(
-        "role, permissions, only_assigned, studios(id, name, whatsapp, timezone, modules, suspended_at, suspended_reason), profiles(full_name, email)"
+        "role, permissions, only_assigned, studios(id, name, whatsapp, timezone, modules, suspended_at, suspended_reason, billing_status, trial_ends_at, current_period_end, cancel_at_period_end, billing_interval, stripe_customer_id), profiles(full_name, email)"
       )
       .eq("user_id", userId)
       .maybeSingle();
@@ -79,7 +96,10 @@ export const getStudioContext = cache(
       data.role === "owner"
         ? ALL_PERMISSIONS
         : data.permissions.filter(isPermission);
-    const permissions = suspended_at ? [] : withModules(granted, modules);
+    const now = Date.now();
+    const open = billingOpen(studio, now);
+    const permissions =
+      suspended_at || !open ? [] : withModules(granted, modules);
 
     return {
       userId,
@@ -89,6 +109,16 @@ export const getStudioContext = cache(
         whatsapp: studio.whatsapp,
         timeZone: safeTimeZone(studio.timezone),
         modules,
+        billing: {
+          status: studio.billing_status as BillingStatus,
+          open,
+          notice: billingNotice(studio, now),
+          trialEndsAt: studio.trial_ends_at,
+          currentPeriodEnd: studio.current_period_end,
+          cancelAtPeriodEnd: studio.cancel_at_period_end,
+          interval: studio.billing_interval,
+          hasCustomer: Boolean(studio.stripe_customer_id),
+        },
         paused: suspended_at
           ? { at: suspended_at, reason: suspended_reason }
           : null,
@@ -119,6 +149,11 @@ export const requireStudio = async () => {
 
   if (context.studio.paused) {
     redirect("/estudio-pausado");
+  }
+
+  // Trial over or subscription ended: only the plan page until they pay.
+  if (!context.studio.billing.open) {
+    redirect("/plan");
   }
 
   return context;

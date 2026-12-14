@@ -84,13 +84,15 @@ const logEmail = async (
 export const openGalleryUrlForCard = async (cardId: number) => {
   const { data } = await createAdminClient()
     .from("galleries")
-    .select("token, status, expires_at, studio:studios(modules, suspended_at)")
+    .select(
+      "token, status, expires_at, studio:studios(modules, suspended_at, billing_status, trial_ends_at, current_period_end)"
+    )
     .eq("card_id", cardId)
     .maybeSingle();
 
   // No «Elegir mis fotos» when the studio has no Galleries right now.
   return data &&
-    moduleAvailable(data.studio, "galleries") &&
+    moduleAvailable(data.studio, "galleries", "public") &&
     galleryState({ status: data.status, expiresAt: data.expires_at }) === "open"
     ? clientGalleryUrl(data.token)
     : null;

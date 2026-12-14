@@ -3,10 +3,12 @@ import { log } from "@repo/observability/log";
 import { isStorageConfigured } from "@repo/storage";
 import { flushStorageDeletions } from "@repo/storage/cleanup";
 import { env } from "@/env";
+import { sendTrialNotices } from "@/lib/billing-notify";
 import { isExpiredEditPhoto } from "@/lib/editor";
 
 /**
- * Daily (vercel.json): deletes the Editor photos whose keep days are over
+ * Daily (vercel.json): sends the trial emails of Uphotox's subscription
+ * (lib/billing-notify.tsx), then deletes the Editor photos whose keep days are over
  * (Ajustes → Editor) or whose upload was abandoned. Deleting the rows
  * queues their R2 files in storage_deletions (trigger), which is emptied
  * here too. Public route (proxy.ts): Vercel sends CRON_SECRET as a Bearer
@@ -24,11 +26,13 @@ export const GET = async (request: Request) => {
     return new Response("No autorizado", { status: 401 });
   }
 
+  const admin = createAdminClient();
+  const trialEmails = await sendTrialNotices(admin);
+
   if (!isStorageConfigured()) {
-    return Response.json({ skipped: "storage not configured" });
+    return Response.json({ trialEmails, skipped: "storage not configured" });
   }
 
-  const admin = createAdminClient();
   const now = new Date();
   const expired: number[] = [];
 
@@ -83,5 +87,9 @@ export const GET = async (request: Request) => {
 
   const flushed = await flushStorageDeletions();
   log.info("Purge done", { editPhotos: expired.length, objects: flushed });
-  return Response.json({ editPhotos: expired.length, objects: flushed });
+  return Response.json({
+    trialEmails,
+    editPhotos: expired.length,
+    objects: flushed,
+  });
 };

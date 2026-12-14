@@ -120,7 +120,7 @@ export const loadClientGallery = cache(
     const { data: gallery } = await admin
       .from("galleries")
       .select(
-        "id, studio_id, status, expires_at, submitted_at, purged_at, included_count, extra_price, full_gallery_requested_at, studio:studios(name, whatsapp, timezone, modules, suspended_at, full_gallery_price, full_gallery_note, brand_color, brand_logo_path), card:cards!galleries_card_id_studio_id_fkey(title, client:clients(full_name))"
+        "id, studio_id, status, expires_at, submitted_at, purged_at, included_count, extra_price, full_gallery_requested_at, studio:studios(name, whatsapp, timezone, modules, suspended_at, billing_status, trial_ends_at, current_period_end, full_gallery_price, full_gallery_note, brand_color, brand_logo_path), card:cards!galleries_card_id_studio_id_fkey(title, client:clients(full_name))"
       )
       .eq("token", token)
       .maybeSingle();
@@ -135,7 +135,7 @@ export const loadClientGallery = cache(
           status: gallery.status,
           expiresAt: gallery.expires_at,
         });
-    const state = moduleAvailable(gallery.studio, "galleries")
+    const state = moduleAvailable(gallery.studio, "galleries", "public")
       ? galleryStatus
       : "paused";
     const clientName = gallery.card.client?.full_name ?? "";

@@ -1844,9 +1844,16 @@ export type Database = {
       }
       studios: {
         Row: {
+          billing_interval: string | null
+          billing_notice: string | null
+          billing_promo: string | null
+          billing_status: string
+          billing_updated_at: string | null
           brand_color: string | null
           brand_logo_path: string | null
+          cancel_at_period_end: boolean
           created_at: string
+          current_period_end: string | null
           editor_framing: boolean
           editor_helpers: boolean
           editor_keep_days: number
@@ -1864,17 +1871,27 @@ export type Database = {
           name: string
           owner_id: string
           postal_address: string | null
+          stripe_customer_id: string | null
+          stripe_subscription_id: string | null
           suspended_at: string | null
           suspended_reason: string | null
           timezone: string
+          trial_ends_at: string | null
           updated_at: string
           whatsapp: string | null
         }
         ComputedFields: never
         Insert: {
+          billing_interval?: string | null
+          billing_notice?: string | null
+          billing_promo?: string | null
+          billing_status?: string
+          billing_updated_at?: string | null
           brand_color?: string | null
           brand_logo_path?: string | null
+          cancel_at_period_end?: boolean
           created_at?: string
+          current_period_end?: string | null
           editor_framing?: boolean
           editor_helpers?: boolean
           editor_keep_days?: number
@@ -1892,16 +1909,26 @@ export type Database = {
           name: string
           owner_id: string
           postal_address?: string | null
+          stripe_customer_id?: string | null
+          stripe_subscription_id?: string | null
           suspended_at?: string | null
           suspended_reason?: string | null
           timezone?: string
+          trial_ends_at?: string | null
           updated_at?: string
           whatsapp?: string | null
         }
         Update: {
+          billing_interval?: string | null
+          billing_notice?: string | null
+          billing_promo?: string | null
+          billing_status?: string
+          billing_updated_at?: string | null
           brand_color?: string | null
           brand_logo_path?: string | null
+          cancel_at_period_end?: boolean
           created_at?: string
+          current_period_end?: string | null
           editor_framing?: boolean
           editor_helpers?: boolean
           editor_keep_days?: number
@@ -1919,9 +1946,12 @@ export type Database = {
           name?: string
           owner_id?: string
           postal_address?: string | null
+          stripe_customer_id?: string | null
+          stripe_subscription_id?: string | null
           suspended_at?: string | null
           suspended_reason?: string | null
           timezone?: string
+          trial_ends_at?: string | null
           updated_at?: string
           whatsapp?: string | null
         }
@@ -2062,6 +2092,15 @@ export type Database = {
           new_modules: string[]
           reason: string
           suspend: boolean
+          target_studio: number
+        }
+        Returns: Json
+      }
+      platform_set_studio_billing: {
+        Args: {
+          actor: string
+          new_status: string
+          new_trial_ends_at: string
           target_studio: number
         }
         Returns: Json

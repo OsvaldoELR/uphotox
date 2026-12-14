@@ -171,7 +171,7 @@ export const loadPublicBookingForm = cache(
     const { data: form } = await admin
       .from("booking_forms")
       .select(
-        "id, studio_id, slug, enabled, board_id, title, intro, thanks, email_required, cover_path, studio:studios(name, whatsapp, timezone, modules, suspended_at, brand_color, brand_logo_path)"
+        "id, studio_id, slug, enabled, board_id, title, intro, thanks, email_required, cover_path, studio:studios(name, whatsapp, timezone, modules, suspended_at, billing_status, trial_ends_at, current_period_end, brand_color, brand_logo_path)"
       )
       .eq("slug", slug)
       .maybeSingle();
@@ -193,8 +193,8 @@ export const loadPublicBookingForm = cache(
       open:
         form.enabled &&
         form.board_id !== null &&
-        moduleAvailable(form.studio, "booking") &&
-        moduleAvailable(form.studio, "catalog"),
+        moduleAvailable(form.studio, "booking", "public") &&
+        moduleAvailable(form.studio, "catalog", "public"),
       title: form.title,
       intro: form.intro,
       thanks: form.thanks,

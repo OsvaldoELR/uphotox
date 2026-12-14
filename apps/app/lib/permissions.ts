@@ -1,4 +1,5 @@
 import type { Enums } from "@repo/database";
+import { type BillingRow, billingOpen, billingPublicOpen } from "./billing";
 
 // Keep in sync with the studio_members.permissions check constraint.
 export const PERMISSION_GROUPS = [
@@ -186,20 +187,28 @@ export const withRequirements = (modules: readonly Module[]) =>
   );
 
 /**
- * For service-role code, which skips RLS (client gallery, notifications):
- * whether the studio can use a module right now (on and not paused).
+ * For service-role code, which skips RLS (client gallery, notifications,
+ * daily jobs): whether the studio can use a module right now: on, not
+ * paused and with its Uphotox subscription open. «public» (the client's
+ * booking form and gallery) keeps working PUBLIC_GRACE_DAYS after closing.
  */
 export const moduleAvailable = (
   studio:
-    | {
+    | (BillingRow & {
         readonly modules: readonly string[] | null;
         readonly suspended_at: string | null;
-      }
+      })
     | null
     | undefined,
-  module: Module
+  module: Module,
+  audience: "studio" | "public" = "studio"
 ) =>
-  Boolean(studio && !studio.suspended_at && studio.modules?.includes(module));
+  Boolean(
+    studio &&
+      !studio.suspended_at &&
+      studio.modules?.includes(module) &&
+      (audience === "public" ? billingPublicOpen(studio) : billingOpen(studio))
+  );
 
 /** Drops the permissions of modules the studio does not have. */
 export const withModules = (

@@ -21,6 +21,7 @@ import {
   countOf,
   describeAccessChange,
   describeActivity,
+  describeBillingChange,
   formatBytes,
   formatDay,
   formatMonth,
@@ -30,6 +31,7 @@ import {
 import { formatWhatsapp } from "@/lib/whatsapp";
 import { Header } from "../../../(authenticated)/components/header";
 import { AccessForm } from "./components/access-form";
+import { BillingForm } from "./components/billing-form";
 
 export const metadata: Metadata = {
   title: "Estudio · Superadmin · Uphotox",
@@ -108,7 +110,7 @@ const loadStudio = async (admin: AdminClient, studioId: number) => {
     admin
       .from("platform_audit")
       .select(
-        "id, detail, created_at, actor:profiles!platform_audit_actor_id_fkey(full_name, email)"
+        "id, action, detail, created_at, actor:profiles!platform_audit_actor_id_fkey(full_name, email)"
       )
       .eq("studio_id", studioId)
       .order("id", { ascending: false })
@@ -177,7 +179,10 @@ const loadStudio = async (admin: AdminClient, studioId: number) => {
         id: entry.id,
         at: entry.created_at,
         actor: entry.actor?.full_name ?? entry.actor?.email ?? "Uphotox",
-        lines: describeAccessChange(detail.before ?? {}, detail.after ?? {}),
+        lines:
+          entry.action === "billing"
+            ? describeBillingChange(detail.before ?? {}, detail.after ?? {})
+            : describeAccessChange(detail.before ?? {}, detail.after ?? {}),
       };
     }),
   };
@@ -590,29 +595,43 @@ const StudioPage = async ({ params }: StudioPageProperties) => {
       />
       <div className="flex flex-1 flex-col gap-10 px-4 pt-4 pb-12 md:px-10">
         <Summary stats={data.stats} studio={data.studio} />
-        <Section index={1} title="Acceso">
+        <Section index={1} title="Suscripción">
+          <BillingForm
+            billing={{
+              status: data.studio.billing_status,
+              trialEndsAt: data.studio.trial_ends_at,
+              currentPeriodEnd: data.studio.current_period_end,
+              cancelAtPeriodEnd: data.studio.cancel_at_period_end,
+              interval: data.studio.billing_interval,
+              promo: data.studio.billing_promo,
+              customerId: data.studio.stripe_customer_id,
+            }}
+            studioId={data.studio.id}
+          />
+        </Section>
+        <Section index={2} title="Acceso">
           <Access audit={data.audit} stats={data.stats} studio={data.studio} />
         </Section>
-        <Section index={2} title="Equipo">
+        <Section index={3} title="Equipo">
           <Members members={data.members} />
         </Section>
-        <Section index={3} title="Tableros">
+        <Section index={4} title="Tableros">
           <Boards boards={data.boards} />
         </Section>
-        <Section index={4} title="Actividad reciente">
+        <Section index={5} title="Actividad reciente">
           <Activity events={data.events} />
         </Section>
-        <Section index={5} title="Galerías">
+        <Section index={6} title="Galerías">
           <Galleries galleries={data.galleries} />
         </Section>
-        <Section index={6} title="Editor">
+        <Section index={7} title="Editor">
           <EditorUsage
             stats={data.stats}
             studio={data.studio}
             usage={data.usage}
           />
         </Section>
-        <Section index={7} title="Ajustes">
+        <Section index={8} title="Ajustes">
           <Settings integrations={data.integrations} studio={data.studio} />
         </Section>
       </div>

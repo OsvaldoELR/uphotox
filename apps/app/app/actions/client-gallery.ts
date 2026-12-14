@@ -41,7 +41,7 @@ const openGalleryByToken = async (token: string) => {
   const { data } = await admin
     .from("galleries")
     .select(
-      "id, status, expires_at, purged_at, studio:studios(modules, suspended_at)"
+      "id, status, expires_at, purged_at, studio:studios(modules, suspended_at, billing_status, trial_ends_at, current_period_end)"
     )
     .eq("token", token)
     .maybeSingle();
@@ -49,7 +49,7 @@ const openGalleryByToken = async (token: string) => {
   if (
     !data ||
     data.purged_at ||
-    !moduleAvailable(data.studio, "galleries") ||
+    !moduleAvailable(data.studio, "galleries", "public") ||
     galleryState({ status: data.status, expiresAt: data.expires_at }) !== "open"
   ) {
     return null;
@@ -276,7 +276,7 @@ export const requestFullGallery = async (token: string): Promise<Result> => {
   const { data: gallery } = await admin
     .from("galleries")
     .select(
-      "id, studio_id, card_id, status, purged_at, full_gallery_requested_at, studio:studios(modules, suspended_at, full_gallery_price)"
+      "id, studio_id, card_id, status, purged_at, full_gallery_requested_at, studio:studios(modules, suspended_at, billing_status, trial_ends_at, current_period_end, full_gallery_price)"
     )
     .eq("token", token)
     .maybeSingle();
@@ -286,7 +286,7 @@ export const requestFullGallery = async (token: string): Promise<Result> => {
     gallery.purged_at ||
     gallery.status !== "submitted" ||
     gallery.studio.full_gallery_price === null ||
-    !moduleAvailable(gallery.studio, "galleries")
+    !moduleAvailable(gallery.studio, "galleries", "public")
   ) {
     return { error: CLOSED };
   }
