@@ -1,0 +1,103 @@
+/*
+ * Landing: the one orchestrated moment. A session card travels across the
+ * board (Reserva recibida → Agendada → Fotos elegidas → Entregada) once,
+ * and what happened at each stage appears below as it arrives. With
+ * reduced motion everything is shown at its end state.
+ */
+
+.journey {
+  --journey-gap: 0.5rem;
+}
+
+.journey-card {
+  animation: journey-move 6.4s cubic-bezier(0.23, 1, 0.32, 1) 0.6s both;
+}
+
+@keyframes journey-move {
+  0%,
+  18% {
+    transform: translateX(0);
+  }
+  30%,
+  46% {
+    transform: translateX(calc(100% + var(--journey-gap)));
+  }
+  58%,
+  74% {
+    transform: translateX(calc(200% + 2 * var(--journey-gap)));
+  }
+  86%,
+  100% {
+    transform: translateX(calc(300% + 3 * var(--journey-gap)));
+  }
+}
+
+.journey-event {
+  animation: journey-in 0.5s cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+.journey-event:nth-child(1) {
+  animation-delay: 0.8s;
+}
+.journey-event:nth-child(2) {
+  animation-delay: 2.6s;
+}
+.journey-event:nth-child(3) {
+  animation-delay: 4.3s;
+}
+.journey-event:nth-child(4) {
+  animation-delay: 6.1s;
+}
+
+.journey-dot {
+  animation: journey-light 0.4s ease both;
+}
+
+.journey-stage:nth-child(1) .journey-dot {
+  animation-delay: 0.6s;
+}
+.journey-stage:nth-child(2) .journey-dot {
+  animation-delay: 2.5s;
+}
+.journey-stage:nth-child(3) .journey-dot {
+  animation-delay: 4.2s;
+}
+.journey-stage:nth-child(4) .journey-dot {
+  animation-delay: 6s;
+}
+
+@keyframes journey-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes journey-light {
+  from {
+    background-color: transparent;
+  }
+  to {
+    background-color: var(--signal);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .journey-card,
+  .journey-event,
+  .journey-dot {
+    animation: none;
+  }
+
+  .journey-card {
+    transform: translateX(calc(300% + 3 * var(--journey-gap)));
+  }
+
+  .journey-dot {
+    background-color: var(--signal);
+  }
+}

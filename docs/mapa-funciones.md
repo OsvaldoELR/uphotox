@@ -201,6 +201,15 @@ Tareas). Antes de v0.26.0 eran «Campañas» y «Seguimientos» por separado;
 | Marca: logo, color (en formulario, galería y correos del cliente) | `/ajustes/marca` | `settings.manage` | `ajustes/marca/brand-editor.tsx`, `app/actions/brand.ts`, `lib/brand.ts`, `components/studio-brand.tsx` | `marca` · 🧪 `brand.test.ts` |
 | Fechas en la zona del estudio (pantallas y correos) | toda la app | — | `lib/dates.ts`, `components/time-zone.tsx` | `fechas` · 🧪 `dates.test.ts` |
 
+## Web pública (uphotox.com)
+
+| Función | Dónde | Quién | Archivos | Prueba |
+| --- | --- | --- | --- | --- |
+| Página de inicio: qué es, la sesión que recorre el tablero, antes/con Uphotox, funciones, pasos, precio, preguntas; «Probar gratis» al registro | `uphotox.com` (= `/inicio`) | cualquiera | `app/(marketing)/inicio/`, `components/session-journey.tsx`, `marketing.css`, `lib/site.ts` | `web` |
+| Términos de uso y política de privacidad | `/terminos`, `/privacidad` | cualquiera | `app/(marketing)/terminos/`, `privacidad/` | `web` |
+| Dominio: `uphotox.com/` muestra el inicio, `www` lleva a `uphotox.com`, el resto a `app.uphotox.com` | `proxy.ts` | — | `websiteResponse` | `web` |
+| «Primeros pasos» en el Panel de la dueña (WhatsApp, logo, ofertas, formulario, tablero, equipo, plan), marcados solos; «Ocultar» | `/` | la dueña | `lib/first-steps.ts`, `components/first-steps.tsx` | `web`, `ajustes` · 🧪 `first-steps.test.ts` |
+
 ## Suscripción de Uphotox (lo que paga cada estudio)
 
 Prueba gratis de 7 días sin tarjeta; luego $19 al mes o $190 al año con

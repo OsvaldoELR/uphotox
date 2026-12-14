@@ -7,6 +7,18 @@ en `docs/bitacora.md`.
 Numeración: el primer número cambia con cambios grandes que rompen la forma de
 trabajar, el segundo con funciones nuevas y el tercero con arreglos.
 
+## [0.29.0] · 14 dic 2026 · Web de Uphotox y primeros pasos
+
+**Nuevo**
+- **uphotox.com** ya es la web de Uphotox: qué hace, cómo empiezas, el
+  precio ($19 al mes, 7 días gratis sin tarjeta), preguntas frecuentes y el
+  botón para probarlo. El inicio de sesión y la app siguen en
+  app.uphotox.com.
+- **Términos de uso** y **política de privacidad**.
+- **Primeros pasos** en el Panel de un estudio nuevo: WhatsApp, logo,
+  ofertas, formulario, tablero, equipo y plan, que se marcan solos al
+  hacerlos (se puede ocultar).
+
 ## [0.28.0] · 14 dic 2026 · Prueba gratis y plan de Uphotox
 
 **Nuevo**

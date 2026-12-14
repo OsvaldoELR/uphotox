@@ -285,5 +285,10 @@ impuestos, Turnstile y plan de Resend.
   sin tarjeta** (no 14).
 - **Paso 1 hecho** (v0.28.0, 14 dic): ver la bitácora. Los 3 estudios que
   ya existían quedaron de cortesía.
+- **Paso 2 hecho** (v0.29.0, 14 dic): web en `uphotox.com` (dentro de la
+  misma app), términos y privacidad de **Upgradix LLC (Florida)** con el
+  correo de Upgradix del usuario como contacto (sin WhatsApp), y «Primeros
+  pasos» en el Panel. Pendiente del usuario: el proyecto de Google Cloud y
+  la verificación de Calendar (paso 6).
 - Para el paso 1 hacen falta, antes de cobrar: **Vercel Pro** y **Supabase
   Pro** (punto 4).

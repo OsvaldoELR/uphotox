@@ -1,6 +1,6 @@
 import { authMiddleware } from "@repo/auth/proxy";
 import { noseconeOptions, securityMiddleware } from "@repo/security/proxy";
-import type { NextProxy, NextRequest } from "next/server";
+import { type NextProxy, type NextRequest, NextResponse } from "next/server";
 
 const securityHeaders = securityMiddleware(noseconeOptions);
 
@@ -25,8 +25,50 @@ const auth = authMiddleware({
     "/api/editor/callback",
     "/api/cron",
     "/api/stripe/webhook",
+    // Uphotox's public website (landing and legal pages).
+    "/inicio",
+    "/terminos",
+    "/privacidad",
   ],
 });
+
+// uphotox.com is the public website: «/» shows the landing (/inicio), the
+// legal pages stay, and anything else (sign-in, the app) goes to the app's
+// own domain, where its session cookies live.
+const SITE_HOSTS = new Set(["uphotox.com", "www.uphotox.com"]);
+const SITE_PATHS = ["/inicio", "/terminos", "/privacidad"];
+const APP_ORIGIN = "https://app.uphotox.com";
+
+const sitePage = (pathname: string) =>
+  SITE_PATHS.some(
+    (path) => pathname === path || pathname.startsWith(`${path}/`)
+  );
+
+/** The response for the website's domain, or null on the app's. */
+const websiteResponse = (request: NextRequest) => {
+  const { pathname, search } = request.nextUrl;
+  // The host the visitor asked for (nextUrl may carry the server's own).
+  const hostname = (request.headers.get("host") ?? "").split(":")[0] ?? "";
+
+  if (!SITE_HOSTS.has(hostname)) {
+    return null;
+  }
+
+  if (hostname.startsWith("www.")) {
+    return NextResponse.redirect(
+      `https://uphotox.com${pathname}${search}`,
+      308
+    );
+  }
+
+  if (pathname === "/") {
+    return NextResponse.rewrite(new URL(`/inicio${search}`, request.url));
+  }
+
+  return sitePage(pathname)
+    ? NextResponse.next()
+    : NextResponse.redirect(`${APP_ORIGIN}${pathname}${search}`, 307);
+};
 
 // The booking form embeds Cloudflare Turnstile (script and iframe from
 // challenges.cloudflare.com), which "require-corp" would block. And studios
@@ -39,7 +81,7 @@ const isBookingPage = (pathname: string) =>
 // Refresh the Supabase session (and guard routes), then add security headers
 // to whatever response auth decided on.
 const proxy: NextProxy = async (request: NextRequest) => {
-  const response = await auth(request);
+  const response = websiteResponse(request) ?? (await auth(request));
   const { headers } = await securityHeaders();
   const skip = new Set(["x-middleware-next"]);
 

@@ -39,7 +39,7 @@ try {
   O = await browser("owner");
   await login(O, owner);
   await O.go(`${APP}/`, 7000);
-  check("panel: «Añade tu WhatsApp» goes to Ajustes → Estudio", (await O.evaluate(`[...document.querySelectorAll("a")].find((a) => a.textContent.trim() === "Ir a Ajustes")?.getAttribute("href")`)) === "/ajustes/estudio");
+  check("panel: «Primeros pasos» asks for the WhatsApp in Ajustes → Estudio", (await O.evaluate(`document.querySelector('[data-first-steps] [data-step="whatsapp"]')?.getAttribute("href")`)) === "/ajustes/estudio");
   check("sidebar outside Ajustes: no submenu", (await subLinks(O)).length === 0);
   await O.go(`${APP}/ajustes`, 8000);
   const all = SECTIONS.map(([href]) => href);

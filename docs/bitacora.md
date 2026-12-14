@@ -20,9 +20,9 @@ Documentos relacionados:
 
 ---
 
-## Estado actual (14 dic 2026 · versión 0.28.0)
+## Estado actual (14 dic 2026 · versión 0.29.0)
 
-Versión publicada: **v0.28.0** (historial de versiones en `CHANGELOG.md`).
+Versión publicada: **v0.29.0** (historial de versiones en `CHANGELOG.md`).
 
 | Módulo | Estado | Dónde |
 | --- | --- | --- |
@@ -31,6 +31,7 @@ Versión publicada: **v0.28.0** (historial de versiones en `CHANGELOG.md`).
 | Tableros (tipo Trello) | Hecho: etapas (se pueden reordenar), arrastrar o «Mover a…», añadir arriba o abajo, foto, avisos por correo, historial | `/tableros` |
 | Clientes (CRM, módulo `crm`) | Hecho: lista con filtros por estado y etiqueta, importación CSV. v0.24.0: ficha completa (etiquetas, historial), «Nuevo cliente». v0.26.0: «Fechas importantes» (antes «Familia»), que rellena el formulario de reserva. Plan del CRM en `docs/plan-crm.md` (siguiente: conversaciones de Instagram y Messenger) | `/clientes`, `/clientes/<id>`, `/clientes/importar` |
 | Marketing (módulo `campaigns`) | v0.26.0: un solo menú con Automatizaciones (correo y/o tarea: meses y cumpleaños, fecha de parto, días tras una etapa), Envíos (con filtros) y Tareas (antes «Seguimientos»; también en el Panel). Canal de correo en Ajustes → Canales; cron diario; baja de un clic. WhatsApp, Instagram y Messenger: próximamente | `/campanas`, `/campanas/envios`, `/campanas/tareas`, `/ajustes/canales` |
+| Web pública | v0.29.0: `uphotox.com` = página de inicio (precio, preguntas, «Probar gratis»), términos y privacidad; «Primeros pasos» en el Panel | `uphotox.com`, `/inicio`, `/terminos`, `/privacidad` |
 | Suscripción de Uphotox | v0.28.0: 7 días gratis sin tarjeta, luego $19/mes o $190/año con Stripe (cuenta de Upgradix); al terminar se cierra sin borrar nada; correos de la prueba; superadmin alarga pruebas y da cortesía. **Falta poner las claves de Stripe** (sandbox para probar, reales para cobrar) | `/plan`, `/admin/estudios/<id>`, `docs/plan-lanzamiento.md` |
 | Equipo | Hecho: usuarios con rol y permisos tipo GoHighLevel | `/equipo` |
 | Ofertas (antes «Catálogo») | Publicado (v0.14.0): tipos de sesión, paquetes (precio, fotos, libro/canvas) y extras; el paquete se elige en la tarjeta (propone el que lee en las notas) y la galería lo usa. v0.20.0: foto y texto por tipo de sesión; v0.21.0: desactivar sin borrar (sesiones de temporada); v0.22.0: «Crear con IA» desde la lista de precios o capturas; v0.23.0: se llama «Ofertas» y tiene vista en lista | `/ajustes/catalogo` |
@@ -81,8 +82,8 @@ Del lanzamiento (`docs/plan-lanzamiento.md`, en este orden):
 - [x] Paso 1 (v0.28.0): Editor apagado por defecto, prueba gratis,
       suscripción con Stripe, superadmin (prueba, cortesía); pago probado en
       el sandbox.
-- [ ] Paso 2: web pública en `uphotox.com` (precios, términos, privacidad)
-      y «Primeros pasos» en el Panel; pedir la verificación de Google.
+- [x] Paso 2 (v0.29.0): web en `uphotox.com`, términos, privacidad y
+      «Primeros pasos». Falta (usuario): pedir la verificación de Google.
 - [ ] Paso 3–4: módulo Agenda (vista, bloqueos, disponibilidad, enlace
       iCal, recordatorio antes de la sesión) y fecha y hora en el
       formulario (reserva directa o solicitud, mini sesiones).
@@ -112,6 +113,15 @@ Del CRM (`docs/plan-crm.md`):
       campaña.
 
 Del usuario:
+- [ ] **Google · verificación para Calendar** (tarda días o semanas; pedirla
+      ya): en Google Cloud crear el proyecto «Uphotox», pantalla de
+      consentimiento OAuth con inicio `https://uphotox.com`, privacidad
+      `https://uphotox.com/privacidad` y términos
+      `https://uphotox.com/terminos`, y verificar el dominio `uphotox.com` en
+      Google Search Console. El resto (permisos de Calendar, video) cuando
+      se construya el paso 6.
+- [ ] **Legales · revisión**: que un abogado revise `/terminos` y
+      `/privacidad` antes de crecer.
 - [ ] **Stripe · real (antes de la promo)**: clave restringida de la cuenta
       real con los mismos permisos → `node tools/stripe/configurar.mjs
       --webhook https://app.uphotox.com/api/stripe/webhook` con esa clave →
@@ -311,6 +321,46 @@ editar, paquetes y pagos.
 ---
 
 ## Historial
+
+### 14 dic 2026 · v0.29.0 · Web de Uphotox y primeros pasos (paso 2 del lanzamiento)
+
+- **Decidido por el usuario**: la empresa es **Upgradix LLC**, de
+  **Florida**; el contacto público es **su correo de Upgradix**; sin botón de
+  WhatsApp en la web.
+- **Web dentro de la misma app** (sin proyecto nuevo): grupo
+  `app/(marketing)` con `/inicio`, `/terminos` y `/privacidad`, públicos en
+  `proxy.ts`. En `uphotox.com` la raíz muestra `/inicio`, `www` lleva a
+  `uphotox.com` y cualquier otra dirección a `app.uphotox.com` (donde vive la
+  sesión). El dominio se lee de la cabecera `Host` (en local `nextUrl` trae
+  el del servidor).
+- **Inicio**: la escena principal es una sesión («Mateo · Smash Cake») que
+  cruza el tablero de «Reserva recibida» a «Entregada» mientras aparecen lo
+  que pasó en cada etapa (correo, fotos elegidas, Lightroom): una sola
+  animación al cargar, quieta con «reducir movimiento». Luego «Lo que deja de
+  estar repartido» (hoy → con Uphotox), funciones, tres pasos, precio ($19 o
+  $190, 7 días sin tarjeta) y preguntas. Solo cuenta lo que ya existe (sin
+  agenda ni depósitos).
+- **Legales** (`lib/site.ts` con empresa, estado y correo): términos (prueba,
+  plan y cancelación al final del periodo, datos y fotos de los clientes
+  responsabilidad del estudio con permiso de los padres para menores,
+  CAN-SPAM, IA, uso aceptable, sin garantías, límite de responsabilidad,
+  Florida / Miami-Dade) y privacidad (datos, proveedores: Supabase, Vercel,
+  Cloudflare, Resend, Stripe, Google Gemini, OpenAI; solo cookies de sesión;
+  plazos; derechos; menores; y la frase de «Limited Use» que pide Google
+  para la futura conexión con Calendar). **Conviene que un abogado los
+  revise** antes de crecer.
+- **Primeros pasos** en el Panel de la dueña (`lib/first-steps.ts`,
+  probado): WhatsApp, logo y color, ofertas, formulario encendido, primer
+  tablero, equipo (opcional) y plan; se marcan solos, «Ocultar» lo guarda en
+  el navegador. Mientras se ve, sustituye al aviso «Añade tu WhatsApp».
+- **Comprobado**: 258 pruebas de código (nueva `first-steps.test.ts`);
+  prueba del navegador nueva **`web`** (16 bien: inicio, enlaces al
+  registro, preguntas, legales, dominio `uphotox.com` / `www` / resto, y los
+  primeros pasos marcándose y ocultándose); `ajustes` ajustada (el WhatsApp
+  ahora sale en los primeros pasos). Revisado con capturas en escritorio y
+  móvil. Suite completa en local: 24 pruebas bien (`preguntas-por-paquete`
+  falló una vez esperando que la lista se refrescara y pasó al repetirla).
+
 
 ### 14 dic 2026 · v0.28.0 · Prueba gratis y plan de Uphotox (paso 1 del lanzamiento)
 
