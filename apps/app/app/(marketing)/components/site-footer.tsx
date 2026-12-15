@@ -9,6 +9,9 @@ export const SiteFooter = () => (
         Upgradix.
       </p>
       <nav aria-label="Legal" className="flex flex-wrap gap-x-5 gap-y-2">
+        <Link className="hover:text-foreground" href="/ayuda">
+          Ayuda
+        </Link>
         <Link className="hover:text-foreground" href="/terminos">
           Términos de uso
         </Link>

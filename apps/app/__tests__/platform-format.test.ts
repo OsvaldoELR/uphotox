@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest";
 import {
   accessNotes,
   countOf,
+  describeAccessChange,
   describeActivity,
   describeBillingChange,
   formatBytes,
@@ -115,6 +116,7 @@ describe("subscription in the platform panel", () => {
             "catalog",
             "booking",
             "calendar",
+            "assistant",
           ],
           suspended_at: null,
           billing_status,
@@ -147,5 +149,17 @@ describe("subscription in the platform panel", () => {
         { billing_status: "trialing", trial_ends_at: "2026-12-30T23:59:59Z" }
       )[0]
     ).toContain("Suscripción: prueba hasta el ");
+  });
+});
+
+describe("assistant cap in the audit log", () => {
+  test("one line when the monthly questions change", () => {
+    expect(
+      describeAccessChange(
+        { assistant_monthly_limit: 100 },
+        { assistant_monthly_limit: 250 }
+      )
+    ).toEqual(["Preguntas al asistente: 100 → 250 al mes"]);
+    expect(describeAccessChange({}, {})).toEqual([]);
   });
 });

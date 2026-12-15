@@ -11,6 +11,11 @@
 // nothing leaves the machine. Supabase's own emails (password reset) still
 // go through Supabase. While it runs, capturas/.servidor-pruebas exists:
 // correr.mjs checks it before running against localhost.
+//
+// The help assistant («Ayuda») asks Gemini at GEMINI_ASSISTANT_URL: here the
+// same server answers it with a fixed streamed answer and writes what it was
+// asked (prompt sizes, the studio context, the question) to
+// capturas/gemini.jsonl, so the tests spend no AI.
 import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { appendFileSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
@@ -23,6 +28,7 @@ const app = join(here, "..", "..", "apps", "app");
 const out = join(here, "capturas");
 const marker = join(out, ".servidor-pruebas");
 const mailbox = join(out, "correos.jsonl");
+const geminiLog = join(out, "gemini.jsonl");
 const FAKE_PORT = Number(process.env.FAKE_RESEND_PORT ?? 3999);
 const APP_PORT = Number(process.env.APP_PORT ?? 3000);
 
@@ -34,7 +40,41 @@ const record = (email) =>
     `${JSON.stringify({ at: new Date().toISOString(), from: email.from, to: email.to, subject: email.subject })}\n`
   );
 
-// What the app calls: POST /emails and POST /emails/batch. Anything else
+// The assistant's answer, in pieces like Gemini's server-sent events.
+const FAKE_ANSWER = [
+  "Para que tus clientes elijan día y hora, ve a ",
+  "[Ajustes → Formulario de reserva](/ajustes/formulario) y en «Fecha y hora» ",
+  "elige **Reserva directa**.\n\n1. Pon tu horario en [Ajustes → Agenda](/ajustes/agenda).\n",
+  "2. Enciende el formulario.\n\nEsto no es un enlace: [fuera](https://ejemplo.com).",
+];
+
+const answerGemini = (request, payload, response) => {
+  const last = payload?.contents?.at(-1)?.parts?.[0]?.text ?? "";
+  appendFileSync(
+    geminiLog,
+    `${JSON.stringify({
+      at: new Date().toISOString(),
+      url: request.url,
+      instructions: payload?.systemInstruction?.parts?.[0]?.text?.length ?? 0,
+      turns: payload?.contents?.length ?? 0,
+      last,
+    })}\n`
+  );
+  response.writeHead(200, { "content-type": "text/event-stream" });
+  FAKE_ANSWER.forEach((text, index) => {
+    const done = index === FAKE_ANSWER.length - 1;
+    const chunk = {
+      candidates: [{ content: { role: "model", parts: [{ text }] }, ...(done ? { finishReason: "STOP" } : {}) }],
+      modelVersion: "fake-gemini",
+      ...(done ? { usageMetadata: { promptTokenCount: 30_000, cachedContentTokenCount: 28_000, candidatesTokenCount: 120 } } : {}),
+    };
+    response.write(`data: ${JSON.stringify(chunk)}\r\n\r\n`);
+  });
+  response.end();
+};
+
+// What the app calls: POST /emails and POST /emails/batch (Resend) and
+// POST /gemini/<model>:streamGenerateContent (the assistant). Anything else
 // gets an empty success.
 const fake = http.createServer((request, response) => {
   let body = "";
@@ -46,6 +86,10 @@ const fake = http.createServer((request, response) => {
     try {
       payload = body ? JSON.parse(body) : null;
     } catch {}
+    if (request.method === "POST" && request.url?.startsWith("/gemini/")) {
+      answerGemini(request, payload, response);
+      return;
+    }
     let answer = {};
     if (request.method === "POST" && request.url?.startsWith("/emails/batch") && Array.isArray(payload)) {
       for (const email of payload) record(email);
@@ -60,11 +104,15 @@ const fake = http.createServer((request, response) => {
 });
 
 await new Promise((resolve) => fake.listen(FAKE_PORT, "127.0.0.1", resolve));
-console.log(`Resend falso en http://127.0.0.1:${FAKE_PORT} (correos en capturas/correos.jsonl)`);
+console.log(`Resend y Gemini falsos en http://127.0.0.1:${FAKE_PORT} (capturas/correos.jsonl, capturas/gemini.jsonl)`);
 
 const next = spawn("npx", ["next", "dev", "-p", String(APP_PORT)], {
   cwd: app,
-  env: { ...process.env, RESEND_BASE_URL: `http://127.0.0.1:${FAKE_PORT}` },
+  env: {
+    ...process.env,
+    RESEND_BASE_URL: `http://127.0.0.1:${FAKE_PORT}`,
+    GEMINI_ASSISTANT_URL: `http://127.0.0.1:${FAKE_PORT}/gemini`,
+  },
   shell: true,
   stdio: "inherit",
 });

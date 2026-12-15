@@ -155,6 +155,13 @@ export const MODULES = [
     description:
       "Sesiones en mes, semana y día, bloqueos, horario del estudio, huecos libres y enlace para Google Calendar.",
   },
+  {
+    key: "assistant",
+    label: "Asistente de ayuda",
+    short: "Ayuda",
+    description:
+      "Responde con IA cómo se usa Uphotox y lleva a cada pantalla (gasta en IA, con tope de preguntas al mes).",
+  },
 ] as const satisfies readonly {
   readonly description: string;
   readonly key: string;

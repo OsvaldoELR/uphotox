@@ -34,6 +34,8 @@ const auth = authMiddleware({
     "/inicio",
     "/terminos",
     "/privacidad",
+    // The help center (the user manual), public for clients-to-be and SEO.
+    "/ayuda",
   ],
 });
 
@@ -41,7 +43,7 @@ const auth = authMiddleware({
 // legal pages stay, and anything else (sign-in, the app) goes to the app's
 // own domain, where its session cookies live.
 const SITE_HOSTS = new Set(["uphotox.com", "www.uphotox.com"]);
-const SITE_PATHS = ["/inicio", "/terminos", "/privacidad"];
+const SITE_PATHS = ["/inicio", "/terminos", "/privacidad", "/ayuda"];
 const APP_ORIGIN = "https://app.uphotox.com";
 
 const sitePage = (pathname: string) =>

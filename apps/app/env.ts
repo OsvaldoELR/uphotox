@@ -33,6 +33,10 @@ export const env = createEnv({
     // Google Gemini for «Crear con IA» in Ajustes → Catálogo. Without it the
     // button says it is not available.
     GEMINI_API_KEY: z.string().min(1).optional(),
+    // Only for the browser tests: where the help assistant asks Gemini (a
+    // fake one in tools/pruebas-navegador/servidor.mjs, so tests spend no
+    // AI). Unset = Google's API.
+    GEMINI_ASSISTANT_URL: z.url().optional(),
     // Uphotox's subscription, in Upgradix's Stripe account (a restricted
     // key, rk_…; a sandbox one while developing). Without them «Elegir
     // plan» says payments are not ready.
@@ -51,6 +55,7 @@ export const env = createEnv({
     CRON_SECRET: process.env.CRON_SECRET,
     TURNSTILE_SECRET_KEY: process.env.TURNSTILE_SECRET_KEY,
     GEMINI_API_KEY: process.env.GEMINI_API_KEY,
+    GEMINI_ASSISTANT_URL: process.env.GEMINI_ASSISTANT_URL,
     STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY,
     STRIPE_WEBHOOK_SECRET: process.env.STRIPE_WEBHOOK_SECRET,
     NEXT_PUBLIC_TURNSTILE_SITE_KEY: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY,

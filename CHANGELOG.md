@@ -7,6 +7,25 @@ en `docs/bitacora.md`.
 Numeración: el primer número cambia con cambios grandes que rompen la forma de
 trabajar, el segundo con funciones nuevas y el tercero con arreglos.
 
+## [0.33.0] · 15 dic 2026 · Ayuda: manual y asistente con IA
+
+**Nuevo**
+- **«Ayuda» en el menú**: pregunta con tus palabras cómo se hace algo
+  («¿cómo hago que los clientes elijan hora?») y te responde con los pasos y
+  un botón «Llévame ahí» a la pantalla. Tiene en cuenta lo que tienes
+  configurado (por ejemplo, si tu formulario está apagado o te falta el
+  WhatsApp) y los permisos de quien pregunta. Solo explica la app: no ve tus
+  clientes ni cambia nada.
+- Preguntas sugeridas según la pantalla, la conversación se guarda en tu
+  navegador y «Hablar con soporte» si no te sirve.
+- **Centro de ayuda** público en `/ayuda` (también en uphotox.com/ayuda): el
+  manual completo de Uphotox en 13 temas, de los primeros pasos a tu plan.
+- Cada estudio tiene 100 preguntas al mes incluidas en el plan.
+
+**Plataforma**
+- Módulo «Asistente de ayuda» que se enciende o apaga por estudio, con el
+  uso y el coste de cada mes y el tope de preguntas en la ficha del estudio.
+
 ## [0.32.0] · 15 dic 2026 · Fecha y hora en el formulario de reserva
 
 **Nuevo**

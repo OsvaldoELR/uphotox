@@ -62,7 +62,7 @@ try {
   check("turning Ofertas off turns the booking form off", (await switchOn(P, "catalog")) === false && (await switchOn(P, "booking")) === false);
   await P.exact("Guardar cambios"); await sleep(4000);
   const saved = await waitFor(async () => { const m = await modulesOf(studio.id); return m.includes("crm") ? null : m; });
-  check("saved: only galleries, editor and the agenda left", JSON.stringify(saved) === JSON.stringify(["galleries", "editor", "calendar"]), JSON.stringify(saved));
+  check("saved: only galleries, editor, the agenda and the assistant left", JSON.stringify(saved) === JSON.stringify(["galleries", "editor", "calendar", "assistant"]), JSON.stringify(saved));
   const { data: audit } = await admin.from("platform_audit").select("id").eq("studio_id", studio.id);
   check("the change is in the platform log", (audit ?? []).length >= 1);
 
@@ -99,7 +99,7 @@ try {
   await P.click("#module-booking"); await sleep(400);
   check("turning the form on turns Ofertas on", (await switchOn(P, "booking")) === true && (await switchOn(P, "catalog")) === true);
   await P.exact("Guardar cambios"); await sleep(4000);
-  check("saved: all seven on", (await waitFor(async () => (await modulesOf(studio.id)).length === 7)) === true, JSON.stringify(await modulesOf(studio.id)));
+  check("saved: all eight on", (await waitFor(async () => (await modulesOf(studio.id)).length === 8)) === true, JSON.stringify(await modulesOf(studio.id)));
   await S.go(`${APP}/clientes/${client.id}`, 8000);
   text = (await S.text()).toUpperCase();
   check("client page: «Fechas importantes» back, Teo kept", text.includes("FECHAS IMPORTANTES") && text.includes("TEO"));

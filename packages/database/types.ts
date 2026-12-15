@@ -14,6 +14,54 @@ export type Database = {
   }
   public: {
     Tables: {
+      assistant_runs: {
+        Row: {
+          cached_tokens: number
+          cost: number
+          created_at: string
+          id: number
+          input_tokens: number
+          model: string
+          output_tokens: number
+          studio_id: number
+          succeeded: boolean
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          cached_tokens?: number
+          cost?: number
+          created_at?: string
+          id?: never
+          input_tokens?: number
+          model: string
+          output_tokens?: number
+          studio_id: number
+          succeeded?: boolean
+          user_id?: string | null
+        }
+        Update: {
+          cached_tokens?: number
+          cost?: number
+          created_at?: string
+          id?: never
+          input_tokens?: number
+          model?: string
+          output_tokens?: number
+          studio_id?: number
+          succeeded?: boolean
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "assistant_runs_studio_id_fkey"
+            columns: ["studio_id"]
+            isOneToOne: false
+            referencedRelation: "studios"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       board_stages: {
         Row: {
           board_id: number
@@ -1960,6 +2008,7 @@ export type Database = {
       }
       studios: {
         Row: {
+          assistant_monthly_limit: number
           billing_interval: string | null
           billing_notice: string | null
           billing_promo: string | null
@@ -2004,6 +2053,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          assistant_monthly_limit?: number
           billing_interval?: string | null
           billing_notice?: string | null
           billing_promo?: string | null
@@ -2047,6 +2097,7 @@ export type Database = {
           whatsapp?: string | null
         }
         Update: {
+          assistant_monthly_limit?: number
           billing_interval?: string | null
           billing_notice?: string | null
           billing_promo?: string | null
@@ -2219,6 +2270,22 @@ export type Database = {
         Returns: Json
       }
       platform_announcement_click: { Args: { target: number }; Returns: string }
+      platform_assistant_usage: {
+        Args: { since: string; target_studio: number }
+        Returns: {
+          cached_tokens: number
+          cost: number
+          failed: number
+          input_tokens: number
+          month: string
+          output_tokens: number
+          questions: number
+        }[]
+      }
+      platform_set_assistant_limit: {
+        Args: { actor: string; new_limit: number; target_studio: number }
+        Returns: Json
+      }
       platform_set_studio_access: {
         Args: {
           actor: string

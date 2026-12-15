@@ -31,6 +31,7 @@ import {
 import { formatWhatsapp } from "@/lib/whatsapp";
 import { Header } from "../../../(authenticated)/components/header";
 import { AccessForm } from "./components/access-form";
+import { AssistantForm } from "./components/assistant-form";
 import { BillingForm } from "./components/billing-form";
 
 export const metadata: Metadata = {
@@ -61,6 +62,7 @@ const loadStudio = async (admin: AdminClient, studioId: number) => {
     { data: events },
     { data: galleries },
     { data: usage },
+    { data: assistantUsage },
     { data: integrations },
     { data: audit },
   ] = await Promise.all([
@@ -100,6 +102,10 @@ const loadStudio = async (admin: AdminClient, studioId: number) => {
       .order("created_at", { ascending: false })
       .limit(20),
     admin.rpc("platform_studio_usage", {
+      target_studio: studioId,
+      since: monthsAgo(USAGE_MONTHS - 1),
+    }),
+    admin.rpc("platform_assistant_usage", {
       target_studio: studioId,
       since: monthsAgo(USAGE_MONTHS - 1),
     }),
@@ -168,6 +174,7 @@ const loadStudio = async (admin: AdminClient, studioId: number) => {
     })),
     galleries: galleries ?? [],
     usage: usage ?? [],
+    assistantUsage: assistantUsage ?? [],
     integrations: integrations ?? [],
     audit: (audit ?? []).map((entry) => {
       const detail = (entry.detail ?? {}) as {
@@ -498,6 +505,69 @@ const EditorUsage = ({
   );
 };
 
+const AssistantUsage = ({
+  studio,
+  usage,
+}: {
+  readonly studio: StudioData["studio"];
+  readonly usage: StudioData["assistantUsage"];
+}) => {
+  const thisMonth = usage.find(
+    (month) => Date.parse(month.month) >= Date.parse(monthStart())
+  );
+
+  return (
+    <>
+      <AssistantForm
+        limit={studio.assistant_monthly_limit}
+        monthUsed={Number(thisMonth?.questions ?? 0)}
+        studioId={studio.id}
+      />
+      {usage.length === 0 ? (
+        <Empty>
+          No ha preguntado al asistente en los últimos {USAGE_MONTHS} meses.
+        </Empty>
+      ) : (
+        <div className="overflow-x-auto border bg-card">
+          <table className="w-full text-sm" data-assistant-usage>
+            <thead className="border-b">
+              <tr className={meta}>
+                <th className="px-4 py-2.5 text-left font-normal">Mes</th>
+                <th className="px-4 py-2.5 text-right font-normal">
+                  Preguntas
+                </th>
+                <th className="px-4 py-2.5 text-right font-normal">Fallidas</th>
+                <th className="px-4 py-2.5 text-right font-normal">
+                  Tokens (de caché)
+                </th>
+                <th className="px-4 py-2.5 text-right font-normal">Coste</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y font-mono text-xs tabular-nums">
+              {usage.map((month) => (
+                <tr key={month.month}>
+                  <td className="px-4 py-2.5 font-sans text-sm first-letter:uppercase">
+                    {formatMonth(month.month)}
+                  </td>
+                  <td className="px-4 py-2.5 text-right">{month.questions}</td>
+                  <td className="px-4 py-2.5 text-right">{month.failed}</td>
+                  <td className="px-4 py-2.5 text-right">
+                    {Number(month.input_tokens) + Number(month.output_tokens)} (
+                    {month.cached_tokens})
+                  </td>
+                  <td className="px-4 py-2.5 text-right">
+                    {formatCost(Number(month.cost))}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </>
+  );
+};
+
 const Access = ({
   audit,
   stats,
@@ -631,7 +701,10 @@ const StudioPage = async ({ params }: StudioPageProperties) => {
             usage={data.usage}
           />
         </Section>
-        <Section index={8} title="Ajustes">
+        <Section index={8} title="Asistente de ayuda">
+          <AssistantUsage studio={data.studio} usage={data.assistantUsage} />
+        </Section>
+        <Section index={9} title="Ajustes">
           <Settings integrations={data.integrations} studio={data.studio} />
         </Section>
       </div>

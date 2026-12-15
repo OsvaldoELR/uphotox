@@ -127,3 +127,42 @@ export const updateStudioBilling = async (
   revalidatePath(`/admin/estudios/${studioId}`);
   return { ok: true };
 };
+
+const assistantSchema = z.object({
+  studioId: z.number().int().positive(),
+  limit: z.number().int().min(0).max(100_000),
+});
+
+/**
+ * Platform panel: questions per month to the help assistant («Ayuda»). The
+ * SQL function sets it and logs the change in platform_audit.
+ */
+export const updateAssistantLimit = async (
+  input: z.input<typeof assistantSchema>
+): Promise<ActionResult> => {
+  const { admin, userId } = await requirePlatformAdmin();
+  const parsed = assistantSchema.safeParse(input);
+
+  if (!parsed.success) {
+    return { error: "El tope va de 0 a 100 000 preguntas al mes." };
+  }
+
+  const { studioId, limit } = parsed.data;
+  const { data, error } = await admin.rpc("platform_set_assistant_limit", {
+    target_studio: studioId,
+    actor: userId,
+    new_limit: limit,
+  });
+
+  if (error) {
+    log.error("Platform assistant limit update failed", { studioId, error });
+    return { error: "No se pudo guardar. Inténtalo de nuevo." };
+  }
+
+  if (!data) {
+    return { error: "No se encontró el estudio." };
+  }
+
+  revalidatePath(`/admin/estudios/${studioId}`);
+  return { ok: true };
+};

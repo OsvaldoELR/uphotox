@@ -69,9 +69,36 @@ lleva a la pantalla). Es el soporte y el manual de usuario a la vez.
    blanca de enlaces, topes); prueba del navegador con una respuesta
    simulada (sin gastar IA) y una pasada real corta.
 
-**Coste estimado**: fracciones de centavo por pregunta (el manual se
-cobra a precio de caché). **Confirmar la tarifa actual de Gemini Flash al
-empezar** y apuntarla aquí. Con 100 preguntas al mes, céntimos por estudio.
+**Coste** (tarifa confirmada en ai.google.dev el 15 dic 2026, Gemini Flash
+de pago, por millón de tokens): entrada $0,75, lectura de caché $0,075,
+salida (con el razonamiento) $3,75 **hasta el 31 dic 2026**; desde el **1 ene
+2027 se duplica** ($1,50 / $0,15 / $7,50). La caché implícita es automática
+desde 4096 tokens repetidos al principio. El manual ronda 24 mil palabras
+(**unos 35.700 tokens** por pregunta, medido con `gemini-3.8-flash`, el
+modelo al que apunta hoy el alias).
+
+**Medido el 15 dic**: sin caché, una pregunta cuesta **unos 2,8 centavos**
+(5,5 desde enero); leída de caché, **medio centavo** (1 desde enero). La caché
+implícita de Google es «cuando puede»: con el mismo prefijo entró en 2 de 6
+peticiones seguidas a la API y en ninguna de 4 desde la app (espaciadas un
+minuto). Con más uso debería entrar más. Peor caso: 100 preguntas al mes ≈
+$2,80 por estudio ($5,50 desde enero). Si el uso crece (más de unas 450
+preguntas al mes en toda la plataforma), sale más barata la **caché
+explícita** de Gemini (un `cachedContents` compartido por todos los
+estudios: $0,50 por millón de tokens y hora de almacenamiento ≈ $12,6 al mes
+en 2026), o acortar el manual. Las tarifas están en `ASSISTANT_PRICES`
+(`lib/assistant.ts`): si Google las cambia, actualizarlas ahí. El alias
+`gemini-flash-latest` no dice a qué versión apunta; cada respuesta guarda
+el modelo real (`assistant_runs.model`).
+
+## Estado
+
+**Fase 1 hecha (v0.33.0, 15 dic 2026).** Lo que se construyó y dónde:
+`CLAUDE.md` («Help assistant») y `docs/mapa-funciones.md` («Ayuda»).
+Diferencias con lo planeado: el manual tiene 13 temas (unas 24 mil palabras,
+algo más de lo estimado) y cabe entero en el prompt; un tema desconocido en
+`/ayuda/<tema>` lleva al índice; «Hablar con soporte» abre un correo a
+`SITE.email`.
 
 ## Fases siguientes (no ahora)
 

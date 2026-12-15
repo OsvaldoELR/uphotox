@@ -180,6 +180,7 @@ describe("accessNotes", () => {
           "catalog",
           "booking",
           "calendar",
+          "assistant",
         ],
         suspended_at: null,
       })
@@ -201,6 +202,7 @@ describe("accessNotes", () => {
       "Sin Ofertas",
       "Sin Reservas",
       "Sin Agenda",
+      "Sin Ayuda",
       "Tope IA $15.00",
     ]);
   });

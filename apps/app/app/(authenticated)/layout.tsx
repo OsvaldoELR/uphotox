@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 import { TimeZoneProvider } from "@/components/time-zone";
 import { env } from "@/env";
 import { countDueTasks } from "@/lib/crm-data";
+import { SITE } from "@/lib/site";
 import { requireStudio } from "@/lib/studio";
 import { BillingBanner } from "./components/billing-banner";
 import { GlobalSidebar } from "./components/sidebar";
@@ -40,6 +41,14 @@ const AppLayout = async ({ children }: AppLayoutProperties) => {
   return (
     <SidebarProvider>
       <GlobalSidebar
+        assistant={
+          context.studio.modules.includes("assistant")
+            ? {
+                storageKey: `uphotox:ayuda:${context.userId}`,
+                supportEmail: SITE.email,
+              }
+            : null
+        }
         dueTasks={dueTasks}
         modules={context.studio.modules}
         permissions={context.permissions}

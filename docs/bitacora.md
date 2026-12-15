@@ -16,14 +16,14 @@ Documentos relacionados:
 - `docs/plan-superadmin.md`: panel de superadmin (fases, cómo dar acceso).
 - `docs/plan-turnos.md`: plan del módulo Turnos y pagos (sin código todavía).
 - `docs/plan-formularios.md`: plan de formularios de reserva propios (fase 2 en marcha).
-- `docs/plan-asistente.md`: asistente de ayuda con IA (decidido, por construir).
+- `docs/plan-asistente.md`: asistente de ayuda con IA (fase 1 hecha en v0.33.0).
 - `.interface-design/system.md`: estilo visual y patrones de pantalla.
 
 ---
 
-## Estado actual (15 dic 2026 · versión 0.32.0)
+## Estado actual (15 dic 2026 · versión 0.33.0)
 
-Versión publicada: **v0.32.0** (historial de versiones en `CHANGELOG.md`).
+Versión publicada: **v0.33.0** (historial de versiones en `CHANGELOG.md`).
 
 | Módulo | Estado | Dónde |
 | --- | --- | --- |
@@ -34,6 +34,7 @@ Versión publicada: **v0.32.0** (historial de versiones en `CHANGELOG.md`).
 | Marketing (módulo `campaigns`) | v0.26.0: un solo menú con Automatizaciones (correo y/o tarea: meses y cumpleaños, fecha de parto, días tras una etapa), Envíos (con filtros) y Tareas (antes «Seguimientos»; también en el Panel). Canal de correo en Ajustes → Canales; cron diario; baja de un clic. WhatsApp, Instagram y Messenger: próximamente | `/campanas`, `/campanas/envios`, `/campanas/tareas`, `/ajustes/canales` |
 | Agenda (módulo `calendar`) | v0.30.0: mes, semana, día y lista con las sesiones de los tableros; bloqueos y eventos; «Buscar hueco»; horario del estudio y duración por tipo de sesión; enlace privado para Google Calendar (iCal, de ida); recordatorio «N días antes de la sesión» en Marketing | `/agenda`, `/ajustes/agenda` |
 | Formulario con fecha y hora | v0.32.0: «Fecha y hora» en el formulario de reserva (reserva directa o solicitud que el estudio confirma), mini sesiones con fechas concretas, «Confirmar fecha» en la tarjeta | `/ajustes/formulario`, `/reservar/<dirección>`, `/ajustes/agenda` |
+| Ayuda (módulo `assistant`) | v0.33.0: manual de usuario (13 temas) y centro de ayuda público; «Ayuda» en el menú responde con IA (Gemini Flash) cómo se hace cada cosa, según lo que tiene el estudio, y lleva a la pantalla; 100 preguntas al mes por estudio; uso y tope en el superadmin. Fase 1: no lee clientes ni cambia nada (`docs/plan-asistente.md`) | `/ayuda`, menú «Ayuda», `apps/app/content/manual` |
 | Web pública | v0.29.0: `uphotox.com` = página de inicio (precio, preguntas, «Probar gratis»); v0.29.1: video «Uphotox en un minuto», términos y privacidad; «Primeros pasos» en el Panel | `uphotox.com`, `/inicio`, `/terminos`, `/privacidad` |
 | Suscripción de Uphotox | v0.28.0: 7 días gratis sin tarjeta, luego $19/mes o $190/año con Stripe (cuenta de Upgradix); al terminar se cierra sin borrar nada; correos de la prueba; superadmin alarga pruebas y da cortesía. **Falta poner las claves de Stripe** (sandbox para probar, reales para cobrar) | `/plan`, `/admin/estudios/<id>`, `docs/plan-lanzamiento.md` |
 | Equipo | Hecho: usuarios con rol y permisos tipo GoHighLevel | `/equipo` |
@@ -65,10 +66,16 @@ Configuración:
 ## Pendientes
 
 De desarrollo:
-- [ ] **Siguiente, en una sesión nueva: asistente de ayuda con IA**
-      (`docs/plan-asistente.md`, decidido el 15 dic: incluido en el plan con
-      límite, Gemini Flash, fase 1 solo ayuda con la app). Después, el paso
-      5 del lanzamiento (depósitos con Stripe Connect).
+- [ ] **Siguiente: el paso 5 del lanzamiento** (depósitos con Stripe
+      Connect). El asistente de ayuda tiene hecha la fase 1 (v0.33.0); las
+      fases 2 (hace cosas) y 3 (avisa solo) están en `docs/plan-asistente.md`.
+- [ ] **Ayuda · probarla** (v0.33.0): abrir «Ayuda» en el menú y hacerle
+      unas preguntas reales de la dueña; leer el centro de ayuda
+      (`/ayuda`) y decir qué falta o qué no se entiende. Cada función nueva
+      actualiza su tema del manual.
+- [ ] **Galería · texto que promete el borrado**: la pantalla de la galería
+      dice que las fotos se borran a los 60 días y eso no está hecho (quitar
+      la frase o hacer el borrado, que ya está en Pendientes de Galerías).
 - [ ] **Resend Pro ($20/mes) antes de la promo**: el plan gratis (100
       correos al día) se acaba con pocos estudios y sus campañas.
 - [ ] **Siguiente paso del lanzamiento: el 4** (fecha y hora en el
@@ -334,6 +341,100 @@ editar, paquetes y pagos.
 ---
 
 ## Historial
+
+### 15 dic 2026 · v0.33.0 · Ayuda: manual de usuario y asistente con IA (fase 1)
+
+Qué se hizo (pedido: «empieza la fase 1 del asistente de ayuda»,
+`docs/plan-asistente.md`):
+- **Manual de usuario** en `apps/app/content/manual/` (13 temas, unas 24
+  mil palabras, para la dueña del estudio): primeros pasos, tableros,
+  clientes, agenda, ofertas, formulario de reserva, galerías, editor,
+  marketing, equipo, ajustes, correos y plan. Escrito leyendo las pantallas
+  (los botones y textos tal cual salen) y el mapa de funciones. Índice en
+  `lib/manual.ts`. Formato mínimo (títulos `##`, listas, negrita, enlaces) que
+  pinta `components/markdown-text.tsx` sin HTML; los enlaces solo pueden ir
+  a pantallas de la app (`APP_LINKS` en `lib/assistant.ts`) y una prueba lo
+  vigila (`manual.test.ts`).
+- **Centro de ayuda público** en `/ayuda` y `/ayuda/<tema>` (también en
+  `uphotox.com/ayuda`, enlace «Ayuda» en el pie de la web).
+- **«Ayuda» en el menú lateral** (encima del usuario): un panel de chat
+  (`components/assistant-sheet.tsx`) con preguntas sugeridas según la
+  pantalla, respuesta que llega poco a poco, enlaces y botones «Llévame
+  ahí» solo a pantallas que el estudio tiene, conversación guardada en el
+  navegador, «Nueva conversación», «Hablar con soporte» (correo a
+  `SITE.email`) y «Centro de ayuda». En el menú de usuario, «Centro de
+  ayuda».
+- **Servidor** `app/api/assistant/route.ts`: Gemini Flash
+  (`gemini-flash-latest`, la clave de «Crear con IA») en streaming
+  (`geminiStream` en `lib/gemini.ts`). El prompt fijo (instrucciones + el
+  manual entero) va primero y siempre igual, para que Gemini lo cobre a
+  precio de caché; detrás, el contexto del estudio (`studioContextText`:
+  rol, permisos, módulos encendidos y apagados, formulario y su modo de
+  fecha, primeros pasos sin hacer, días de prueba, la pantalla en palabras,
+  nunca ids ni datos de clientes) y la pregunta. Solo mismo origen y JSON;
+  pregunta de 1000 caracteres como mucho y las 10 últimas intervenciones.
+- **Control de gasto**: módulo nuevo **`assistant`** («Asistente de ayuda»),
+  encendido en todos los estudios; tabla `assistant_runs` (solo el
+  servidor: tokens, caché, coste, modelo real); `studios.assistant_monthly_limit`
+  (100 preguntas al mes por defecto, mes UTC, solo cuentan las respondidas)
+  y 5 por minuto por persona.
+- **Panel de plataforma**: sección «Asistente de ayuda» en la ficha del
+  estudio con el uso por mes (preguntas, fallidas, tokens, coste) y el tope
+  mensual, que queda en el registro de cambios.
+- **Regla nueva en `CLAUDE.md`**: cada función nueva o cambiada actualiza su
+  tema del manual, igual que el mapa de funciones.
+
+Tarifa de Gemini Flash confirmada (ai.google.dev, 15 dic): $0,75 entrada,
+$0,075 caché y $3,75 salida por millón de tokens hasta el 31 dic; **el 1
+ene 2027 se duplica**. Tarifas en `ASSISTANT_PRICES`. **Coste medido**: cada
+pregunta manda unos 35.700 tokens (el manual entero); sin caché cuesta unos
+2,8 centavos (5,5 desde enero), con caché medio centavo. La caché implícita
+de Google entra solo a veces (0 de 4 preguntas desde la app al probar), así
+que el peor caso es ~$2,80 al mes por estudio con 100 preguntas. Opciones si
+crece el uso, en `docs/plan-asistente.md` (caché explícita o manual más
+corto).
+
+Dónde: migración `20261215005643_assistant.sql` (módulo, tope, tabla,
+`platform_assistant_usage`, `platform_set_assistant_limit`);
+`lib/assistant.ts`, `lib/assistant-data.ts`, `lib/mini-markdown.ts`,
+`lib/manual.ts`, `lib/manual-data.ts`, `lib/first-steps-data.ts` (la carga
+de «Primeros pasos», ahora compartida con el Panel), `lib/gemini.ts`,
+`components/assistant-sheet.tsx`, `components/markdown-text.tsx`,
+`app/api/assistant/route.ts`, `app/(marketing)/ayuda/`,
+`app/admin/estudios/[studioId]/components/assistant-form.tsx`,
+`updateAssistantLimit` en `app/admin/actions.ts`; `next.config.ts` lleva los
+archivos del manual a las rutas que lo leen. Pruebas: `servidor.mjs` también
+hace de Gemini falso (`GEMINI_ASSISTANT_URL`, apunta lo que se le pregunta
+en `capturas/gemini.jsonl`).
+
+Cómo se comprobó: 337 pruebas unitarias (nuevas: `assistant.test.ts`,
+`mini-markdown.test.ts`, `manual.test.ts`); tipos y Biome de los archivos
+tocados; prueba del navegador nueva **`asistente`** contra el Gemini falso
+(35 comprobaciones: panel, sugerencias, respuesta en streaming, enlaces solo
+a pantallas, «Llévame ahí», lo que llega a Gemini —manual entero, contexto
+del estudio, nada de clientes—, registro de tokens y coste, conversación
+guardada, topes del mes y por minuto, solo JSON, panel de plataforma con uso
+y tope, módulo apagado, centro de ayuda público) y `modulos`, `ajustes`,
+`web`, `equipo`, `suscripcion`, `tableros` y `crm` (todas bien; `equipo`
+falló una vez por tiempos de la propia prueba y pasó al repetirla). Pasada
+real con Gemini (`ASISTENTE_REAL=1`): respuesta correcta en español con sus
+enlaces, modelo `gemini-3.8-flash`. Las páginas 404 de dentro de la app dan
+en desarrollo el aviso de React «Encountered a script tag» (ya pasaba; no es
+de este cambio).
+
+Detectado al escribir el manual (no se tocó):
+- La pantalla de una galería dice «Las fotos se borran solas 60 días
+  después de que el cliente elija», pero ese borrado no está hecho
+  (`gallery-workspace.tsx`). El manual no lo promete.
+- Ajustes → Canales todavía llama «Campañas» a Marketing en su texto.
+- Algunas etiquetas siguen en inglés: las opciones del tema («Light»,
+  «Dark», «System») y las etiquetas ocultas «Toggle Sidebar» / «Toggle
+  theme».
+- Los correos de etapa y de galería al cliente llevan la dirección de la
+  dueña como «responder a»: si el cliente responde, le llega a ella.
+- Si la dueña elige plan con menos de unas 49 horas de prueba, el primer
+  cobro es inmediato (`stripeTrialEnd`).
+
 
 ### 15 dic 2026 · v0.32.0 · Fecha y hora en el formulario (paso 4 del lanzamiento)
 

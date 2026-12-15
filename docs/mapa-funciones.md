@@ -79,13 +79,28 @@ capturas de pantalla en `capturas/`. Más detalle en
 | Menú lateral y submenú de Ajustes | todas | miembro | `app/(authenticated)/components/sidebar.tsx`, `lib/settings-sections.ts` | `ajustes` |
 | **Buscador general** (por título o cliente) → abre la tarjeta | barra lateral → `/search` | `boards.view` | `components/search.tsx`, `app/(authenticated)/search/page.tsx` | `buscador` |
 
+## Ayuda: manual y asistente con IA (módulo `assistant`)
+
+Fase 1 de `docs/plan-asistente.md` (v0.33.0): solo explica la app; no lee
+datos de clientes ni cambia nada.
+
+| Función | Dónde | Quién | Archivos | Prueba |
+| --- | --- | --- | --- | --- |
+| Manual de usuario (13 temas, en español, para la dueña); cada función nueva o cambiada actualiza su tema | `apps/app/content/manual/*.md` | — | `lib/manual.ts`, `lib/manual-data.ts`, `lib/mini-markdown.ts`, `components/markdown-text.tsx` | 🧪 `manual.test.ts` (temas, enlaces solo a pantallas, formato), `mini-markdown.test.ts` |
+| Centro de ayuda público (índice y un tema por página; un tema desconocido lleva al índice) | `/ayuda`, `/ayuda/<tema>` (también en `uphotox.com`) | cualquiera | `app/(marketing)/ayuda/`, `proxy.ts` | `asistente` |
+| «Ayuda» en el menú lateral: chat en un panel, preguntas sugeridas por pantalla, respuesta en streaming, enlaces solo a pantallas de la app y del estudio, «Llévame ahí», conversación guardada en el navegador, «Nueva conversación», «Hablar con soporte», «Centro de ayuda» | menú lateral (y «Centro de ayuda» en el menú de usuario) | cualquier miembro | `components/assistant-sheet.tsx`, `app/(authenticated)/components/sidebar.tsx`, `lib/assistant.ts` (`appLink`, `suggestionsFor`) | `asistente` · 🧪 `assistant.test.ts` |
+| Respuesta: manual entero como prompt fijo (caché de Gemini) + contexto del estudio (módulos, permisos, formulario, primeros pasos, prueba, pantalla; nunca clientes) | `POST /api/assistant` | miembro, mismo origen, JSON | `app/api/assistant/route.ts`, `lib/assistant.ts` (`assistantPrompt`, `studioContextText`, `cleanRequest`), `lib/assistant-data.ts`, `lib/gemini.ts` (`geminiStream`) | `asistente` (Gemini falso) · 🧪 `assistant.test.ts` |
+| Topes: preguntas al mes por estudio (100 por defecto) y 5 por minuto por persona; cada pregunta registrada con tokens, caché y coste | — | — | tabla `assistant_runs`, `studios.assistant_monthly_limit`, `quotaProblem`, `assistantCost` | `asistente` · 🧪 `assistant.test.ts` |
+| Sin el módulo: «Centro de ayuda» en lugar de «Ayuda», la API responde 404 | — | — | `app/(authenticated)/layout.tsx`, `route.ts` | `asistente` |
+| Panel de plataforma: uso por mes (preguntas, fallidas, tokens, coste) y tope mensual, con registro | `/admin/estudios/<id>` → «Asistente de ayuda» | administrador de plataforma | `assistant-form.tsx`, `updateAssistantLimit`, RPC `platform_assistant_usage`, `platform_set_assistant_limit` | `asistente` · 🧪 `platform-format.test.ts` |
+
 ## Tableros y tarjetas
 
 | Función | Dónde | Quién | Archivos | Prueba |
 | --- | --- | --- | --- | --- |
 | Lista de tableros, crear tablero (plantillas) | `/tableros` | `boards.manage` | `app/(authenticated)/tableros/page.tsx`, `create-board-dialog.tsx`, `app/actions/boards.ts`, `lib/board-templates.ts` | `tableros` |
 | Renombrar o borrar tablero | menú del tablero | `boards.manage` | `tableros/[boardId]/components/board-menu.tsx`, `app/actions/boards.ts` | `tableros` |
-| Etapas: crear, editar (aviso al cliente, mensaje, papel en galerías), reordenar, borrar | tablero | `boards.manage` | `components/add-stage.tsx`, `stage-dialog.tsx`, `stage-order-dialog.tsx`, `app/actions/boards.ts` | `tableros` (crear, mensaje, borrar); ⚠️ reordenar sin prueba |
+| Etapas: crear, editar (aviso al cliente, mensaje), reordenar, borrar. El papel en galerías («enviada»/«elegida») no se edita: solo lo traen las etapas de la plantilla «Flujo completo de sesión» | tablero | `boards.manage` | `components/add-stage.tsx`, `stage-dialog.tsx`, `stage-order-dialog.tsx`, `app/actions/boards.ts` | `tableros` (crear, mensaje, borrar); ⚠️ reordenar sin prueba |
 | Añadir cliente/tarjeta (con teléfono, sin correo) | tablero → «Añadir cliente» | `cards.create` | `components/quick-add.tsx`, `app/actions/cards.ts` (`createCard`) | `telefono-cliente`, `tableros` |
 | Mover tarjeta (arrastrar o «Mover a…»; en el móvil una etapa a la vez) | tablero | `cards.move` | `components/kanban-board.tsx`, `stage-column.tsx`, `board-card.tsx`, `app/actions/cards.ts` (`moveCard`) | `tableros` (menú, arrastrar, móvil) |
 | Correo al cliente al entrar en una etapa con aviso; correo a la dueña «tarjeta movida» | al mover | — | `lib/notify.tsx`, `packages/email/templates/stage-update.tsx`, `stage-moved.tsx` | `tableros` (que se envían; el contenido no se puede leer) |
@@ -264,7 +279,7 @@ Stripe (cuenta de Upgradix). Detalle en `docs/plan-lanzamiento.md`.
 | Función | Dónde | Quién | Archivos | Prueba |
 | --- | --- | --- | --- | --- |
 | Lista de estudios con cifras | `/admin` | administrador de plataforma | `app/admin/page.tsx`, `lib/platform.ts`, `lib/platform-format.ts` | 🧪 `platform-format.test.ts` |
-| Módulos (Galerías, Editor, CRM, Marketing, Ofertas, Formulario de reserva; Marketing necesita el CRM y el formulario Ofertas), límite de IA, pausar un estudio | `/admin/estudios/<id>` | administrador de plataforma | `app/admin/estudios/[studioId]/`, `app/admin/actions.ts` (`withRequirements`), RPC `platform_set_studio_access`, triggers `private.require_module` | `modulos` · 🧪 `platform-access.test.ts` (pausar: sin prueba del navegador) |
+| Módulos (Galerías, Editor, CRM, Marketing, Ofertas, Formulario de reserva, Agenda, Asistente de ayuda; Marketing necesita el CRM y el formulario Ofertas), límite de IA, pausar un estudio | `/admin/estudios/<id>` | administrador de plataforma | `app/admin/estudios/[studioId]/`, `app/admin/actions.ts` (`withRequirements`), RPC `platform_set_studio_access`, triggers `private.require_module` | `modulos` · 🧪 `platform-access.test.ts` (pausar: sin prueba del navegador) |
 | Suscripción de cada estudio: estado (prueba con días, vencida, pagando, cortesía…) en la lista; en la ficha, plan, próximo cobro, código promo, enlace al cliente de Stripe, «Poner en prueba hasta…» y «Dar cortesía» (con registro) | `/admin`, `/admin/estudios/<id>` | administrador de plataforma | `billing-form.tsx`, `updateStudioBilling`, RPC `platform_set_studio_billing`, `accessNotes` | `suscripcion` · 🧪 `platform-format.test.ts` |
 | Anuncios de la plataforma: barra que pasa arriba de las galerías y del formulario de reserva de todos los estudios (o solo de algunos), con enlace, fechas, encendido/apagado, clics contados y UTM; el cliente la oculta durante la visita; no sale en el formulario metido en la web del estudio | `/admin/anuncios`, `/admin/anuncios/nuevo`, `/admin/anuncios/<id>`, `/a/<id>` (clic) | administrador de plataforma (crear); público (ver y clicar) | `app/admin/anuncios/`, `components/announcement-bar.tsx`, `lib/announcements.ts`, `lib/announcements-data.ts`, `app/a/[id]/route.ts`, tabla `platform_announcements`, RPC `platform_announcement_click` | `anuncios` · 🧪 `announcements.test.ts` |
 
@@ -282,6 +297,7 @@ Todos en `packages/email/templates/`, enviados con `lib/email.ts` (Resend).
 | `booking-received` | dueña | llega una reserva del formulario | `lib/booking-notify.tsx` |
 | `editor-ready` | equipo | el editor termina una galería | `lib/editor-sync.tsx` |
 | `team-welcome` | miembro nuevo | se crea desde Equipo | `app/actions/team.ts` |
+| `trial-notice` | dueña | la prueba gratis termina en 2 días / terminó | `lib/billing-notify.tsx` (cron diario de limpieza) |
 | `campaign` | clientes | campañas del estudio (envíos y automáticas) | `lib/campaign-send.ts` |
 | Confirmar cuenta, recuperar contraseña | usuario | Supabase Auth | plantillas en Supabase (`docs/supabase-auth-emails/`) |
 

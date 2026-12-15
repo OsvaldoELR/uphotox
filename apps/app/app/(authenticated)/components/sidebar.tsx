@@ -20,10 +20,12 @@ import {
   SidebarMenuSub,
   SidebarMenuSubButton,
   SidebarMenuSubItem,
+  useSidebar,
 } from "@repo/design-system/components/ui/sidebar";
 import {
   ApertureIcon,
   CalendarDaysIcon,
+  CircleHelpIcon,
   ImagesIcon,
   KanbanIcon,
   LayoutDashboardIcon,
@@ -35,13 +37,19 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
+import { AssistantSheet } from "@/components/assistant-sheet";
 import { BrandLogo } from "@/components/brand-logo";
 import type { Permission } from "@/lib/permissions";
 import { settingsSections } from "@/lib/settings-sections";
 import { Search } from "./search";
 
 interface GlobalSidebarProperties {
+  /** The help assistant («Ayuda»); null while its module is off. */
+  readonly assistant: {
+    readonly storageKey: string;
+    readonly supportEmail: string;
+  } | null;
   readonly children: ReactNode;
   /** The member's open follow-ups due today or earlier. */
   readonly dueTasks: number;
@@ -223,7 +231,53 @@ const NavGroup = ({
   </SidebarGroup>
 );
 
+/** «Ayuda»: the assistant's chat, or the help center when it is off. */
+const HelpButton = ({
+  assistant,
+  modules,
+}: Pick<GlobalSidebarProperties, "assistant" | "modules">) => {
+  const [open, setOpen] = useState(false);
+  const { setOpenMobile } = useSidebar();
+
+  if (!assistant) {
+    return (
+      <SidebarMenuItem>
+        <SidebarMenuButton asChild tooltip="Centro de ayuda">
+          <a href="/ayuda" rel="noopener" target="_blank">
+            <CircleHelpIcon />
+            <span>Centro de ayuda</span>
+          </a>
+        </SidebarMenuButton>
+      </SidebarMenuItem>
+    );
+  }
+
+  return (
+    <SidebarMenuItem>
+      <SidebarMenuButton
+        data-assistant-open
+        onClick={() => {
+          setOpenMobile(false);
+          setOpen(true);
+        }}
+        tooltip="Ayuda"
+      >
+        <CircleHelpIcon />
+        <span>Ayuda</span>
+      </SidebarMenuButton>
+      <AssistantSheet
+        modules={modules}
+        onOpenChange={setOpen}
+        open={open}
+        storageKey={assistant.storageKey}
+        supportEmail={assistant.supportEmail}
+      />
+    </SidebarMenuItem>
+  );
+};
+
 export const GlobalSidebar = ({
+  assistant,
   children,
   dueTasks,
   modules,
@@ -301,11 +355,15 @@ export const GlobalSidebar = ({
         </SidebarContent>
         <SidebarFooter>
           <SidebarMenu>
+            <HelpButton assistant={assistant} modules={modules} />
             <SidebarMenuItem className="flex items-center gap-2">
               <UserButton
                 avatarUrl={user.avatarUrl}
                 email={user.email}
-                links={[{ href: "/plan", label: "Mi plan" }]}
+                links={[
+                  { href: "/plan", label: "Mi plan" },
+                  { href: "/ayuda", label: "Centro de ayuda" },
+                ]}
                 name={user.name}
               />
               <ModeToggle />

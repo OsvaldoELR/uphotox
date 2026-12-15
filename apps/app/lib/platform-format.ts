@@ -85,6 +85,7 @@ export const monthsAgo = (back: number, now: Date = new Date()) =>
 
 /** A studio's access as platform_set_studio_access logs it. */
 export interface AccessSnapshot {
+  readonly assistant_monthly_limit?: number | null;
   readonly billing_status?: string | null;
   readonly editor_platform_limit?: number | string | null;
   readonly modules?: readonly string[] | null;
@@ -120,6 +121,19 @@ export const describeAccessChange = (
 
   if (previousCap !== cap) {
     lines.push(`Tope de IA: ${capText(previousCap)} → ${capText(cap)}`);
+  }
+
+  const previousQuestions = before.assistant_monthly_limit;
+  const questions = after.assistant_monthly_limit;
+
+  if (
+    previousQuestions !== undefined &&
+    questions !== undefined &&
+    previousQuestions !== questions
+  ) {
+    lines.push(
+      `Preguntas al asistente: ${previousQuestions ?? "?"} → ${questions ?? "?"} al mes`
+    );
   }
 
   const reason = after.suspended_reason ? ` · «${after.suspended_reason}»` : "";

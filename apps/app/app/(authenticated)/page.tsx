@@ -9,7 +9,8 @@ import { getBoardSummaries } from "@/lib/board-summary";
 import { compareTasks, taskBucket } from "@/lib/crm";
 import { loadTasks, loadTeam } from "@/lib/crm-data";
 import { isEmailEnabled } from "@/lib/email";
-import { firstSteps, firstStepsPending } from "@/lib/first-steps";
+import { firstStepsPending } from "@/lib/first-steps";
+import { loadFirstSteps } from "@/lib/first-steps-data";
 import { ROLES } from "@/lib/permissions";
 import { requireStudio } from "@/lib/studio";
 import { BoardPipeline } from "./components/board-pipeline";
@@ -20,42 +21,6 @@ import { TodayTasks } from "./components/today-tasks";
 export const metadata: Metadata = {
   title: "Panel · Uphotox",
   description: "Panel del estudio.",
-};
-
-type Supabase = Awaited<ReturnType<typeof createClient>>;
-
-/** What the owner has set up so far (RLS: their own studio). */
-const loadFirstSteps = async (
-  supabase: Supabase,
-  context: Awaited<ReturnType<typeof requireStudio>>
-) => {
-  const [studio, types, form, boardCount, members] = await Promise.all([
-    supabase
-      .from("studios")
-      .select("brand_logo_path")
-      .eq("id", context.studio.id)
-      .single(),
-    supabase
-      .from("session_types")
-      .select("id", { count: "exact", head: true })
-      .is("archived_at", null),
-    supabase.from("booking_forms").select("enabled").maybeSingle(),
-    supabase.from("boards").select("id", { count: "exact", head: true }),
-    supabase
-      .from("studio_members")
-      .select("user_id", { count: "exact", head: true }),
-  ]);
-
-  return firstSteps({
-    whatsapp: Boolean(context.studio.whatsapp),
-    hasLogo: Boolean(studio.data?.brand_logo_path),
-    sessionTypes: types.count ?? 0,
-    formEnabled: Boolean(form.data?.enabled),
-    boards: boardCount.count ?? 0,
-    members: members.count ?? 1,
-    modules: context.studio.modules,
-    billingStatus: context.studio.billing.status,
-  });
 };
 
 const Dashboard = async () => {
