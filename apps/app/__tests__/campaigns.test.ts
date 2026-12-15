@@ -324,3 +324,25 @@ describe("session trigger", () => {
     expect(describeTrigger(trigger, String)).toBe("2 días antes de la sesión");
   });
 });
+
+describe("session trigger and pending dates", () => {
+  test("a date the client proposed gets no reminder until confirmed", () => {
+    const pending = client({
+      cards: [
+        card({
+          id: 22,
+          sessionAt: "2026-12-18T15:00:00Z",
+          sessionPending: true,
+        }),
+      ],
+    });
+    expect(
+      occurrences(
+        { type: "session", daysBefore: 2 },
+        pending,
+        "2026-12-16",
+        "America/New_York"
+      )
+    ).toEqual([]);
+  });
+});

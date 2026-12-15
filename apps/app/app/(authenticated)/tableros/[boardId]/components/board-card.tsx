@@ -148,11 +148,23 @@ export const BoardCard = ({
             )}
             <div className="mt-1.5 flex items-center gap-2 text-muted-foreground">
               {card.session_at && (
-                <span className="inline-flex items-center gap-1 font-mono text-[10px] uppercase">
+                <span
+                  className={cn(
+                    "inline-flex items-center gap-1 font-mono text-[10px] uppercase",
+                    card.session_pending && "text-flare"
+                  )}
+                  data-session-pending={card.session_pending || undefined}
+                  title={
+                    card.session_pending
+                      ? "Fecha propuesta por el cliente: confírmala en la tarjeta"
+                      : undefined
+                  }
+                >
                   <CalendarIcon className="size-3" />
                   <time dateTime={card.session_at}>
                     {formatDateTime(card.session_at, timeZone)}
                   </time>
+                  {card.session_pending ? " · por confirmar" : null}
                 </span>
               )}
               {card.gallery_url && (

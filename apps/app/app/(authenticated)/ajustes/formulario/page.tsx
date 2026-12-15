@@ -95,6 +95,7 @@ const BookingFormPage = async () => {
           appUrl={env.NEXT_PUBLIC_APP_URL}
           boards={boards}
           brand={{ ...studioBrand(studio), studioName: context.studio.name }}
+          calendar={context.studio.modules.includes("calendar")}
           form={form}
           types={types}
         />

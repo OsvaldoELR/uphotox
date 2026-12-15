@@ -26,7 +26,7 @@ import Link from "next/link";
 import { type FormEvent, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { deleteCalendarEvent, saveCalendarEvent } from "@/app/actions/calendar";
-import { createCard } from "@/app/actions/cards";
+import { confirmCardSession, createCard } from "@/app/actions/cards";
 import { useTimeZone } from "@/components/time-zone";
 import {
   type AgendaBoard,
@@ -96,7 +96,12 @@ export const EntryDialog = ({
     <Dialog onOpenChange={(open) => !open && onClose()} open>
       <DialogContent className="sm:max-w-lg" data-entry-dialog>
         {item && !editable ? (
-          <EntryDetails item={item} onClose={onClose} team={team} />
+          <EntryDetails
+            canConfirm={access.editCards}
+            item={item}
+            onClose={onClose}
+            team={team}
+          />
         ) : (
           <EntryForm
             access={access}
@@ -115,10 +120,12 @@ export const EntryDialog = ({
 // --- Read only (sessions, others' entries) --------------------------------------------
 
 const EntryDetails = ({
+  canConfirm,
   item,
   onClose,
   team,
 }: {
+  readonly canConfirm: boolean;
   readonly item: AgendaItem;
   readonly onClose: () => void;
   readonly team: readonly TeamMember[];
@@ -129,6 +136,10 @@ const EntryDetails = ({
     [
       "Cuándo",
       `${longDay(dayKey(item.start, timeZone))} · ${entryTimeText(item, timeZone)}`,
+    ],
+    [
+      "Estado",
+      item.pending ? "Propuesta por el cliente, por confirmar" : undefined,
     ],
     ["Cliente", item.clientName],
     [
@@ -177,6 +188,9 @@ const EntryDetails = ({
         ) : (
           <span />
         )}
+        {item.pending && canConfirm ? (
+          <ConfirmSession cardId={item.id} onDone={onClose} />
+        ) : null}
         {item.href ? (
           <Button asChild>
             <Link href={item.href}>
@@ -191,6 +205,25 @@ const EntryDetails = ({
         )}
       </DialogFooter>
     </>
+  );
+};
+
+const ConfirmSession = ({
+  cardId,
+  onDone,
+}: {
+  readonly cardId: number;
+  readonly onDone: () => void;
+}) => {
+  const { pending, run } = useSave(onDone);
+  return (
+    <Button
+      disabled={pending}
+      onClick={() => run(() => confirmCardSession(cardId), "Fecha confirmada")}
+      variant="outline"
+    >
+      Confirmar fecha
+    </Button>
   );
 };
 

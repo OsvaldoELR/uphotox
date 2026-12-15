@@ -163,6 +163,8 @@ export interface CalendarEntry {
   readonly allDay: boolean;
   /** Board of a session (its colour); null for blocks and events. */
   readonly boardId: number | null;
+  /** Free time a session keeps after it; unset = the studio's (0 for minis). */
+  readonly bufferMinutes?: number;
   /** Last instant, exclusive (ms). */
   readonly end: number;
   /** calendar_events.id or cards.id. */
@@ -182,6 +184,8 @@ export interface AgendaItem extends CalendarEntry {
   /** Sessions: where the card opens. */
   readonly href?: string;
   readonly notes?: string;
+  /** A date the client proposed in the booking form, not confirmed yet. */
+  readonly pending?: boolean;
   readonly stageName?: string;
   readonly typeName?: string;
 }
@@ -193,6 +197,8 @@ export interface AgendaBoard {
 }
 
 export interface AgendaSessionType {
+  /** Mini sessions: their days and hours; null = the studio hours. */
+  readonly dates: readonly BookingDate[] | null;
   readonly id: number;
   readonly minutes: number | null;
   readonly name: string;
@@ -520,7 +526,7 @@ export const busyTimes = (
       return [
         {
           start: entry.start,
-          end: entry.end + bufferMinutes * 60_000,
+          end: entry.end + (entry.bufferMinutes ?? bufferMinutes) * 60_000,
           full: false,
         },
       ];
@@ -536,7 +542,9 @@ export const busyTimes = (
 /** Free start times on one day (see freeSlots). */
 const daySlots = (
   day: string,
+  ranges: readonly HoursRange[],
   input: {
+    readonly buffer: number;
     readonly busy: readonly BusyTime[];
     readonly earliest: number;
     readonly minutes: number;
@@ -545,11 +553,11 @@ const daySlots = (
     readonly timeZone: string;
   }
 ) => {
-  const { busy, earliest, minutes, rules, step, timeZone } = input;
-  const length = (minutes + rules.bufferMinutes) * 60_000;
+  const { buffer, busy, earliest, minutes, rules, step, timeZone } = input;
+  const length = (minutes + buffer) * 60_000;
   const starts = new Set<number>();
 
-  for (const range of rules.hours[weekdayOf(day)] ?? []) {
+  for (const range of ranges) {
     const close = minutesOf(range.to) ?? 0;
 
     for (
@@ -582,11 +590,14 @@ const daySlots = (
  * Start times free for a session of `minutes` on each day of [from, to):
  * inside the studio hours, after the minimum notice, before the last day
  * offered, without a block and with fewer than `capacity` sessions at once
- * (each session keeps its buffer after it).
+ * (each session keeps its buffer after it). A mini session (`dates`) is
+ * offered only on its own days and hours, back to back, without buffer.
  */
 export const freeSlots = (
   input: {
     readonly busy: readonly BusyTime[];
+    /** Mini sessions: their days and hours instead of the studio's. */
+    readonly dates?: readonly BookingDate[] | null;
     readonly from: string;
     readonly minutes: number;
     readonly now: number;
@@ -600,16 +611,73 @@ export const freeSlots = (
     dayKey(input.now, input.timeZone),
     input.rules.maxDays
   );
+  const mini = Boolean(input.dates);
   const options = {
     ...input,
+    buffer: mini ? 0 : input.rules.bufferMinutes,
     earliest: input.now + input.rules.minNoticeHours * 3_600_000,
-    step,
+    step: mini ? input.minutes : step,
   };
+  const rangesOf = (day: string): readonly HoursRange[] =>
+    input.dates
+      ? input.dates.filter((date) => date.day === day)
+      : (input.rules.hours[weekdayOf(day)] ?? []);
 
   return daysBetween(input.from, input.to)
     .filter((day) => day <= lastDay)
-    .map((day) => ({ day, starts: daySlots(day, options) }))
+    .map((day) => ({ day, starts: daySlots(day, rangesOf(day), options) }))
     .filter((group) => group.starts.length > 0);
+};
+
+/** Where a booked session's time ends, buffer included (submit_booking). */
+export const slotEnd = (start: number, minutes: number, buffer: number) =>
+  start + (minutes + buffer) * 60_000;
+
+// --- Mini sessions ---------------------------------------------------------------------
+
+/** One day (and hours) a mini session is offered. */
+export interface BookingDate extends HoursRange {
+  readonly day: string;
+}
+
+/** Days a mini session can list. */
+export const MAX_BOOKING_DATES = 60;
+
+/**
+ * Stored (or browser-sent) mini-session dates made safe: valid days and
+ * hours, sorted, without repeats; null when there are none (= studio hours).
+ */
+export const toBookingDates = (value: unknown): BookingDate[] | null => {
+  if (!Array.isArray(value)) {
+    return null;
+  }
+
+  const seen = new Set<string>();
+  const dates = value
+    .map((raw) => {
+      const item = (raw ?? {}) as Record<string, unknown>;
+      const day = toDay(item.day);
+      const from = typeof item.from === "string" ? minutesOf(item.from) : null;
+      const to = typeof item.to === "string" ? minutesOf(item.to) : null;
+      return day && from !== null && to !== null && to > from
+        ? { day, from: clockOf(from), to: clockOf(to) }
+        : null;
+    })
+    .filter((date): date is BookingDate => {
+      if (!date) {
+        return false;
+      }
+      const key = `${date.day}|${date.from}|${date.to}`;
+      if (seen.has(key)) {
+        return false;
+      }
+      seen.add(key);
+      return true;
+    })
+    .sort((a, b) => a.day.localeCompare(b.day) || a.from.localeCompare(b.from))
+    .slice(0, MAX_BOOKING_DATES);
+
+  return dates.length > 0 ? dates : null;
 };
 
 // --- Colours --------------------------------------------------------------------------

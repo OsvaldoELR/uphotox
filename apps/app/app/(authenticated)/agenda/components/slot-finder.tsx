@@ -59,6 +59,9 @@ export const SlotFinder = ({
   const [result, setResult] = useState<SlotsResult | null>(null);
   const [pending, startTransition] = useTransition();
 
+  const sessionTypeId = choice.startsWith("type:")
+    ? Number(choice.slice(5))
+    : null;
   const minutes = choice.startsWith("type:")
     ? sessionMinutes(
         sessionTypes.find((type) => `type:${type.id}` === choice)?.minutes,
@@ -68,9 +71,11 @@ export const SlotFinder = ({
 
   useEffect(() => {
     startTransition(async () => {
-      setResult(await findFreeSlots({ from, days: PAGE_DAYS, minutes }));
+      setResult(
+        await findFreeSlots({ from, days: PAGE_DAYS, minutes, sessionTypeId })
+      );
     });
-  }, [from, minutes]);
+  }, [from, minutes, sessionTypeId]);
 
   return (
     <Dialog onOpenChange={(open) => !open && onClose()} open>

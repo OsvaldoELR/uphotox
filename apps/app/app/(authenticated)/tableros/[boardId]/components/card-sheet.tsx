@@ -32,7 +32,12 @@ import { Textarea } from "@repo/design-system/components/ui/textarea";
 import { cn } from "@repo/design-system/lib/utils";
 import { type FormEvent, useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
-import { deleteCard, getCardHistory, updateCard } from "@/app/actions/cards";
+import {
+  confirmCardSession,
+  deleteCard,
+  getCardHistory,
+  updateCard,
+} from "@/app/actions/cards";
 import { useTimeZone } from "@/components/time-zone";
 import { type CardHistoryEntry, describeCardEvent } from "@/lib/card-history";
 import type { Catalog } from "@/lib/catalog";
@@ -317,6 +322,38 @@ export const CardSheet = ({
                     readOnly={readOnly}
                   />
                 )}
+
+                {card.session_pending && card.session_at ? (
+                  <div
+                    className="flex flex-wrap items-center justify-between gap-3 border border-flare/40 bg-flare/10 p-3"
+                    data-session-pending
+                  >
+                    <p className="text-sm">
+                      El cliente propuso esta fecha en el formulario. Cuando la
+                      acuerdes con él, confírmala.
+                    </p>
+                    {readOnly ? null : (
+                      <Button
+                        disabled={pending}
+                        onClick={() =>
+                          startTransition(async () => {
+                            const result = await confirmCardSession(card.id);
+                            if ("error" in result) {
+                              toast.error(result.error);
+                              return;
+                            }
+                            toast.success("Fecha confirmada");
+                          })
+                        }
+                        size="sm"
+                        type="button"
+                        variant="outline"
+                      >
+                        Confirmar fecha
+                      </Button>
+                    )}
+                  </div>
+                ) : null}
 
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div className="grid gap-2">

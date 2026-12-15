@@ -65,6 +65,7 @@ const AgendaPage = async ({ searchParams }: AgendaPageProperties) => {
             context.can("cards.create") &&
             context.can("boards.view") &&
             boards.length > 0,
+          editCards: context.can("cards.edit"),
           manage: context.can("calendar.manage"),
           onlyAssigned: context.member.onlyAssigned,
           settings: context.can("settings.manage"),

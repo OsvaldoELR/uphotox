@@ -28,6 +28,7 @@ export const entryClass = (item: AgendaItem) =>
     "border text-left text-foreground outline-none transition-[box-shadow] hover:shadow-[0_0_0_1px_var(--signal-ink)] focus-visible:ring-2 focus-visible:ring-ring",
     item.kind === "session" &&
       "border-[color-mix(in_oklab,var(--entry)_55%,transparent)] border-l-[3px] border-l-[var(--entry)] bg-[color-mix(in_oklab,var(--entry)_16%,var(--popover))]",
+    item.kind === "session" && item.pending && "border-dashed opacity-80",
     item.kind === "block" && "border-border bg-secondary text-muted-foreground",
     item.kind === "event" &&
       "border-flare/60 border-dashed bg-[color-mix(in_oklab,var(--flare)_9%,var(--popover))]"

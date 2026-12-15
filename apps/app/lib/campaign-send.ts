@@ -54,7 +54,7 @@ export const loadCampaignClients = async (
     const { data, error } = await admin
       .from("clients")
       .select(
-        "id, full_name, email, unsubscribed_at, email_token, tags:client_tags(name), people:client_people(id, name, relation, birth_date), cards(id, title, stage_id, session_type_id, session_at, stage_entered_at)"
+        "id, full_name, email, unsubscribed_at, email_token, tags:client_tags(name), people:client_people(id, name, relation, birth_date), cards(id, title, stage_id, session_type_id, session_at, session_pending, stage_entered_at)"
       )
       .eq("studio_id", studioId)
       .order("id")
@@ -84,6 +84,7 @@ export const loadCampaignClients = async (
           stageId: card.stage_id,
           sessionTypeId: card.session_type_id,
           sessionAt: card.session_at,
+          sessionPending: card.session_pending,
           stageEnteredAt: card.stage_entered_at,
         })),
       });

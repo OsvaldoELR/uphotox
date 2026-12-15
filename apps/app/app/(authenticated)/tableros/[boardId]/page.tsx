@@ -40,7 +40,7 @@ const BoardPage = async ({ params, searchParams }: BoardPageProperties) => {
     supabase
       .from("cards")
       .select(
-        "id, title, stage_id, position, session_at, gallery_url, notes, assigned_to, stage_entered_at, cover_path, session_type_id, package_id, extras:card_extras(extra_id), client:clients(id, full_name, email, phone)"
+        "id, title, stage_id, position, session_at, session_pending, gallery_url, notes, assigned_to, stage_entered_at, cover_path, session_type_id, package_id, extras:card_extras(extra_id), client:clients(id, full_name, email, phone)"
       )
       .eq("board_id", boardId)
       .order("position"),

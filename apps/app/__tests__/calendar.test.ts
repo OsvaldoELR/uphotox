@@ -15,6 +15,8 @@ import {
   type SlotRules,
   sessionEntry,
   shiftDay,
+  slotEnd,
+  toBookingDates,
   toDay,
   toWeekHours,
   viewRange,
@@ -301,5 +303,82 @@ describe("status", () => {
     expect(agendaStatus([[], [], [], [], [], [], []], 45)).toBe(
       "Cerrado todos los días · sesiones de 45 min"
     );
+  });
+});
+
+describe("mini sessions", () => {
+  const rules: SlotRules = {
+    hours: DEFAULT_HOURS,
+    bufferMinutes: 15,
+    capacity: 1,
+    minNoticeHours: 0,
+    maxDays: 60,
+  };
+  const now = at("2026-12-14T12:00:00");
+  const times = (starts: readonly number[] | undefined) =>
+    (starts ?? []).map((start) => new Date(start).toISOString().slice(11, 16));
+
+  test("stored dates are cleaned, sorted and deduplicated", () => {
+    expect(
+      toBookingDates([
+        { day: "2026-12-21", from: "10:00", to: "12:00" },
+        { day: "2026-12-20", from: "09:00", to: "10:00" },
+        { day: "2026-12-20", from: "09:00", to: "10:00" },
+        { day: "2026-02-30", from: "09:00", to: "10:00" },
+        { day: "2026-12-22", from: "12:00", to: "11:00" },
+      ])
+    ).toEqual([
+      { day: "2026-12-20", from: "09:00", to: "10:00" },
+      { day: "2026-12-21", from: "10:00", to: "12:00" },
+    ]);
+    expect(toBookingDates([])).toBeNull();
+    expect(toBookingDates("x")).toBeNull();
+  });
+
+  test("only on their dates (a Sunday too), back to back, no buffer", () => {
+    const slots = freeSlots({
+      busy: [],
+      dates: [{ day: "2026-12-20", from: "10:00", to: "11:00" }],
+      from: "2026-12-14",
+      to: "2026-12-31",
+      minutes: 20,
+      now,
+      rules,
+      timeZone: ZONE,
+    });
+    expect(slots.map((group) => group.day)).toEqual(["2026-12-20"]);
+    expect(times(slots[0]?.starts)).toEqual(["15:00", "15:20", "15:40"]);
+  });
+
+  test("a booked mini session keeps no buffer, so the next turn stays free", () => {
+    const booked = {
+      ...sessionEntry(
+        {
+          id: 7,
+          title: "Mini Navidad",
+          boardId: 1,
+          assignedTo: null,
+          minutes: 20,
+          sessionAt: "2026-12-20T15:00:00Z",
+        },
+        ZONE
+      ),
+      bufferMinutes: 0,
+    };
+    const slots = freeSlots({
+      busy: busyTimes([booked], 15),
+      dates: [{ day: "2026-12-20", from: "10:00", to: "11:00" }],
+      from: "2026-12-20",
+      to: "2026-12-21",
+      minutes: 20,
+      now,
+      rules,
+      timeZone: ZONE,
+    });
+    expect(times(slots[0]?.starts)).toEqual(["15:20", "15:40"]);
+  });
+
+  test("the booked time ends after the session and its buffer", () => {
+    expect(slotEnd(0, 60, 15)).toBe(75 * 60_000);
   });
 });

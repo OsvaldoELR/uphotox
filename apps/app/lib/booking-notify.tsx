@@ -1,3 +1,5 @@
+import { longDay, timeText } from "./calendar";
+import { dayKey, safeTimeZone } from "./dates";
 import "server-only";
 
 import { createAdminClient } from "@repo/database/admin";
@@ -14,6 +16,19 @@ import { clientWhatsappDigits, whatsappUrl } from "./whatsapp";
  * form. The client is never emailed (the thanks screen offers WhatsApp).
  * Errors are logged, never shown to the client.
  */
+/** «sábado, 20 de diciembre · 10:00» in the studio's zone, or null. */
+const whenText = (
+  sessionAt: string | null,
+  zone: string | null | undefined
+) => {
+  if (!sessionAt) {
+    return null;
+  }
+
+  const timeZone = safeTimeZone(zone);
+  return `${longDay(dayKey(sessionAt, timeZone))} · ${timeText(Date.parse(sessionAt), timeZone)}`;
+};
+
 export const notifyBookingReceived = async (input: {
   readonly answers: readonly BookingAnswer[];
   readonly cardId: number;
@@ -27,7 +42,7 @@ export const notifyBookingReceived = async (input: {
     const { data: card } = await admin
       .from("cards")
       .select(
-        "id, studio_id, board_id, title, stage:board_stages!cards_stage_id_board_id_fkey(name), client:clients(full_name, email, phone), session_type:session_types!cards_session_type_fkey(name), package:packages!cards_package_fkey(name, price), card_extras(extra:extras!card_extras_extra_fkey(name, price)), studio:studios(name, owner:profiles!studios_owner_id_fkey(id, email))"
+        "id, studio_id, board_id, title, session_at, session_pending, stage:board_stages!cards_stage_id_board_id_fkey(name), client:clients(full_name, email, phone), session_type:session_types!cards_session_type_fkey(name), package:packages!cards_package_fkey(name, price), card_extras(extra:extras!card_extras_extra_fkey(name, price)), studio:studios(name, timezone, owner:profiles!studios_owner_id_fkey(id, email))"
       )
       .eq("id", input.cardId)
       .single();
@@ -73,7 +88,9 @@ export const notifyBookingReceived = async (input: {
               ? `${card.package.name} · ${formatMoney(Number(card.package.price))}`
               : null
           }
+          sessionPending={card.session_pending}
           sessionType={card.session_type?.name ?? ""}
+          sessionWhen={whenText(card.session_at, card.studio?.timezone)}
           stageName={card.stage?.name ?? null}
           studioName={studioName}
           total={total}

@@ -66,6 +66,13 @@ const loadQuestions = async (
 
 // --- Ajustes → Formulario de reserva ------------------------------------------------
 
+/** Date and time in the form (booking_forms.schedule_mode). */
+export type ScheduleMode = "off" | "direct" | "request";
+
+export const toScheduleMode = (
+  value: string | null | undefined
+): ScheduleMode => (value === "direct" || value === "request" ? value : "off");
+
 export interface StudioBookingForm {
   readonly boardId: number | null;
   /** Cover photo (public URL), or null. */
@@ -76,6 +83,7 @@ export interface StudioBookingForm {
   readonly intro: string | null;
   readonly lastReceivedAt: string | null;
   readonly questions: readonly BookingQuestion[];
+  readonly scheduleMode: ScheduleMode;
   readonly slug: string;
   readonly stageId: number | null;
   readonly thanks: string | null;
@@ -89,7 +97,7 @@ export const loadStudioBookingForm = async (
   const { data } = await supabase
     .from("booking_forms")
     .select(
-      "id, slug, enabled, board_id, stage_id, title, intro, thanks, email_required, last_received_at, cover_path"
+      "id, slug, enabled, board_id, stage_id, title, intro, thanks, email_required, last_received_at, cover_path, schedule_mode"
     )
     .maybeSingle();
 
@@ -107,6 +115,7 @@ export const loadStudioBookingForm = async (
     intro: data.intro,
     thanks: data.thanks,
     emailRequired: data.email_required,
+    scheduleMode: toScheduleMode(data.schedule_mode),
     lastReceivedAt: data.last_received_at,
     coverUrl: brandAssetUrl(data.cover_path),
     questions: await loadQuestions(supabase, data.id),
@@ -129,6 +138,8 @@ export interface PublicBookingForm {
   /** On, studio not paused and with somewhere to put the bookings. */
   readonly open: boolean;
   readonly questions: readonly BookingQuestion[];
+  /** «Fecha y hora» step: off while the studio has no Agenda. */
+  readonly schedule: ScheduleMode;
   readonly slug: string;
   readonly studioId: number;
   readonly studioName: string;
@@ -171,7 +182,7 @@ export const loadPublicBookingForm = cache(
     const { data: form } = await admin
       .from("booking_forms")
       .select(
-        "id, studio_id, slug, enabled, board_id, title, intro, thanks, email_required, cover_path, studio:studios(name, whatsapp, timezone, modules, suspended_at, billing_status, trial_ends_at, current_period_end, brand_color, brand_logo_path)"
+        "id, studio_id, slug, enabled, board_id, title, intro, thanks, email_required, cover_path, schedule_mode, studio:studios(name, whatsapp, timezone, modules, suspended_at, billing_status, trial_ends_at, current_period_end, brand_color, brand_logo_path)"
       )
       .eq("slug", slug)
       .maybeSingle();
@@ -199,6 +210,9 @@ export const loadPublicBookingForm = cache(
       intro: form.intro,
       thanks: form.thanks,
       emailRequired: form.email_required,
+      schedule: moduleAvailable(form.studio, "calendar", "public")
+        ? toScheduleMode(form.schedule_mode)
+        : "off",
       studioName: form.studio.name,
       brand: studioBrand(form.studio),
       coverUrl: brandAssetUrl(form.cover_path),

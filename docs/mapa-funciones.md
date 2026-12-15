@@ -222,6 +222,9 @@ Tareas). Antes de v0.26.0 eran «Campañas» y «Seguimientos» por separado;
 | Vista previa con el formulario apagado | `?vista=previa` | `settings.manage` | `app/reservar/[slug]/page.tsx` | `reserva` |
 | Compartir: QR (PNG/SVG) y código para la web del estudio | «Compartir» | `settings.manage` | `ajustes/formulario/share-form.tsx`, `lib/booking-share.ts` | `compartir` · 🧪 `booking-share.test.ts` |
 | Portada del formulario | «Apariencia» | `settings.manage` | `app/actions/booking-settings.ts` (`uploadFormCover`) | `marca` |
+| «Fecha y hora» (paso 4): sin fecha, **reserva directa** (el cliente elige una hora libre y queda reservada) o **solicitud** (propone una hora y el estudio la confirma); las horas salen de la Agenda; una hora ocupada mientras tanto se rechaza (y la base lo impide con un bloqueo) | Ajustes → Formulario de reserva; paso «Fecha y hora» de `/reservar/<slug>` | `settings.manage`; cliente | `booking-form-editor.tsx`, `booking-form.tsx` (`DateStep`), `app/actions/booking.ts` (`loadBookingSlots`, `bookedSlot`), `lib/booking-slots.ts`, `submit_booking` (`session_at`, P0003) | `reserva-fecha` · 🧪 `calendar.test.ts` |
+| Mini sesiones: un tipo de sesión solo en fechas y horas concretas, en turnos seguidos sin margen | Ajustes → Agenda («Mini sesiones: fechas concretas») | `settings.manage` | `ajustes/agenda-settings.tsx` (`MiniDates`), `saveSessionTypeDates`, `session_types.booking_dates` | `reserva-fecha` · 🧪 `calendar.test.ts` |
+| Fecha «por confirmar» (solicitud): en la tarjeta del tablero, su ficha con «Confirmar fecha» y la agenda (borde discontinuo); sin recordatorio hasta confirmarla | tablero, agenda | `cards.edit` | `confirmCardSession`, `cards.session_pending` | `reserva-fecha` · 🧪 `campaigns.test.ts` |
 
 ## Ajustes y marca
 

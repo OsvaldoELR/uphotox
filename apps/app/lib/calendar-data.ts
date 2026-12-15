@@ -1,5 +1,6 @@
 import "server-only";
 
+import type { createAdminClient } from "@repo/database/admin";
 import type { createClient } from "@repo/database/server";
 import {
   type AgendaBoard,
@@ -8,6 +9,7 @@ import {
   type SlotRules,
   sessionEntry,
   sessionMinutes,
+  toBookingDates,
   toWeekHours,
 } from "./calendar";
 import { addDays, dayStart } from "./dates";
@@ -15,7 +17,9 @@ import { addDays, dayStart } from "./dates";
 // Agenda data, read as the member: RLS decides which cards they see (all,
 // or only theirs with «Solo datos asignados»).
 
-type Supabase = Awaited<ReturnType<typeof createClient>>;
+type Supabase =
+  | Awaited<ReturnType<typeof createClient>>
+  | ReturnType<typeof createAdminClient>;
 
 export interface AgendaSettings {
   readonly rules: SlotRules;
@@ -48,7 +52,7 @@ export const loadAgendaSettings = async (
 };
 
 const SESSION_COLUMNS =
-  "id, title, session_at, board_id, assigned_to, client:clients(full_name, phone), board:boards(name), stage:board_stages!cards_stage_id_board_id_fkey(name), session_type:session_types!cards_session_type_fkey(name, duration_minutes)";
+  "id, title, session_at, session_pending, board_id, assigned_to, client:clients(full_name, phone), board:boards(name), stage:board_stages!cards_stage_id_board_id_fkey(name), session_type:session_types!cards_session_type_fkey(name, duration_minutes, booking_dates)";
 
 /** Most entries read for one view (a busy month has a few hundred). */
 const MAX_ROWS = 2000;
@@ -62,6 +66,8 @@ export const loadAgenda = async (
   input: {
     readonly from: string;
     readonly sessionMinutes: number;
+    /** With the service role (public booking form): only this studio. */
+    readonly studioId?: number;
     readonly timeZone: string;
     readonly to: string;
   }
@@ -71,22 +77,27 @@ export const loadAgenda = async (
   const end = new Date(dayStart(to, timeZone)).toISOString();
   const earlier = new Date(dayStart(addDays(from, -1), timeZone)).toISOString();
 
-  const [cards, events] = await Promise.all([
-    supabase
-      .from("cards")
-      .select(SESSION_COLUMNS)
-      .gte("session_at", earlier)
-      .lt("session_at", end)
-      .order("session_at")
-      .limit(MAX_ROWS),
-    supabase
-      .from("calendar_events")
-      .select("id, kind, title, starts_at, ends_at, all_day, member_id, notes")
-      .lt("starts_at", end)
-      .gt("ends_at", start)
-      .order("starts_at")
-      .limit(MAX_ROWS),
-  ]);
+  let cardQuery = supabase
+    .from("cards")
+    .select(SESSION_COLUMNS)
+    .gte("session_at", earlier)
+    .lt("session_at", end)
+    .order("session_at")
+    .limit(MAX_ROWS);
+  let eventQuery = supabase
+    .from("calendar_events")
+    .select("id, kind, title, starts_at, ends_at, all_day, member_id, notes")
+    .lt("starts_at", end)
+    .gt("ends_at", start)
+    .order("starts_at")
+    .limit(MAX_ROWS);
+
+  if (input.studioId !== undefined) {
+    cardQuery = cardQuery.eq("studio_id", input.studioId);
+    eventQuery = eventQuery.eq("studio_id", input.studioId);
+  }
+
+  const [cards, events] = await Promise.all([cardQuery, eventQuery]);
 
   const sessions: AgendaItem[] = (cards.data ?? []).flatMap((card) => {
     if (!card.session_at) {
@@ -109,6 +120,9 @@ export const loadAgenda = async (
           },
           timeZone
         ),
+        // Mini sessions go back to back: no buffer after them.
+        ...(card.session_type?.booking_dates ? { bufferMinutes: 0 } : {}),
+        pending: card.session_pending,
         clientName: card.client?.full_name ?? undefined,
         clientPhone: card.client?.phone ?? undefined,
         boardName: card.board?.name ?? undefined,
@@ -161,7 +175,7 @@ export const loadSessionTypes = async (
 ): Promise<AgendaSessionType[]> => {
   const { data } = await supabase
     .from("session_types")
-    .select("id, name, duration_minutes")
+    .select("id, name, duration_minutes, booking_dates")
     .is("archived_at", null)
     .order("position")
     .order("id");
@@ -170,5 +184,6 @@ export const loadSessionTypes = async (
     id: type.id,
     name: type.name,
     minutes: type.duration_minutes,
+    dates: toBookingDates(type.booking_dates),
   }));
 };

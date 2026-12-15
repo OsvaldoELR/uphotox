@@ -7,7 +7,7 @@ import { Input } from "@repo/design-system/components/ui/input";
 import { Label } from "@repo/design-system/components/ui/label";
 import { Textarea } from "@repo/design-system/components/ui/textarea";
 import { cn } from "@repo/design-system/lib/utils";
-import { CheckIcon, ChevronLeftIcon } from "lucide-react";
+import { CalendarDaysIcon, CheckIcon, ChevronLeftIcon } from "lucide-react";
 import Image from "next/image";
 import {
   type RefObject,
@@ -17,7 +17,11 @@ import {
   useState,
   useTransition,
 } from "react";
-import { submitBooking } from "@/app/actions/booking";
+import {
+  type BookingSlotsResult,
+  loadBookingSlots,
+  submitBooking,
+} from "@/app/actions/booking";
 import { StudioMark } from "@/components/studio-brand";
 import {
   type Answer,
@@ -32,12 +36,14 @@ import {
   typePackages,
 } from "@/lib/booking";
 import { EMBED_MESSAGES } from "@/lib/booking-share";
+import { longDay, timeText } from "@/lib/calendar";
 import {
   type Catalog,
   type CatalogExtra,
   type CatalogPackage,
   choiceTotal,
 } from "@/lib/catalog";
+import { addDays, dayKey } from "@/lib/dates";
 import { formatMoney } from "@/lib/gallery";
 import { productName } from "@/lib/gallery-products";
 import { whatsappUrl } from "@/lib/whatsapp";
@@ -53,19 +59,25 @@ export interface BookingFormData {
   readonly emailRequired: boolean;
   readonly intro: string | null;
   readonly questions: readonly BookingQuestion[];
+  /** «Fecha y hora»: off, a free time (direct) or a proposed one (request). */
+  readonly schedule: "off" | "direct" | "request";
   readonly slug: string;
   readonly studioName: string;
   readonly studioWhatsapp: string | null;
   readonly thanks: string | null;
+  readonly timeZone: string;
   readonly title: string;
+  /** Today in the studio's zone (from the server). */
+  readonly today: string;
 }
 
-type Step = "session" | "package" | "details" | "contact";
+type Step = "session" | "package" | "date" | "details" | "contact";
 type Problems = Record<string, string>;
 
 const STEP_NAMES: Record<Step, string> = {
   session: "Tu sesión",
   package: "Paquete",
+  date: "Fecha y hora",
   details: "Detalles",
   contact: "Tus datos",
 };
@@ -97,6 +109,10 @@ const stepOf = (key: string): Step => {
 
   if (key === "package" || key === "extras") {
     return "package";
+  }
+
+  if (key === "slot") {
+    return "date";
   }
 
   return key.startsWith("q") ? "details" : "contact";
@@ -657,19 +673,194 @@ const ContactStep = ({
   </div>
 );
 
+// --- Date and time -------------------------------------------------------------------------
+
+/** Days of free times asked for at a time (lib/booking-slots.ts). */
+const SLOT_PAGE_DAYS = 14;
+
+type SlotDays = readonly {
+  readonly day: string;
+  readonly starts: readonly number[];
+}[];
+
+/** «sábado, 20 de diciembre · 10:00». */
+const slotText = (start: number, timeZone: string) =>
+  `${longDay(dayKey(start, timeZone))} · ${timeText(start, timeZone)}`;
+
+const DateStep = ({
+  form,
+  onPick,
+  problems,
+  selected,
+  sessionTypeId,
+}: {
+  readonly form: BookingFormData;
+  readonly onPick: (start: number) => void;
+  readonly problems: Problems;
+  readonly selected: number | null;
+  readonly sessionTypeId: number | null;
+}) => {
+  const [days, setDays] = useState<SlotDays>([]);
+  const [next, setNext] = useState(form.today);
+  const [mini, setMini] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, startLoading] = useTransition();
+
+  const load = (from: string, append: boolean) => {
+    if (!sessionTypeId) {
+      return;
+    }
+    startLoading(async () => {
+      let result: BookingSlotsResult;
+      try {
+        result = await loadBookingSlots({
+          slug: form.slug,
+          sessionTypeId,
+          from,
+        });
+      } catch {
+        result = { error: OFFLINE };
+      }
+      if ("error" in result) {
+        setError(result.error);
+        return;
+      }
+      setError(null);
+      setMini(result.mini);
+      setDays((current) =>
+        append ? [...current, ...result.days] : result.days
+      );
+      setNext(addDays(from, SLOT_PAGE_DAYS));
+    });
+  };
+
+  // A new session type: its own times, from today.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: load only when the type changes.
+  useEffect(() => {
+    setDays([]);
+    load(form.today, false);
+  }, [sessionTypeId]);
+
+  return (
+    <section className="flex flex-col gap-5" data-booking-step="date">
+      <div className="flex flex-col gap-1">
+        <h2 className="font-bold font-mono text-lg uppercase tracking-wide">
+          {form.schedule === "request"
+            ? "¿Qué día y hora prefieres?"
+            : "Elige el día y la hora"}
+        </h2>
+        <p className="text-muted-foreground text-sm">
+          {form.schedule === "request"
+            ? "Elige la que mejor te venga; el estudio te la confirma."
+            : "Son las horas libres del estudio. La tuya queda reservada al enviar."}
+        </p>
+      </div>
+      <Problem text={problems.slot} />
+      {error ? <p className="text-destructive text-sm">{error}</p> : null}
+      {days.length === 0 && !loading && !error ? (
+        <p className="flex items-center gap-2 border border-dashed p-4 text-muted-foreground text-sm">
+          <CalendarDaysIcon className="size-4 shrink-0" />
+          {mini
+            ? "Ya no quedan horas libres para esta sesión."
+            : "No quedan horas libres en estas fechas. Mira las siguientes."}
+        </p>
+      ) : null}
+      {days.map((group) => (
+        <div
+          className="flex flex-col gap-2"
+          data-slot-day={group.day}
+          key={group.day}
+        >
+          <h3 className="font-mono font-semibold text-[11px] text-muted-foreground uppercase tracking-[0.16em] first-letter:uppercase">
+            {longDay(group.day)}
+          </h3>
+          <div className="flex flex-wrap gap-2">
+            {group.starts.map((start) => {
+              const time = timeText(start, form.timeZone);
+              return (
+                <button
+                  aria-pressed={selected === start}
+                  className={cn(
+                    "min-w-[4.5rem] border px-3 py-2 font-mono text-sm tabular-nums transition-colors",
+                    selected === start
+                      ? "border-signal-ink bg-signal text-foreground"
+                      : "border-border bg-background hover:border-signal-ink/60"
+                  )}
+                  data-slot={time}
+                  key={start}
+                  onClick={() => onPick(start)}
+                  type="button"
+                >
+                  {time}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+      {loading ? (
+        <p className="text-muted-foreground text-sm">Buscando horas libres…</p>
+      ) : null}
+      {!(mini || loading) && sessionTypeId ? (
+        <Button
+          className="self-start"
+          onClick={() => load(next, true)}
+          type="button"
+          variant="outline"
+        >
+          Ver más fechas
+        </Button>
+      ) : null}
+    </section>
+  );
+};
+
 // --- Thanks ------------------------------------------------------------------------------
+
+/** What the thanks screen says when the studio wrote nothing of its own. */
+const thanksText = (
+  form: BookingFormData,
+  name: string,
+  slot: number | null
+) => {
+  const when = slot
+    ? slotText(slot, form.timeZone).replace(" · ", " a las ")
+    : null;
+
+  if (when && form.schedule === "direct") {
+    return `Gracias, ${name}. Tu sesión queda reservada para el ${when}.`;
+  }
+
+  if (when && form.schedule === "request") {
+    return `Gracias, ${name}. Te confirmaremos por WhatsApp si te va bien el ${when}.`;
+  }
+
+  return `Gracias, ${name}. Te escribiremos por WhatsApp para confirmar la fecha y los detalles de tu sesión.`;
+};
+
+/** «sábado, 20 de diciembre · 10:00 (por confirmar)» for the thanks. */
+const slotLine = (form: BookingFormData, slot: number | null) => {
+  if (!slot) {
+    return "";
+  }
+
+  const pending = form.schedule === "request" ? " (por confirmar)" : "";
+  return `${slotText(slot, form.timeZone)}${pending}`;
+};
 
 const Thanks = ({
   embedded,
   form,
   lines,
   name,
+  slot,
   whatsapp,
 }: {
   readonly embedded: boolean;
   readonly form: BookingFormData;
   readonly lines: readonly string[];
   readonly name: string;
+  readonly slot: number | null;
   readonly whatsapp: string | null;
 }) => (
   <main
@@ -686,8 +877,7 @@ const Thanks = ({
       ¡Reserva recibida!
     </h1>
     <p className="max-w-md whitespace-pre-line text-muted-foreground">
-      {form.thanks ??
-        `Gracias, ${name}. Te escribiremos por WhatsApp para confirmar la fecha y los detalles de tu sesión.`}
+      {form.thanks ?? thanksText(form, name, slot)}
     </p>
     {lines.length > 0 ? (
       <ul className="w-full max-w-sm border border-border p-4 text-left text-sm">
@@ -718,17 +908,23 @@ const StepBody = ({
   emailRequired,
   extraIds,
   extras,
+  form,
   onAnswer,
   onContact,
   onPackage,
+  onPickSlot,
   onPickType,
   onToggleExtra,
   packageId,
   packages,
   problems,
   sessionTypeId,
+  slot,
   step,
 }: {
+  readonly form: BookingFormData;
+  readonly onPickSlot: (start: number) => void;
+  readonly slot: number | null;
   readonly answers: Answers;
   readonly asked: readonly BookingQuestion[];
   readonly catalog: Catalog;
@@ -767,6 +963,16 @@ const StepBody = ({
           packageId={packageId}
           packages={packages}
           problems={problems}
+        />
+      );
+    case "date":
+      return (
+        <DateStep
+          form={form}
+          onPick={onPickSlot}
+          problems={problems}
+          selected={slot}
+          sessionTypeId={sessionTypeId}
         />
       );
     case "details":
@@ -922,6 +1128,41 @@ const useEmbedFrame = (
   return { frame, toTop };
 };
 
+/**
+ * The steps of the form. Before a type is chosen, the steps any type may
+ * have (the bar does not grow when the client picks one).
+ */
+const formSteps = (input: {
+  readonly asked: number;
+  readonly catalog: Catalog;
+  readonly chosen: boolean;
+  readonly extras: number;
+  readonly packages: number;
+  readonly questions: number;
+  readonly schedule: BookingFormData["schedule"];
+}): Step[] => {
+  const { catalog, chosen } = input;
+  const list: Step[] = ["session"];
+  const sells = chosen
+    ? input.packages > 0 || input.extras > 0
+    : catalog.packages.length > 0 || catalog.extras.length > 0;
+
+  if (sells) {
+    list.push("package");
+  }
+
+  if (input.schedule !== "off") {
+    list.push("date");
+  }
+
+  if (chosen ? input.asked > 0 : input.questions > 0) {
+    list.push("details");
+  }
+
+  list.push("contact");
+  return list;
+};
+
 export const BookingFormView = ({
   embedded,
   form,
@@ -941,6 +1182,7 @@ export const BookingFormView = ({
   const [sessionTypeId, setSessionTypeId] = useState<number | null>(null);
   const [packageId, setPackageId] = useState<number | null>(null);
   const [extraIds, setExtraIds] = useState<readonly number[]>([]);
+  const [slot, setSlot] = useState<number | null>(null);
   const [answers, setAnswers] = useState<Answers>({});
   const [contact, setContact] = useState<Contact>({
     name: "",
@@ -969,27 +1211,27 @@ export const BookingFormView = ({
     () => askedQuestions(form.questions, sessionTypeId, packageId),
     [form.questions, sessionTypeId, packageId]
   );
-  // Before a type is chosen, the steps any type may have (the bar does not
-  // grow when the client picks one).
-  const steps = useMemo(() => {
-    const list: Step[] = ["session"];
-    const chosen = sessionTypeId !== null;
-
-    if (
-      chosen
-        ? packages.length > 0 || extras.length > 0
-        : catalog.packages.length > 0 || catalog.extras.length > 0
-    ) {
-      list.push("package");
-    }
-
-    if (chosen ? asked.length > 0 : form.questions.length > 0) {
-      list.push("details");
-    }
-
-    list.push("contact");
-    return list;
-  }, [sessionTypeId, packages, extras, asked, catalog, form.questions]);
+  const steps = useMemo(
+    () =>
+      formSteps({
+        asked: asked.length,
+        catalog,
+        chosen: sessionTypeId !== null,
+        extras: extras.length,
+        packages: packages.length,
+        questions: form.questions.length,
+        schedule: form.schedule,
+      }),
+    [
+      sessionTypeId,
+      packages,
+      extras,
+      asked,
+      catalog,
+      form.questions,
+      form.schedule,
+    ]
+  );
 
   /** Hides a field's problem as soon as it is answered again. */
   const clearProblem = (key: string) =>
@@ -1031,6 +1273,8 @@ export const BookingFormView = ({
           ...(extraProblem ? { extras: extraProblem } : {}),
         };
       }
+      case "date":
+        return slot ? {} : { slot: "Elige el día y la hora." };
       case "details":
         return answersProblems(asked, answers);
       default:
@@ -1043,6 +1287,7 @@ export const BookingFormView = ({
       setSessionTypeId(id);
       setPackageId(null);
       setExtraIds([]);
+      setSlot(null);
     }
 
     setProblems({});
@@ -1064,6 +1309,7 @@ export const BookingFormView = ({
           extraIds: [...extraIds],
           answers: payloadAnswers(answers),
           contact,
+          sessionAt: form.schedule === "off" ? null : slot,
         });
 
         if (result.ok) {
@@ -1076,6 +1322,10 @@ export const BookingFormView = ({
         // Turnstile tokens work once: get a new one.
         setToken(null);
         setWidgetKey((key) => key + 1);
+
+        if (result.problems?.slot) {
+          setSlot(null);
+        }
 
         if (result.problems && Object.keys(result.problems).length > 0) {
           setProblems(result.problems);
@@ -1112,11 +1362,13 @@ export const BookingFormView = ({
           embedded={embedded}
           form={form}
           lines={[
+            slotLine(form, slot),
             type?.name ?? "",
             pkg ? `${pkg.name} · ${formatMoney(pkg.price)}` : "",
             ...chosenExtras.map((e) => `+ ${e.name} · ${formatMoney(e.price)}`),
           ].filter(Boolean)}
           name={name}
+          slot={slot}
           whatsapp={
             form.studioWhatsapp
               ? whatsappUrl(
@@ -1145,6 +1397,7 @@ export const BookingFormView = ({
       emailRequired={form.emailRequired}
       extraIds={extraIds}
       extras={extras}
+      form={form}
       onAnswer={(questionId, value) => {
         setAnswers((current) => ({ ...current, [questionId]: value }));
         clearProblem(`q${questionId}`);
@@ -1156,6 +1409,10 @@ export const BookingFormView = ({
       onPackage={(id) => {
         setPackageId(id);
         setProblems({});
+      }}
+      onPickSlot={(start) => {
+        setSlot(start);
+        clearProblem("slot");
       }}
       onPickType={pickType}
       onToggleExtra={(id) => {
@@ -1170,6 +1427,7 @@ export const BookingFormView = ({
       packages={packages}
       problems={problems}
       sessionTypeId={sessionTypeId}
+      slot={slot}
       step={step}
     />
   );

@@ -27,7 +27,7 @@ const wanted = args.filter((a) => !a.startsWith("--")).map((a) => a.replace(/\.m
 const ORDER = [
   "buscador", "tableros", "agenda", "equipo", "crm", "campanas", "modulos", "suscripcion", "web", "telefono-cliente", "zona-horaria-al-crear", "recuperar-contrasena", "fechas",
   "ajustes", "marca", "ofertas", "ofertas-en-lista", "tipos-de-sesion", "ofertas-con-ia",
-  "preguntas-por-paquete", "arrastrar-preguntas", "reserva", "compartir", "galeria",
+  "preguntas-por-paquete", "arrastrar-preguntas", "reserva", "reserva-fecha", "compartir", "galeria",
 ];
 const available = readdirSync(join(here, "pruebas")).filter((f) => f.endsWith(".mjs")).map((f) => f.slice(0, -4));
 const unknown = wanted.filter((name) => !available.includes(name));

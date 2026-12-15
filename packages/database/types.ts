@@ -157,6 +157,7 @@ export type Database = {
           id: number
           intro: string | null
           last_received_at: string | null
+          schedule_mode: string
           slug: string
           stage_id: number | null
           studio_id: number
@@ -174,6 +175,7 @@ export type Database = {
           id?: never
           intro?: string | null
           last_received_at?: string | null
+          schedule_mode?: string
           slug: string
           stage_id?: number | null
           studio_id: number
@@ -190,6 +192,7 @@ export type Database = {
           id?: never
           intro?: string | null
           last_received_at?: string | null
+          schedule_mode?: string
           slug?: string
           stage_id?: number | null
           studio_id?: number
@@ -577,6 +580,7 @@ export type Database = {
           package_id: number | null
           position: number
           session_at: string | null
+          session_pending: boolean
           session_type_id: number | null
           source: string
           stage_entered_at: string
@@ -600,6 +604,7 @@ export type Database = {
           package_id?: number | null
           position: number
           session_at?: string | null
+          session_pending?: boolean
           session_type_id?: number | null
           source?: string
           stage_entered_at?: string
@@ -622,6 +627,7 @@ export type Database = {
           package_id?: number | null
           position?: number
           session_at?: string | null
+          session_pending?: boolean
           session_type_id?: number | null
           source?: string
           stage_entered_at?: string
@@ -1774,6 +1780,7 @@ export type Database = {
       session_types: {
         Row: {
           archived_at: string | null
+          booking_dates: Json | null
           created_at: string
           description: string | null
           duration_minutes: number | null
@@ -1787,6 +1794,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           archived_at?: string | null
+          booking_dates?: Json | null
           created_at?: string
           description?: string | null
           duration_minutes?: number | null
@@ -1799,6 +1807,7 @@ export type Database = {
         }
         Update: {
           archived_at?: string | null
+          booking_dates?: Json | null
           created_at?: string
           description?: string | null
           duration_minutes?: number | null

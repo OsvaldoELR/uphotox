@@ -406,6 +406,38 @@ export const updateCard = async (
     : { error: "Se guardó la tarjeta, pero no sus extras. Revísalos." };
 };
 
+// --- Confirm a date the client proposed -------------------------------------
+
+/**
+ * A booking form in «Solicitud» mode leaves the client's proposed time on
+ * the card as pending (cards.session_pending); the studio confirms it here.
+ */
+export const confirmCardSession = async (
+  cardId: number
+): Promise<ActionResult> => {
+  const context = await requireStudio();
+
+  if (!context.can("cards.edit")) {
+    return { error: "No tienes permiso para editar tarjetas." };
+  }
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("cards")
+    .update({ session_pending: false })
+    .eq("id", cardId)
+    .select("board_id");
+
+  const boardId = data?.[0]?.board_id;
+
+  if (error || !boardId) {
+    return { error: "No se pudo confirmar la fecha." };
+  }
+
+  revalidateBoard(boardId);
+  return { ok: true };
+};
+
 // --- Delete ----------------------------------------------------------------
 
 export const deleteCard = async (cardId: number): Promise<ActionResult> => {

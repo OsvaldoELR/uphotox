@@ -9,10 +9,12 @@ import { type FormEvent, useState, useTransition } from "react";
 import { toast } from "sonner";
 import {
   saveAgendaSettings,
+  saveSessionTypeDates,
   saveSessionTypeMinutes,
 } from "@/app/actions/calendar";
 import {
   type AgendaSessionType,
+  type BookingDate,
   type HoursRange,
   MAX_RANGES,
   type SlotRules,
@@ -292,33 +294,180 @@ export const SessionLengths = ({
   return (
     <ul className="grid gap-2">
       {types.map((type) => (
-        <li
-          className="flex items-center justify-between gap-3 border bg-card px-3 py-2"
-          key={type.id}
-        >
-          <Label
-            className="font-sans text-sm normal-case tracking-normal"
-            htmlFor={`type-${type.id}`}
-          >
-            {type.name}
-          </Label>
-          <div className="flex items-center gap-2">
-            <Input
-              className="w-20"
-              defaultValue={type.minutes ?? ""}
-              disabled={pending}
-              id={`type-${type.id}`}
-              inputMode="numeric"
-              max={600}
-              min={15}
-              onBlur={(event) => save(type, event.target.value)}
-              placeholder={String(defaultMinutes)}
-              type="number"
-            />
-            <span className="text-muted-foreground text-xs">min</span>
+        <li className="grid gap-2 border bg-card px-3 py-2" key={type.id}>
+          <div className="flex items-center justify-between gap-3">
+            <Label
+              className="font-sans text-sm normal-case tracking-normal"
+              htmlFor={`type-${type.id}`}
+            >
+              {type.name}
+            </Label>
+            <div className="flex items-center gap-2">
+              <Input
+                className="w-20"
+                defaultValue={type.minutes ?? ""}
+                disabled={pending}
+                id={`type-${type.id}`}
+                inputMode="numeric"
+                max={600}
+                min={15}
+                onBlur={(event) => save(type, event.target.value)}
+                placeholder={String(defaultMinutes)}
+                type="number"
+              />
+              <span className="text-muted-foreground text-xs">min</span>
+            </div>
           </div>
+          <MiniDates type={type} />
         </li>
       ))}
     </ul>
+  );
+};
+
+type EditableDate = BookingDate & { readonly id: number };
+
+const editableDate = (date: BookingDate): EditableDate => {
+  nextId += 1;
+  return { ...date, id: nextId };
+};
+
+/**
+ * Mini sessions: the type is offered only on these days and hours, back to
+ * back (Navidad, Día de las Madres…). Without dates, the studio hours.
+ */
+const MiniDates = ({ type }: { readonly type: AgendaSessionType }) => {
+  const [dates, setDates] = useState<EditableDate[] | null>(
+    type.dates ? type.dates.map(editableDate) : null
+  );
+  const [pending, startTransition] = useTransition();
+
+  const save = (next: EditableDate[] | null) =>
+    startTransition(async () => {
+      const result = await saveSessionTypeDates(
+        type.id,
+        next ? next.map(({ day, from, to }) => ({ day, from, to })) : null
+      );
+      if ("error" in result) {
+        toast.error(result.error);
+        return;
+      }
+      if (!next) {
+        setDates(null);
+      }
+      toast.success(
+        next
+          ? `${type.name}: fechas guardadas`
+          : `${type.name}: vuelve al horario del estudio`
+      );
+    });
+
+  if (!dates) {
+    return (
+      <Button
+        className="justify-self-start"
+        data-mini-open={type.id}
+        onClick={() =>
+          setDates([editableDate({ day: "", from: "10:00", to: "13:00" })])
+        }
+        size="sm"
+        type="button"
+        variant="ghost"
+      >
+        <PlusIcon />
+        Mini sesiones: fechas concretas
+      </Button>
+    );
+  }
+
+  const change = (id: number, field: keyof BookingDate, value: string) =>
+    setDates(
+      dates.map((date) => (date.id === id ? { ...date, [field]: value } : date))
+    );
+
+  return (
+    <div className="grid gap-2 border-t pt-2" data-mini-dates={type.id}>
+      <p className="text-muted-foreground text-xs">
+        Solo se ofrece estos días, en turnos seguidos de su duración (sin
+        margen). Fuera de ellos no se puede reservar.
+      </p>
+      {dates.map((date) => (
+        <div className="flex flex-wrap items-center gap-1" key={date.id}>
+          <Input
+            aria-label="Día"
+            className="w-40"
+            onChange={(event) => change(date.id, "day", event.target.value)}
+            type="date"
+            value={date.day}
+          />
+          <Input
+            aria-label="Desde"
+            className="w-28"
+            onChange={(event) => change(date.id, "from", event.target.value)}
+            step={300}
+            type="time"
+            value={date.from}
+          />
+          <span className="text-muted-foreground text-sm">a</span>
+          <Input
+            aria-label="Hasta"
+            className="w-28"
+            onChange={(event) => change(date.id, "to", event.target.value)}
+            step={300}
+            type="time"
+            value={date.to}
+          />
+          <Button
+            aria-label="Quitar fecha"
+            onClick={() =>
+              setDates(dates.filter((item) => item.id !== date.id))
+            }
+            size="icon"
+            type="button"
+            variant="ghost"
+          >
+            <XIcon />
+          </Button>
+        </div>
+      ))}
+      <div className="flex flex-wrap items-center gap-2">
+        <Button
+          onClick={() =>
+            setDates([
+              ...dates,
+              editableDate({
+                day: dates.at(-1)?.day ?? "",
+                from: dates.at(-1)?.from ?? "10:00",
+                to: dates.at(-1)?.to ?? "13:00",
+              }),
+            ])
+          }
+          size="sm"
+          type="button"
+          variant="ghost"
+        >
+          <PlusIcon />
+          Fecha
+        </Button>
+        <Button
+          disabled={pending || dates.length === 0}
+          onClick={() => save(dates)}
+          size="sm"
+          type="button"
+          variant="outline"
+        >
+          Guardar fechas
+        </Button>
+        <Button
+          disabled={pending}
+          onClick={() => (type.dates ? save(null) : setDates(null))}
+          size="sm"
+          type="button"
+          variant="ghost"
+        >
+          Usar el horario del estudio
+        </Button>
+      </div>
+    </div>
   );
 };

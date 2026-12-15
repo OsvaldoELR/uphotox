@@ -90,7 +90,7 @@ import {
   questionsFor,
   slugProblem,
 } from "@/lib/booking";
-import type { StudioBookingForm } from "@/lib/booking-data";
+import type { ScheduleMode, StudioBookingForm } from "@/lib/booking-data";
 import { formatInZone } from "@/lib/dates";
 import { ShareForm } from "./share-form";
 
@@ -286,13 +286,78 @@ const Destination = ({
   );
 };
 
+const SCHEDULE_MODES: {
+  hint: string;
+  id: ScheduleMode;
+  label: string;
+}[] = [
+  {
+    id: "off",
+    label: "Sin fecha",
+    hint: "El cliente no elige fecha: la acuerdas tú después (por WhatsApp).",
+  },
+  {
+    id: "direct",
+    label: "Reserva directa",
+    hint: "El cliente elige una hora libre de tu agenda y queda reservada.",
+  },
+  {
+    id: "request",
+    label: "Solicitud",
+    hint: "El cliente propone una hora libre y tú la confirmas en la tarjeta.",
+  },
+];
+
+/** «Fecha y hora»: whether (and how) the client picks a date. */
+const ScheduleField = ({
+  onChange,
+  value,
+}: {
+  readonly onChange: (mode: ScheduleMode) => void;
+  readonly value: ScheduleMode;
+}) => (
+  <fieldset className="grid gap-2 border p-3" data-schedule-mode>
+    <legend className="px-1 font-mono font-semibold text-[11px] text-muted-foreground uppercase tracking-[0.16em]">
+      Fecha y hora
+    </legend>
+    {SCHEDULE_MODES.map((mode) => (
+      <label
+        className="flex cursor-pointer items-start gap-3 py-1"
+        htmlFor={`schedule-${mode.id}`}
+        key={mode.id}
+      >
+        <input
+          checked={value === mode.id}
+          className="mt-1 accent-[var(--signal-ink)]"
+          id={`schedule-${mode.id}`}
+          name="schedule-mode"
+          onChange={() => onChange(mode.id)}
+          type="radio"
+        />
+        <span className="grid gap-0.5">
+          <span className="font-medium text-sm">{mode.label}</span>
+          <span className="text-muted-foreground text-sm">{mode.hint}</span>
+        </span>
+      </label>
+    ))}
+    {value === "off" ? null : (
+      <p className="text-muted-foreground text-xs">
+        Las horas libres salen de Ajustes → Agenda (horario, duración de cada
+        sesión, margen) y de lo que ya hay en tu agenda.
+      </p>
+    )}
+  </fieldset>
+);
+
 const FormSettings = ({
   appUrl,
   boards,
+  calendar,
   form,
 }: {
   readonly appUrl: string;
   readonly boards: readonly FormBoard[];
+  readonly calendar: boolean;
   readonly form: StudioBookingForm;
 }) => {
   const timeZone = useTimeZone();
@@ -305,6 +370,7 @@ const FormSettings = ({
   const [intro, setIntro] = useState(form.intro ?? "");
   const [thanks, setThanks] = useState(form.thanks ?? "");
   const [emailRequired, setEmailRequired] = useState(form.emailRequired);
+  const [scheduleMode, setScheduleMode] = useState(form.scheduleMode);
 
   const url = `${appUrl}/reservar/${form.slug}`;
   const values = (on: boolean) => ({
@@ -316,6 +382,7 @@ const FormSettings = ({
     intro,
     thanks,
     emailRequired,
+    scheduleMode,
   });
 
   const save = (event: FormEvent) => {
@@ -474,6 +541,10 @@ const FormSettings = ({
           onCheckedChange={setEmailRequired}
         />
       </div>
+
+      {calendar ? (
+        <ScheduleField onChange={setScheduleMode} value={scheduleMode} />
+      ) : null}
 
       <Button
         className="w-fit"
@@ -1149,10 +1220,13 @@ export const BookingFormEditor = ({
   appUrl,
   boards,
   brand,
+  calendar,
   form,
   types,
 }: {
   readonly appUrl: string;
+  /** The Agenda module is on: the form can ask for a date and time. */
+  readonly calendar: boolean;
   /** Studio logo and colour, for the appearance sketch. */
   readonly brand: PreviewBrand;
   readonly boards: readonly FormBoard[];
@@ -1167,7 +1241,12 @@ export const BookingFormEditor = ({
     <div className="grid max-w-5xl gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
       <Panel className="flex flex-col gap-4 p-6">
         <h2 className={sectionTitle}>Enlace y destino</h2>
-        <FormSettings appUrl={appUrl} boards={boards} form={form} />
+        <FormSettings
+          appUrl={appUrl}
+          boards={boards}
+          calendar={calendar}
+          form={form}
+        />
       </Panel>
       {/* No backdrop blur here: it would make the dragged card position
           itself against the panel instead of the screen. */}

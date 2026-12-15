@@ -9,6 +9,8 @@ import { type Answer, type Answers, checkBooking } from "@/lib/booking";
 import { loadPublicBookingForm } from "@/lib/booking-data";
 import { notifyBookingReceived } from "@/lib/booking-notify";
 import { saveBookingPeople } from "@/lib/booking-people";
+import { bookingSlots, checkSlot, SLOT_PAGE_DAYS } from "@/lib/booking-slots";
+import { dayKey } from "@/lib/dates";
 import { passesTurnstile } from "@/lib/turnstile";
 
 /**
@@ -34,6 +36,7 @@ const WINDOW_MINUTES = 10;
 // Nobody fills the whole form in less than this: a bot did.
 const MIN_FILL_MS = 3000;
 const QUESTION_ID = /^\d{1,18}$/;
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 const answerSchema = z.union([
   z.string().max(2000),
@@ -57,9 +60,89 @@ const inputSchema = z.object({
     phone: z.string().max(40),
     email: z.string().max(254),
   }),
+  /** The time picked in «Fecha y hora» (ms), when the form asks for one. */
+  sessionAt: z.number().int().positive().nullable().optional(),
 });
 
 export type SubmitBookingInput = z.input<typeof inputSchema>;
+
+const SLOT_TAKEN = "Esa hora se acaba de ocupar. Elige otra, por favor.";
+
+type PublicForm = NonNullable<
+  Awaited<ReturnType<typeof loadPublicBookingForm>>
+>;
+
+/**
+ * The time of a form that asks for one: still free right now (the RPC
+ * checks again under a lock), and where its booked time ends. Null when the
+ * form has no «Fecha y hora».
+ */
+const bookedSlot = async (
+  admin: ReturnType<typeof createAdminClient>,
+  form: PublicForm,
+  input: z.output<typeof inputSchema>
+) => {
+  if (form.schedule === "off") {
+    return null;
+  }
+
+  if (!(input.sessionAt && input.sessionTypeId)) {
+    return "missing" as const;
+  }
+
+  const free = await checkSlot(admin, {
+    day: dayKey(input.sessionAt, form.timeZone),
+    sessionTypeId: input.sessionTypeId,
+    start: input.sessionAt,
+    studioId: form.studioId,
+    timeZone: form.timeZone,
+  });
+
+  return free ? { start: input.sessionAt, end: free.end } : ("taken" as const);
+};
+
+/** The client must pick a time, or pick another one. */
+const slotRefusal = (slot: "missing" | "taken"): SubmitBookingResult => ({
+  ok: false,
+  error: slot === "taken" ? SLOT_TAKEN : "Elige el día y la hora de tu sesión.",
+  problems: {
+    slot: slot === "taken" ? SLOT_TAKEN : "Elige el día y la hora.",
+  },
+});
+
+/** What the client reads when submit_booking refuses. */
+const rpcFailure = (
+  error: { readonly code: string; readonly message: string },
+  formId: number
+): SubmitBookingResult => {
+  // The same response sent twice at the same time: the other one won.
+  if (error.code === "23505") {
+    return { ok: true };
+  }
+
+  if (error.code === "P0002") {
+    return { ok: false, error: CLOSED };
+  }
+
+  // Someone booked that time a moment before (submit_booking's lock).
+  if (error.code === "P0003") {
+    return { ok: false, error: SLOT_TAKEN, problems: { slot: SLOT_TAKEN } };
+  }
+
+  log.error("Booking could not be saved", {
+    formId,
+    code: error.code,
+    message: error.message,
+  });
+
+  return {
+    ok: false,
+    error:
+      error.code === "23503"
+        ? "Algo de lo que elegiste ya no está disponible. Recarga la página y elige de nuevo."
+        : OFFLINE,
+  };
+};
 
 const toAnswers = (record: Record<string, Answer>): Answers =>
   Object.fromEntries(
@@ -166,6 +249,12 @@ export const submitBooking = async (
   }
 
   const { booking } = check;
+  const slot = await bookedSlot(admin, form, input);
+
+  if (slot === "missing" || slot === "taken") {
+    return slotRefusal(slot);
+  }
+
   const { data, error } = await admin.rpc("submit_booking", {
     target_form_id: form.formId,
     entry: {
@@ -179,32 +268,18 @@ export const submitBooking = async (
       package_id: booking.packageId,
       extra_ids: [...booking.extraIds],
       answers: booking.answers.map((answer) => ({ ...answer })),
+      ...(slot
+        ? {
+            session_at: new Date(slot.start).toISOString(),
+            session_end: new Date(slot.end).toISOString(),
+            session_pending: form.schedule === "request",
+          }
+        : {}),
     },
   });
 
   if (error) {
-    // The same response sent twice at the same time: the other one won.
-    if (error.code === "23505") {
-      return { ok: true };
-    }
-
-    if (error.code === "P0002") {
-      return { ok: false, error: CLOSED };
-    }
-
-    log.error("Booking could not be saved", {
-      formId: form.formId,
-      code: error.code,
-      message: error.message,
-    });
-
-    return {
-      ok: false,
-      error:
-        error.code === "23503"
-          ? "Algo de lo que elegiste ya no está disponible. Recarga la página y elige de nuevo."
-          : OFFLINE,
-    };
+    return rpcFailure(error, form.formId);
   }
 
   const result = data as { card_id: number; duplicate: boolean } | null;
@@ -223,4 +298,52 @@ export const submitBooking = async (
   }
 
   return { ok: true };
+};
+
+// --- «Fecha y hora» ------------------------------------------------------------------
+
+const slotsSchema = z.object({
+  slug: z.string().max(40),
+  sessionTypeId: z.number().int().positive(),
+  from: z.string().regex(DAY),
+});
+
+export type BookingSlotsResult =
+  | {
+      readonly days: readonly {
+        readonly day: string;
+        readonly starts: readonly number[];
+      }[];
+      /** Mini sessions: all their dates at once (no «Ver más»). */
+      readonly mini: boolean;
+    }
+  | { readonly error: string };
+
+/** Free times for the client to pick, SLOT_PAGE_DAYS days at a time. */
+export const loadBookingSlots = async (
+  raw: z.input<typeof slotsSchema>
+): Promise<BookingSlotsResult> => {
+  const parsed = slotsSchema.safeParse(raw);
+
+  if (!parsed.success) {
+    return { error: OFFLINE };
+  }
+
+  const form = await loadPublicBookingForm(parsed.data.slug);
+
+  if (!form?.open || form.schedule === "off") {
+    return { error: CLOSED };
+  }
+
+  const found = await bookingSlots(createAdminClient(), {
+    days: SLOT_PAGE_DAYS,
+    from: parsed.data.from,
+    sessionTypeId: parsed.data.sessionTypeId,
+    studioId: form.studioId,
+    timeZone: form.timeZone,
+  });
+
+  return found
+    ? { days: found.days, mini: Boolean(found.timing.dates) }
+    : { error: "Esa sesión ya no está disponible. Recarga la página." };
 };

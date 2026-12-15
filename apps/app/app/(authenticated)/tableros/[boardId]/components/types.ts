@@ -30,6 +30,8 @@ export interface BoardCard {
   readonly package_id: number | null;
   readonly position: number;
   readonly session_at: string | null;
+  /** Proposed by the client in the booking form; not confirmed yet. */
+  readonly session_pending: boolean;
   readonly session_type_id: number | null;
   readonly stage_entered_at: string;
   readonly stage_id: number;

@@ -4,6 +4,7 @@ import { AnnouncementBar } from "@/components/announcement-bar";
 import { BrandStyle } from "@/components/studio-brand";
 import { loadAnnouncements } from "@/lib/announcements-data";
 import { loadPublicBookingForm } from "@/lib/booking-data";
+import { dayKey } from "@/lib/dates";
 import { getStudioContext } from "@/lib/studio";
 import { turnstileSiteKey } from "@/lib/turnstile";
 import { whatsappUrl } from "@/lib/whatsapp";
@@ -130,11 +131,14 @@ const BookingPage = async ({ params, searchParams }: BookingPageProperties) => {
           emailRequired: form.emailRequired,
           intro: form.intro,
           questions: form.questions,
+          schedule: form.schedule,
           slug: form.slug,
           studioName: form.studioName,
           studioWhatsapp: form.studioWhatsapp,
           thanks: form.thanks,
+          timeZone: form.timeZone,
           title: form.title,
+          today: dayKey(new Date(), form.timeZone),
         }}
         preview={preview}
         turnstileSiteKey={turnstileSiteKey()}

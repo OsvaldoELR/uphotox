@@ -123,6 +123,8 @@ const formSchema = z.object({
     .trim()
     .max(MAX_FORM_TEXT, `El mensaje admite hasta ${MAX_FORM_TEXT} caracteres.`),
   emailRequired: z.boolean(),
+  /** «Fecha y hora»: off, direct booking or request (needs the Agenda). */
+  scheduleMode: z.enum(["off", "direct", "request"]).default("off"),
 });
 
 export const updateBookingForm = async (
@@ -183,6 +185,9 @@ export const updateBookingForm = async (
       intro: values.intro || null,
       thanks: values.thanks || null,
       email_required: values.emailRequired,
+      schedule_mode: context.studio.modules.includes("calendar")
+        ? values.scheduleMode
+        : "off",
     })
     .eq("id", form.id);
 

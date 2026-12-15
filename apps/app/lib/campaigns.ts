@@ -23,6 +23,8 @@ export interface CampaignPerson {
 export interface CampaignCard {
   readonly id: number;
   readonly sessionAt: string | null;
+  /** Proposed by the client and not confirmed: no reminder yet. */
+  readonly sessionPending?: boolean;
   readonly sessionTypeId: number | null;
   readonly stageEnteredAt: string;
   readonly stageId: number;
@@ -298,7 +300,7 @@ const sessionOccurrences = (
   timeZone: string
 ): Occurrence[] =>
   client.cards.flatMap((card) => {
-    if (!card.sessionAt) {
+    if (!card.sessionAt || card.sessionPending) {
       return [];
     }
 

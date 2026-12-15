@@ -7,6 +7,24 @@ en `docs/bitacora.md`.
 Numeración: el primer número cambia con cambios grandes que rompen la forma de
 trabajar, el segundo con funciones nuevas y el tercero con arreglos.
 
+## [0.32.0] · 15 dic 2026 · Fecha y hora en el formulario de reserva
+
+**Nuevo**
+- **El cliente elige día y hora** al reservar. En Ajustes → Formulario de
+  reserva, «Fecha y hora»:
+  - **Reserva directa**: el cliente ve las horas libres de tu agenda y la
+    suya queda reservada; la tarjeta entra con la fecha.
+  - **Solicitud**: el cliente propone una hora libre y tú la confirmas en
+    la tarjeta («Confirmar fecha»); hasta entonces sale «por confirmar».
+  - **Sin fecha**: como hasta ahora.
+- Dos clientes no pueden quedarse la misma hora: si alguien la ocupa
+  mientras el otro rellena, se le pide que elija otra.
+- **Mini sesiones**: en Ajustes → Agenda, un tipo de sesión puede ofrecerse
+  solo en fechas concretas (Navidad, Día de las Madres…), en turnos seguidos
+  de su duración.
+- El correo «Nueva reserva» dice la fecha reservada o propuesta, y el
+  recordatorio de la sesión no sale hasta que la fecha está confirmada.
+
 ## [0.31.0] · 14 dic 2026 · Seguridad
 
 **Seguridad**

@@ -6,8 +6,10 @@ import { z } from "zod";
 import {
   busyTimes,
   freeSlots,
+  MAX_BOOKING_DATES,
   MAX_RANGES,
   minutesOf,
+  toBookingDates,
   toWeekHours,
   WEEKDAYS,
 } from "@/lib/calendar";
@@ -337,7 +339,9 @@ export const saveSessionTypeMinutes = async (
 const slotSchema = z.object({
   from: z.string().regex(DAY),
   days: z.number().int().min(1).max(31),
-  minutes: z.number().int().min(15).max(600),
+  minutes: z.number().int().min(5).max(600),
+  /** A mini session type: its own dates instead of the studio hours. */
+  sessionTypeId: z.number().int().positive().nullable().optional(),
 });
 
 export type SlotsResult =
@@ -369,9 +373,16 @@ export const findFreeSlots = async (
     return { error: firstIssue(parsed.error) };
   }
 
-  const { from, days, minutes } = parsed.data;
+  const { from, days, minutes, sessionTypeId } = parsed.data;
   const { timeZone } = context.studio;
   const supabase = await createClient();
+  const { data: type } = sessionTypeId
+    ? await supabase
+        .from("session_types")
+        .select("booking_dates")
+        .eq("id", sessionTypeId)
+        .maybeSingle()
+    : { data: null };
   const settings = await loadAgendaSettings(supabase, context.studio.id);
   const to = addDays(from, days);
   const items = await loadAgenda(supabase, {
@@ -384,6 +395,7 @@ export const findFreeSlots = async (
   return {
     days: freeSlots({
       busy: busyTimes(items, settings.rules.bufferMinutes),
+      dates: toBookingDates(type?.booking_dates),
       from,
       to,
       minutes,
@@ -392,4 +404,74 @@ export const findFreeSlots = async (
       timeZone,
     }),
   };
+};
+
+// --- Mini sessions (Ajustes → Agenda) ---------------------------------------------------
+
+const bookingDateSchema = z.object({
+  day: z.string().regex(DAY, "Elige el día."),
+  from: z.string().regex(TIME, "Hora no válida."),
+  to: z.string().regex(TIME, "Hora no válida."),
+});
+
+/**
+ * The days and hours a session type is offered (mini sessions: Navidad,
+ * Día de las Madres…), or null to go back to the studio hours.
+ */
+export const saveSessionTypeDates = async (
+  typeId: number,
+  dates: z.input<typeof bookingDateSchema>[] | null
+): Promise<ActionResult> => {
+  const context = await requireStudio();
+
+  if (!context.can("settings.manage")) {
+    return { error: "No tienes permiso para cambiar los ajustes." };
+  }
+
+  const parsed = z
+    .array(bookingDateSchema)
+    .max(MAX_BOOKING_DATES, `Como mucho ${MAX_BOOKING_DATES} fechas.`)
+    .nullable()
+    .safeParse(dates);
+
+  if (!parsed.success) {
+    return { error: firstIssue(parsed.error) };
+  }
+
+  const wrong = parsed.data?.find(
+    (date) => (minutesOf(date.to) ?? 0) <= (minutesOf(date.from) ?? 0)
+  );
+
+  if (wrong) {
+    return {
+      error: `${wrong.day}: la hora de fin tiene que ser después de la de inicio.`,
+    };
+  }
+
+  const clean = parsed.data ? toBookingDates(parsed.data) : null;
+
+  if (parsed.data && !clean) {
+    return { error: "Añade al menos una fecha." };
+  }
+
+  const supabase = await createClient();
+  const { error, count } = await supabase
+    .from("session_types")
+    .update(
+      {
+        booking_dates: clean
+          ? clean.map(({ day, from, to }) => ({ day, from, to }))
+          : null,
+      },
+      { count: "exact" }
+    )
+    .eq("id", typeId);
+
+  if (error || !count) {
+    return { error: "No se pudieron guardar las fechas." };
+  }
+
+  revalidatePath("/ajustes", "layout");
+  revalidatePath("/agenda");
+  return { ok: true };
 };

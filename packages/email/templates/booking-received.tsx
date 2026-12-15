@@ -15,7 +15,11 @@ interface BookingReceivedTemplateProps {
   readonly extras: readonly string[];
   /** «12 fotos + libro 6x6 · $485», or null when the type has no packages. */
   readonly packageLine: string | null;
+  /** The client proposed it (request mode): to confirm. */
+  readonly sessionPending?: boolean;
   readonly sessionType: string;
+  /** «sábado, 20 de diciembre · 10:00», when the form asked for a date. */
+  readonly sessionWhen?: string | null;
   /** Stage the card landed in. */
   readonly stageName: string | null;
   readonly studioName: string;
@@ -31,6 +35,23 @@ const label = {
   letterSpacing: "0.2em",
 };
 
+const introText = (
+  clientName: string,
+  sessionType: string,
+  when: string | null,
+  pending: boolean
+) => {
+  if (when && !pending) {
+    return `${clientName} reservó ${sessionType} desde tu formulario para el ${when.replace(" · ", " a las ")}. Ya está en tu agenda.`;
+  }
+
+  if (when) {
+    return `${clientName} pidió ${sessionType} desde tu formulario y propone el ${when.replace(" · ", " a las ")}. Escríbele para confirmarla.`;
+  }
+
+  return `${clientName} reservó ${sessionType} desde tu formulario. Escríbele para confirmar la fecha.`;
+};
+
 /** Sent to the studio's owner when a client books from the booking form. */
 export const BookingReceivedTemplate = ({
   answers,
@@ -41,7 +62,9 @@ export const BookingReceivedTemplate = ({
   clientPhone,
   extras,
   packageLine,
+  sessionPending = false,
   sessionType,
+  sessionWhen = null,
   stageName,
   studioName,
   total,
@@ -55,8 +78,26 @@ export const BookingReceivedTemplate = ({
     <Eyebrow>Nueva reserva</Eyebrow>
     <Heading>{cardTitle}</Heading>
     <Text className="m-0 mb-4 text-[15px]" style={{ color: colors.ink }}>
-      {`${clientName} reservó ${sessionType} desde tu formulario. Escríbele para confirmar la fecha.`}
+      {introText(clientName, sessionType, sessionWhen, sessionPending)}
     </Text>
+    {sessionWhen ? (
+      <Section
+        className="mb-4 px-4 py-3"
+        style={{ border: `1px solid ${colors.border}` }}
+      >
+        <Text className="m-0 mb-1 text-[11px] uppercase" style={label}>
+          {sessionPending ? "Fecha propuesta" : "Fecha reservada"}
+        </Text>
+        <Text className="m-0 font-bold text-[15px] leading-relaxed">
+          {sessionWhen}
+        </Text>
+        {sessionPending ? (
+          <Text className="m-0 text-[13px] leading-relaxed">
+            Confírmala en la tarjeta cuando la acuerdes con el cliente.
+          </Text>
+        ) : null}
+      </Section>
+    ) : null}
     <Section
       className="mb-4 px-4 py-3"
       style={{ border: `1px solid ${colors.border}` }}

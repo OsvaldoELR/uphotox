@@ -295,5 +295,9 @@ impuestos, Turnstile y plan de Resend.
   «Buscar hueco», enlace privado para Google Calendar (iCal, de ida) y el
   disparador «Días antes de la sesión». Queda para después: el correo diario
   al equipo con su agenda y la disponibilidad por persona.
+- **Paso 4 hecho** (v0.32.0, 15 dic): «Fecha y hora» en el formulario
+  (reserva directa o solicitud), mini sesiones con fechas concretas y
+  «Confirmar fecha» en la tarjeta. Sigue el paso 5: depósitos con Stripe
+  Connect (retener el hueco mientras se paga).
 - Para el paso 1 hacen falta, antes de cobrar: **Vercel Pro** y **Supabase
   Pro** (punto 4).

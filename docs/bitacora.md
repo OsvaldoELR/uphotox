@@ -20,9 +20,9 @@ Documentos relacionados:
 
 ---
 
-## Estado actual (14 dic 2026 · versión 0.30.0)
+## Estado actual (15 dic 2026 · versión 0.32.0)
 
-Versión publicada: **v0.30.0** (historial de versiones en `CHANGELOG.md`).
+Versión publicada: **v0.32.0** (historial de versiones en `CHANGELOG.md`).
 
 | Módulo | Estado | Dónde |
 | --- | --- | --- |
@@ -32,6 +32,7 @@ Versión publicada: **v0.30.0** (historial de versiones en `CHANGELOG.md`).
 | Clientes (CRM, módulo `crm`) | Hecho: lista con filtros por estado y etiqueta, importación CSV. v0.24.0: ficha completa (etiquetas, historial), «Nuevo cliente». v0.26.0: «Fechas importantes» (antes «Familia»), que rellena el formulario de reserva. Plan del CRM en `docs/plan-crm.md` (siguiente: conversaciones de Instagram y Messenger) | `/clientes`, `/clientes/<id>`, `/clientes/importar` |
 | Marketing (módulo `campaigns`) | v0.26.0: un solo menú con Automatizaciones (correo y/o tarea: meses y cumpleaños, fecha de parto, días tras una etapa), Envíos (con filtros) y Tareas (antes «Seguimientos»; también en el Panel). Canal de correo en Ajustes → Canales; cron diario; baja de un clic. WhatsApp, Instagram y Messenger: próximamente | `/campanas`, `/campanas/envios`, `/campanas/tareas`, `/ajustes/canales` |
 | Agenda (módulo `calendar`) | v0.30.0: mes, semana, día y lista con las sesiones de los tableros; bloqueos y eventos; «Buscar hueco»; horario del estudio y duración por tipo de sesión; enlace privado para Google Calendar (iCal, de ida); recordatorio «N días antes de la sesión» en Marketing | `/agenda`, `/ajustes/agenda` |
+| Formulario con fecha y hora | v0.32.0: «Fecha y hora» en el formulario de reserva (reserva directa o solicitud que el estudio confirma), mini sesiones con fechas concretas, «Confirmar fecha» en la tarjeta | `/ajustes/formulario`, `/reservar/<dirección>`, `/ajustes/agenda` |
 | Web pública | v0.29.0: `uphotox.com` = página de inicio (precio, preguntas, «Probar gratis»); v0.29.1: video «Uphotox en un minuto», términos y privacidad; «Primeros pasos» en el Panel | `uphotox.com`, `/inicio`, `/terminos`, `/privacidad` |
 | Suscripción de Uphotox | v0.28.0: 7 días gratis sin tarjeta, luego $19/mes o $190/año con Stripe (cuenta de Upgradix); al terminar se cierra sin borrar nada; correos de la prueba; superadmin alarga pruebas y da cortesía. **Falta poner las claves de Stripe** (sandbox para probar, reales para cobrar) | `/plan`, `/admin/estudios/<id>`, `docs/plan-lanzamiento.md` |
 | Equipo | Hecho: usuarios con rol y permisos tipo GoHighLevel | `/equipo` |
@@ -328,6 +329,57 @@ editar, paquetes y pagos.
 ---
 
 ## Historial
+
+### 15 dic 2026 · v0.32.0 · Fecha y hora en el formulario (paso 4 del lanzamiento)
+
+Qué se hizo (pedido: «el paso 4 si puedes»):
+- **Ajustes → Formulario de reserva → «Fecha y hora»**
+  (`booking_forms.schedule_mode`): sin fecha (como antes), **reserva
+  directa** (el cliente elige una hora libre de la agenda y la tarjeta entra
+  con la fecha) o **solicitud** (propone una hora libre; la tarjeta queda
+  «por confirmar», `cards.session_pending`). Solo con el módulo Agenda.
+- Paso nuevo **«Fecha y hora»** en `/reservar/<dirección>`, después del
+  paquete: horas libres de 14 en 14 días (`loadBookingSlots` →
+  `lib/booking-slots.ts`, con las mismas reglas que «Buscar hueco»).
+- **Nadie se queda la misma hora**: `submitBooking` comprueba la hora
+  (`checkSlot`) y `submit_booking` la vuelve a mirar con un bloqueo por
+  estudio (`pg_advisory_xact_lock`); si se ocupó, error `P0003` y el
+  cliente elige otra.
+- **Mini sesiones** (`session_types.booking_dates`): un tipo de sesión solo
+  en fechas y horas concretas, en turnos seguidos de su duración sin margen;
+  se editan en Ajustes → Agenda.
+- **«Confirmar fecha»** en la ficha de la tarjeta y en la agenda (las fechas
+  por confirmar salen en flare en el tablero y con borde discontinuo en la
+  agenda). El recordatorio «días antes de la sesión» espera a la
+  confirmación.
+- Correo **«Nueva reserva»** con la fecha reservada o propuesta.
+
+Incidente (15 dic): la otra sesión (seguridad) borró sin querer casi todo
+`apps/` y `packages/` al quitar un worktree con enlaces a `node_modules`.
+Se recuperó: los archivos de git desde el último commit, el
+`package-lock.json` y `npm ci`, `apps/app/.env.local` desde el historial
+local de VS Code (todas las claves), `apps/api/.env.local` rehecho con las
+claves de la app, el enlace de Supabase (`supabase link`) y este paso 4,
+rehecho desde el registro de la sesión (la migración ya estaba aplicada).
+`apps/web/.env.local` (la web de plantilla que no se usa) no se recuperó.
+
+Dónde: migración `20261215000000_booking_schedule.sql`;
+`lib/booking-slots.ts`, `lib/calendar.ts` (`freeSlots` con `dates`,
+`toBookingDates`, `slotEnd`), `app/actions/booking.ts`,
+`app/reservar/[slug]/components/booking-form.tsx` (`DateStep`),
+`ajustes/formulario/booking-form-editor.tsx` (`ScheduleField`),
+`ajustes/agenda-settings.tsx` (`MiniDates`), `confirmCardSession` en
+`app/actions/cards.ts`.
+
+Cómo se comprobó: 304 pruebas unitarias; pruebas del navegador (contra el
+Resend falso) `reserva-fecha` nueva (16 comprobaciones: modos, reserva
+directa, hora ocupada, rechazo de la base, mini sesión, solicitud y
+confirmación, correos «Nueva reserva», mini sesiones en Ajustes), `reserva`,
+`agenda`, `tableros` y `ajustes`.
+
+Pendiente de esto: con muchos días, la lista de horas es larga en el móvil
+(se podría elegir primero el día); depósito al reservar (paso 5).
+
 
 ### 14 dic 2026 · v0.31.0 · Auditoría de seguridad
 
