@@ -76,6 +76,7 @@ const BookingFormPage = async () => {
     <>
       <Header
         page="Formulario de reserva"
+        tour="formulario"
         trail={[
           { label: "Panel", href: "/" },
           { label: "Ajustes", href: "/ajustes" },

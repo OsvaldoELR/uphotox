@@ -57,13 +57,16 @@ export const TeamManager = ({
   return (
     <>
       <div className="flex justify-end">
-        <Button onClick={() => setSheet({ mode: "create" })}>
+        <Button
+          data-tour="team-add"
+          onClick={() => setSheet({ mode: "create" })}
+        >
           <PlusIcon />
           Añadir usuario
         </Button>
       </div>
 
-      <ul className="divide-y border bg-card">
+      <ul className="divide-y border bg-card" data-tour="team-list">
         {members.map((member) => {
           const isOwner = member.role === "owner";
           const editable = !isOwner && member.id !== currentUserId;

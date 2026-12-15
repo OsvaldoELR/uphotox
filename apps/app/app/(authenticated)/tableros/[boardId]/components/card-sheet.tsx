@@ -39,6 +39,8 @@ import {
   updateCard,
 } from "@/app/actions/cards";
 import { useTimeZone } from "@/components/time-zone";
+import { tourRunning } from "@/components/tour/run-tour";
+import { TourButton } from "@/components/tour/tour-button";
 import { type CardHistoryEntry, describeCardEvent } from "@/lib/card-history";
 import type { Catalog } from "@/lib/catalog";
 import { ROLES } from "@/lib/permissions";
@@ -195,6 +197,10 @@ export const CardSheet = ({
     >
       <SheetContent
         className="w-full gap-0 overflow-y-auto sm:max-w-lg"
+        // While its guide is on screen, taps on the guide and Escape belong
+        // to the guide, not to the sheet.
+        onEscapeKeyDown={(event) => tourRunning() && event.preventDefault()}
+        onInteractOutside={(event) => tourRunning() && event.preventDefault()}
         // Details are read first; do not jump into (and select) the title.
         onOpenAutoFocus={(event) => event.preventDefault()}
       >
@@ -208,13 +214,14 @@ export const CardSheet = ({
                 <span className="text-signal-ink">{stage?.name}</span> · en esta
                 etapa: {timeInStage(card.stage_entered_at)}
               </SheetDescription>
+              <TourButton className="-ml-2 w-fit" inDialog tour="tarjeta" />
             </SheetHeader>
 
             {/* Applied immediately, outside the form: moving, the photo and
                 the gallery do not wait for "Guardar". */}
             <section className="grid gap-5 border-b p-4">
               {access.canMove && stages.length > 1 && (
-                <div className="grid gap-2">
+                <div className="grid gap-2" data-tour="card-stage">
                   <Label htmlFor="card-stage">Etapa</Label>
                   <Select
                     onValueChange={(value) =>
@@ -239,17 +246,21 @@ export const CardSheet = ({
                   </p>
                 </div>
               )}
-              <CoverField
-                cardId={card.id}
-                coverUrl={card.cover_url}
-                editable={access.canEdit}
-              />
-              {access.canViewGalleries && (
-                <CardGallery
-                  canManage={access.canManageGalleries}
+              <div data-tour="card-cover">
+                <CoverField
                   cardId={card.id}
-                  storageReady={access.galleriesReady}
+                  coverUrl={card.cover_url}
+                  editable={access.canEdit}
                 />
+              </div>
+              {access.canViewGalleries && (
+                <div data-tour="card-gallery">
+                  <CardGallery
+                    canManage={access.canManageGalleries}
+                    cardId={card.id}
+                    storageReady={access.galleriesReady}
+                  />
+                </div>
               )}
             </section>
 
@@ -266,7 +277,7 @@ export const CardSheet = ({
                   />
                 </div>
 
-                <div className="grid gap-3 border p-3">
+                <div className="grid gap-3 border p-3" data-tour="card-client">
                   <span className="font-mono text-[10px] text-signal-ink uppercase tracking-[0.3em]">
                     Cliente
                   </span>
@@ -310,17 +321,19 @@ export const CardSheet = ({
                 </div>
 
                 {catalog && (
-                  <CardPackage
-                    canManageCatalog={access.canManageCatalog}
-                    catalog={catalog}
-                    initial={{
-                      sessionTypeId: card.session_type_id,
-                      packageId: card.package_id,
-                      extraIds: card.extra_ids,
-                    }}
-                    notes={card.notes}
-                    readOnly={readOnly}
-                  />
+                  <div data-tour="card-package">
+                    <CardPackage
+                      canManageCatalog={access.canManageCatalog}
+                      catalog={catalog}
+                      initial={{
+                        sessionTypeId: card.session_type_id,
+                        packageId: card.package_id,
+                        extraIds: card.extra_ids,
+                      }}
+                      notes={card.notes}
+                      readOnly={readOnly}
+                    />
+                  </div>
                 )}
 
                 {card.session_pending && card.session_at ? (
@@ -355,7 +368,10 @@ export const CardSheet = ({
                   </div>
                 ) : null}
 
-                <div className="grid gap-3 sm:grid-cols-2">
+                <div
+                  className="grid gap-3 sm:grid-cols-2"
+                  data-tour="card-session"
+                >
                   <div className="grid gap-2">
                     <Label htmlFor="card-session">Fecha de la sesión</Label>
                     <Input
@@ -403,7 +419,7 @@ export const CardSheet = ({
                   </p>
                 </div>
 
-                <div className="grid gap-2">
+                <div className="grid gap-2" data-tour="card-notes">
                   <Label htmlFor="card-notes">Notas</Label>
                   <Textarea
                     className="min-h-24"
@@ -450,7 +466,11 @@ export const CardSheet = ({
                     <span />
                   )}
                   {access.canEdit && (
-                    <Button disabled={pending} type="submit">
+                    <Button
+                      data-tour="card-save"
+                      disabled={pending}
+                      type="submit"
+                    >
                       {pending ? "Guardando..." : "Guardar"}
                     </Button>
                   )}
@@ -458,7 +478,10 @@ export const CardSheet = ({
               )}
             </form>
 
-            <section className="grid gap-3 border-t p-4">
+            <section
+              className="grid gap-3 border-t p-4"
+              data-tour="card-history"
+            >
               <span className="font-mono text-[10px] text-signal-ink uppercase tracking-[0.3em]">
                 Historial
               </span>

@@ -81,7 +81,11 @@ const AutomationsPage = async () => {
 
   return (
     <>
-      <Header page="Marketing" trail={[{ label: "Panel", href: "/" }]} />
+      <Header
+        page="Marketing"
+        tour="marketing"
+        trail={[{ label: "Panel", href: "/" }]}
+      />
       <MarketingTabs canManage />
       <div className="flex flex-1 flex-col gap-8 px-4 pt-6 pb-12 md:px-10">
         <div className="flex flex-col gap-2">
@@ -108,7 +112,7 @@ const AutomationsPage = async () => {
           )}
         />
 
-        <section className="grid gap-3">
+        <section className="grid gap-3" data-tour="marketing-list">
           <span className={sectionLabel}>
             Tus automatizaciones · {String(automations.length).padStart(2, "0")}
           </span>

@@ -173,8 +173,8 @@ export const KanbanBoard = ({
 
   return (
     <div className="flex h-[calc(100svh-4rem)] min-h-0 flex-col md:h-[calc(100svh-5rem)]">
-      <div className="flex flex-wrap items-center gap-3 px-4 pb-4 md:px-10">
-        <HudLabel align="start" className="min-w-48 flex-1">
+      <div className="flex flex-wrap items-center gap-2 px-4 pb-4 md:gap-3 md:px-10">
+        <HudLabel align="start" className="min-w-0 flex-1 md:min-w-48">
           {String(stages.length).padStart(2, "0")} etapas ·{" "}
           {String(cards.length).padStart(2, "0")} tarjetas
         </HudLabel>
@@ -190,6 +190,7 @@ export const KanbanBoard = ({
               ? "border-signal-ink/30 text-signal-ink"
               : "border-flare/30 text-flare"
           )}
+          data-tour="email-status"
           title={
             emailEnabled
               ? "Los clientes reciben un correo en las etapas con aviso."
@@ -212,6 +213,7 @@ export const KanbanBoard = ({
         <nav
           aria-label="Etapas"
           className="flex gap-2 overflow-x-auto px-4 pb-3 md:hidden"
+          data-tour="stage-tabs"
         >
           {stages.map((stage, index) => {
             const selected = stage.id === visibleStageId;
@@ -245,7 +247,10 @@ export const KanbanBoard = ({
           scroll containers are not supported by the drag-and-drop library. */}
       <DragDropContext onDragEnd={onDragEnd}>
         <div className="min-h-0 flex-1 overflow-auto px-4 pb-6 md:px-10">
-          <div className="flex items-start gap-4 md:w-max">
+          <div
+            className="flex items-start gap-4 md:w-max"
+            data-tour="stage-columns"
+          >
             {stages.map((stage, index) => (
               <StageColumn
                 access={access}

@@ -31,6 +31,7 @@ export const MarketingTabs = ({
     <nav
       aria-label="Marketing"
       className="flex flex-wrap gap-1 border-b px-4 md:px-10"
+      data-tour="marketing-tabs"
     >
       {tabs.map((tab) => {
         const active =

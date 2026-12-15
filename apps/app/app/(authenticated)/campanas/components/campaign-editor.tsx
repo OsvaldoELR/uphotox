@@ -683,6 +683,24 @@ export const CampaignEditor = ({
     return () => clearTimeout(timer);
   }, [input]);
 
+  // The frame takes the email's own height (between 320 and 1400 px) each
+  // time a new preview loads in it.
+  const previewFrame = useRef<HTMLIFrameElement>(null);
+  useEffect(() => {
+    const frame = previewFrame.current;
+    if (!frame) {
+      return;
+    }
+    const fit = () => {
+      const height = frame.contentDocument?.documentElement.scrollHeight;
+      if (height) {
+        frame.style.height = `${Math.min(Math.max(height, 320), 1400)}px`;
+      }
+    };
+    frame.addEventListener("load", fit);
+    return () => frame.removeEventListener("load", fit);
+  }, []);
+
   const insertField = (key: string) => {
     const field = `{${key}}`;
     const element = bodyRef.current;
@@ -1007,8 +1025,11 @@ export const CampaignEditor = ({
           />
         </div>
         <iframe
-          className="h-[720px] w-full border bg-white"
-          sandbox=""
+          className="h-[480px] w-full border bg-white"
+          ref={previewFrame}
+          // Same origin (still no scripts) so the frame can take the email's
+          // height instead of a fixed one with a blank gap under it.
+          sandbox="allow-same-origin"
           srcDoc={preview ?? ""}
           title="Vista previa del correo"
         />

@@ -1,6 +1,6 @@
 import { type DriveStep, driver } from "driver.js";
 import "driver.js/dist/driver.css";
-import "./gallery-tour.css";
+import "@/components/tour/tour.css";
 
 /**
  * First-visit guide of the client gallery (driver.js): it dims the page and

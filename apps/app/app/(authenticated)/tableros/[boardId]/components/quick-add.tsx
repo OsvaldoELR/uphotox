@@ -128,6 +128,7 @@ export const QuickAdd = ({ boardId, stageId }: QuickAddProperties) => {
     return (
       <Button
         className="w-full justify-start text-muted-foreground"
+        data-tour="add-client"
         onClick={() => setOpen(true)}
         size="sm"
         variant="ghost"

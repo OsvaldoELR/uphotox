@@ -52,6 +52,7 @@ const MoveMenu = ({
       <Button
         aria-label={`Mover ${card.title} a otra etapa`}
         className="size-7 shrink-0 md:opacity-0 md:data-[state=open]:opacity-100 md:group-hover/card:opacity-100 md:focus-visible:opacity-100"
+        data-tour="card-move"
         size="icon"
         variant="ghost"
       >
@@ -118,6 +119,7 @@ export const BoardCard = ({
             snapshot.isDragging &&
               "rotate-2 border-signal-ink/60 shadow-[0_0_0_1px_var(--signal),0_16px_32px_-12px_var(--glow)]"
           )}
+          data-tour="card"
           onClick={() => onOpen(card.id)}
           onKeyDown={(event) => {
             if (event.key === "Enter") {

@@ -91,7 +91,7 @@ export const GalleryList = ({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-3" data-tour="gallery-search">
         <div className="relative max-w-sm">
           <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
@@ -133,7 +133,7 @@ export const GalleryList = ({
       </div>
 
       {visible.length > 0 ? (
-        <ul className="divide-y border bg-card">
+        <ul className="divide-y border bg-card" data-tour="gallery-list">
           {visible.map((row) => (
             <li key={row.id}>
               <Link

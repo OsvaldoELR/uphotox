@@ -87,6 +87,7 @@ const ClientPage = async ({ params }: ClientPageProperties) => {
     <>
       <Header
         page={client.full_name}
+        tour="cliente"
         trail={[
           { label: "Panel", href: "/" },
           { label: "Clientes", href: "/clientes" },

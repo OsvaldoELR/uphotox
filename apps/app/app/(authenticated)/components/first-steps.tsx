@@ -30,7 +30,11 @@ export const FirstSteps = ({
   const done = steps.filter((step) => step.done).length;
 
   return (
-    <section className="flex flex-col gap-4" data-first-steps>
+    <section
+      className="flex flex-col gap-4"
+      data-first-steps
+      data-tour="first-steps"
+    >
       <div className="flex items-center gap-4">
         <HudLabel align="start" className="flex-1">
           Primeros pasos · {done} de {steps.length}

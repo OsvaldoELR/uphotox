@@ -85,7 +85,12 @@ export const BoardMenu = ({
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button aria-label="Opciones del tablero" size="icon" variant="ghost">
+          <Button
+            aria-label="Opciones del tablero"
+            data-tour="board-menu"
+            size="icon"
+            variant="ghost"
+          >
             <MoreHorizontalIcon />
           </Button>
         </DropdownMenuTrigger>

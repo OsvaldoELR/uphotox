@@ -1,0 +1,490 @@
+// First-visit guides of the app (driver.js): one per screen. The first time
+// someone opens a screen, its guide dims the page and highlights each part
+// with what it is for; the «Guía» button in the screen's header replays it.
+// Each person sees a guide once on any device (public.tours_seen).
+//
+// A step points at the elements marked data-tour="<target>" in the screen;
+// when the target is a list, the first one visible wins (the sidebar on a
+// computer, the menu button on a phone). Steps whose element is missing or
+// hidden (no permission, module off, empty list, phone layout) are skipped,
+// so one guide fits every role and screen size. __tests__/tours.test.ts
+// checks that every target exists in the code.
+//
+// Texts are plain Spanish with «» quotes, written for the studio owner
+// (driver.js shows them as HTML: keep them static, never user data).
+
+export type TourSide = "top" | "bottom" | "left" | "right";
+
+export interface TourStep {
+  readonly side?: TourSide;
+  /** data-tour key(s) of the element to highlight; none = a centred card. */
+  readonly target?: string | readonly string[];
+  readonly text: string;
+  readonly title: string;
+}
+
+export interface Tour {
+  /** data-tour key of the «Guía» button that replays this guide. */
+  readonly button: string;
+  readonly id: string;
+  readonly label: string;
+  readonly steps: readonly TourStep[];
+}
+
+/** Added at the end of every guide: how to see it again. */
+export const closingStep = (button: string): TourStep => ({
+  target: button,
+  title: "Esta guía, cuando quieras",
+  text: "Toca este botón («Guía») para verla otra vez. Y si te surge una duda, «Ayuda» en el menú te lo explica.",
+  side: "bottom",
+});
+
+const PAGE_BUTTON = "tour-button";
+
+const tour = (
+  id: string,
+  label: string,
+  steps: readonly TourStep[],
+  button = PAGE_BUTTON
+): Tour => ({ id, label, steps, button });
+
+export const TOURS = [
+  tour("panel", "Panel", [
+    {
+      title: "Bienvenida a Uphotox",
+      text: "Este es tu estudio por dentro. La primera vez que entras en cada pantalla te enseñamos para qué sirve cada parte. Si prefieres verla luego, ciérrala con la X.",
+    },
+    {
+      target: ["sidebar-nav", "menu-button"],
+      title: "El menú",
+      text: "Desde aquí vas a cada parte del estudio: Tableros, Agenda, Clientes, Marketing, Galerías, Equipo y Ajustes. En el móvil se abre con este botón.",
+      side: "right",
+    },
+    {
+      target: "search",
+      title: "Buscar",
+      text: "Escribe un nombre, un teléfono o un correo y encuentra al cliente o su sesión.",
+      side: "right",
+    },
+    {
+      target: "first-steps",
+      title: "Primeros pasos",
+      text: "Lo que te falta para dejar el estudio listo. Cada paso se marca solo cuando lo haces; tócalo para ir a su pantalla.",
+    },
+    {
+      target: "today-tasks",
+      title: "Tus tareas de hoy",
+      text: "Las llamadas y los mensajes que te tocan hoy. Márcalos al hacerlos y quedan en la ficha del cliente.",
+    },
+    {
+      target: "panel-boards",
+      title: "Tus tableros",
+      text: "Cuántas sesiones hay en cada etapa. Toca un tablero para abrirlo.",
+    },
+    {
+      target: "help",
+      title: "Ayuda",
+      text: "¿Una duda? Pregúntala aquí como se la harías a una persona: te explica cómo se hace y te lleva a la pantalla.",
+      side: "right",
+    },
+  ]),
+  tour("tableros", "Tableros", [
+    {
+      title: "Tus tableros",
+      text: "Cada tablero es el camino de un tipo de sesión, de la reserva a la entrega. Cada cliente es una tarjeta que avanza de etapa en etapa.",
+    },
+    {
+      target: "new-board",
+      title: "Nuevo tablero",
+      text: "Créalo con las etapas típicas de un estudio o vacío, y luego cámbiale lo que quieras.",
+    },
+    {
+      target: "board-list",
+      title: "Cada tablero",
+      text: "Ves cuántas tarjetas hay en cada etapa. Tócalo para abrirlo.",
+    },
+  ]),
+  tour("tablero", "Tablero", [
+    {
+      target: ["stage-tabs", "stage-columns"],
+      title: "Las etapas",
+      text: "Cada columna es un paso de la sesión: agendada, realizada, fotos enviadas, elegidas, en edición, entregadas. En el móvil ves una etapa a la vez: cámbiala aquí.",
+    },
+    {
+      target: "add-client",
+      title: "Añadir un cliente",
+      text: "Escribe su nombre, su WhatsApp y su correo, y su tarjeta aparece en esta etapa. Las reservas del formulario entran solas.",
+    },
+    {
+      target: "card",
+      title: "La tarjeta",
+      text: "Cada tarjeta es una sesión con su cliente. Tócala para ver y cambiar todo: fecha, paquete, notas, foto y galería.",
+    },
+    {
+      target: ["card-move", "card"],
+      title: "Cambiar de etapa",
+      text: "Arrastra la tarjeta a otra columna o usa «Mover a…». Si la etapa avisa al cliente, le llega su correo solo.",
+    },
+    {
+      target: "stage-settings",
+      title: "Configurar la etapa",
+      text: "Su nombre y si avisa al cliente por correo al llegar, con tu propio mensaje.",
+      side: "left",
+    },
+    {
+      target: "email-status",
+      title: "Avisos por correo",
+      text: "Te dice si los correos a los clientes están funcionando.",
+    },
+    {
+      target: "board-menu",
+      title: "Más opciones",
+      text: "Cambia el nombre del tablero, ordena sus etapas o elimínalo.",
+      side: "left",
+    },
+  ]),
+  tour(
+    "tarjeta",
+    "Tarjeta",
+    [
+      {
+        title: "La tarjeta por dentro",
+        text: "Aquí está todo de esta sesión. Lo de arriba (etapa, foto y galería) se aplica al momento; lo de abajo se guarda con «Guardar».",
+      },
+      {
+        target: "card-stage",
+        title: "Etapa",
+        text: "Cámbiala también desde aquí. Si la nueva etapa avisa al cliente, le llega su correo.",
+      },
+      {
+        target: "card-cover",
+        title: "Foto",
+        text: "Una foto de la sesión para reconocer la tarjeta de un vistazo en el tablero.",
+      },
+      {
+        target: "card-gallery",
+        title: "Galería de selección",
+        text: "Sube las fotos y envíale el enlace al cliente para que elija sus favoritas. Al enviarla, la tarjeta pasa sola a su etapa.",
+      },
+      {
+        target: "card-client",
+        title: "El cliente",
+        text: "Su nombre, su correo y su teléfono. Sin correo no recibe los avisos de cada etapa.",
+      },
+      {
+        target: "card-package",
+        title: "Paquete",
+        text: "El tipo de sesión, el paquete y los extras de tus Ofertas. Si las notas de la reserva los dicen, la tarjeta te los propone.",
+      },
+      {
+        target: "card-session",
+        title: "Fecha y responsable",
+        text: "La fecha sale en la Agenda y en los recordatorios. El responsable es quien se encarga de la sesión.",
+      },
+      {
+        target: "card-notes",
+        title: "Notas",
+        text: "Lo que el cliente contó al reservar y lo que quieras recordar.",
+      },
+      {
+        target: "card-save",
+        title: "Guardar",
+        text: "Guarda el título, el cliente, el paquete, la fecha y las notas.",
+      },
+      {
+        target: "card-history",
+        title: "Historial",
+        text: "Quién movió la tarjeta y cuándo, y los correos que recibió el cliente.",
+      },
+    ],
+    "card-tour-button"
+  ),
+  tour("clientes", "Clientes", [
+    {
+      title: "Tus clientes",
+      text: "Cada persona con sus sesiones, sus fechas importantes y su historial. Se crean solos al reservar en tu formulario o al añadir una tarjeta.",
+    },
+    {
+      target: "client-search",
+      title: "Buscar",
+      text: "Por nombre, teléfono, correo, nombre del niño o etiqueta.",
+    },
+    {
+      target: "client-status",
+      title: "Por estado",
+      text: "Interesado (aún sin sesión), Cliente, Recurrente (más de una sesión) e Inactivo (más de un año sin venir).",
+    },
+    {
+      target: "client-sort",
+      title: "Orden",
+      text: "Primero quien tiene sesión pronto, los que llegaron hace poco o por nombre.",
+    },
+    {
+      target: "client-import",
+      title: "Importar CSV",
+      text: "Trae desde un archivo los clientes que ya tenías agendados: entran con su tarjeta en la etapa que elijas.",
+    },
+    {
+      target: "client-new",
+      title: "Nuevo cliente",
+      text: "Para quien te escribe pidiendo precios y todavía no tiene sesión.",
+    },
+    {
+      target: "client-list",
+      title: "La ficha",
+      text: "Toca un cliente para ver su ficha completa.",
+    },
+  ]),
+  tour("cliente", "Ficha del cliente", [
+    {
+      target: "client-header",
+      title: "Su ficha",
+      text: "Su estado, desde cuándo es cliente, sus sesiones y cuánto lleva en ellas. Escríbele por WhatsApp, llámalo o mándale un correo con un toque.",
+    },
+    {
+      target: "client-tags",
+      title: "Etiquetas",
+      text: "Palabras para encontrarlo y filtrarlo después: «vip», «navidad», «referido»…",
+    },
+    {
+      target: "client-tasks",
+      title: "Tareas",
+      text: "Lo que hay que hacer con este cliente, con fecha y responsable.",
+    },
+    {
+      target: "client-timeline",
+      title: "Historial",
+      text: "Apunta llamadas, mensajes y notas. También salen solos sus movimientos en los tableros y los correos que recibió.",
+    },
+    {
+      target: "client-dates",
+      title: "Fechas importantes",
+      text: "Cumpleaños de los niños y fechas de parto. Las rellena el formulario de reserva, y tus automatizaciones las usan para escribirle a tiempo.",
+    },
+    {
+      target: "client-sessions",
+      title: "Sesiones",
+      text: "Todas sus tarjetas. «Abrir» te lleva a la tarjeta en su tablero.",
+    },
+    {
+      target: "client-details",
+      title: "Datos",
+      text: "Su nombre, teléfono, correo y las notas que valen para todas sus sesiones.",
+    },
+  ]),
+  tour("galerias", "Galerías", [
+    {
+      title: "Galerías de selección",
+      text: "Tu cliente elige aquí sus fotos favoritas, sin cuenta y desde el móvil. Una galería se crea desde la tarjeta de la sesión, con «Crear galería».",
+    },
+    {
+      target: "gallery-search",
+      title: "Buscar y filtrar",
+      text: "Por cliente o sesión, y por estado: esperando al cliente, elegidas, enlaces que caducan pronto, extras, libro y canvas…",
+    },
+    {
+      target: "gallery-list",
+      title: "Cada galería",
+      text: "Tócala para subir fotos, enviarla y ver lo que eligió el cliente.",
+    },
+  ]),
+  tour("galeria", "Galería", [
+    {
+      target: "gallery-stats",
+      title: "De un vistazo",
+      text: "Fotos subidas, las que eligió el cliente, las que incluye su paquete y las extras que paga aparte.",
+    },
+    {
+      target: "gallery-share",
+      title: "El cliente",
+      text: "Envíale el enlace por correo o por WhatsApp. Cuando confirme, aquí tienes la lista de fotos para pegar en el filtro de Lightroom.",
+    },
+    {
+      target: "gallery-upload",
+      title: "Subir fotos",
+      text: "Arrastra los JPG que exportaste de Lightroom, con su nombre original. Las que ya estén subidas se saltan.",
+    },
+    {
+      target: "gallery-package",
+      title: "Paquete",
+      text: "Cuántas fotos incluye y el libro o canvas, que el cliente elige entre sus favoritas.",
+    },
+    {
+      target: "gallery-photos",
+      title: "Las fotos",
+      text: "Todas las subidas; el corazón marca las que eligió el cliente.",
+    },
+  ]),
+  tour("agenda", "Agenda", [
+    {
+      title: "Tu agenda",
+      text: "Las sesiones de tus tableros que tienen fecha, los días bloqueados y los eventos del equipo, en un solo calendario.",
+    },
+    {
+      target: "agenda-views",
+      title: "Mes, semana, día o lista",
+      text: "Cambia la vista. En el móvil se leen mejor «Lista» y «Día».",
+    },
+    {
+      target: "agenda-nav",
+      title: "Moverte por las fechas",
+      text: "«Hoy» vuelve al día de hoy; las flechas pasan al anterior o al siguiente.",
+    },
+    {
+      target: "agenda-new",
+      title: "Nueva",
+      text: "Añade una sesión (crea su tarjeta), un bloqueo (vacaciones, un día libre) o un evento. También puedes tocar una hora libre del calendario.",
+    },
+    {
+      target: "agenda-find",
+      title: "Buscar hueco",
+      text: "Te propone las próximas horas libres según tu horario, lo que dura la sesión y lo que ya está agendado.",
+    },
+    {
+      target: "agenda-calendar",
+      title: "Las sesiones",
+      text: "Toca una sesión para abrir su tarjeta. Las horas rayadas están cerradas, y las sesiones con borde discontinuo esperan que confirmes la fecha.",
+    },
+    {
+      target: "agenda-google",
+      title: "Google Calendar",
+      text: "Tu enlace privado para ver estas sesiones en Google Calendar o en el calendario del móvil.",
+    },
+  ]),
+  tour("marketing", "Marketing", [
+    {
+      target: "marketing-tabs",
+      title: "Marketing",
+      text: "Automatizaciones que trabajan solas, envíos a muchos clientes a la vez y las tareas del equipo.",
+    },
+    {
+      target: "marketing-presets",
+      title: "Nueva automatización",
+      text: "Elige una plantilla: meses y cumpleaños, fecha de parto, recordatorio de la sesión, días después de una etapa… Luego cambias el texto a tu gusto.",
+    },
+    {
+      target: "marketing-list",
+      title: "Tus automatizaciones",
+      text: "Cada mañana miran a quién le toca y le mandan su correo o crean una tarea, una sola vez por fecha. Enciéndelas o apágalas aquí.",
+    },
+  ]),
+  tour("tareas", "Tareas", [
+    {
+      target: "tasks-new",
+      title: "Nueva tarea",
+      text: "Una llamada, un mensaje o un recordatorio, con fecha y responsable.",
+    },
+    {
+      target: "tasks-scope",
+      title: "Las tuyas o las del equipo",
+      text: "Las que te tocan, las que diste a otros y, si puedes verlas, las de todo el equipo.",
+    },
+    {
+      target: "tasks-groups",
+      title: "Por fecha",
+      text: "Atrasadas, de hoy, próximas y sin fecha. Márcalas al hacerlas y quedan en la ficha del cliente.",
+    },
+  ]),
+  tour("ofertas", "Ofertas", [
+    {
+      title: "Tus ofertas",
+      text: "Lo que vende tu estudio: tipos de sesión, sus paquetes y los extras. De aquí salen el formulario de reserva, la tarjeta y la galería.",
+    },
+    {
+      target: "offers-ai",
+      title: "Crear con IA",
+      text: "Pega tu lista de precios o sube capturas y la IA te propone tus sesiones y paquetes. Tú eliges qué se añade; revisa bien los precios.",
+    },
+    {
+      target: "offers-types",
+      title: "Tipos de sesión y paquetes",
+      text: "Cada tipo de sesión con su foto, su texto y sus paquetes: precio, fotos incluidas y libro o canvas.",
+    },
+    {
+      target: "offers-extras",
+      title: "Extras",
+      text: "Lo que se suma al paquete con su precio: maquillaje, decoración, otra sesión…",
+    },
+  ]),
+  tour("formulario", "Formulario de reserva", [
+    {
+      title: "Tu formulario de reserva",
+      text: "Tu enlace para que los clientes reserven solos: eligen sesión, paquete y extras, contestan tus preguntas y dejan sus datos. Cada reserva entra como cliente y tarjeta.",
+    },
+    {
+      target: "form-enabled",
+      title: "Recibir reservas",
+      text: "Enciéndelo cuando esté listo. Apagado, el enlace dice que las reservas están cerradas.",
+    },
+    {
+      target: "form-settings",
+      title: "Enlace y destino",
+      text: "Tu dirección, en qué tablero y etapa entra cada reserva, y los textos de bienvenida y de gracias.",
+    },
+    {
+      target: "form-schedule",
+      title: "Fecha y hora",
+      text: "Sin fecha, reserva directa en tus horas libres o solicitud que tú confirmas.",
+    },
+    {
+      target: "form-questions",
+      title: "Preguntas",
+      text: "Las de todas las sesiones y las de cada tipo. Arrástralas para cambiar el orden.",
+    },
+    {
+      target: "form-share",
+      title: "Compartir",
+      text: "El código QR y el código para ponerlo dentro de tu web.",
+    },
+    {
+      target: "form-appearance",
+      title: "Apariencia",
+      text: "La foto de portada. El logo y el color salen de Ajustes → Marca.",
+    },
+  ]),
+  tour("equipo", "Equipo", [
+    {
+      title: "Tu equipo",
+      text: "Cada persona entra con su propio correo y ve solo lo que le dejes.",
+    },
+    {
+      target: "team-add",
+      title: "Añadir usuario",
+      text: "Pon su nombre, su correo y una contraseña, y elige su rol y sus permisos.",
+    },
+    {
+      target: "team-list",
+      title: "Cada persona",
+      text: "Tócala para cambiar sus permisos, limitarla a las tarjetas que tenga asignadas o quitarle el acceso.",
+    },
+  ]),
+] as const satisfies readonly Tour[];
+
+export type TourId = (typeof TOURS)[number]["id"];
+
+export const TOUR_IDS: readonly TourId[] = TOURS.map((item) => item.id);
+
+export const isTourId = (value: unknown): value is TourId =>
+  typeof value === "string" && (TOUR_IDS as readonly string[]).includes(value);
+
+export const findTour = (id: TourId): Tour =>
+  TOURS.find((item) => item.id === id) as Tour;
+
+/** The guide's steps plus the closing one, as driver.js will walk them. */
+export const tourSteps = (id: TourId): readonly TourStep[] => {
+  const found = findTour(id);
+  return [...found.steps, closingStep(found.button)];
+};
+
+/** The data-tour keys of one step, in the order they are tried. */
+export const stepKeys = (step: TourStep): string[] => {
+  if (step.target === undefined) {
+    return [];
+  }
+  return typeof step.target === "string" ? [step.target] : [...step.target];
+};
+
+/** Every data-tour key a step points at (the test checks they exist). */
+export const tourTargets = (item: Tour): string[] => [
+  ...new Set([...item.steps, closingStep(item.button)].flatMap(stepKeys)),
+];

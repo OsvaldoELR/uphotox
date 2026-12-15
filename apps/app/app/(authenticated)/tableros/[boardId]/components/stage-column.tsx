@@ -88,6 +88,7 @@ export const StageColumn = ({
           <Button
             aria-label={`Configurar ${stage.name}`}
             className="-mr-1.5 size-7"
+            data-tour="stage-settings"
             onClick={() => setConfigOpen(true)}
             size="icon"
             variant="ghost"

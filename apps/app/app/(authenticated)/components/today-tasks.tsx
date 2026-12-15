@@ -16,7 +16,11 @@ export const TodayTasks = ({
   readonly context: TaskContext;
   readonly tasks: readonly TaskView[];
 }) => (
-  <section className="flex flex-col gap-4" data-today-tasks>
+  <section
+    className="flex flex-col gap-4"
+    data-today-tasks
+    data-tour="today-tasks"
+  >
     <div className="flex items-center gap-4">
       <HudLabel align="start" className="flex-1">
         Tus tareas de hoy · {String(tasks.length).padStart(2, "0")}

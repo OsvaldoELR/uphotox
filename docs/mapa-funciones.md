@@ -78,6 +78,7 @@ capturas de pantalla en `capturas/`. Más detalle en
 | Panel: saludo, avisos de configuración, embudo de cada tablero | `/` | miembro | `app/(authenticated)/page.tsx`, `components/board-pipeline.tsx`, `lib/board-summary.ts` | `ajustes` (aviso de WhatsApp) |
 | Menú lateral y submenú de Ajustes | todas | miembro | `app/(authenticated)/components/sidebar.tsx`, `lib/settings-sections.ts` | `ajustes` |
 | **Buscador general** (por título o cliente) → abre la tarjeta | barra lateral → `/search` | `boards.view` | `components/search.tsx`, `app/(authenticated)/search/page.tsx` | `buscador` |
+| **Guías de primera vez** (v0.34.0): una por pantalla (Panel, Tableros, tablero, tarjeta, Clientes, ficha, Galerías, galería, Agenda, Marketing, Tareas, Ofertas, Formulario, Equipo); salen solas una vez por persona en cualquier dispositivo, «Guía» en la cabecera (y en la tarjeta) las repite; se saltan los pasos sin elemento visible (permisos, módulos, móvil) | todas esas pantallas | miembro | `lib/tours.ts` (pasos), `components/tour/` (`run-tour.ts`, `tour-button.tsx`, `tour-provider.tsx`, `tour.css`), `app/actions/tours.ts`, tabla `tours_seen`, marcas `data-tour="…"` en cada pantalla | `guias` · 🧪 `tours.test.ts` (cada paso apunta a una marca que existe) |
 
 ## Ayuda: manual y asistente con IA (módulo `assistant`)
 

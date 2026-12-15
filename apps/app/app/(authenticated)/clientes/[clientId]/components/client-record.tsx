@@ -147,7 +147,7 @@ export const ClientRecord = ({
 
   return (
     <div className="flex flex-1 flex-col gap-6 px-4 pt-4 pb-12 md:px-10">
-      <Panel className="grid gap-4 p-5">
+      <Panel className="grid gap-4 p-5" data-tour="client-header">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="grid gap-2">
             <h1 className="font-black font-mono text-2xl uppercase leading-tight tracking-[-0.01em] md:text-3xl">
@@ -177,12 +177,14 @@ export const ClientRecord = ({
           <Unsubscribed canManage={access.canManage} clientId={client.id} />
         )}
         {access.crm && (
-          <TagsEditor
-            clientId={client.id}
-            editable={access.canManage}
-            suggestions={tagSuggestions}
-            tags={client.tags}
-          />
+          <div data-tour="client-tags">
+            <TagsEditor
+              clientId={client.id}
+              editable={access.canManage}
+              suggestions={tagSuggestions}
+              tags={client.tags}
+            />
+          </div>
         )}
       </Panel>
 
@@ -190,34 +192,48 @@ export const ClientRecord = ({
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
           <div className="grid gap-8">
             {access.marketing && (
-              <ClientTasks context={taskContext} tasks={tasks} />
+              <div data-tour="client-tasks">
+                <ClientTasks context={taskContext} tasks={tasks} />
+              </div>
             )}
             {access.crm && (
-              <Timeline
-                canManage={access.canManage}
-                clientId={client.id}
-                entries={timeline}
-                userId={access.userId}
-              />
+              <div data-tour="client-timeline">
+                <Timeline
+                  canManage={access.canManage}
+                  clientId={client.id}
+                  entries={timeline}
+                  userId={access.userId}
+                />
+              </div>
             )}
           </div>
           <div className="grid gap-8">
             {access.crm && (
-              <ImportantDates
-                clientId={client.id}
-                editable={access.canManage}
-                people={client.people}
-              />
+              <div data-tour="client-dates">
+                <ImportantDates
+                  clientId={client.id}
+                  editable={access.canManage}
+                  people={client.people}
+                />
+              </div>
             )}
-            <Sessions client={client} />
-            <ClientDetails access={access} client={client} />
+            <div data-tour="client-sessions">
+              <Sessions client={client} />
+            </div>
+            <div data-tour="client-details">
+              <ClientDetails access={access} client={client} />
+            </div>
           </div>
         </div>
       ) : (
         // Without the CRM: the client's data and sessions, as before v0.24.
         <div className="grid items-start gap-6 lg:grid-cols-2">
-          <Sessions client={client} />
-          <ClientDetails access={access} client={client} />
+          <div data-tour="client-sessions">
+            <Sessions client={client} />
+          </div>
+          <div data-tour="client-details">
+            <ClientDetails access={access} client={client} />
+          </div>
         </div>
       )}
     </div>

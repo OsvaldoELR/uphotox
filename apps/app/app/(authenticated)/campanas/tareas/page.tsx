@@ -94,6 +94,7 @@ const TasksPage = async ({ searchParams }: TasksPageProperties) => {
     <>
       <Header
         page="Tareas"
+        tour="tareas"
         trail={[
           { label: "Panel", href: "/" },
           ...(context.can("campaigns.manage")

@@ -90,6 +90,7 @@ const BoardPage = async ({ params, searchParams }: BoardPageProperties) => {
     <>
       <Header
         page={board.data.name}
+        tour="tablero"
         trail={[
           { label: "Panel", href: "/" },
           { label: "Tableros", href: "/tableros" },

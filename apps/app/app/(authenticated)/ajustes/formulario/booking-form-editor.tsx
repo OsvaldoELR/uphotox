@@ -316,7 +316,11 @@ const ScheduleField = ({
   readonly onChange: (mode: ScheduleMode) => void;
   readonly value: ScheduleMode;
 }) => (
-  <fieldset className="grid gap-2 border p-3" data-schedule-mode>
+  <fieldset
+    className="grid gap-2 border p-3"
+    data-schedule-mode
+    data-tour="form-schedule"
+  >
     <legend className="px-1 font-mono font-semibold text-[11px] text-muted-foreground uppercase tracking-[0.16em]">
       Fecha y hora
     </legend>
@@ -401,7 +405,10 @@ const FormSettings = ({
 
   return (
     <form className="grid gap-5" onSubmit={save}>
-      <div className="flex items-start justify-between gap-4 border p-3">
+      <div
+        className="flex items-start justify-between gap-4 border p-3"
+        data-tour="form-enabled"
+      >
         <div className="grid gap-1">
           <Label htmlFor="booking-enabled">Recibir reservas</Label>
           <p className="text-muted-foreground text-sm">
@@ -1239,7 +1246,7 @@ export const BookingFormEditor = ({
 
   return (
     <div className="grid max-w-5xl gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-      <Panel className="flex flex-col gap-4 p-6">
+      <Panel className="flex flex-col gap-4 p-6" data-tour="form-settings">
         <h2 className={sectionTitle}>Enlace y destino</h2>
         <FormSettings
           appUrl={appUrl}
@@ -1250,7 +1257,10 @@ export const BookingFormEditor = ({
       </Panel>
       {/* No backdrop blur here: it would make the dragged card position
           itself against the panel instead of the screen. */}
-      <Panel className="flex flex-col gap-4 overflow-visible p-6 backdrop-blur-none">
+      <Panel
+        className="flex flex-col gap-4 overflow-visible p-6 backdrop-blur-none"
+        data-tour="form-questions"
+      >
         <h2 className={sectionTitle}>Preguntas</h2>
         <p className="text-muted-foreground text-sm">
           Siempre se pide nombre, WhatsApp y correo. La sesión, los paquetes y
@@ -1271,7 +1281,10 @@ export const BookingFormEditor = ({
         ) : null}
         <Questions form={form} types={types} />
       </Panel>
-      <Panel className="flex flex-col gap-4 p-6 lg:col-span-2">
+      <Panel
+        className="flex flex-col gap-4 p-6 lg:col-span-2"
+        data-tour="form-share"
+      >
         <h2 className={sectionTitle}>Compartir</h2>
         <ShareForm
           appUrl={appUrl}
@@ -1280,7 +1293,10 @@ export const BookingFormEditor = ({
           title={`${form.title} · ${brand.studioName}`}
         />
       </Panel>
-      <Panel className="flex flex-col gap-4 p-6 lg:col-span-2">
+      <Panel
+        className="flex flex-col gap-4 p-6 lg:col-span-2"
+        data-tour="form-appearance"
+      >
         <h2 className={sectionTitle}>Apariencia</h2>
         <Appearance brand={brand} form={form} />
       </Panel>

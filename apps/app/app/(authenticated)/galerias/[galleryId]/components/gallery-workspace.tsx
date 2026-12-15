@@ -202,7 +202,7 @@ const DangerZone = ({
   return (
     <section className="flex flex-wrap items-center justify-between gap-3 border-t pt-6">
       <p className="max-w-prose text-muted-foreground text-sm">
-        Las fotos se borran solas 60 días después de que el cliente elija.
+        Las fotos se guardan hasta que las quites o elimines la galería.
       </p>
       <div className="flex flex-wrap gap-2">
         {hasPhotos && (
@@ -300,7 +300,10 @@ export const GalleryWorkspace = ({
             </Button>
           </div>
         </div>
-        <dl className="grid grid-cols-2 gap-px border bg-border sm:grid-cols-4">
+        <dl
+          className="grid grid-cols-2 gap-px border bg-border sm:grid-cols-4"
+          data-tour="gallery-stats"
+        >
           <Stat label="Fotos" value={String(uploaded.length)} />
           <Stat label="Elegidas" value={String(totals.picked)} />
           <Stat
@@ -354,7 +357,7 @@ export const GalleryWorkspace = ({
 
       {access.canManage && !gallery.purged && (
         <section className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-          <div className="grid gap-3">
+          <div className="grid gap-3" data-tour="gallery-upload">
             <h2 className={sectionLabel}>
               <span className="text-signal-ink">01</span> Subir fotos
             </h2>
@@ -369,7 +372,7 @@ export const GalleryWorkspace = ({
               </p>
             )}
           </div>
-          <div className="grid content-start gap-3">
+          <div className="grid content-start gap-3" data-tour="gallery-package">
             <h2 className={sectionLabel}>
               <span className="text-signal-ink">02</span> Paquete
             </h2>
@@ -398,7 +401,7 @@ export const GalleryWorkspace = ({
         </p>
       )}
 
-      <section className="grid gap-3">
+      <section className="grid gap-3" data-tour="gallery-photos">
         <h2 className={sectionLabel}>
           <span className="text-signal-ink">
             {sectionNumber(

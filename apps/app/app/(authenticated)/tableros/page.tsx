@@ -22,7 +22,11 @@ const BoardsPage = async () => {
 
   return (
     <>
-      <Header page="Tableros" trail={[{ label: "Panel", href: "/" }]}>
+      <Header
+        page="Tableros"
+        tour="tableros"
+        trail={[{ label: "Panel", href: "/" }]}
+      >
         {canManage && <CreateBoardDialog />}
       </Header>
       <div className="flex flex-1 flex-col gap-6 px-4 pt-4 pb-12 md:px-10">
@@ -37,7 +41,7 @@ const BoardsPage = async () => {
         </div>
 
         {boards.length > 0 ? (
-          <div className="grid gap-5">
+          <div className="grid gap-5" data-tour="board-list">
             {boards.map((board, index) => (
               <BoardPipeline board={board} index={index} key={board.id} />
             ))}

@@ -408,6 +408,7 @@ export const CatalogAi = ({
       <Button
         className="w-fit"
         data-catalog-ai
+        data-tour="offers-ai"
         onClick={() => setOpen(true)}
         size={prominent ? "default" : "sm"}
         variant={prominent ? "default" : "outline"}

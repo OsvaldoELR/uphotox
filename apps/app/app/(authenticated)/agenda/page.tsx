@@ -1,5 +1,7 @@
 import { createClient } from "@repo/database/server";
 import type { Metadata } from "next";
+import { headers } from "next/headers";
+import { userAgent } from "next/server";
 import { isCalendarView, toDay, viewRange } from "@/lib/calendar";
 import {
   loadAgenda,
@@ -32,7 +34,11 @@ const AgendaPage = async ({ searchParams }: AgendaPageProperties) => {
   const params = await searchParams;
   const { timeZone } = context.studio;
   const today = dayKey(new Date(), timeZone);
-  const view = isCalendarView(params.vista) ? params.vista : "semana";
+  // A week of seven columns does not fit a phone: it opens on the list.
+  const phone =
+    userAgent({ headers: await headers() }).device.type === "mobile";
+  const fallback = phone ? "lista" : "semana";
+  const view = isCalendarView(params.vista) ? params.vista : fallback;
   const day = toDay(params.dia) ?? today;
   const range = viewRange(view, day);
   const supabase = await createClient();
@@ -58,7 +64,11 @@ const AgendaPage = async ({ searchParams }: AgendaPageProperties) => {
 
   return (
     <>
-      <Header page="Agenda" trail={[{ label: "Panel", href: "/" }]} />
+      <Header
+        page="Agenda"
+        tour="agenda"
+        trail={[{ label: "Panel", href: "/" }]}
+      />
       <AgendaView
         access={{
           createSessions:

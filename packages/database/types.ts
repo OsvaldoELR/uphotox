@@ -2255,6 +2255,25 @@ export type Database = {
           },
         ]
       }
+      tours_seen: {
+        Row: {
+          seen_at: string
+          tour: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          seen_at?: string
+          tour: string
+          user_id: string
+        }
+        Update: {
+          seen_at?: string
+          tour?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

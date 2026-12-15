@@ -49,7 +49,7 @@ export const NewClientButton = () => {
 
   return (
     <>
-      <Button onClick={() => setOpen(true)}>
+      <Button data-tour="client-new" onClick={() => setOpen(true)}>
         <UserPlusIcon />
         Nuevo cliente
       </Button>

@@ -21,13 +21,14 @@ Documentos relacionados:
 
 ---
 
-## Estado actual (15 dic 2026 · versión 0.33.0)
+## Estado actual (15 dic 2026 · versión 0.34.0)
 
-Versión publicada: **v0.33.0** (historial de versiones en `CHANGELOG.md`).
+Versión publicada: **v0.34.0** (historial de versiones en `CHANGELOG.md`).
 
 | Módulo | Estado | Dónde |
 | --- | --- | --- |
 | Login, registro y onboarding | Hecho | `/sign-in`, `/sign-up`, `/onboarding` |
+| Guías de primera vez | v0.34.0: una guía por pantalla (14) que sale sola la primera vez, una vez por persona en cualquier dispositivo; «Guía» arriba la repite | todas las pantallas principales, `lib/tours.ts` |
 | Panel | Hecho: saludo, avisos de configuración, embudo de cada tablero | `/` |
 | Tableros (tipo Trello) | Hecho: etapas (se pueden reordenar), arrastrar o «Mover a…», añadir arriba o abajo, foto, avisos por correo, historial | `/tableros` |
 | Clientes (CRM, módulo `crm`) | Hecho: lista con filtros por estado y etiqueta, importación CSV. v0.24.0: ficha completa (etiquetas, historial), «Nuevo cliente». v0.26.0: «Fechas importantes» (antes «Familia»), que rellena el formulario de reserva. Plan del CRM en `docs/plan-crm.md` (siguiente: conversaciones de Instagram y Messenger) | `/clientes`, `/clientes/<id>`, `/clientes/importar` |
@@ -73,9 +74,9 @@ De desarrollo:
       unas preguntas reales de la dueña; leer el centro de ayuda
       (`/ayuda`) y decir qué falta o qué no se entiende. Cada función nueva
       actualiza su tema del manual.
-- [ ] **Galería · texto que promete el borrado**: la pantalla de la galería
-      dice que las fotos se borran a los 60 días y eso no está hecho (quitar
-      la frase o hacer el borrado, que ya está en Pendientes de Galerías).
+- [ ] **Guías · probarlas** (v0.34.0): entrar con una cuenta nueva (o
+      del equipo) y recorrer las pantallas; decir qué texto sobra, falta o
+      no se entiende (están en `apps/app/lib/tours.ts`).
 - [ ] **Resend Pro ($20/mes) antes de la promo**: el plan gratis (100
       correos al día) se acaba con pocos estudios y sus campañas.
 - [ ] **Siguiente paso del lanzamiento: el 4** (fecha y hora en el
@@ -341,6 +342,69 @@ editar, paquetes y pagos.
 ---
 
 ## Historial
+
+### 15 dic 2026 · v0.34.0 · Guías de cada pantalla y arreglos en el móvil
+
+Qué se hizo (pedido: «qué más podemos mejorar antes de la salida, sobre todo
+en el móvil… y un walkthrough la primera vez que entra en cada módulo, como
+el de la galería»):
+- **Revisión en el móvil** (390 px, estudio temporal con datos, las 37
+  pantallas con captura y medida de desbordes): ninguna se sale de ancho ni
+  da errores. Se arreglaron 6 cosas:
+  - Ajustes → Agenda: horas cortadas («09:00 a 06:00» sin AM/PM): casillas
+    más anchas;
+  - la Agenda abre en «Lista» en el móvil (por el navegador del teléfono,
+    `userAgent` en `agenda/page.tsx`); la semana enseñaba 3 días cortados;
+  - el «⋯» del tablero quedaba solo en una línea;
+  - «Mini sesiones: fechas concretas» se salía de su caja;
+  - la vista previa del correo (Marketing) tenía un hueco blanco: ahora
+    mide lo que mide el correo (iframe sin scripts y del mismo origen);
+  - la galería prometía «las fotos se borran solas a los 60 días», que no
+    existe: ahora dice que se guardan hasta quitarlas o eliminar la
+    galería (el borrado automático sigue pendiente en Galerías).
+  - El rol «OWNER» en inglés del Panel se deja: los nombres de los roles
+    van en inglés por decisión anterior.
+- **Guías de primera vez** (driver.js, el mismo estilo que la guía de la
+  galería del cliente, CSS compartido en `components/tour/tour.css`): 14
+  guías (Panel, Tableros, tablero, tarjeta, Clientes, ficha, Galerías,
+  galería, Agenda, Marketing, Tareas, Ofertas, Formulario, Equipo), de 3 a
+  10 pasos y un último paso que enseña el botón «Guía».
+  - Pasos en `apps/app/lib/tours.ts`; apuntan a marcas `data-tour="…"` en
+    cada pantalla. Los pasos sin elemento visible se saltan (permisos,
+    módulos apagados, listas vacías, móvil), así que la misma guía vale para
+    cada rol y tamaño.
+  - Sale sola la primera vez (no si hay otro diálogo abierto; la de la
+    tarjeta corre dentro de su panel, que no se cierra mientras dura la
+    guía). «Guía» en la cabecera, y en la tarjeta, la repite.
+  - Se guarda por cuenta en la tabla `tours_seen` (cada uno lee y escribe
+    solo lo suyo), no por dispositivo: vista en el ordenador, no sale en el
+    móvil.
+  - No sale sola en navegadores automáticos ni con localStorage
+    `uphotox:guias` = `off`; el arnés de pruebas lo pone salvo
+    `browser(…, { guides: true })`, así no tapa lo que las pruebas pulsan.
+    El arnés también acepta `userAgent` (para probar el móvil de verdad).
+- Manual: «Las guías de cada pantalla» en Primeros pasos; Agenda dice que
+  en el móvil abre en «Lista». CLAUDE.md y mapa de funciones al día.
+
+Cómo se comprobó:
+- `__tests__/tours.test.ts` (44): cada paso apunta a una marca que existe,
+  cada guía tiene su pantalla, textos cortos y sin HTML. 381 pruebas
+  unitarias en verde.
+- Prueba nueva del navegador `guias` (32 comprobaciones): la del Panel sale
+  sola, recorre todos los pasos y se guarda; no vuelve a salir; «Guía» la
+  repite; la del tablero y la de la tarjeta (Escape cierra la guía, no la
+  tarjeta); en un iPhone con la misma cuenta no sale otra vez; otra persona
+  en el móvil la ve con «El menú» en el botón y sin el buscador; la base de
+  datos no deja escribir filas de otro. También los arreglos del móvil.
+- Batería completa del navegador en local con el servidor de pruebas
+  (Resend y Gemini falsos, sin la de Ofertas con IA): 26 pruebas, unas 725
+  comprobaciones, todo bien. En la primera pasada fallaron `compartir`
+  (pasajero: bien al repetirla), `guias` (comprobaba el guardado sin
+  esperar a la petición: ahora espera) y `marca`: la portada de la vista
+  previa se carga en diferido y, con «Fecha y hora», el formulario creció y
+  la dejó fuera de la pantalla de la prueba; ahora se desplaza hasta ella.
+  Los avisos «Encountered a script tag» son solo de desarrollo (selector de
+  tema), ya conocidos.
 
 ### 15 dic 2026 · v0.33.0 · Ayuda: manual de usuario y asistente con IA (fase 1)
 

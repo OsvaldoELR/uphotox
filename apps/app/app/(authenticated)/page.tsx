@@ -57,7 +57,7 @@ const Dashboard = async () => {
 
   return (
     <>
-      <Header page="Panel" />
+      <Header page="Panel" tour="panel" />
       <div className="flex flex-1 flex-col gap-12 px-4 pt-4 pb-12 md:px-10">
         <section className="flex animate-fade-in-up flex-col gap-3">
           <HudLabel align="start" className="max-w-sm">
@@ -140,7 +140,7 @@ const Dashboard = async () => {
           </div>
 
           {canViewBoards && boards.length > 0 && (
-            <div className="grid gap-5">
+            <div className="grid gap-5" data-tour="panel-boards">
               {boards.map((board, index) => (
                 <BoardPipeline board={board} index={index} key={board.id} />
               ))}

@@ -43,7 +43,7 @@ export const PresetGrid = ({
   readonly label: string;
   readonly presets: readonly CampaignPreset[];
 }) => (
-  <section className="grid gap-3">
+  <section className="grid gap-3" data-tour="marketing-presets">
     <span className={sectionLabel}>{label}</span>
     <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
       {presets.map((preset) => (

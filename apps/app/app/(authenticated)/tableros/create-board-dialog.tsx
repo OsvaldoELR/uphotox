@@ -31,7 +31,7 @@ export const CreateBoardDialog = () => {
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Button size="sm">
+        <Button data-tour="new-board" size="sm">
           <PlusIcon />
           Nuevo tablero
         </Button>

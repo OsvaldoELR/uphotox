@@ -15,7 +15,7 @@ Arriba ves cuántas sesiones hay en lo que estás viendo. Si tienes «Solo datos
 
 ## Cambiar de vista y de fecha
 
-- **Vista**: «Mes», «Semana», «Día» o «Lista». La semana empieza en domingo. La lista muestra los próximos 30 días agrupados por día.
+- **Vista**: «Mes», «Semana», «Día» o «Lista». La semana empieza en domingo. La lista muestra los próximos 30 días agrupados por día. En el ordenador la agenda se abre en «Semana»; en el móvil, en «Lista», que se lee mejor en una pantalla estrecha.
 - **Fecha**: «Hoy» vuelve al día de hoy; las flechas «Anterior» y «Siguiente» avanzan o retroceden un mes, una semana o un día, según la vista.
 
 Todas las horas se muestran en la zona horaria del estudio, que se cambia en [Ajustes → Estudio](/ajustes/estudio).

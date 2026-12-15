@@ -141,7 +141,7 @@ export const AgendaSettingsForm = ({
                     <div className="flex items-center gap-1" key={range.id}>
                       <Input
                         aria-label={`${WEEKDAYS[day]}: abre`}
-                        className="w-28"
+                        className="w-[8.75rem]"
                         onChange={(event) =>
                           setDay(
                             day,
@@ -159,7 +159,7 @@ export const AgendaSettingsForm = ({
                       <span className="text-muted-foreground text-sm">a</span>
                       <Input
                         aria-label={`${WEEKDAYS[day]}: cierra`}
-                        className="w-28"
+                        className="w-[8.75rem]"
                         onChange={(event) =>
                           setDay(
                             day,
@@ -365,7 +365,7 @@ const MiniDates = ({ type }: { readonly type: AgendaSessionType }) => {
   if (!dates) {
     return (
       <Button
-        className="justify-self-start"
+        className="h-auto justify-self-start whitespace-normal py-1.5 text-left"
         data-mini-open={type.id}
         onClick={() =>
           setDates([editableDate({ day: "", from: "10:00", to: "13:00" })])
@@ -402,7 +402,7 @@ const MiniDates = ({ type }: { readonly type: AgendaSessionType }) => {
           />
           <Input
             aria-label="Desde"
-            className="w-28"
+            className="w-[8.75rem]"
             onChange={(event) => change(date.id, "from", event.target.value)}
             step={300}
             type="time"
@@ -411,7 +411,7 @@ const MiniDates = ({ type }: { readonly type: AgendaSessionType }) => {
           <span className="text-muted-foreground text-sm">a</span>
           <Input
             aria-label="Hasta"
-            className="w-28"
+            className="w-[8.75rem]"
             onChange={(event) => change(date.id, "to", event.target.value)}
             step={300}
             type="time"

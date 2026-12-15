@@ -231,7 +231,10 @@ export const ClientShare = (props: ClientShareProperties) => {
     iso ? formatInZone(iso, timeZone, LONG_DATE) : "—";
 
   return (
-    <section className="grid gap-4 border bg-card p-4">
+    <section
+      className="grid gap-4 border bg-card p-4"
+      data-tour="gallery-share"
+    >
       <span className="font-mono text-[10px] text-signal-ink uppercase tracking-[0.3em]">
         Cliente
       </span>

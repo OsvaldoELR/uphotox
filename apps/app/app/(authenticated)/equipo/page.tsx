@@ -36,7 +36,11 @@ const TeamPage = async () => {
 
   return (
     <>
-      <Header page="Equipo" trail={[{ label: "Panel", href: "/" }]} />
+      <Header
+        page="Equipo"
+        tour="equipo"
+        trail={[{ label: "Panel", href: "/" }]}
+      />
       <div className="flex flex-1 flex-col gap-6 px-4 pt-4 pb-12 md:px-10">
         <div className="flex flex-col gap-2">
           <HudLabel align="start">

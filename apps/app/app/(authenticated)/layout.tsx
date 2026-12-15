@@ -5,6 +5,7 @@ import { secure } from "@repo/security";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { TimeZoneProvider } from "@/components/time-zone";
+import { TourProvider } from "@/components/tour/tour-provider";
 import { env } from "@/env";
 import { countDueTasks } from "@/lib/crm-data";
 import { SITE } from "@/lib/site";
@@ -30,13 +31,17 @@ const AppLayout = async ({ children }: AppLayoutProperties) => {
   // No studio yet (first sign-in) → onboarding.
   const context = await requireStudio();
   // Tasks live in Marketing (module «campaigns»).
-  const dueTasks = context.studio.modules.includes("campaigns")
-    ? await countDueTasks(
-        await createClient(),
-        context.userId,
-        context.studio.timeZone
-      )
-    : 0;
+  const supabase = await createClient();
+  const [dueTasks, toursSeen] = await Promise.all([
+    context.studio.modules.includes("campaigns")
+      ? countDueTasks(supabase, context.userId, context.studio.timeZone)
+      : 0,
+    // First-visit guides this person already saw (components/tour).
+    supabase
+      .from("tours_seen")
+      .select("tour")
+      .then(({ data }) => (data ?? []).map((row) => row.tour)),
+  ]);
 
   return (
     <SidebarProvider>
@@ -64,7 +69,7 @@ const AppLayout = async ({ children }: AppLayoutProperties) => {
           owner={context.member.role === "owner"}
         />
         <TimeZoneProvider timeZone={context.studio.timeZone}>
-          {children}
+          <TourProvider seen={toursSeen}>{children}</TourProvider>
         </TimeZoneProvider>
       </GlobalSidebar>
     </SidebarProvider>

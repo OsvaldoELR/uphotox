@@ -119,7 +119,10 @@ if (!existsSync(CHROME)) {
  * A headless Chrome tab. Options: size, `mobile` (phone metrics), `touch`
  * (touch events, for drag tests), `timezone` (default America/New_York or
  * TZ_OVERRIDE), `isolation: false` (lets the test reach into a cross-origin
- * iframe) and `downloads` (folder for downloaded files).
+ * iframe), `downloads` (folder for downloaded files), `guides` (let the
+ * app's first-visit guides start by themselves; off by default so they do
+ * not cover what the tests click) and `userAgent` (e.g. a phone's, for code
+ * that reads it).
  */
 export const browser = async (
   name,
@@ -131,6 +134,8 @@ export const browser = async (
     timezone = process.env.TZ_OVERRIDE ?? "America/New_York",
     isolation = true,
     downloads = null,
+    guides = false,
+    userAgent = null,
   } = {}
 ) => {
   const port = 9300 + Math.floor(Math.random() * 600);
@@ -180,6 +185,13 @@ export const browser = async (
   await send("Emulation.setTimezoneOverride", { timezoneId: timezone });
   await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile });
   if (touch) await send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
+  if (userAgent) await send("Emulation.setUserAgentOverride", { userAgent });
+  // The app's guides (components/tour) skip automated browsers and this flag.
+  await send("Page.addScriptToEvaluateOnNewDocument", {
+    source: guides
+      ? "Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false });"
+      : "try { localStorage.setItem('uphotox:guias', 'off'); } catch {}",
+  });
 
   /** Centre of the n-th element matching sel, in viewport pixels. */
   const center = (sel, n) => evaluate(`(() => { const el = document.querySelectorAll(${JSON.stringify(sel)})[${n}]; if (!el) return null; const r = el.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`);

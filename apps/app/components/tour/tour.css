@@ -1,4 +1,12 @@
-/* driver.js popover in the app's light «mesa de luz» style. */
+/* driver.js popover in the app's light «mesa de luz» style: the client
+   gallery's first-visit guide and the app's guides (components/tour). */
+
+/* A guide over a sheet or dialog (the card): Radix turns pointer events off
+   outside it, and the popover lives outside it. */
+.driver-popover.uphotox-tour {
+  pointer-events: auto;
+}
+
 .driver-popover.uphotox-tour {
   max-width: min(340px, calc(100vw - 32px));
   padding: 18px 18px 14px;

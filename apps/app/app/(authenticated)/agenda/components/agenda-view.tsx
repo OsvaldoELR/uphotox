@@ -132,17 +132,28 @@ export const AgendaView = ({
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Button onClick={() => setLinking(true)} variant="ghost">
+          <Button
+            data-tour="agenda-google"
+            onClick={() => setLinking(true)}
+            variant="ghost"
+          >
             <CalendarSyncIcon />
             Google Calendar
           </Button>
           {access.createSessions && !access.onlyAssigned && (
-            <Button onClick={() => setFinding(true)} variant="outline">
+            <Button
+              data-tour="agenda-find"
+              onClick={() => setFinding(true)}
+              variant="outline"
+            >
               <SearchIcon />
               Buscar hueco
             </Button>
           )}
-          <Button onClick={() => create({ day: day < today ? today : day })}>
+          <Button
+            data-tour="agenda-new"
+            onClick={() => create({ day: day < today ? today : day })}
+          >
             <PlusIcon />
             Nueva
           </Button>
@@ -150,7 +161,7 @@ export const AgendaView = ({
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1.5" data-tour="agenda-nav">
           <Button asChild size="sm" variant="outline">
             <Link href={href({ dia: today })}>Hoy</Link>
           </Button>
@@ -179,7 +190,11 @@ export const AgendaView = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <nav aria-label="Vista" className="flex gap-1.5">
+          <nav
+            aria-label="Vista"
+            className="flex gap-1.5"
+            data-tour="agenda-views"
+          >
             {CALENDAR_VIEWS.map((option) => (
               <Link
                 aria-current={view === option.id ? "page" : undefined}
@@ -203,41 +218,43 @@ export const AgendaView = ({
         </div>
       </div>
 
-      {view === "mes" && (
-        <MonthGrid
-          boardIds={boardIds}
-          day={day}
-          dayHref={(next) => href({ dia: next, vista: "dia" })}
-          items={shown}
-          onCreate={create}
-          onOpen={open}
-          today={today}
-        />
-      )}
-      {(view === "semana" || view === "dia") && (
-        <TimeGrid
-          boardIds={boardIds}
-          dayHref={(next) => href({ dia: next, vista: "dia" })}
-          days={view === "dia" ? [day] : undefined}
-          grid={grid}
-          hours={rules.hours}
-          items={shown}
-          onCreate={create}
-          onOpen={open}
-          today={today}
-          week={view === "semana" ? day : undefined}
-        />
-      )}
-      {view === "lista" && (
-        <AgendaList
-          boardIds={boardIds}
-          day={day}
-          items={shown}
-          onOpen={open}
-          team={team}
-          today={today}
-        />
-      )}
+      <div className="flex min-h-0 flex-col" data-tour="agenda-calendar">
+        {view === "mes" && (
+          <MonthGrid
+            boardIds={boardIds}
+            day={day}
+            dayHref={(next) => href({ dia: next, vista: "dia" })}
+            items={shown}
+            onCreate={create}
+            onOpen={open}
+            today={today}
+          />
+        )}
+        {(view === "semana" || view === "dia") && (
+          <TimeGrid
+            boardIds={boardIds}
+            dayHref={(next) => href({ dia: next, vista: "dia" })}
+            days={view === "dia" ? [day] : undefined}
+            grid={grid}
+            hours={rules.hours}
+            items={shown}
+            onCreate={create}
+            onOpen={open}
+            today={today}
+            week={view === "semana" ? day : undefined}
+          />
+        )}
+        {view === "lista" && (
+          <AgendaList
+            boardIds={boardIds}
+            day={day}
+            items={shown}
+            onOpen={open}
+            team={team}
+            today={today}
+          />
+        )}
+      </div>
 
       {draft && (
         <EntryDialog

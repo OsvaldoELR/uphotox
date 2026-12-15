@@ -960,7 +960,10 @@ const ExtrasPanel = ({
   const archived = extras.filter((extra) => extra.archived);
 
   return (
-    <Panel className="grid max-w-3xl content-start gap-4 p-5">
+    <Panel
+      className="grid max-w-3xl content-start gap-4 p-5"
+      data-tour="offers-extras"
+    >
       <div className="grid gap-1">
         <h3 className={sectionTitle}>Extras</h3>
         <p className="text-muted-foreground text-sm">
@@ -1219,7 +1222,7 @@ const ListView = ({ catalog }: { readonly catalog: Catalog }) => {
         </table>
       </div>
 
-      <div className="grid gap-3">
+      <div className="grid gap-3" data-tour="offers-extras">
         <h3 className={sectionTitle}>Extras</h3>
         {catalog.extras.length > 0 ? (
           <div className="overflow-x-auto border bg-card">
@@ -1385,7 +1388,7 @@ export const CatalogEditor = ({ catalog }: { readonly catalog: Catalog }) => {
 
   if (view === "list" && catalog.sessionTypes.length > 0) {
     return (
-      <section className="grid gap-4">
+      <section className="grid gap-4" data-tour="offers-types">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className={sectionTitle}>Tipos de sesión y paquetes</h2>
           <ViewSwitch onChange={choose} view={view} />
@@ -1398,7 +1401,7 @@ export const CatalogEditor = ({ catalog }: { readonly catalog: Catalog }) => {
 
   return (
     <div className="grid gap-10">
-      <section className="grid gap-4">
+      <section className="grid gap-4" data-tour="offers-types">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className={sectionTitle}>Tipos de sesión y paquetes</h2>
           {catalog.sessionTypes.length > 0 ? (

@@ -7,6 +7,29 @@ en `docs/bitacora.md`.
 Numeración: el primer número cambia con cambios grandes que rompen la forma de
 trabajar, el segundo con funciones nuevas y el tercero con arreglos.
 
+## [0.34.0] · 15 dic 2026 · Guías de cada pantalla y arreglos en el móvil
+
+**Nuevo**
+- **Una guía la primera vez que entras en cada pantalla**: el Panel, los
+  tableros, la tarjeta, Clientes, la ficha del cliente, Galerías, Agenda,
+  Marketing, Tareas, Ofertas, el Formulario de reserva y Equipo. Se oscurece
+  la pantalla y se ilumina cada parte con lo que hace, como la guía que ven
+  tus clientes en su galería.
+- Sale una vez por persona aunque cambies de dispositivo, y el botón «Guía»
+  de arriba la repite cuando quieras. Cada persona ve solo los pasos de lo
+  que puede usar, y en el móvil se salta lo que solo está en el ordenador.
+
+**Arreglos en el móvil**
+- Ajustes → Agenda: las horas se veían cortadas («09:00 a 06:00»); ahora se
+  lee la hora entera con AM/PM.
+- La Agenda abre en «Lista» en el móvil (la semana no cabía en la pantalla).
+- El menú «⋯» del tablero ya no queda solo en una línea.
+- El botón «Mini sesiones: fechas concretas» ya no se sale de su caja.
+- La vista previa del correo en Marketing mide lo que mide el correo, sin
+  el hueco blanco debajo.
+- La galería ya no dice que las fotos se borran solas a los 60 días (ese
+  borrado todavía no existe).
+
 ## [0.33.0] · 15 dic 2026 · Ayuda: manual y asistente con IA
 
 **Nuevo**

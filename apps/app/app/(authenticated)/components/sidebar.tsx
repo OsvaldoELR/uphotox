@@ -242,7 +242,7 @@ const HelpButton = ({
   if (!assistant) {
     return (
       <SidebarMenuItem>
-        <SidebarMenuButton asChild tooltip="Centro de ayuda">
+        <SidebarMenuButton asChild data-tour="help" tooltip="Centro de ayuda">
           <a href="/ayuda" rel="noopener" target="_blank">
             <CircleHelpIcon />
             <span>Centro de ayuda</span>
@@ -256,6 +256,7 @@ const HelpButton = ({
     <SidebarMenuItem>
       <SidebarMenuButton
         data-assistant-open
+        data-tour="help"
         onClick={() => {
           setOpenMobile(false);
           setOpen(true);
@@ -329,7 +330,7 @@ export const GlobalSidebar = ({
           </SidebarMenu>
         </SidebarHeader>
         {permissions.includes("boards.view") && <Search />}
-        <SidebarContent>
+        <SidebarContent data-tour="sidebar-nav">
           <NavGroup
             items={visible(studio).map((item) =>
               item.url === "/campanas"

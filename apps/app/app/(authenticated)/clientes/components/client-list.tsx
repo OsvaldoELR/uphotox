@@ -222,7 +222,7 @@ export const ClientList = ({ access, clients }: ClientListProperties) => {
   return (
     <>
       <div className="flex flex-wrap items-center gap-3">
-        <div className="relative min-w-56 flex-1">
+        <div className="relative min-w-56 flex-1" data-tour="client-search">
           <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             aria-label="Buscar clientes"
@@ -249,7 +249,7 @@ export const ClientList = ({ access, clients }: ClientListProperties) => {
           </Select>
         )}
         {access.canImport && (
-          <Button asChild variant="outline">
+          <Button asChild data-tour="client-import" variant="outline">
             <Link href="/clientes/importar">
               <FileUpIcon />
               Importar CSV
@@ -264,6 +264,7 @@ export const ClientList = ({ access, clients }: ClientListProperties) => {
           "flex flex-wrap items-center gap-2",
           !access.crm && "hidden"
         )}
+        data-tour="client-status"
       >
         {[
           { id: null, label: "Todos", count: clients.length },
@@ -290,7 +291,10 @@ export const ClientList = ({ access, clients }: ClientListProperties) => {
         ))}
       </div>
 
-      <div className="flex flex-wrap items-center gap-2">
+      <div
+        className="flex flex-wrap items-center gap-2"
+        data-tour="client-sort"
+      >
         {SORTS.map((option) => (
           <button
             aria-pressed={sort === option.id}
@@ -319,7 +323,7 @@ export const ClientList = ({ access, clients }: ClientListProperties) => {
       </div>
 
       {visible.length > 0 ? (
-        <ul className="divide-y border bg-card">
+        <ul className="divide-y border bg-card" data-tour="client-list">
           {visible.map((client) => {
             const upcoming = nextSession(client, from);
             const featured = upcoming ?? client.sessions[0];

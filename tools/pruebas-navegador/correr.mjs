@@ -25,7 +25,7 @@ const wanted = args.filter((a) => !a.startsWith("--")).map((a) => a.replace(/\.m
 
 /** Order of the full run: quick, independent ones first. */
 const ORDER = [
-  "buscador", "tableros", "agenda", "equipo", "crm", "campanas", "modulos", "suscripcion", "web", "telefono-cliente", "zona-horaria-al-crear", "recuperar-contrasena", "fechas",
+  "buscador", "tableros", "guias", "agenda", "equipo", "crm", "campanas", "modulos", "suscripcion", "web", "telefono-cliente", "zona-horaria-al-crear", "recuperar-contrasena", "fechas",
   "ajustes", "marca", "ofertas", "ofertas-en-lista", "tipos-de-sesion", "ofertas-con-ia",
   "preguntas-por-paquete", "arrastrar-preguntas", "reserva", "reserva-fecha", "compartir", "galeria",
 ];

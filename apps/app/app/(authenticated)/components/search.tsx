@@ -3,7 +3,11 @@ import { Input } from "@repo/design-system/components/ui/input";
 import { ArrowRightIcon, SearchIcon } from "lucide-react";
 
 export const Search = () => (
-  <form action="/search" className="flex items-center gap-2 px-4">
+  <form
+    action="/search"
+    className="flex items-center gap-2 px-4"
+    data-tour="search"
+  >
     <div className="relative">
       <div className="absolute top-px bottom-px left-px flex h-8 w-8 items-center justify-center">
         <SearchIcon className="text-muted-foreground" size={16} />

@@ -121,6 +121,7 @@ const GalleryPage = async ({ params }: GalleryPageProperties) => {
     <>
       <Header
         page={gallery.card.title}
+        tour="galeria"
         trail={[
           { label: "Panel", href: "/" },
           { label: "Galerías", href: "/galerias" },

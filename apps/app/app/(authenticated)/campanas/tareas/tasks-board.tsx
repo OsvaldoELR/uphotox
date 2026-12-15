@@ -191,13 +191,16 @@ export const TasksBoard = ({
             quedan en la ficha del cliente.
           </p>
         </div>
-        <Button onClick={() => setCreating({})}>
+        <Button data-tour="tasks-new" onClick={() => setCreating({})}>
           <PlusIcon />
           Nueva tarea
         </Button>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2">
+      <div
+        className="flex flex-wrap items-center gap-2"
+        data-tour="tasks-scope"
+      >
         {SCOPES.filter((option) => option.id !== "team" || canSeeTeam).map(
           (option) => (
             <Link
@@ -223,7 +226,7 @@ export const TasksBoard = ({
           showUpcoming && "lg:grid-cols-[minmax(0,1fr)_20rem]"
         )}
       >
-        <div className="grid gap-6">
+        <div className="grid gap-6" data-tour="tasks-groups">
           {groups.length === 0 ? (
             <Panel className="flex flex-col items-center gap-3 border-dashed px-6 py-14 text-center">
               <ListChecksIcon className="size-8 text-signal-ink/60" />

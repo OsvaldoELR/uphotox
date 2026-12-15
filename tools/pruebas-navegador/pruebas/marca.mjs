@@ -124,6 +124,9 @@ try {
   const coverMeta = await sharp(Buffer.from(await (await fetch(coverUrl)).arrayBuffer())).metadata();
   check("cover at most 1600 px on its long side", Math.max(coverMeta.width, coverMeta.height) <= 1600, `${coverMeta.width}x${coverMeta.height}, from 4000x2667 ${Math.round(readFileSync(coverFile).length / 1024)} KB`);
 
+  // The preview's image loads lazily: bring it on screen first (the page
+  // grew below the fold with «Fecha y hora»).
+  await S.scrollTo('[data-brand-preview="form"]');
   await sleep(2500);
   check("form page: preview shows the cover", (await S.evaluate(imageLoaded(`[data-brand-preview="form"] img[src="${coverUrl}"]`)))?.ok === true);
   await S.evaluate(`document.querySelector('[data-brand-input="cover"]').closest("section").scrollIntoView({ block: "start" }); true`); await sleep(800);

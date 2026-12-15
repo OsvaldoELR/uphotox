@@ -22,6 +22,7 @@ const CatalogPage = async () => {
     <>
       <Header
         page="Ofertas"
+        tour="ofertas"
         trail={[
           { label: "Panel", href: "/" },
           { label: "Ajustes", href: "/ajustes" },

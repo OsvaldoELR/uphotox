@@ -101,6 +101,16 @@ Cada persona ve solo lo que su rol le permite. Por ejemplo, sin el permiso «Cam
 
 **¿Por qué no veo Agenda, Marketing, Galerías o Editor?** Puede ser por tus permisos o porque esa parte no está activa en tu estudio. Algunas partes de Uphotox se activan por estudio (el Editor viene apagado en los estudios nuevos). Si no está en el menú de la dueña, no está activa: pide a soporte que la active.
 
+## Las guías de cada pantalla
+
+La primera vez que entras en cada pantalla (el Panel, un tablero, una tarjeta, Clientes, la ficha de un cliente, Galerías, una galería, Agenda, Marketing, Tareas, Ofertas, el Formulario de reserva y Equipo) se oscurece la pantalla y una guía te ilumina cada parte con lo que hace.
+
+- Pulsa «Siguiente» para avanzar y «Atrás» para volver. Abajo ves en qué paso vas («3 de 8»). Al terminar, pulsa «Entendido».
+- Si prefieres verla luego, ciérrala con la X o con la tecla Escape.
+- Cada guía sale una sola vez por persona, aunque luego entres desde otro dispositivo: si ya la viste en el ordenador, no vuelve a salir en el móvil.
+- Para verla otra vez, pulsa **«Guía»** arriba a la derecha de la pantalla (en el móvil es un icono de poste indicador). En la tarjeta, el botón «Guía» está debajo de su título.
+- Cada persona ve solo los pasos de lo que puede usar: si tu rol no tiene un permiso, o una parte no está activa en tu estudio, la guía se salta ese paso. En el móvil también se salta lo que solo se ve en el ordenador.
+
 ## El buscador
 
 Debajo del logo, en el menú, tienes la caja «Buscar». Escribe el título de una tarjeta o el nombre de un cliente y pulsa Intro o la flecha. Verás las tarjetas que coinciden, con su tablero y su etapa. Pulsa una para abrirla en su tablero.
