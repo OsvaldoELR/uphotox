@@ -420,7 +420,10 @@ falló una vez por tiempos de la propia prueba y pasó al repetirla). Pasada
 real con Gemini (`ASISTENTE_REAL=1`): respuesta correcta en español con sus
 enlaces, modelo `gemini-3.8-flash`. Las páginas 404 de dentro de la app dan
 en desarrollo el aviso de React «Encountered a script tag» (ya pasaba; no es
-de este cambio).
+de este cambio). El primer despliegue falló en Vercel: allí las pruebas corren
+con `NODE_ENV=production` y `manual.test.ts` (que lee los archivos con
+`node:fs`) necesitaba `// @vitest-environment node`; arreglado en el commit
+siguiente, que es el que lleva la etiqueta v0.33.0.
 
 Detectado al escribir el manual (no se tocó):
 - La pantalla de una galería dice «Las fotos se borran solas 60 días
