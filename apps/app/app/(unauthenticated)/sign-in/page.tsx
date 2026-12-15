@@ -1,6 +1,7 @@
 import { SignIn } from "@repo/auth/components/sign-in";
 import { safeRedirectPath } from "@repo/auth/redirect";
 import type { Metadata } from "next";
+import { env } from "@/env";
 import { publicPageMetadata } from "@/lib/metadata";
 import { AuthHeader } from "../components/auth-header";
 
@@ -20,6 +21,7 @@ const SignInPage = async ({ searchParams }: SignInPageProperties) => {
     <>
       <AuthHeader description={description} title={title} />
       <SignIn
+        captchaSiteKey={env.NEXT_PUBLIC_TURNSTILE_SITE_KEY}
         error={
           error
             ? "Ese enlace no es válido o ha caducado. Inténtalo de nuevo."

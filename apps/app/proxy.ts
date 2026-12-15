@@ -1,6 +1,8 @@
 import { authMiddleware } from "@repo/auth/proxy";
 import { noseconeOptions, securityMiddleware } from "@repo/security/proxy";
 import { type NextProxy, type NextRequest, NextResponse } from "next/server";
+import { env } from "@/env";
+import { contentSecurityPolicy, createNonce } from "@/lib/csp";
 
 const securityHeaders = securityMiddleware(noseconeOptions);
 
@@ -64,12 +66,15 @@ const websiteResponse = (request: NextRequest) => {
     );
   }
 
+  // The request's headers go along: they carry the CSP nonce for the page.
   if (pathname === "/") {
-    return NextResponse.rewrite(new URL(`/inicio${search}`, request.url));
+    return NextResponse.rewrite(new URL(`/inicio${search}`, request.url), {
+      request: { headers: request.headers },
+    });
   }
 
   return sitePage(pathname)
-    ? NextResponse.next()
+    ? NextResponse.next({ request: { headers: request.headers } })
     : NextResponse.redirect(`${APP_ORIGIN}${pathname}${search}`, 307);
 };
 
@@ -81,14 +86,33 @@ const websiteResponse = (request: NextRequest) => {
 const isBookingPage = (pathname: string) =>
   pathname === "/reservar" || pathname.startsWith("/reservar/");
 
+// Browser features no page uses, switched off for the page and anything it
+// embeds.
+const PERMISSIONS_POLICY =
+  "camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), browsing-topics=()";
+
 // Refresh the Supabase session (and guard routes), then add security headers
 // to whatever response auth decided on.
 const proxy: NextProxy = async (request: NextRequest) => {
+  const booking = isBookingPage(request.nextUrl.pathname);
+  const csp = contentSecurityPolicy({
+    dev: process.env.NODE_ENV === "development",
+    framable: booking,
+    nonce: createNonce(),
+    supabaseUrl: env.NEXT_PUBLIC_SUPABASE_URL,
+  });
+  // On the request too: Next takes the nonce from there for its scripts
+  // (the session refresh passes the request's headers on to the page).
+  request.headers.set("content-security-policy", csp);
+
   const response = websiteResponse(request) ?? (await auth(request));
   const { headers } = await securityHeaders();
   const skip = new Set(["x-middleware-next"]);
 
-  if (isBookingPage(request.nextUrl.pathname)) {
+  response.headers.set("content-security-policy", csp);
+  response.headers.set("permissions-policy", PERMISSIONS_POLICY);
+
+  if (booking) {
     skip.add("cross-origin-embedder-policy");
     skip.add("x-frame-options");
   }

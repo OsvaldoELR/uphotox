@@ -1,5 +1,5 @@
 
-import { APP, admin, userClient, sleep, check, fail, finish, logs, browser } from "../lib/entorno.mjs";
+import { APP, admin, userClient, sleep, check, fail, finish, logs, browser, signInAs } from "../lib/entorno.mjs";
 
 const dialog = `document.querySelector('[role="dialog"]')`;
 
@@ -31,9 +31,7 @@ try {
   const { data: card } = await admin.from("cards").insert({ studio_id: studio.id, board_id: board.id, stage_id: stageRows[0].id, client_id: client.id, title: "Valerie · Smash Cake", position: 1024, notes, source: "webhook" }).select("id").single();
 
   S = await browser("owner");
-  await S.go(`${APP}/sign-in`, 8000);
-  await S.type("#email", owner.email); await S.type("#password", owner.password);
-  await S.evaluate(`document.querySelector("form").requestSubmit(); true`); await sleep(7000);
+  await signInAs(S, owner.email);
 
   // --- Ajustes shows the entry point ---------------------------------------------
   await S.go(`${APP}/ajustes`, 9000);

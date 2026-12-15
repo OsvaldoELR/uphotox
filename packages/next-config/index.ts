@@ -2,6 +2,9 @@ import withBundleAnalyzer from "@next/bundle-analyzer";
 import type { NextConfig } from "next";
 
 export const config: NextConfig = {
+  // Don't announce the framework (X-Powered-By: Next.js).
+  poweredByHeader: false,
+
   images: {
     formats: ["image/avif", "image/webp"],
   },

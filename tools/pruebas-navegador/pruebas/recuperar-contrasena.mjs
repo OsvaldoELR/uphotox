@@ -16,6 +16,16 @@ try {
   const landed = await S.evaluate("location.href");
   check("recovery link lands on /update-password", new URL(landed).pathname === "/update-password", landed.replace(/token_hash=[^&]+/, "token_hash=…"));
   check("with a session (the form to set the password)", (await S.evaluate(`Boolean(document.querySelector('input[type="password"]'))`)) === true);
+
+  // Open redirect (fixed 14 dec 2026): a tab in «next» made the browser read
+  // "/<tab>/evil.example" as "//evil.example", another site.
+  const { data: again } = await admin.auth.admin.generateLink({ type: "magiclink", email });
+  const res = await fetch(`${APP}/auth/confirm?token_hash=${again.properties.hashed_token}&type=magiclink&next=/%09/evil.example`, { redirect: "manual" });
+  const location = res.headers.get("location") ?? "";
+  check("a link's «next» can't send anyone to another site", [302, 303, 307].includes(res.status) && new URL(location, APP).origin === new URL(APP).origin, `${res.status} ${location}`);
+  const signIn = await fetch(`${APP}/sign-in?next=/%09/evil.example`);
+  const hidden = (await signIn.text()).match(/<input[^>]*name="next"[^>]*>/)?.[0] ?? "";
+  check("the sign-in form drops a «next» that leads away", hidden.includes('value="/"') && !hidden.includes("evil"), hidden);
 } catch (error) {
   fail();
   console.log("ERROR", error.stack ?? error);

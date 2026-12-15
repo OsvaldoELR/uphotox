@@ -3,7 +3,7 @@
 // the client gallery as a client; storage and RLS rules; remove and reset.
 // Temporary studios and files, deleted at the end.
 import { join } from "node:path";
-import { out, sharp, APP, admin, userClient, sleep, waitFor, check, fail, finish, logs, browser } from "../lib/entorno.mjs";
+import { out, sharp, APP, admin, userClient, sleep, waitFor, check, fail, finish, logs, browser, signInAs } from "../lib/entorno.mjs";
 
 // «Crear con IA» end to end with the real model (29 nov 2026).
 const stamp = Date.now();
@@ -51,9 +51,7 @@ try {
   await admin.from("packages").insert({ studio_id: studio.id, session_type_id: smash.id, name: "12 fotos + libro 6x6", price: 485, photo_count: 12 });
 
   S = await browser("owner");
-  await S.go(`${APP}/sign-in`, 8000);
-  await S.type("#email", owner.email); await S.type("#password", owner.password);
-  await S.evaluate(`document.querySelector("form").requestSubmit(); true`); await sleep(7000);
+  await signInAs(S, owner.email);
   await S.go(`${APP}/ajustes/ofertas`, 9000);
   check("«Crear con IA» button", (await S.click("[data-catalog-ai]")) === "ok"); await sleep(1200);
   check("«Proponer» off until there is something", (await S.evaluate(`document.querySelector("[data-ai-propose]").disabled`)) === true);

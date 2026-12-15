@@ -7,7 +7,7 @@
 // The landing carries the one-minute video (public/video, served on the
 // uphotox.com host too).
 import http from "node:http";
-import { APP, admin, sleep, check, fail, finish, logs, browser } from "../lib/entorno.mjs";
+import { APP, admin, sleep, check, fail, finish, logs, browser, signInAs } from "../lib/entorno.mjs";
 
 const stamp = Date.now();
 const users = [];
@@ -73,9 +73,7 @@ try {
   const { data: studio } = await admin.from("studios").insert({ name: `Estudio Web ${stamp}`, owner_id: created.user.id }).select("id").single();
   await admin.from("studio_members").insert({ user_id: created.user.id, studio_id: studio.id, role: "owner" });
   S = await browser("owner", { width: 1280 });
-  await S.go(`${APP}/sign-in`, 8000);
-  await S.type("#email", email); await S.type("#password", password);
-  await S.evaluate(`document.querySelector("form").requestSubmit(); true`); await sleep(7000);
+  await signInAs(S, email);
   await S.go(`${APP}/`, 8000);
   const steps = async () => S.evaluate(`JSON.stringify([...document.querySelectorAll("[data-step]")].map((a) => a.dataset.step + ":" + a.dataset.stepDone))`);
   check("Panel: «Primeros pasos» with 7 steps, none done", (await steps()) === JSON.stringify(["whatsapp:false", "brand:false", "offers:false", "form:false", "board:false", "team:false", "plan:false"]), await steps());

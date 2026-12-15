@@ -1,5 +1,5 @@
 
-import { APP, admin, sleep, check, fail, finish, logs, browser } from "../lib/entorno.mjs";
+import { APP, admin, sleep, check, fail, finish, logs, browser, signInAs } from "../lib/entorno.mjs";
 
 const HANDLE = "[data-rfd-drag-handle-draggable-id]";
 const stamp = Date.now();
@@ -22,9 +22,7 @@ try {
 
   // --- Mouse ---------------------------------------------------------------------
   O = await browser("owner");
-  await O.go(`${APP}/sign-in`, 8000);
-  await O.type("#email", email); await O.type("#password", password);
-  await O.evaluate(`document.querySelector("form").requestSubmit(); true`); await sleep(7000);
+  await signInAs(O, email);
   await O.go(`${APP}/ajustes/formulario`, 9000);
   check("each question has a drag handle", (await O.evaluate(`document.querySelectorAll("${HANDLE}").length`)) === 4);
   check("hint about the dots", (await O.text()).includes("Arrastra los puntitos para cambiar el orden."));
@@ -54,9 +52,7 @@ try {
 
   // --- Touch (phone) -------------------------------------------------------------------
   M = await browser("phone", { width: 390, height: 844, mobile: true, touch: true });
-  await M.go(`${APP}/sign-in`, 8000);
-  await M.type("#email", email); await M.type("#password", password);
-  await M.evaluate(`document.querySelector("form").requestSubmit(); true`); await sleep(7000);
+  await signInAs(M, email);
   await M.go(`${APP}/ajustes/formulario`, 9000);
   await M.scrollTo(HANDLE); await sleep(500);
   const t0 = await M.center(HANDLE, 0);

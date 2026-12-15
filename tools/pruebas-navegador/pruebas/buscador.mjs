@@ -1,5 +1,5 @@
 
-import { APP, admin, sleep, check, fail, finish, logs, browser } from "../lib/entorno.mjs";
+import { APP, admin, sleep, check, fail, finish, logs, browser, signInAs } from "../lib/entorno.mjs";
 
 // Global search opens the card (30 nov 2026).
 const stamp = Date.now();
@@ -39,9 +39,7 @@ try {
   };
 
   S = await browser("owner");
-  await S.go(`${APP}/sign-in`, 8000);
-  await S.type("#email", owner.email); await S.type("#password", owner.password);
-  await S.evaluate(`document.querySelector("form").requestSubmit(); true`); await sleep(7000);
+  await signInAs(S, owner.email);
   await S.go(`${APP}/tableros/${b.board}`, 8000);
 
   // 1. By client name, from another board's page (as the user does).
@@ -73,9 +71,7 @@ try {
 
   // 4. Phone: the card opens too (its stage tab is shown behind it).
   M = await browser("phone", { width: 390, height: 844, mobile: true });
-  await M.go(`${APP}/sign-in`, 8000);
-  await M.type("#email", owner.email); await M.type("#password", owner.password);
-  await M.evaluate(`document.querySelector("form").requestSubmit(); true`); await sleep(7000);
+  await signInAs(M, owner.email);
   await M.go(`${APP}/search?q=iturbe`, 8000);
   await M.evaluate(`[...document.querySelectorAll("a")].find((l) => l.textContent.includes("Boda Iturbe")).click(); true`);
   await sleep(6000);

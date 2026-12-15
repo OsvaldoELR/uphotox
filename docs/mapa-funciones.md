@@ -60,7 +60,10 @@ capturas de pantalla en `capturas/`. Más detalle en
 | Función | Dónde | Quién | Archivos | Prueba |
 | --- | --- | --- | --- | --- |
 | Crear cuenta | `/sign-up` | cualquiera | `app/(unauthenticated)/sign-up`, `packages/auth/actions.ts` | 🧪 `sign-up.test.tsx` |
-| Entrar | `/sign-in` | cualquiera | `app/(unauthenticated)/sign-in`, `packages/auth/actions.ts` | 🧪 `sign-in.test.tsx` (lo usan todas las pruebas del navegador) |
+| Entrar | `/sign-in` | cualquiera | `app/(unauthenticated)/sign-in`, `packages/auth/actions.ts` | 🧪 `sign-in.test.tsx`; las pruebas del navegador entran con un enlace mágico (`signInAs`), no con el formulario |
+| Captcha (Turnstile) en crear cuenta, entrar y recuperar contraseña | `/sign-up`, `/sign-in`, `/forgot-password` | cualquiera | `packages/auth/components/captcha.tsx`, `packages/design-system/components/turnstile.tsx` | ⚠️ sin prueba (un Chrome automático no pasa un captcha; sin claves no se muestra) |
+| Volver tras entrar (`?next=`) solo a páginas de la app | `/sign-in`, `/auth/confirm` | — | `packages/auth/redirect.ts` | 🧪 `safe-redirect.test.ts`, `recuperar-contrasena` |
+| Cabeceras de seguridad (CSP con nonce, Permissions-Policy) | todas | — | `proxy.ts`, `lib/csp.ts`, `docs/seguridad.md` | 🧪 `csp.test.ts`, `compartir`; todas las pruebas del navegador fallan si la CSP bloquea algo |
 | Mensajes de error de acceso en español | — | — | `packages/auth/errors.ts` | 🧪 `auth-errors.test.ts` |
 | Confirmar correo y recuperar contraseña (enlace del correo) | `/auth/confirm` → `/update-password` | cualquiera | `app/auth/confirm/route.ts`, `docs/supabase-auth-emails/` | `recuperar-contrasena` |
 | Pedir recuperar la contraseña | `/forgot-password` | cualquiera | `app/(unauthenticated)/forgot-password` | ⚠️ sin prueba (el envío del correo) |
@@ -163,6 +166,7 @@ Tareas). Antes de v0.26.0 eran «Campañas» y «Seguimientos» por separado;
 | --- | --- | --- | --- | --- |
 | Crear miembro (rol + permisos, correo de bienvenida) | `/equipo` | `team.manage` | `equipo/components/team-manager.tsx`, `member-sheet.tsx`, `app/actions/team.ts`, `packages/email/templates/team-welcome.tsx` | `equipo` (el correo no se puede leer) |
 | Cambiar permisos o quitar miembro (borra su cuenta) | `/equipo` | `team.manage` | `app/actions/team.ts` | `equipo` |
+| Un gestor solo añade cuentas recién creadas (nunca una que ya existe ni un superadmin) y no cambia su propio acceso | — | `team.manage` | migración `20261214225747_team_member_insert_guard.sql`, `app/actions/team.ts` | `equipo` |
 | Lo que no puede hacer un miembro sin permiso | toda la app | — | RLS (`private.has_permission`), `lib/studio.ts` | `equipo` (menú, direcciones, base de datos, otro estudio); también `ajustes`, `ofertas`, `tipos-de-sesion`, `ofertas-con-ia` |
 
 ## Galerías (módulo `galleries`)

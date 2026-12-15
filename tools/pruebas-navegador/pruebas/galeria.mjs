@@ -7,7 +7,7 @@
 // and the client also opens the link on the other one. Temporary studio.
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { out, sharp, env, APP, admin, sleep, check, fail, finish, logs, browser } from "../lib/entorno.mjs";
+import { out, sharp, env, APP, admin, sleep, check, fail, finish, logs, browser, signInAs } from "../lib/entorno.mjs";
 
 const NEW = "https://app.uphotox.com";
 const OLD = "https://uphotox-app.vercel.app";
@@ -36,9 +36,7 @@ const runOn = async (APP, OTHER, tag, studio, board, stageRows) => {
   const { data: client } = await admin.from("clients").insert({ studio_id: studio.id, full_name: `Cliente ${tag}`, email: `delivered+dominio-cliente-${tag}-${stamp}@resend.dev` }).select("id").single();
   const { data: card } = await admin.from("cards").insert({ studio_id: studio.id, board_id: board.id, stage_id: stageRows[0].id, client_id: client.id, title: `Prueba ${tag}`, position: 1024 }).select("id").single();
   const S = await browser(`studio-${tag}`); browsers.push(S);
-  await S.go(`${APP}/sign-in`, 7000);
-  await S.type("#email", email); await S.type("#password", password);
-  await S.evaluate(`document.querySelector("form").requestSubmit(); true`); await sleep(7000);
+  await signInAs(S, email);
   check(`[${tag}] signed in on ${APP}`, (await S.path()) !== "/sign-in", await S.path());
   await S.go(`${APP}/tableros/${board.id}?tarjeta=${card.id}`, 9000);
   check(`[${tag}] «Crear galería»`, (await S.clickText("Crear galería")) === "ok");

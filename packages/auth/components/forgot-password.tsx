@@ -6,10 +6,19 @@ import { Label } from "@repo/design-system/components/ui/label";
 import Link from "next/link";
 import { useActionState } from "react";
 import { requestPasswordReset } from "../actions";
+import { useCaptcha } from "./captcha";
 import { FormStatus } from "./form-status";
 
-export const ForgotPassword = () => {
+interface ForgotPasswordProperties {
+  /** Cloudflare Turnstile site key; without one there is no captcha. */
+  readonly captchaSiteKey?: string;
+}
+
+export const ForgotPassword = ({
+  captchaSiteKey,
+}: ForgotPasswordProperties) => {
   const [state, formAction, pending] = useActionState(requestPasswordReset, {});
+  const captcha = useCaptcha(captchaSiteKey, state);
 
   return (
     <form action={formAction} className="grid gap-4">
@@ -25,8 +34,9 @@ export const ForgotPassword = () => {
           type="email"
         />
       </div>
+      {captcha.widget}
       <FormStatus state={state} />
-      <Button disabled={pending} type="submit">
+      <Button disabled={pending || !captcha.ready} type="submit">
         {pending ? "Enviando..." : "Enviar enlace"}
       </Button>
       <p className="text-center text-muted-foreground text-sm">

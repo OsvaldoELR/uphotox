@@ -48,12 +48,20 @@ import type { TeamMember } from "./team-manager";
 const PASSWORD_ALPHABET =
   "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
 
-const generatePassword = () => {
+const HAS_DIGIT = /\d/;
+const HAS_LETTER = /[a-z]/i;
+
+// Passwords need a letter and a number (Supabase Auth's rule): draw again
+// in the rare case one of them is missing.
+const generatePassword = (): string => {
   const bytes = crypto.getRandomValues(new Uint8Array(14));
-  return Array.from(
+  const password = Array.from(
     bytes,
     (byte) => PASSWORD_ALPHABET[byte % PASSWORD_ALPHABET.length]
   ).join("");
+  return HAS_DIGIT.test(password) && HAS_LETTER.test(password)
+    ? password
+    : generatePassword();
 };
 
 interface MemberSheetProperties {
@@ -232,8 +240,9 @@ export const MemberSheet = ({
                     </Button>
                   </div>
                   <p className="text-muted-foreground text-xs">
-                    Compártela con la persona; podrá cambiarla desde «¿Olvidaste
-                    tu contraseña?». Nunca se envía por correo.
+                    Mínimo 8 caracteres, con letras y números. Compártela con la
+                    persona; podrá cambiarla desde «¿Olvidaste tu contraseña?».
+                    Nunca se envía por correo.
                   </p>
                 </div>
               </>

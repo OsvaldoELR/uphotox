@@ -7,6 +7,20 @@ const blankToUndefined = (value: unknown) =>
 const optionalText = (max: number) =>
   z.preprocess(blankToUndefined, z.string().trim().max(max).optional());
 
+// Names and titles are one line: a line break or other control character
+// from a public form must not reach the card, emails or the calendar feed.
+const oneLine = (value: string) =>
+  value
+    // biome-ignore lint/suspicious/noControlCharactersInRegex: control characters are exactly what this removes
+    .replace(/[\u0000-\u001f\u007f\s]+/g, " ")
+    .trim();
+
+const optionalLine = (max: number) =>
+  z.preprocess(
+    blankToUndefined,
+    z.string().transform(oneLine).pipe(z.string().max(max)).optional()
+  );
+
 const answerValue = z.preprocess(
   (value) => (Array.isArray(value) ? value.join(", ") : value),
   z.union([z.string(), z.number(), z.boolean()]).transform(String)
@@ -19,15 +33,14 @@ const answerValue = z.preprocess(
 export const inboundClientSchema = z.object({
   name: z
     .string({ error: "Falta el nombre del cliente (name)." })
-    .trim()
-    .min(1, "Falta el nombre del cliente (name).")
-    .max(120),
+    .transform(oneLine)
+    .pipe(z.string().min(1, "Falta el nombre del cliente (name).").max(120)),
   email: z.preprocess(
     blankToUndefined,
     z.email("El correo (email) no es válido.").max(320).optional()
   ),
-  phone: optionalText(40),
-  title: optionalText(120),
+  phone: optionalLine(40),
+  title: optionalLine(120),
   session_at: z.preprocess(
     blankToUndefined,
     z.iso
@@ -105,3 +118,40 @@ export const composeNotes = (payload: InboundClient, receivedAt: Date) => {
 const TOKEN_PATTERN = /^[\w-]{32,64}$/;
 
 export const isWellFormedToken = (token: string) => TOKEN_PATTERN.test(token);
+
+/** A studios row's subscription columns, as selected. */
+export interface StudioBilling {
+  readonly billing_status: string;
+  readonly current_period_end: string | null;
+  readonly trial_ends_at: string | null;
+}
+
+/** Days a closed studio's public entry points keep working (as in the app). */
+const PUBLIC_GRACE_MS = 7 * 86_400_000;
+
+/**
+ * Whether the studio's subscription still lets clients in: the same rule as
+ * billingPublicOpen in apps/app/lib/billing.ts (trial or paid period over
+ * more than 7 days ago = closed; paying and courtesy studios never close).
+ */
+export const acceptsClients = (row: StudioBilling, now = Date.now()) => {
+  let end: string | null;
+
+  switch (row.billing_status) {
+    case "active":
+    case "past_due":
+    case "comp":
+      return true;
+    case "trialing":
+      end = row.trial_ends_at;
+      break;
+    case "canceled":
+      end = row.current_period_end;
+      break;
+    default:
+      return false;
+  }
+
+  const time = end ? new Date(end).getTime() : Number.NaN;
+  return time + PUBLIC_GRACE_MS > now;
+};

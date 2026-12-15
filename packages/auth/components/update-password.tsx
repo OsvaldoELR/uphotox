@@ -15,6 +15,7 @@ export const UpdatePassword = () => {
       <div className="grid gap-2">
         <Label htmlFor="password">Contraseña nueva</Label>
         <Input
+          aria-describedby="password-hint"
           autoComplete="new-password"
           id="password"
           minLength={8}
@@ -22,6 +23,9 @@ export const UpdatePassword = () => {
           required
           type="password"
         />
+        <p className="text-muted-foreground text-xs" id="password-hint">
+          Mínimo 8 caracteres, con letras y números.
+        </p>
       </div>
       <div className="grid gap-2">
         <Label htmlFor="confirmPassword">Confirmar contraseña</Label>

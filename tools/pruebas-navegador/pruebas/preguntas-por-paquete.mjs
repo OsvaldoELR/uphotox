@@ -1,5 +1,5 @@
 
-import { APP, admin, sleep, waitFor, check, fail, finish, logs, browser, pick } from "../lib/entorno.mjs";
+import { APP, admin, sleep, waitFor, check, fail, finish, logs, browser, pick, signInAs } from "../lib/entorno.mjs";
 
 // Questions by package and deactivating catalog entries (29 nov 2026).
 const stamp = Date.now();
@@ -39,9 +39,7 @@ try {
 
   // --- Owner: a question only with the 12-photo packages ------------------------------------
   S = await browser("owner");
-  await S.go(`${APP}/sign-in`, 8000);
-  await S.type("#email", owner.email); await S.type("#password", owner.password);
-  await S.evaluate(`document.querySelector("form").requestSubmit(); true`); await sleep(7000);
+  await signInAs(S, owner.email);
   await S.go(`${APP}/ajustes/formulario`, 9000);
   check("Niños y familia list selected first", (await S.evaluate(`[...document.querySelectorAll("button")].find((b) => b.textContent.trim() === "Niños y familia")?.className.includes("bg-signal") ?? false`)) === true);
   check("«Añadir pregunta»", (await S.press("Añadir pregunta")) === "ok"); await sleep(1200);

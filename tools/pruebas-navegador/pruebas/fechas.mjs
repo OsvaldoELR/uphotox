@@ -1,5 +1,5 @@
 
-import { APP, admin, sleep, check, fail, finish, logs, browser } from "../lib/entorno.mjs";
+import { APP, admin, sleep, check, fail, finish, logs, browser, signInAs } from "../lib/entorno.mjs";
 
 const stamp = Date.now();
 const email = `delivered+fechas-${stamp}@resend.dev`;
@@ -25,9 +25,7 @@ try {
   await admin.from("studio_integrations").insert({ studio_id: studio.id, provider: "webhook", token: `fechas-${stamp}-${Math.random().toString(36).slice(2)}`.padEnd(48, "x"), enabled: true, board_id: board.id, stage_id: stage.id, last_received_at: "2027-11-28T01:00:00Z" });
 
   S = await browser("studio");
-  await S.go(`${APP}/sign-in`, 7000);
-  await S.type("#email", email); await S.type("#password", password);
-  await S.evaluate(`document.querySelector("form").requestSubmit(); true`); await sleep(7000);
+  await signInAs(S, email);
 
   const pages = [
     ["board tile", `/tableros/${board.id}`, (t) => /27 nov, 20:00/i.test(t) && !/28 nov/i.test(t)],

@@ -329,6 +329,70 @@ editar, paquetes y pagos.
 
 ## Historial
 
+### 14 dic 2026 · v0.31.0 · Auditoría de seguridad
+
+Revisión completa de la seguridad (cabeceras, TLS, DNS, Supabase Auth,
+dependencias, rutas públicas, acciones del servidor, inyección). Resumen y
+lista de capas en **`docs/seguridad.md`** (nuevo).
+
+Qué se arregló:
+- **Redirección abierta tras entrar** (medio): `?next=/%09/evil.com` pasaba el
+  filtro y llevaba a otra web después de un login real.
+  `packages/auth/redirect.ts` ahora resuelve la ruta y exige el mismo origen
+  (también `/.//evil.com`). Pruebas `safe-redirect.test.ts` y
+  `recuperar-contrasena.mjs`.
+- **Alta de miembros** (medio): la política de `studio_members` dejaba a un
+  gestor de equipo insertar cualquier `user_id` sin estudio (cuentas a medio
+  registrar o superadmins) y después borrarlo con «Eliminar». Migración
+  `20261214225747_team_member_insert_guard.sql` (aplicada): solo cuentas
+  creadas hace menos de 10 minutos, sin entrar nunca y que no sean
+  superadmin (`private.is_new_member_account`); un gestor no puede editar su
+  propia fila. `removeMember` nunca borra a un superadmin. Prueba en
+  `equipo.mjs`.
+- **Next.js 16.1.6 → 16.5.1** en todos los paquetes (fallos críticos:
+  request smuggling en rewrites, caché de imágenes) y `npm audit fix`. Lo que
+  queda en `npm audit` es de herramientas que no se publican (`apps/web`,
+  `apps/email`, plugins de build de Sentry, Arcjet sin clave).
+- **CSP con nonce** en todas las páginas (`lib/csp.ts`, probado; aplicada en
+  `proxy.ts`), `Permissions-Policy`, sin `X-Powered-By`. La raíz llama a
+  `connection()` para que todas las páginas lleven el nonce, y el script de
+  tema de `next-themes` lo recibe por `DesignSystemProvider`. El formulario
+  de reserva sigue pudiendo incrustarse (`frame-ancestors *` solo ahí).
+- **Captcha (Turnstile)** listo en registro, entrada y «olvidé mi
+  contraseña» (`packages/auth/components/captcha.tsx`; el componente pasó a
+  `packages/design-system/components/turnstile.tsx`): manda el token a
+  Supabase, que lo comprueba cuando se active allí. En la reserva, además,
+  se comprueba que el token se resolvió en nuestro dominio. **Sin claves no
+  cambia nada.**
+- **Contraseñas**: mínimo 8 con letras y números en Supabase (aplicado) y en
+  las acciones; el generador de «Crear usuario» siempre cumple.
+- **Tope de IA** del Editor: cuenta las fotos en cola por su coste estimado
+  y solo envía las que caben (`photosWithinLimit`). «Crear con IA» exige el
+  módulo Ofertas.
+- **Reservas anónimas** ya no cambian fechas de la ficha (solo añaden).
+- **Webhook de entrada**: rechaza estudios con la suscripción cerrada
+  (`acceptsClients`, misma regla que `billingPublicOpen`); nombre y título en
+  una línea. **`.ics`**: escapa un `\r` suelto y quita caracteres de control.
+- **Cron y callback del Editor**: secreto comparado en tiempo constante
+  (`lib/bearer.ts`).
+- **DNS**: `_dmarc.uphotox.com` = `v=DMARC1; p=none` y `v=spf1 -all` en el
+  dominio raíz (añadidos con la CLI de Vercel; comprobados en dns.google).
+
+Pruebas del navegador:
+- Entran con `signInAs` (enlace mágico por `/auth/confirm`, generado con la
+  clave de servicio) en vez del formulario de contraseña, para que sigan
+  funcionando con el captcha activo. `userClient` igual (`verifyOtp`).
+- Fallan si la CSP bloquea algo (`cspViolations`, del registro de Chrome), y
+  las imágenes fallidas apuntan su dirección.
+- Pasada sobre un **build de producción** (`next start -p 3005` con el
+  Resend falso) y `galeria`/`suscripcion` sobre `servidor.mjs` (puerto 3000):
+  la vuelta de Stripe va a `NEXT_PUBLIC_APP_URL` y el CORS de R2 solo admite
+  `localhost:3000`.
+
+Decidido con el usuario: Turnstile en todo (él crea las claves), contraseñas
+de 8 con letras y números (sin la de contraseñas filtradas), DMARC en
+vigilancia.
+
 ### 14 dic 2026 · Pruebas sin gastar correos (Resend falso)
 
 Por qué: Resend avisó del 80 % de la cuota (plan gratis: 100 correos al día

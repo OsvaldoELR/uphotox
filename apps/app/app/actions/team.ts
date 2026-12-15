@@ -42,7 +42,9 @@ const createMemberSchema = accessSchema.extend({
   password: z
     .string()
     .min(8, "La contraseña debe tener al menos 8 caracteres.")
-    .max(72, "Máximo 72 caracteres."),
+    .max(72, "Máximo 72 caracteres.")
+    .regex(/[a-z]/i, "La contraseña debe tener al menos una letra.")
+    .regex(/\d/, "La contraseña debe tener al menos un número."),
 });
 
 export type MemberAccessInput = z.input<typeof accessSchema>;
@@ -141,6 +143,11 @@ export const updateMember = async (
     return { error: NO_ACCESS };
   }
 
+  // RLS refuses it too: a manager can't widen their own access.
+  if (userId === context.userId) {
+    return { error: "No puedes cambiar tu propio acceso." };
+  }
+
   const parsed = accessSchema.safeParse(input);
 
   if (!parsed.success) {
@@ -198,7 +205,19 @@ export const removeMember = async (userId: string): Promise<ActionResult> => {
   }
 
   // Each person belongs to one studio, so removing them deletes the account.
+  // A platform admin is never a studio member; if one ever shows up here,
+  // their account is not the studio's to delete.
   const admin = createAdminClient();
+  const { data: platformAdmin } = await admin
+    .from("platform_admins")
+    .select("user_id")
+    .eq("user_id", userId)
+    .maybeSingle();
+
+  if (platformAdmin) {
+    return { error: "Ese usuario no se puede eliminar." };
+  }
+
   const { error } = await admin.auth.admin.deleteUser(userId);
 
   if (error) {

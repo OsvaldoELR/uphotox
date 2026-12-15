@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import {
+  acceptsClients,
   composeNotes,
   inboundClientSchema,
   isWellFormedToken,
@@ -92,4 +93,53 @@ test("isWellFormedToken", () => {
   expect(isWellFormedToken("a".repeat(43))).toBe(true);
   expect(isWellFormedToken("short")).toBe(false);
   expect(isWellFormedToken(`${"a".repeat(40)}/../x`)).toBe(false);
+});
+
+describe("one-line fields", () => {
+  test("line breaks and control characters in name and title become spaces", () => {
+    const parsed = inboundClientSchema.parse({
+      name: "Ana\rEND:VEVENT\nBEGIN:VEVENT",
+      title: "Sesión\t\u0000 recién nacido",
+    });
+    expect(parsed.name).toBe("Ana END:VEVENT BEGIN:VEVENT");
+    expect(parsed.title).toBe("Sesión recién nacido");
+  });
+
+  test("a name of only whitespace is still missing", () => {
+    expect(inboundClientSchema.safeParse({ name: " \n\t " }).success).toBe(
+      false
+    );
+  });
+});
+
+describe("acceptsClients", () => {
+  const now = new Date("2026-12-14T12:00:00Z").getTime();
+  const day = 86_400_000;
+  const row = (
+    billing_status: string,
+    end: string | null
+  ): Parameters<typeof acceptsClients>[0] => ({
+    billing_status,
+    trial_ends_at: end,
+    current_period_end: end,
+  });
+
+  test("paying and courtesy studios always accept", () => {
+    expect(acceptsClients(row("active", null), now)).toBe(true);
+    expect(acceptsClients(row("past_due", null), now)).toBe(true);
+    expect(acceptsClients(row("comp", null), now)).toBe(true);
+  });
+
+  test("a trial or cancelation keeps 7 days of grace, then closes", () => {
+    const sixDaysAgo = new Date(now - 6 * day).toISOString();
+    const eightDaysAgo = new Date(now - 8 * day).toISOString();
+    expect(acceptsClients(row("trialing", sixDaysAgo), now)).toBe(true);
+    expect(acceptsClients(row("trialing", eightDaysAgo), now)).toBe(false);
+    expect(acceptsClients(row("canceled", eightDaysAgo), now)).toBe(false);
+  });
+
+  test("unknown status or missing date is closed", () => {
+    expect(acceptsClients(row("weird", null), now)).toBe(false);
+    expect(acceptsClients(row("trialing", null), now)).toBe(false);
+  });
 });

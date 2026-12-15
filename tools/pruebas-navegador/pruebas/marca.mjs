@@ -4,7 +4,7 @@
 // Temporary studios and files, deleted at the end.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { out, sharp, env, APP, admin, userClient, sleep, waitFor, check, fail, finish, logs, browser, imageLoaded, rootVar } from "../lib/entorno.mjs";
+import { out, sharp, env, APP, admin, userClient, sleep, waitFor, check, fail, finish, logs, browser, imageLoaded, rootVar, signInAs } from "../lib/entorno.mjs";
 
 const stamp = Date.now();
 const users = [];
@@ -54,9 +54,7 @@ try {
 
   // --- Owner sets the brand --------------------------------------------------------
   S = await browser("owner");
-  await S.go(`${APP}/sign-in`, 8000);
-  await S.type("#email", owner.email); await S.type("#password", owner.password);
-  await S.evaluate(`document.querySelector("form").requestSubmit(); true`); await sleep(7000);
+  await signInAs(S, owner.email);
   await S.go(`${APP}/ajustes`, 9000);
   let text = (await S.text()).toUpperCase();
   check("Ajustes index has a «Marca» card", text.includes("MARCA") && text.includes("LOGO Y COLOR QUE VEN TUS CLIENTES"));

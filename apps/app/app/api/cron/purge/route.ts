@@ -3,6 +3,7 @@ import { log } from "@repo/observability/log";
 import { isStorageConfigured } from "@repo/storage";
 import { flushStorageDeletions } from "@repo/storage/cleanup";
 import { env } from "@/env";
+import { hasBearer } from "@/lib/bearer";
 import { sendTrialNotices } from "@/lib/billing-notify";
 import { isExpiredEditPhoto } from "@/lib/editor";
 
@@ -19,10 +20,7 @@ const PAGE = 1000;
 const DELETE_CHUNK = 200;
 
 export const GET = async (request: Request) => {
-  if (
-    !env.CRON_SECRET ||
-    request.headers.get("authorization") !== `Bearer ${env.CRON_SECRET}`
-  ) {
+  if (!hasBearer(request, env.CRON_SECRET)) {
     return new Response("No autorizado", { status: 401 });
   }
 

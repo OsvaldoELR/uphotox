@@ -1,5 +1,6 @@
 import { createAdminClient } from "@repo/database/admin";
 import {
+  acceptsClients,
   composeNotes,
   type InboundClient,
   inboundClientSchema,
@@ -141,7 +142,7 @@ export const POST = async (request: Request, { params }: RouteContext) => {
   const { data: integration } = await supabase
     .from("studio_integrations")
     .select(
-      "id, studio_id, enabled, board_id, stage_id, studio:studios(suspended_at)"
+      "id, studio_id, enabled, board_id, stage_id, studio:studios(suspended_at, billing_status, trial_ends_at, current_period_end)"
     )
     .eq("provider", "webhook")
     .eq("token", token)
@@ -166,6 +167,12 @@ export const POST = async (request: Request, { params }: RouteContext) => {
   // Paused by Uphotox: nothing comes in until it is reactivated.
   if (integration.studio?.suspended_at) {
     return fail(403, "El estudio está pausado en Uphotox.");
+  }
+
+  // Subscription over (and its 7 days of grace): the studio's data is
+  // closed, so nothing new is written into it either.
+  if (!(integration.studio && acceptsClients(integration.studio))) {
+    return fail(403, "La suscripción del estudio a Uphotox no está activa.");
   }
 
   const body: unknown = await request.json().catch(() => undefined);

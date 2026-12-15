@@ -36,14 +36,34 @@ export const env = Object.fromEntries(
 export const APP = process.env.APP_URL ?? "http://localhost:3000";
 export const admin = createClient(env.NEXT_PUBLIC_SUPABASE_URL, env.SUPABASE_SECRET_KEY, { auth: { persistSession: false } });
 
+/**
+ * A one-time sign-in link's token for that user, made with the service role.
+ * Signing in with a password needs a captcha once Turnstile is on in Supabase
+ * Auth, which a headless Chrome can't solve; verifying a link does not.
+ */
+export const magicToken = async (email) => {
+  const { data, error } = await admin.auth.admin.generateLink({ type: "magiclink", email });
+  if (error) throw error;
+  return data.properties.hashed_token;
+};
+
 /** A browser-less Supabase client, signed in when given an email. */
-export const userClient = async (email, password) => {
+export const userClient = async (email) => {
   const client = createClient(env.NEXT_PUBLIC_SUPABASE_URL, env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, { auth: { persistSession: false } });
   if (email) {
-    const { error } = await client.auth.signInWithPassword({ email, password });
+    const { error } = await client.auth.verifyOtp({ type: "magiclink", token_hash: await magicToken(email) });
     if (error) throw error;
   }
   return client;
+};
+
+/**
+ * Signs the browser in as that user through the app's own /auth/confirm
+ * (the route the emailed links use), then waits on the page it lands on.
+ */
+export const signInAs = async (B, email, base = APP) => {
+  const token = await magicToken(email);
+  await B.go(`${base}/auth/confirm?token_hash=${encodeURIComponent(token)}&type=magiclink&next=/`, 9000);
 };
 
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -74,8 +94,15 @@ export const check = (label, ok, extra = "") => {
 export const fail = () => {
   failures++;
 };
+/** What the Content-Security-Policy blocked: each one fails the test. */
+export const cspViolations = [];
+
 /** Prints the result and exits (code 1 when something failed). */
 export const finish = () => {
+  if (cspViolations.length) {
+    failures += cspViolations.length;
+    console.log(`FAIL  the Content-Security-Policy blocked ${cspViolations.length} thing(s):\n${cspViolations.join("\n")}`);
+  }
   console.log(failures ? `${failures} FAILED` : "ALL PASSED");
   process.exit(failures ? 1 : 0);
 };
@@ -123,6 +150,7 @@ export const browser = async (
   let current = "about:blank";
   const responses = new Map();
   const failed = [];
+  const imageUrls = new Map();
   ws.addEventListener("message", (e) => {
     const m = JSON.parse(e.data);
     if (m.id && pending.has(m.id)) {
@@ -131,8 +159,10 @@ export const browser = async (
     }
     if (m.method === "Runtime.exceptionThrown") logs.push(`[${name}] at ${current} ${m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text}`.slice(0, 600));
     if (m.method === "Runtime.consoleAPICalled" && m.params.type === "error") logs.push(`[${name}] at ${current} console.error ${m.params.args.map((a) => a.value ?? a.description).join(" ")}`.slice(0, 1500));
+    if (m.method === "Log.entryAdded" && /Content Security Policy/i.test(m.params.entry.text)) cspViolations.push(`[${name}] at ${current} ${m.params.entry.text}`.slice(0, 600));
     if (m.method === "Network.responseReceived" && m.params.type === "Document") responses.set(new URL(m.params.response.url).pathname, m.params.response.headers);
-    if (m.method === "Network.loadingFailed" && m.params.type === "Image") failed.push(`${m.params.errorText} ${m.params.blockedReason ?? ""}`);
+    if (m.method === "Network.requestWillBeSent" && m.params.type === "Image") imageUrls.set(m.params.requestId, m.params.request.url.split("?")[0].slice(0, 160));
+    if (m.method === "Network.loadingFailed" && m.params.type === "Image") failed.push(`${m.params.errorText} ${m.params.blockedReason ?? ""} ${imageUrls.get(m.params.requestId) ?? ""}`.trim());
   });
   const send = (method, params = {}) =>
     new Promise((resolve) => {
@@ -144,6 +174,7 @@ export const browser = async (
   await send("Page.enable");
   await send("Runtime.enable");
   await send("Network.enable");
+  await send("Log.enable");
   await send("DOM.enable");
   if (downloads) await send("Browser.setDownloadBehavior", { behavior: "allow", downloadPath: downloads });
   await send("Emulation.setTimezoneOverride", { timezoneId: timezone });

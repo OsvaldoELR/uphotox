@@ -89,6 +89,10 @@ const clientIp = async () => {
   );
 };
 
+/** The host this request came to, without port (as Turnstile reports it). */
+const requestHost = async () =>
+  (await headers()).get("host")?.split(":")[0]?.toLowerCase() ?? null;
+
 export const submitBooking = async (
   raw: SubmitBookingInput
 ): Promise<SubmitBookingResult> => {
@@ -111,7 +115,13 @@ export const submitBooking = async (
     return { ok: false, error: CLOSED };
   }
 
-  if (!(await passesTurnstile(input.turnstileToken, await clientIp()))) {
+  if (
+    !(await passesTurnstile(
+      input.turnstileToken,
+      await clientIp(),
+      await requestHost()
+    ))
+  ) {
     return {
       ok: false,
       error:

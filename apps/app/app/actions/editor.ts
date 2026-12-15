@@ -13,6 +13,7 @@ import {
   EDIT_MODELS,
   EDIT_MODES,
   type EditChoice,
+  estimatedCost,
   limitReachedMessage,
   limitState,
   MAX_NOTE_LENGTH,
@@ -20,6 +21,7 @@ import {
   MIN_ORIGINAL_BYTES,
   matchOriginals,
   monthStart,
+  photosWithinLimit,
   spendingLimit,
   toChoice,
 } from "@/lib/editor";
@@ -117,17 +119,32 @@ type ServerClient = Awaited<ReturnType<typeof createClient>>;
  * platform's cap, the lower one).
  */
 const editorPolicy = async (supabase: ServerClient, studioId: number) => {
-  const [{ data: studio }, { data: usage }] = await Promise.all([
-    supabase
-      .from("studios")
-      .select(
-        "editor_helpers, editor_framing, editor_monthly_limit, editor_platform_limit, editor_mode, editor_level, editor_model"
-      )
-      .eq("id", studioId)
-      .maybeSingle(),
-    supabase.from("edit_usage").select("cost").gte("created_at", monthStart()),
-  ]);
+  const [{ data: studio }, { data: usage }, { data: pending }] =
+    await Promise.all([
+      supabase
+        .from("studios")
+        .select(
+          "editor_helpers, editor_framing, editor_monthly_limit, editor_platform_limit, editor_mode, editor_level, editor_model"
+        )
+        .eq("id", studioId)
+        .maybeSingle(),
+      supabase
+        .from("edit_usage")
+        .select("cost")
+        .gte("created_at", monthStart()),
+      // Not charged yet (edit_usage is written when they finish), but they
+      // will be: their estimate counts against the limit too.
+      supabase
+        .from("edit_photos")
+        .select("mode, level, model")
+        .eq("studio_id", studioId)
+        .in("status", ["queued", "processing"]),
+    ]);
   const used = (usage ?? []).reduce((sum, row) => sum + Number(row.cost), 0);
+  const committed = (pending ?? []).reduce(
+    (sum, row) => sum + estimatedCost(toChoice(row)),
+    used
+  );
   const { limit, byPlatform } = spendingLimit(
     studio?.editor_monthly_limit,
     studio?.editor_platform_limit
@@ -146,7 +163,8 @@ const editorPolicy = async (supabase: ServerClient, studioId: number) => {
     },
     limit,
     byPlatform,
-    state: limitState(used, limit),
+    committed,
+    state: limitState(committed, limit),
   };
 };
 
@@ -398,9 +416,23 @@ export const confirmEditUploads = async (
     return { error: limitReached(policy) };
   }
 
+  // Only as many as fit in what is left of the month (estimated costs).
+  const fitting = policy
+    ? photosWithinLimit(
+        policy.limit,
+        policy.committed,
+        (rows ?? []).map((row) => estimatedCost(toChoice(row)))
+      )
+    : (rows ?? []).length;
+  const toSend = (rows ?? []).slice(0, fitting);
+  const overLimit = (rows ?? []).slice(fitting).map((row) => ({
+    id: row.id,
+    reason: "No cabe en el límite de gasto de este mes",
+  }));
+
   const admin = createAdminClient();
 
-  const sent = await inBatches(rows ?? [], 5, async (row) => {
+  const sent = await inBatches(toSend, 5, async (row) => {
     const keys = editPhotoKeys({
       studioId: row.studio_id,
       galleryId: row.gallery_id,
@@ -450,6 +482,7 @@ export const confirmEditUploads = async (
   return {
     failed: [
       ...sent.filter((value): value is UnsentPhoto => value !== null),
+      ...overLimit,
       // Not «sin subir» any more (or not this member's): nothing to send.
       ...ids.data
         .filter((photoId) => !known.has(photoId))

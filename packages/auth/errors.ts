@@ -26,6 +26,8 @@ const MESSAGES: Record<string, string> = {
   weak_password:
     "Esa contraseña es demasiado fácil. Usa al menos 8 caracteres mezclando letras y números.",
   email_address_invalid: "Ese correo no es válido.",
+  captcha_failed:
+    "No pudimos comprobar que no eres un robot. Espera a que aparezca la casilla de verificación y vuelve a probar.",
   signup_disabled: "Ahora mismo no se pueden crear cuentas nuevas.",
   over_request_rate_limit:
     "Demasiados intentos seguidos. Espera unos minutos y vuelve a probar.",

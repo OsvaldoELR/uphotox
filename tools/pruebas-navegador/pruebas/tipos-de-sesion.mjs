@@ -4,7 +4,7 @@
 // Temporary studios and files, deleted at the end.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { out, sharp, env, APP, admin, userClient, sleep, waitFor, check, fail, finish, logs, browser, imageLoaded } from "../lib/entorno.mjs";
+import { out, sharp, env, APP, admin, userClient, sleep, waitFor, check, fail, finish, logs, browser, imageLoaded, signInAs } from "../lib/entorno.mjs";
 
 const stamp = Date.now();
 const users = [];
@@ -66,9 +66,7 @@ try {
 
   // --- Owner: text and photo ----------------------------------------------------------
   S = await browser("owner");
-  await S.go(`${APP}/sign-in`, 8000);
-  await S.type("#email", owner.email); await S.type("#password", owner.password);
-  await S.evaluate(`document.querySelector("form").requestSubmit(); true`); await sleep(7000);
+  await signInAs(S, owner.email);
   await S.go(`${APP}/ajustes/ofertas`, 9000);
   check("«Editar «Navidad»» opens the dialog", (await S.click('[aria-label="Editar «Navidad»"]')) === "ok");
   await sleep(1200);

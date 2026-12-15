@@ -1,5 +1,6 @@
 import { ForgotPassword } from "@repo/auth/components/forgot-password";
 import type { Metadata } from "next";
+import { env } from "@/env";
 import { publicPageMetadata } from "@/lib/metadata";
 import { AuthHeader } from "../components/auth-header";
 
@@ -11,7 +12,7 @@ export const metadata: Metadata = publicPageMetadata({ title, description });
 const ForgotPasswordPage = () => (
   <>
     <AuthHeader description={description} title={title} />
-    <ForgotPassword />
+    <ForgotPassword captchaSiteKey={env.NEXT_PUBLIC_TURNSTILE_SITE_KEY} />
   </>
 );
 

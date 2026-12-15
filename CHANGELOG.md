@@ -7,6 +7,32 @@ en `docs/bitacora.md`.
 Numeración: el primer número cambia con cambios grandes que rompen la forma de
 trabajar, el segundo con funciones nuevas y el tercero con arreglos.
 
+## [0.31.0] · 14 dic 2026 · Seguridad
+
+**Seguridad**
+- **Cerrado un desvío tras entrar**: un enlace preparado (`?next=` con un
+  tabulador) podía llevar a otra web justo después de iniciar sesión.
+- **Equipo**: un estudio ya no puede meter en su equipo una cuenta que ya
+  existe (ni la de Uphotox) ni cambiarse su propio acceso; «Eliminar» nunca
+  borra una cuenta de la plataforma.
+- **Protección contra robots** (Cloudflare Turnstile) preparada en registro,
+  entrada y «¿Olvidaste tu contraseña?», y comprobación del dominio en el
+  formulario de reserva. Se enciende al poner las claves.
+- **Contraseñas** de al menos 8 caracteres con letras y números (antes 6).
+  El generador de «Crear usuario» siempre cumple la regla.
+- **Política de seguridad del contenido (CSP)** en todas las páginas: el
+  navegador solo ejecuta los scripts de Uphotox. Además `Permissions-Policy`
+  y sin anunciar el framework.
+- **Next.js 16.5.1** y dependencias al día (corrige fallos críticos de Next).
+- **Tope de gasto de IA** del Editor: cuenta también las fotos en cola y
+  envía solo las que caben en lo que queda del mes. «Crear con IA» de
+  Ofertas exige el módulo encendido.
+- Una reserva anónima ya no cambia fechas que el estudio tiene en la ficha.
+- El webhook de entrada rechaza estudios con la suscripción cerrada y
+  guarda nombre y título en una línea; el calendario `.ics` no deja pasar
+  saltos de línea sueltos.
+- Correo: registro DMARC y SPF del dominio `uphotox.com`.
+
 ## [0.30.0] · 14 dic 2026 · Agenda
 
 **Nuevo**

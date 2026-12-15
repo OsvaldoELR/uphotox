@@ -1,5 +1,5 @@
 
-import { APP, admin, sleep, check, fail, finish, logs, browser } from "../lib/entorno.mjs";
+import { APP, admin, sleep, check, fail, finish, logs, browser, signInAs } from "../lib/entorno.mjs";
 
 const stamp = Date.now();
 const email = `delivered+tel-${stamp}@resend.dev`;
@@ -13,9 +13,7 @@ try {
   const { data: board } = await admin.from("boards").insert({ studio_id: studio.id, name: "Sesiones" }).select("id").single();
   await admin.from("board_stages").insert({ board_id: board.id, studio_id: studio.id, name: "Agendado", position: 1024, notify_client: true });
   S = await browser("studio");
-  await S.go(`${APP}/sign-in`, 8000);
-  await S.type("#email", email); await S.type("#password", password);
-  await S.evaluate(`document.querySelector("form").requestSubmit(); true`); await sleep(7000);
+  await signInAs(S, email);
   await S.go(`${APP}/tableros/${board.id}`, 9000);
   check("«Añadir cliente» opens", (await S.clickText("Añadir cliente")) === "ok"); await sleep(800);
   check("form asks for the phone", (await S.evaluate(`Boolean(document.querySelector("input[name=clientPhone]"))`)) === true);

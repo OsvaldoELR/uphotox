@@ -7,7 +7,7 @@ import { createServer } from "node:http";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { sharp, APP, admin, sleep, check, fail, finish, logs, browser, } from "../lib/entorno.mjs";
+import { sharp, APP, admin, sleep, check, fail, finish, logs, browser, signInAs } from "../lib/entorno.mjs";
 
 const jsQR = createRequire(import.meta.url)("jsqr");
 const downloads = mkdtempSync(join(tmpdir(), "share-dl-"));
@@ -39,9 +39,7 @@ try {
 
   // --- Ajustes → Formulario → Compartir ------------------------------------------------
   S = await browser("owner", { isolation: false, downloads });
-  await S.go(`${APP}/sign-in`, 8000);
-  await S.type("#email", email); await S.type("#password", password);
-  await S.evaluate(`document.querySelector("form").requestSubmit(); true`); await sleep(7000);
+  await signInAs(S, email);
   await S.go(`${APP}/ajustes/formulario`, 9000);
   const text = (await S.text()).toUpperCase();
   check("«Compartir» block with QR and embed code", ["COMPARTIR", "CÓDIGO QR", "PONERLO EN TU WEB"].every((t) => text.includes(t)));
@@ -72,6 +70,14 @@ try {
   check("booking page can be framed (no X-Frame-Options)", !formHead.headers.get("x-frame-options"), formHead.headers.get("x-frame-options"));
   const signHead = await fetch(`${APP}/sign-in`, { redirect: "manual" });
   check("the rest of the app still can't be framed", signHead.headers.get("x-frame-options") === "SAMEORIGIN", signHead.headers.get("x-frame-options"));
+  // Security headers (14 dec 2026): a nonce CSP on every page, framing only
+  // for the booking form, no framework banner.
+  const csp = (h) => h.headers.get("content-security-policy") ?? "";
+  check("sign-in has a nonce CSP, framed only by the app", /script-src [^;]*'nonce-[^']+'[^;]*'strict-dynamic'/.test(csp(signHead)) && csp(signHead).includes("frame-ancestors 'self'"), csp(signHead).slice(0, 120));
+  check("the booking form's CSP lets other websites frame it", csp(formHead).includes("frame-ancestors *"), csp(formHead).match(/frame-ancestors[^;]*/)?.[0]);
+  const again = await fetch(`${APP}/sign-in`, { redirect: "manual" });
+  check("a fresh nonce on every response", csp(again).match(/'nonce-[^']+'/)?.[0] !== csp(signHead).match(/'nonce-[^']+'/)?.[0]);
+  check("no X-Powered-By, Permissions-Policy set", !signHead.headers.get("x-powered-by") && (signHead.headers.get("permissions-policy") ?? "").includes("camera=()"), `${signHead.headers.get("x-powered-by")} / ${signHead.headers.get("permissions-policy")}`);
 
   // --- The code pasted into another website ----------------------------------------------
   const host = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Web del estudio</title></head>

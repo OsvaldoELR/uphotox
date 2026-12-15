@@ -1,5 +1,6 @@
 "use client";
 
+import { Turnstile } from "@repo/design-system/components/turnstile";
 import { Button } from "@repo/design-system/components/ui/button";
 import { Checkbox } from "@repo/design-system/components/ui/checkbox";
 import { Input } from "@repo/design-system/components/ui/input";
@@ -40,7 +41,6 @@ import {
 import { formatMoney } from "@/lib/gallery";
 import { productName } from "@/lib/gallery-products";
 import { whatsappUrl } from "@/lib/whatsapp";
-import { Turnstile } from "./turnstile";
 
 export interface BookingFormData {
   /** Studio logo and cover photo (Ajustes → Marca); its colour is a page stylesheet. */

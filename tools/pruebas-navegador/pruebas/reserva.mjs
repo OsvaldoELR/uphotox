@@ -1,5 +1,5 @@
 
-import { APP, admin, userClient, sleep, waitFor, check, fail, finish, logs, browser, pick } from "../lib/entorno.mjs";
+import { APP, admin, userClient, sleep, waitFor, check, fail, finish, logs, browser, pick, signInAs } from "../lib/entorno.mjs";
 
 const stamp = Date.now();
 const users = [];
@@ -40,9 +40,7 @@ try {
 
   // --- Owner creates the form -------------------------------------------------------
   S = await browser("owner");
-  await S.go(`${APP}/sign-in`, 8000);
-  await S.type("#email", owner.email); await S.type("#password", owner.password);
-  await S.evaluate(`document.querySelector("form").requestSubmit(); true`); await sleep(7000);
+  await signInAs(S, owner.email);
   await S.go(`${APP}/ajustes`, 9000);
   let text = await S.text();
   check("Ajustes: «Formulario de reserva», not created", text.toUpperCase().includes("TODAVÍA SIN FORMULARIO"));

@@ -12,6 +12,7 @@ import {
   limitState,
   matchOriginals,
   monthStart,
+  photosWithinLimit,
   statusUpdate,
   toChoice,
 } from "@/lib/editor";
@@ -283,5 +284,27 @@ describe("edit choices", () => {
     expect(
       statusUpdate({ state: "done", info: { chosen: "dalle" } })
     ).toMatchObject({ winner: null });
+  });
+});
+
+describe("photosWithinLimit", () => {
+  test("no limit: every photo goes", () => {
+    expect(photosWithinLimit(null, 999, [1, 2, 3])).toBe(3);
+  });
+
+  test("photos start while the estimated total is below the limit", () => {
+    // 10 left: 4 + 4 = 8 < 10, the third starts (passes it a little), the
+    // fourth does not.
+    expect(photosWithinLimit(20, 10, [4, 4, 4, 4])).toBe(3);
+  });
+
+  test("nothing starts once spent plus queued reaches the limit", () => {
+    expect(photosWithinLimit(20, 20, [0.1])).toBe(0);
+    expect(photosWithinLimit(20, 25, [0.1, 0.1])).toBe(0);
+  });
+
+  test("a batch of 50 expensive photos can't run far past the cap", () => {
+    const fifty = Array.from({ length: 50 }, () => 0.6);
+    expect(photosWithinLimit(5, 0, fifty)).toBe(9);
   });
 });

@@ -13,8 +13,10 @@ const same = (a: string, b: string) =>
  * Puts a booking's important dates (questions marked «Guardar en la ficha»)
  * in the client record (client_people), with the service role scoped to the
  * studio of the card the booking made. A child already there with the same
- * name gets the date only if it had none; a baby on the way already there
- * gets the new due date. Never removes anything.
+ * name, or a baby on the way already there, gets the date only if it had
+ * none. The booking is anonymous (anyone with the form and a client's email
+ * lands on that client), so it adds but never changes or removes what the
+ * studio already has; the answers stay on the card for the team to see.
  */
 export const saveBookingPeople = async (
   admin: Admin,
@@ -56,13 +58,13 @@ export const saveBookingPeople = async (
           );
 
     const { error } = match
-      ? await (person.relation === "expected" || !match.birth_date
-          ? admin
+      ? await (match.birth_date
+          ? Promise.resolve({ error: null })
+          : admin
               .from("client_people")
               .update({ birth_date: person.birthDate })
               .eq("id", match.id)
-              .eq("studio_id", input.studioId)
-          : Promise.resolve({ error: null }))
+              .eq("studio_id", input.studioId))
       : await admin.from("client_people").insert({
           studio_id: input.studioId,
           client_id: clientId,

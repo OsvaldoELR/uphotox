@@ -1,5 +1,5 @@
 
-import { APP, admin, sleep, check, fail, finish, logs, browser } from "../lib/entorno.mjs";
+import { APP, admin, sleep, check, fail, finish, logs, browser, signInAs } from "../lib/entorno.mjs";
 
 const stamp = Date.now();
 const users = [];
@@ -12,9 +12,7 @@ const makeUser = async (tag) => {
   return { id: data.user.id, email, password };
 };
 const login = async (B, user) => {
-  await B.go(`${APP}/sign-in`, 8000);
-  await B.type("#email", user.email); await B.type("#password", user.password);
-  await B.evaluate(`document.querySelector("form").requestSubmit(); true`); await sleep(7000);
+  await signInAs(B, user.email);
 };
 const SECTIONS = [
   ["/ajustes/estudio", "ESTUDIO", "#studio-name"],

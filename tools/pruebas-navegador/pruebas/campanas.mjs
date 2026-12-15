@@ -11,7 +11,7 @@
 // client's timeline shows the campaign, and a member without
 // «campaigns.manage» cannot read campaigns and lands on «Tareas».
 // Temporary studio (6 dec 2026).
-import { APP, admin, env, userClient, sleep, waitFor, check, fail, finish, logs, browser, pick } from "../lib/entorno.mjs";
+import { APP, admin, env, userClient, sleep, waitFor, check, fail, finish, logs, browser, pick, signInAs } from "../lib/entorno.mjs";
 
 const stamp = Date.now();
 const users = [];
@@ -24,9 +24,7 @@ const makeUser = async (tag) => {
   return { id: data.user.id, email, password };
 };
 const signIn = async (B, email, password) => {
-  await B.go(`${APP}/sign-in`, 8000);
-  await B.type("#email", email); await B.type("#password", password);
-  await B.evaluate(`document.querySelector("form").requestSubmit(); true`); await sleep(7000);
+  await signInAs(B, email);
 };
 const alert = `document.querySelector('[role="alertdialog"]')`;
 

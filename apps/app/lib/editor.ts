@@ -402,6 +402,37 @@ export const limitState = (used: number, limit: number | null) => {
   };
 };
 
+/**
+ * How many photos (their estimated costs, in order) may start against the
+ * month's limit, given what is already `committed` (spent plus the estimate
+ * of photos still queued or in progress). Like `limitState`, a photo starts
+ * while the total so far is below the limit, so the last one may pass it a
+ * little; nothing starts once it is reached. No limit = all of them.
+ */
+export const photosWithinLimit = (
+  limit: number | null,
+  committed: number,
+  costs: readonly number[]
+) => {
+  if (limit === null) {
+    return costs.length;
+  }
+
+  let total = committed;
+  let count = 0;
+
+  for (const cost of costs) {
+    if (total >= limit) {
+      break;
+    }
+
+    total += cost;
+    count += 1;
+  }
+
+  return count;
+};
+
 const DAY_MS = 86_400_000;
 /** Registered photos whose upload never finished are dropped after this. */
 export const ABANDONED_UPLOAD_DAYS = 2;

@@ -1,6 +1,6 @@
 // A new owner creates their studio from a browser in Chicago: the studio
 // takes America/Chicago. Temporary user, deleted at the end.
-import { APP, admin, sleep, check, fail, finish, logs, browser } from "../lib/entorno.mjs";
+import { APP, admin, sleep, check, fail, finish, logs, browser, signInAs } from "../lib/entorno.mjs";
 
 const stamp = Date.now();
 const email = `delivered+onboarding-tz-${stamp}@resend.dev`;
@@ -10,9 +10,7 @@ if (ue) throw ue;
 let S;
 try {
   S = await browser("chicago", { timezone: "America/Chicago" });
-  await S.go(`${APP}/sign-in`, 7000);
-  await S.type("#email", email); await S.type("#password", password);
-  await S.evaluate(`document.querySelector("form").requestSubmit(); true`); await sleep(7000);
+  await signInAs(S, email);
   await S.go(`${APP}/onboarding`, 7000);
   check("onboarding page", (await S.path()) === "/onboarding", await S.path());
   await S.type("#name", `Estudio Chicago ${stamp}`);

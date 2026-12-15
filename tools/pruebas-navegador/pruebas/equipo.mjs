@@ -4,7 +4,7 @@
 // and the database refuses the rest (RLS); the owner turns «solo asignados»
 // off (she sees both cards) and deletes her (account gone, card without
 // owner). Another studio sees nothing. Temporary studios (30 nov 2026).
-import { APP, admin, userClient, sleep, waitFor, check, fail, finish, logs, browser } from "../lib/entorno.mjs";
+import { APP, admin, userClient, sleep, waitFor, check, fail, finish, logs, browser, signInAs } from "../lib/entorno.mjs";
 
 const stamp = Date.now();
 const users = [];
@@ -17,9 +17,7 @@ const makeUser = async (tag) => {
   return { id: data.user.id, email, password };
 };
 const signIn = async (B, email, password) => {
-  await B.go(`${APP}/sign-in`, 8000);
-  await B.type("#email", email); await B.type("#password", password);
-  await B.evaluate(`document.querySelector("form").requestSubmit(); true`); await sleep(7000);
+  await signInAs(B, email);
 };
 const sheet = `document.querySelector('[role="dialog"]')`;
 const sidebar = (B) => B.evaluate(`[...document.querySelectorAll('[data-sidebar="menu-button"]')].map((a) => a.textContent.trim())`);
@@ -109,6 +107,17 @@ try {
   const odb = await userClient(other.email, other.password);
   const counts = await Promise.all(["cards", "clients", "boards", "studio_members"].map(async (t) => (await odb.from(t).select("*").eq("studio_id", studio.id)).data?.length ?? 0));
   check("another studio reads none of its cards, clients, boards or team", counts.every((n) => n === 0), JSON.stringify(counts));
+
+  // 5b. A manager can only add the account «Crear usuario» just made, never
+  // an existing one without a studio (security fix, 14 dec 2026: it could
+  // be pulled in and then deleted with «Eliminar»).
+  const stray = await makeUser("suelta");
+  await userClient(stray.email); // has signed in: an account in use
+  const ownerDb = await userClient(owner.email);
+  const { error: pulled } = await ownerDb.from("studio_members").insert({ user_id: stray.id, studio_id: studio.id, role: "assistant" });
+  const strayRow = (await admin.from("studio_members").select("user_id").eq("user_id", stray.id).maybeSingle()).data;
+  check("RLS: a manager cannot pull an existing account into the studio", Boolean(pulled) && strayRow === null, pulled?.message ?? "inserted!");
+  await admin.from("studio_members").delete().eq("user_id", stray.id);
 
   // 6. The owner deletes her.
   await S.go(`${APP}/equipo`, 8000);

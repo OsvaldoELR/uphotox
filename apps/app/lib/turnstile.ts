@@ -15,10 +15,15 @@ export const turnstileSiteKey = () =>
 
 const VERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 
-/** True when Turnstile is off or Cloudflare accepts the token. */
+/**
+ * True when Turnstile is off or Cloudflare accepts the token, and it was
+ * solved on this site (`host`, the request's own host without port): a token
+ * solved on another website with our public site key doesn't count.
+ */
 export const passesTurnstile = async (
   token: string | null,
-  ip: string | null
+  ip: string | null,
+  host: string | null
 ) => {
   if (!(turnstileSiteKey() && env.TURNSTILE_SECRET_KEY)) {
     return true;
@@ -39,8 +44,14 @@ export const passesTurnstile = async (
 
   try {
     const response = await fetch(VERIFY_URL, { method: "POST", body });
-    const result = (await response.json()) as { success?: boolean };
-    return result.success === true;
+    const result = (await response.json()) as {
+      hostname?: string;
+      success?: boolean;
+    };
+    return (
+      result.success === true &&
+      (!(host && result.hostname) || result.hostname === host)
+    );
   } catch (error) {
     // Cloudflare down: let the booking through rather than lose a client.
     log.error("Turnstile verification failed", { error: String(error) });

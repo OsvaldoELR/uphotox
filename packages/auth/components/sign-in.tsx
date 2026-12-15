@@ -6,15 +6,23 @@ import { Label } from "@repo/design-system/components/ui/label";
 import Link from "next/link";
 import { useActionState } from "react";
 import { signIn } from "../actions";
+import { useCaptcha } from "./captcha";
 import { FormStatus } from "./form-status";
 
 interface SignInProperties {
+  /** Cloudflare Turnstile site key; without one there is no captcha. */
+  readonly captchaSiteKey?: string;
   readonly error?: string;
   readonly next?: string;
 }
 
-export const SignIn = ({ next = "/", error }: SignInProperties) => {
+export const SignIn = ({
+  captchaSiteKey,
+  next = "/",
+  error,
+}: SignInProperties) => {
   const [state, formAction, pending] = useActionState(signIn, { error });
+  const captcha = useCaptcha(captchaSiteKey, state);
 
   return (
     <form action={formAction} className="grid gap-4">
@@ -49,8 +57,9 @@ export const SignIn = ({ next = "/", error }: SignInProperties) => {
           type="password"
         />
       </div>
+      {captcha.widget}
       <FormStatus state={state} />
-      <Button disabled={pending} type="submit">
+      <Button disabled={pending || !captcha.ready} type="submit">
         {pending ? "Entrando..." : "Entrar"}
       </Button>
       <p className="text-center text-muted-foreground text-sm">

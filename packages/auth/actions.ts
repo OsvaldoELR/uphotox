@@ -14,10 +14,14 @@ export interface AuthFormState {
 }
 
 const email = z.email("Introduce un correo válido.");
+// Same rule as Supabase Auth (Authentication → Passwords): 8 or more, with
+// at least one letter and one number.
 const password = z
   .string()
   .min(8, "La contraseña debe tener al menos 8 caracteres.")
-  .max(72, "La contraseña puede tener como máximo 72 caracteres.");
+  .max(72, "La contraseña puede tener como máximo 72 caracteres.")
+  .regex(/[a-z]/i, "La contraseña debe tener al menos una letra.")
+  .regex(/\d/, "La contraseña debe tener al menos un número.");
 
 const signInSchema = z.object({
   email,
@@ -40,6 +44,11 @@ const field = (formData: FormData, name: string) => {
   const value = formData.get(name);
   return typeof value === "string" ? value : "";
 };
+
+// The Turnstile widget's token (components/captcha.tsx). Supabase Auth
+// verifies it when CAPTCHA protection is on; without one it is ignored.
+const captchaToken = (formData: FormData) =>
+  field(formData, "cf-turnstile-response") || undefined;
 
 // The Supabase email templates link to /auth/confirm?token_hash=… (works in
 // any browser), so this PKCE callback only matters if they are reset.
@@ -66,7 +75,10 @@ export const signIn = async (
   }
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword(parsed.data);
+  const { error } = await supabase.auth.signInWithPassword({
+    ...parsed.data,
+    options: { captchaToken: captchaToken(formData) },
+  });
 
   if (error) {
     return { error: authErrorMessage(error), email: parsed.data.email };
@@ -97,6 +109,7 @@ export const signUp = async (
     email: parsed.data.email,
     password: parsed.data.password,
     options: {
+      captchaToken: captchaToken(formData),
       data: { full_name: parsed.data.fullName },
       emailRedirectTo: callbackUrl("/"),
     },
@@ -139,6 +152,7 @@ export const requestPasswordReset = async (
 
   const supabase = await createClient();
   const { error } = await supabase.auth.resetPasswordForEmail(parsed.data, {
+    captchaToken: captchaToken(formData),
     redirectTo: callbackUrl("/update-password"),
   });
 

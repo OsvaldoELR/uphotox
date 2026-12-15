@@ -1,5 +1,5 @@
 
-import { APP, admin, sleep, waitFor, check, fail, finish, logs, browser } from "../lib/entorno.mjs";
+import { APP, admin, sleep, waitFor, check, fail, finish, logs, browser, signInAs } from "../lib/entorno.mjs";
 
 // Ofertas: list view (29 nov 2026).
 const stamp = Date.now();
@@ -28,9 +28,7 @@ try {
   await admin.from("extras").insert({ studio_id: studio.id, session_type_id: null, name: "Maquillaje", price: 180, position: 2 });
 
   S = await browser("owner");
-  await S.go(`${APP}/sign-in`, 8000);
-  await S.type("#email", owner.email); await S.type("#password", owner.password);
-  await S.evaluate(`document.querySelector("form").requestSubmit(); true`); await sleep(7000);
+  await signInAs(S, owner.email);
   await S.go(`${APP}/ajustes/ofertas`, 9000);
   check("sidebar and title say «Ofertas»", (await S.evaluate(`[...document.querySelectorAll('[data-sidebar="menu-sub"] a')].some((a) => a.textContent.trim() === "Ofertas" && a.getAttribute("href") === "/ajustes/ofertas")`)) === true);
   check("starts in cards", (await S.evaluate(`document.querySelector('[data-view="cards"]')?.getAttribute("aria-pressed")`)) === "true" && (await S.evaluate(`!document.querySelector("[data-catalog-list]")`)) === true);
@@ -87,9 +85,7 @@ try {
 
   // Phone: the table scrolls inside its box, the page does not.
   M = await browser("phone", { width: 390, height: 844, mobile: true });
-  await M.go(`${APP}/sign-in`, 8000);
-  await M.type("#email", owner.email); await M.type("#password", owner.password);
-  await M.evaluate(`document.querySelector("form").requestSubmit(); true`); await sleep(7000);
+  await signInAs(M, owner.email);
   await M.go(`${APP}/ajustes/ofertas`, 9000);
   await M.click('[data-view="list"]'); await sleep(800);
   const fit = await M.evaluate(`({ page: document.documentElement.scrollWidth <= window.innerWidth + 1, box: (() => { const t = document.querySelector("[data-catalog-list] table"); return t.parentElement.scrollWidth > t.parentElement.clientWidth; })() })`);

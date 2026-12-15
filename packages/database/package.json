@@ -20,7 +20,7 @@
     "zod": "^4.3.6"
   },
   "peerDependencies": {
-    "next": "16.1.6"
+    "next": "16.5.1"
   },
   "devDependencies": {
     "@repo/typescript-config": "*",

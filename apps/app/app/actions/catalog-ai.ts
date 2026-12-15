@@ -47,9 +47,14 @@ const MAX_IMAGE_BYTES = 1024 * 1024;
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
+// Ofertas (module «catalog») must be on: with it off the AI would still
+// spend Gemini tokens for a catalog the studio can't use.
 const requireSettings = async () => {
   const context = await requireStudio();
-  return context.can("settings.manage") ? context : null;
+  return context.can("settings.manage") &&
+    context.studio.modules.includes("catalog")
+    ? context
+    : null;
 };
 
 const startOfUtcDay = () => {

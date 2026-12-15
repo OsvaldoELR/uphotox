@@ -1,6 +1,7 @@
 import { createAdminClient } from "@repo/database/admin";
 import { log } from "@repo/observability/log";
 import { env } from "@/env";
+import { hasBearer } from "@/lib/bearer";
 import {
   campaignsCanSend,
   processPending,
@@ -19,10 +20,7 @@ export const maxDuration = 300;
  * (proxy.ts): Vercel sends CRON_SECRET as a Bearer token.
  */
 export const GET = async (request: Request) => {
-  if (
-    !env.CRON_SECRET ||
-    request.headers.get("authorization") !== `Bearer ${env.CRON_SECRET}`
-  ) {
+  if (!hasBearer(request, env.CRON_SECRET)) {
     return new Response("No autorizado", { status: 401 });
   }
 

@@ -1,9 +1,9 @@
-import { timingSafeEqual } from "node:crypto";
 import { createAdminClient } from "@repo/database/admin";
 import { log } from "@repo/observability/log";
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { env } from "@/env";
+import { hasBearer } from "@/lib/bearer";
 import { notifyEditorBatchDone, syncEditPhoto } from "@/lib/editor-sync";
 
 /**
@@ -15,18 +15,8 @@ import { notifyEditorBatchDone, syncEditPhoto } from "@/lib/editor-sync";
 
 const PREFIX = /^editor\/(\d+)\/(\d+)\/(\d+)\/$/;
 
-const authorised = (header: string | null) => {
-  const expected = Buffer.from(`Bearer ${env.EDITOR_TOKEN ?? ""}`);
-  const given = Buffer.from(header ?? "");
-  return (
-    Boolean(env.EDITOR_TOKEN) &&
-    given.length === expected.length &&
-    timingSafeEqual(given, expected)
-  );
-};
-
 export const POST = async (request: Request) => {
-  if (!authorised(request.headers.get("authorization"))) {
+  if (!hasBearer(request, env.EDITOR_TOKEN)) {
     return Response.json({ error: "No autorizado" }, { status: 401 });
   }
 
