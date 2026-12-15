@@ -1,4 +1,4 @@
-La Agenda muestra en un calendario las sesiones de tus tableros, los días y horas bloqueados y los eventos del equipo. Desde ella creas sesiones, bloqueas tiempo, buscas huecos libres y llevas tus citas a Google Calendar, al iPhone o a Outlook. La Agenda es un módulo: si no aparece en tu menú y tampoco en el de la dueña, no está activa para tu estudio y puedes pedir a soporte que la active.
+La Agenda muestra en un calendario las sesiones de tus tableros, los días y horas bloqueados y los eventos del equipo. Desde ella creas sesiones, bloqueas tiempo, buscas huecos libres, traes lo que ya tenías en Google Calendar y llevas tus citas a Google Calendar, al iPhone o a Outlook. La Agenda es un módulo: si no aparece en tu menú y tampoco en el de la dueña, no está activa para tu estudio y puedes pedir a soporte que la active.
 
 ## Qué ves en la agenda
 
@@ -98,6 +98,25 @@ Quien tenga el enlace ve tu agenda. Si lo compartiste sin querer, pulsa «Cambia
 
 Si tienes «Solo datos asignados», tu enlace muestra solo tus citas.
 
+## Importar lo que tienes en Google Calendar
+
+Si ya llevas tus sesiones en Google Calendar (o en el Calendario del iPhone, o en Outlook), tráelas para que nadie reserve encima. Necesitas el permiso «Bloquear días y crear eventos para todo el equipo».
+
+1. En Google Calendar, desde el ordenador: la rueda de **Configuración** → **Importar y exportar** → **Exportar**. Se descarga un archivo .zip con tus calendarios.
+2. En [Agenda](/agenda), pulsa «Importar» y luego «Elegir archivo». Sube el .zip tal cual, o el archivo .ics de un solo calendario.
+3. Verás la lista de lo que entra. Desmarca lo que no quieras; con «Todos» y «Ninguno» marcas o desmarcas todo, y si el archivo trae varios calendarios, cada uno tiene su botón para marcarlo entero.
+4. Elige cómo entran: **Bloqueos** (lo normal: esas horas quedan ocupadas para todo el estudio, y «Buscar hueco» y el formulario de reserva no las ofrecen) o **Eventos** (solo se ven en la agenda; no impiden reservar).
+5. Pulsa «Importar».
+
+Lo que conviene saber:
+
+- Solo entra lo que aún no ha pasado. Lo que se repite (una clase cada martes, un cumpleaños) entra con cada vez que toca durante el próximo año.
+- No entran los eventos cancelados ni las citas que ya vienen de Uphotox (tu enlace de Google Calendar). Abajo de la lista se dice cuántos quedaron fuera.
+- Los marcados como «libre» en Google salen desmarcados.
+- Puedes importar el mismo archivo otra vez: lo que ya estaba no se duplica, solo entra lo nuevo.
+- Es una copia: si después cambias o borras algo en Google, no cambia aquí. Vuelve a importar, o cambia el bloqueo en la agenda.
+- Entran como bloqueos o eventos, no como sesiones con tarjeta: Google no trae el cliente. Si quieres la tarjeta, crea la sesión en Uphotox.
+
 ## Ajustes → Agenda
 
 En [Ajustes → Agenda](/ajustes/agenda) decides cuándo abre el estudio y cuánto dura cada sesión. Necesitas el permiso «Cambiar los ajustes del estudio». La agenda sombrea las horas cerradas, y «Buscar hueco» y el formulario de reserva proponen solo horas libres.
@@ -143,7 +162,7 @@ Ese tipo solo se ofrece esos días, en turnos seguidos de su duración (sin marg
 
 **¿Puedo mover una sesión arrastrándola en la agenda?** No. Abre la tarjeta («Abrir la tarjeta») y cambia su **Fecha de la sesión**.
 
-**Cambié algo en Google Calendar y no sale en Uphotox.** El enlace es solo de ida, de Uphotox a tu calendario. Haz el cambio en Uphotox.
+**Cambié algo en Google Calendar y no sale en Uphotox.** El enlace es solo de ida, de Uphotox a tu calendario. Haz el cambio en Uphotox, o exporta otra vez desde Google y usa «Importar» (lo que ya estaba no se duplica).
 
 **¿Puedo recordar la sesión al cliente por correo?** Sí, con una automatización de [Marketing](/campanas) que se envía unos días antes de la sesión (plantilla «Recordatorio de la sesión»). Las fechas por confirmar no reciben recordatorio hasta que las confirmas.
 

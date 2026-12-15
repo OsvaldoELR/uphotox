@@ -406,6 +406,7 @@ export type Database = {
           created_by: string | null
           ends_at: string
           id: number
+          import_uid: string | null
           kind: string
           member_id: string | null
           notes: string | null
@@ -421,6 +422,7 @@ export type Database = {
           created_by?: string | null
           ends_at: string
           id?: never
+          import_uid?: string | null
           kind: string
           member_id?: string | null
           notes?: string | null
@@ -435,6 +437,7 @@ export type Database = {
           created_by?: string | null
           ends_at?: string
           id?: never
+          import_uid?: string | null
           kind?: string
           member_id?: string | null
           notes?: string | null

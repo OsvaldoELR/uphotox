@@ -14,6 +14,7 @@ import {
   CalendarSyncIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
+  ImportIcon,
   PlusIcon,
   SearchIcon,
 } from "lucide-react";
@@ -37,6 +38,7 @@ import { dayKey, zonedParts } from "@/lib/dates";
 import { AgendaList } from "./agenda-list";
 import { CalendarLinkDialog } from "./calendar-link";
 import { type Draft, EntryDialog } from "./entry-dialog";
+import { ImportDialog } from "./import-dialog";
 import { MonthGrid } from "./month-grid";
 import { SlotFinder } from "./slot-finder";
 import { TimeGrid } from "./time-grid";
@@ -78,6 +80,7 @@ export const AgendaView = ({
   const [draft, setDraft] = useState<Draft | null>(null);
   const [finding, setFinding] = useState(false);
   const [linking, setLinking] = useState(false);
+  const [importing, setImporting] = useState(false);
 
   const href = (next: {
     dia?: string;
@@ -140,6 +143,16 @@ export const AgendaView = ({
             <CalendarSyncIcon />
             Google Calendar
           </Button>
+          {access.manage && (
+            <Button
+              data-tour="agenda-import"
+              onClick={() => setImporting(true)}
+              variant="ghost"
+            >
+              <ImportIcon />
+              Importar
+            </Button>
+          )}
           {access.createSessions && !access.onlyAssigned && (
             <Button
               data-tour="agenda-find"
@@ -279,6 +292,7 @@ export const AgendaView = ({
           today={today}
         />
       )}
+      {importing && <ImportDialog onClose={() => setImporting(false)} />}
       {linking && (
         <CalendarLinkDialog
           canSeeAll={!access.onlyAssigned}

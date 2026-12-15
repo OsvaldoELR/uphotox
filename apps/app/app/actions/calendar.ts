@@ -15,6 +15,7 @@ import {
 } from "@/lib/calendar";
 import { loadAgenda, loadAgendaSettings } from "@/lib/calendar-data";
 import { addDays, dayStart, zonedTimeToIso } from "@/lib/dates";
+import { IMPORT_CHUNK, MAX_NOTES, MAX_TITLE, MAX_UID } from "@/lib/ics-import";
 import { requireStudio } from "@/lib/studio";
 import type { ActionResult } from "./boards";
 
@@ -149,6 +150,107 @@ export const deleteCalendarEvent = async (
 
   revalidatePath("/agenda");
   return { ok: true };
+};
+
+// --- Import from another calendar (.ics) ----------------------------------------------
+
+const importSchema = z.object({
+  kind: z.enum(["block", "event"]),
+  events: z
+    .array(
+      z.object({
+        uid: z.string().trim().min(1).max(MAX_UID),
+        title: z.string().trim().min(1).max(MAX_TITLE),
+        notes: z.string().trim().max(MAX_NOTES).nullable(),
+        allDay: z.boolean(),
+        startDay: z.string().regex(DAY),
+        endDay: z.string().regex(DAY),
+        start: z.number().int(),
+        end: z.number().int(),
+      })
+    )
+    .min(1)
+    .max(IMPORT_CHUNK),
+});
+
+export type ImportResult =
+  | { readonly added: number; readonly repeated: number }
+  | { readonly error: string };
+
+const MAX_LENGTH_MS = 366 * 86_400_000;
+
+/**
+ * Events read from an .ics file (Google Calendar, Apple, Outlook) as blocks
+ * of the whole studio (the booking form skips them) or events. Each keeps
+ * its UID, so importing the same file again adds only what is new.
+ */
+export const importCalendarEvents = async (
+  input: z.input<typeof importSchema>
+): Promise<ImportResult> => {
+  const context = await requireStudio();
+
+  if (!context.can("calendar.manage")) {
+    return { error: NO_AGENDA };
+  }
+
+  const parsed = importSchema.safeParse(input);
+
+  if (!parsed.success) {
+    return { error: "El archivo trae datos que no se pueden leer." };
+  }
+
+  const { timeZone } = context.studio;
+  const rows = parsed.data.events.flatMap((event) => {
+    // Whole days are placed again in the studio's zone; times are instants.
+    const start = event.allDay
+      ? dayStart(event.startDay, timeZone)
+      : event.start;
+    const end = event.allDay ? dayStart(event.endDay, timeZone) : event.end;
+
+    if (!(end > start && end - start <= MAX_LENGTH_MS)) {
+      return [];
+    }
+
+    return [
+      {
+        studio_id: context.studio.id,
+        kind: parsed.data.kind,
+        title: event.title,
+        notes: event.notes || null,
+        all_day: event.allDay,
+        starts_at: new Date(start).toISOString(),
+        ends_at: new Date(end).toISOString(),
+        member_id: null,
+        import_uid: event.uid,
+      },
+    ];
+  });
+
+  if (rows.length === 0) {
+    return { added: 0, repeated: parsed.data.events.length };
+  }
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("calendar_events")
+    .upsert(rows, {
+      ignoreDuplicates: true,
+      onConflict: "studio_id,import_uid",
+    })
+    .select("id");
+
+  if (error) {
+    return {
+      error:
+        error.code === "42501"
+          ? NO_AGENDA
+          : "No se pudo importar. Inténtalo de nuevo.",
+    };
+  }
+
+  revalidatePath("/agenda");
+  const added = data?.length ?? 0;
+  return { added, repeated: parsed.data.events.length - added };
 };
 
 // --- Private iCal link --------------------------------------------------------------

@@ -7,6 +7,20 @@ en `docs/bitacora.md`.
 Numeración: el primer número cambia con cambios grandes que rompen la forma de
 trabajar, el segundo con funciones nuevas y el tercero con arreglos.
 
+## [0.35.0] · 15 dic 2026 · Importar tu Google Calendar a la Agenda
+
+**Nuevo**
+- **Agenda → «Importar»**: sube el archivo que exporta Google Calendar (el
+  .zip tal cual) o un .ics del iPhone o de Outlook, y lo que tenías allí
+  entra en la agenda como **bloqueos**: «Buscar hueco» y el formulario de
+  reserva ya no ofrecen esas horas, así nadie reserva encima de una sesión
+  que solo estaba en Google. También puede entrar como eventos (solo se ven).
+- Antes de importar ves la lista y desmarcas lo que no quieras. Solo entra
+  lo que aún no ha pasado; lo que se repite (una clase cada martes, un
+  cumpleaños) entra el próximo año con sus excepciones; los cancelados y
+  lo que ya viene de Uphotox se quedan fuera.
+- Importar el mismo archivo otra vez no duplica nada: solo añade lo nuevo.
+
 ## [0.34.0] · 15 dic 2026 · Guías de cada pantalla y arreglos en el móvil
 
 **Nuevo**

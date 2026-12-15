@@ -21,9 +21,9 @@ Documentos relacionados:
 
 ---
 
-## Estado actual (15 dic 2026 · versión 0.34.0)
+## Estado actual (15 dic 2026 · versión 0.35.0)
 
-Versión publicada: **v0.34.0** (historial de versiones en `CHANGELOG.md`).
+Versión publicada: **v0.35.0** (historial de versiones en `CHANGELOG.md`).
 
 | Módulo | Estado | Dónde |
 | --- | --- | --- |
@@ -33,7 +33,7 @@ Versión publicada: **v0.34.0** (historial de versiones en `CHANGELOG.md`).
 | Tableros (tipo Trello) | Hecho: etapas (se pueden reordenar), arrastrar o «Mover a…», añadir arriba o abajo, foto, avisos por correo, historial | `/tableros` |
 | Clientes (CRM, módulo `crm`) | Hecho: lista con filtros por estado y etiqueta, importación CSV. v0.24.0: ficha completa (etiquetas, historial), «Nuevo cliente». v0.26.0: «Fechas importantes» (antes «Familia»), que rellena el formulario de reserva. Plan del CRM en `docs/plan-crm.md` (siguiente: conversaciones de Instagram y Messenger) | `/clientes`, `/clientes/<id>`, `/clientes/importar` |
 | Marketing (módulo `campaigns`) | v0.26.0: un solo menú con Automatizaciones (correo y/o tarea: meses y cumpleaños, fecha de parto, días tras una etapa), Envíos (con filtros) y Tareas (antes «Seguimientos»; también en el Panel). Canal de correo en Ajustes → Canales; cron diario; baja de un clic. WhatsApp, Instagram y Messenger: próximamente | `/campanas`, `/campanas/envios`, `/campanas/tareas`, `/ajustes/canales` |
-| Agenda (módulo `calendar`) | v0.30.0: mes, semana, día y lista con las sesiones de los tableros; bloqueos y eventos; «Buscar hueco»; horario del estudio y duración por tipo de sesión; enlace privado para Google Calendar (iCal, de ida); recordatorio «N días antes de la sesión» en Marketing | `/agenda`, `/ajustes/agenda` |
+| Agenda (módulo `calendar`) | v0.30.0: mes, semana, día y lista con las sesiones de los tableros; bloqueos y eventos; «Buscar hueco»; horario del estudio y duración por tipo de sesión; enlace privado para Google Calendar (iCal, de ida); recordatorio «N días antes de la sesión» en Marketing. v0.35.0: «Importar» el .zip/.ics de Google Calendar como bloqueos (sin duplicar al repetir) | `/agenda`, `/ajustes/agenda` |
 | Formulario con fecha y hora | v0.32.0: «Fecha y hora» en el formulario de reserva (reserva directa o solicitud que el estudio confirma), mini sesiones con fechas concretas, «Confirmar fecha» en la tarjeta | `/ajustes/formulario`, `/reservar/<dirección>`, `/ajustes/agenda` |
 | Ayuda (módulo `assistant`) | v0.33.0: manual de usuario (13 temas) y centro de ayuda público; «Ayuda» en el menú responde con IA (Gemini Flash) cómo se hace cada cosa, según lo que tiene el estudio, y lleva a la pantalla; 100 preguntas al mes por estudio; uso y tope en el superadmin. Fase 1: no lee clientes ni cambia nada (`docs/plan-asistente.md`) | `/ayuda`, menú «Ayuda», `apps/app/content/manual` |
 | Web pública | v0.29.0: `uphotox.com` = página de inicio (precio, preguntas, «Probar gratis»); v0.29.1: video «Uphotox en un minuto», términos y privacidad; «Primeros pasos» en el Panel | `uphotox.com`, `/inicio`, `/terminos`, `/privacidad` |
@@ -79,14 +79,17 @@ De desarrollo:
       no se entiende (están en `apps/app/lib/tours.ts`).
 - [ ] **Resend Pro ($20/mes) antes de la promo**: el plan gratis (100
       correos al día) se acaba con pocos estudios y sus campañas.
-- [ ] **Siguiente paso del lanzamiento: el 4** (fecha y hora en el
-      formulario de reserva, directa o solicitud, mini sesiones), con
-      `freeSlots` de la Agenda. De la Agenda quedan: correo diario al equipo
-      con su agenda y disponibilidad por persona.
+- [ ] **Agenda · importar tu Google Calendar** (v0.35.0): en Google
+      Calendar → Configuración → Importar y exportar → Exportar; en Agenda →
+      «Importar», subir el .zip y revisar la lista (que las horas y los días
+      salgan bien) antes de pulsar «Importar». De la Agenda quedan: correo
+      diario al equipo con su agenda, disponibilidad por persona y la
+      sincronización de ida y vuelta con Google (paso 6).
 - [ ] **Pasada final en producción** al terminar este bloque: desde
-      `tools/pruebas-navegador`, `node correr.mjs --produccion` (las 19
-      pruebas; cada una crea y borra su estudio temporal). De la v0.18.0 a
-      la v0.24.0 solo están probadas en local.
+      `tools/pruebas-navegador`, `node correr.mjs --produccion --con-correo`
+      (las 27 pruebas; cada una crea y borra su estudio temporal). De la v0.18.0 a
+      la v0.35.0 solo están probadas en local (la última pasada completa en
+      producción fue la v0.14.0).
 - [ ] **Huecos sin prueba del navegador** (lista ordenada al final de
       `docs/mapa-funciones.md`): borrar cliente e importar CSV, el resto de
       galerías (libro y canvas del cliente, galería completa, filtros,
@@ -105,9 +108,10 @@ Del lanzamiento (`docs/plan-lanzamiento.md`, en este orden):
       el sandbox.
 - [x] Paso 2 (v0.29.0): web en `uphotox.com`, términos, privacidad y
       «Primeros pasos». Falta (usuario): pedir la verificación de Google.
-- [ ] Paso 3–4: módulo Agenda (vista, bloqueos, disponibilidad, enlace
-      iCal, recordatorio antes de la sesión) y fecha y hora en el
-      formulario (reserva directa o solicitud, mini sesiones).
+- [x] Paso 3–4 (v0.30.0, v0.32.0): módulo Agenda (vista, bloqueos,
+      disponibilidad, enlace iCal, recordatorio antes de la sesión) y fecha
+      y hora en el formulario (reserva directa o solicitud, mini sesiones).
+      v0.35.0: importar el calendario de Google (.ics/.zip) como bloqueos.
 - [ ] Paso 5: depósitos con Stripe Connect (0 % de comisión).
 - [ ] Paso 6–7: Google Calendar de ida y vuelta, contrato con firma,
       galería de entrega, informes.
@@ -342,6 +346,57 @@ editar, paquetes y pagos.
 ---
 
 ## Historial
+
+### 15 dic 2026 · v0.35.0 · Importar el Google Calendar a la Agenda
+
+Qué se hizo (pregunta: «si exporto desde mi Google Calendar las sesiones y
+eventos, ¿se pueden importar en esta agenda?»; elegida la opción de importar
+el archivo como bloqueos, antes de la sincronización con Google del paso 6):
+- **Agenda → «Importar»** (solo con «Bloquear días y crear eventos para todo
+  el equipo»): se sube el .zip que descarga Google (Configuración →
+  Importar y exportar → Exportar) o un .ics. Se lee en el navegador y sale
+  una vista previa con casillas: título, día y hora en la zona del estudio,
+  «se repite», «libre en el otro calendario» y el calendario si hay varios
+  (cada uno con su botón para marcarlo entero). Los «libres» salen
+  desmarcados. Abajo dice qué queda fuera y por qué.
+- Entran como **bloqueos de todo el estudio** (por defecto: «Buscar hueco» y
+  el formulario de reserva no ofrecen esas horas, que era el riesgo: un
+  cliente reservando encima de una sesión que solo estaba en Google) o como
+  eventos. No como sesiones: Google no trae el cliente.
+- **Lector** (`lib/ics-import.ts`, puro): líneas plegadas y texto escapado;
+  descripciones HTML de Google a texto («Lugar:» + descripción en las
+  notas); horas con zona (TZID, también nombres de Windows de Outlook), sin
+  zona (la del calendario o la del estudio) y en UTC; días enteros a las
+  00:00 del estudio; sin fin → un día o una hora; DURATION. Repeticiones de
+  un año por delante: diaria (con días de la semana), semanal, mensual (día
+  del mes, «2.º lunes», «último viernes»; los meses sin día 31 no cuentan),
+  anual; COUNT, UNTIL, EXDATE y ocurrencias movidas (RECURRENCE-ID). Lo que
+  no sabe leer (BYSETPOS…) se cuenta, no se adivina. Fuera: lo pasado, lo
+  cancelado y lo que viene de Uphotox (UID `@uphotox.com`, el enlace iCal).
+  Máximo 1000 por archivo. `lib/zip.ts` abre el .zip con
+  `DecompressionStream` (sin librerías).
+- **Sin duplicados**: columna `calendar_events.import_uid` (UID del evento,
+  «uid#inicio» para cada repetición; única por estudio; migración
+  `20261215190939_calendar_import.sql`, solo se escribe al insertar).
+  `importCalendarEvents` (`app/actions/calendar.ts`) vuelve a comprobarlo
+  todo, coloca los días enteros en la zona del estudio e inserta en tandas
+  de 200 con `upsert … ignoreDuplicates`; el aviso dice cuántos se añadieron
+  y cuántos ya estaban.
+- Guía de la Agenda con el paso «Importar»; manual (`agenda.md`, sección
+  «Importar lo que tienes en Google Calendar»); mapa de funciones.
+
+Cómo se comprobó:
+- 18 pruebas unitarias nuevas (`ics-import.test.ts`: zonas, días enteros,
+  repeticiones, cambio de hora de marzo, excepciones, el .zip guardado y
+  comprimido); 399 en total.
+- Prueba del navegador nueva `agenda-importar` (18 comprobaciones): vista
+  previa (5 filas, el «libre» desmarcado, 1 pasado · 1 cancelado · 1 de
+  Uphotox fuera), 4 bloqueos guardados con hora y zona correctas y la
+  semana repetida sin la excluida, «Buscar hueco» sin esas horas ni el día
+  de vacaciones, el .zip con un evento nuevo como «Eventos» añade solo 1
+  («4 ya estaban»), y un miembro sin el permiso no ve «Importar». También
+  `agenda`, `guias` y `reserva-fecha` en verde.
+- Advisors de Supabase sin avisos nuevos.
 
 ### 15 dic 2026 · v0.34.0 · Guías de cada pantalla y arreglos en el móvil
 

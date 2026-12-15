@@ -350,6 +350,11 @@ export const TOURS = [
       title: "Google Calendar",
       text: "Tu enlace privado para ver estas sesiones en Google Calendar o en el calendario del móvil.",
     },
+    {
+      target: "agenda-import",
+      title: "Importar",
+      text: "Trae lo que ya tienes en Google Calendar (el archivo que exporta) como bloqueos, para que nadie reserve encima.",
+    },
   ]),
   tour("marketing", "Marketing", [
     {
