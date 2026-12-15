@@ -16,6 +16,7 @@ Documentos relacionados:
 - `docs/plan-superadmin.md`: panel de superadmin (fases, cómo dar acceso).
 - `docs/plan-turnos.md`: plan del módulo Turnos y pagos (sin código todavía).
 - `docs/plan-formularios.md`: plan de formularios de reserva propios (fase 2 en marcha).
+- `docs/plan-asistente.md`: asistente de ayuda con IA (decidido, por construir).
 - `.interface-design/system.md`: estilo visual y patrones de pantalla.
 
 ---
@@ -64,6 +65,10 @@ Configuración:
 ## Pendientes
 
 De desarrollo:
+- [ ] **Siguiente, en una sesión nueva: asistente de ayuda con IA**
+      (`docs/plan-asistente.md`, decidido el 15 dic: incluido en el plan con
+      límite, Gemini Flash, fase 1 solo ayuda con la app). Después, el paso
+      5 del lanzamiento (depósitos con Stripe Connect).
 - [ ] **Resend Pro ($20/mes) antes de la promo**: el plan gratis (100
       correos al día) se acaba con pocos estudios y sus campañas.
 - [ ] **Siguiente paso del lanzamiento: el 4** (fecha y hora en el
