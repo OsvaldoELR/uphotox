@@ -38,7 +38,7 @@ Versión publicada: **v0.36.0** (historial de versiones en `CHANGELOG.md`).
 | Formulario con fecha y hora | v0.32.0: «Fecha y hora» en el formulario de reserva (reserva directa o solicitud que el estudio confirma), mini sesiones con fechas concretas, «Confirmar fecha» en la tarjeta | `/ajustes/formulario`, `/reservar/<dirección>`, `/ajustes/agenda` |
 | Ayuda (módulo `assistant`) | v0.33.0: manual de usuario (13 temas) y centro de ayuda público; «Ayuda» en el menú responde con IA (Gemini Flash) cómo se hace cada cosa, según lo que tiene el estudio, y lleva a la pantalla; 100 preguntas al mes por estudio; uso y tope en el superadmin. Fase 1: no lee clientes ni cambia nada (`docs/plan-asistente.md`) | `/ayuda`, menú «Ayuda», `apps/app/content/manual` |
 | Web pública | v0.29.0: `uphotox.com` = página de inicio (precio, preguntas, «Probar gratis»); v0.29.1: video «Uphotox en un minuto», términos y privacidad; «Primeros pasos» en el Panel | `uphotox.com`, `/inicio`, `/terminos`, `/privacidad` |
-| Suscripción de Uphotox | v0.28.0: 7 días gratis sin tarjeta, luego $19/mes o $190/año con Stripe (cuenta de Upgradix); al terminar se cierra sin borrar nada; correos de la prueba; superadmin alarga pruebas y da cortesía. **Falta poner las claves de Stripe** (sandbox para probar, reales para cobrar) | `/plan`, `/admin/estudios/<id>`, `docs/plan-lanzamiento.md` |
+| Suscripción de Uphotox | v0.28.0: 7 días gratis sin tarjeta, luego $19/mes o $190/año con Stripe (cuenta de Upgradix); al terminar se cierra sin borrar nada; correos de la prueba; superadmin alarga pruebas y da cortesía. **Cobra en real desde el 16 dic** (cuenta de Stripe «UPHOTOX», claves solo en Vercel producción); falta el sandbox de esa cuenta para las pruebas locales | `/plan`, `/admin/estudios/<id>`, `docs/plan-lanzamiento.md` |
 | Equipo | Hecho: usuarios con rol y permisos tipo GoHighLevel | `/equipo` |
 | Ofertas (antes «Catálogo») | Publicado (v0.14.0): tipos de sesión, paquetes (precio, fotos, libro/canvas) y extras; el paquete se elige en la tarjeta (propone el que lee en las notas) y la galería lo usa. v0.20.0: foto y texto por tipo de sesión; v0.21.0: desactivar sin borrar (sesiones de temporada); v0.22.0: «Crear con IA» desde la lista de precios o capturas; v0.23.0: se llama «Ofertas» y tiene vista en lista | `/ajustes/catalogo` |
 | Formulario de reserva | Publicado (v0.16.0): enlace propio por estudio, sesión → paquete y extras → preguntas → datos, tarjeta con el paquete puesto y correo «Nueva reserva». v0.18.0: con el logo y el color del estudio; v0.18.1: la portada es del formulario («Apariencia»); v0.19.0: código QR y código para ponerlo en la web del estudio («Compartir»); v0.20.0: foto y texto por tipo de sesión, condiciones largas en las casillas de aceptación; v0.21.0: preguntas según el paquete elegido. El de Lente Libre está creado (apagado) con el catálogo y las preguntas de su Typeform. Faltan las claves de Turnstile | `/ajustes/formulario`, `/reservar/<dirección>` |
@@ -80,13 +80,16 @@ De desarrollo:
       no se entiende (están en `apps/app/lib/tours.ts`).
 - [ ] **Resend Pro ($20/mes) antes de la promo**: el plan gratis (100
       correos al día) se acaba con pocos estudios y sus campañas.
-- [ ] **Stripe en producción** (cuenta nueva «Uphotox» en la misma
-      organización de Stripe que Upgradix, decidido el 16 dic): activar la
-      cuenta, clave restringida `rk_live`, `node tools/stripe/configurar.mjs
-      --webhook https://app.uphotox.com/api/stripe/webhook` con esa clave,
-      `STRIPE_SECRET_KEY` y `STRIPE_WEBHOOK_SECRET` en Vercel, y un pago real
-      de prueba (luego reembolsar). Hoy producción no tiene claves de Stripe.
-      Crear también un sandbox en la cuenta nueva para `apps/app/.env.local`.
+- [ ] **Stripe real · lo que falta** (la cuenta «UPHOTOX» ya cobra en
+      producción desde el 16 dic): (1) un pago real de prueba en /plan con
+      un estudio de prueba y reembolsarlo; (2) en el panel de Stripe cambiar
+      el descriptor del extracto de «UPGRADIX» a «UPHOTOX» y poner logo y
+      color (Ajustes → Marca); (3) cambiar la `sk_live` por una clave
+      restringida `rk_live` (en Vercel `STRIPE_SECRET_KEY`, redeploy) y
+      después revocar la `sk_live`; (4) crear un sandbox en la cuenta UPHOTOX,
+      poner su clave en `apps/app/.env.local` y correr
+      `node tools/stripe/configurar.mjs` (sin --webhook): la live de ese
+      archivo está comentada para que las pruebas no creen clientes reales.
 - [ ] **Vercel Pro** antes de cobrar (Hobby no permite uso comercial); con
       Pro, encender Skew Protection (las pestañas viejas siguen funcionando
       tras publicar).
@@ -160,18 +163,12 @@ Del usuario:
       se construya el paso 6.
 - [ ] **Legales · revisión**: que un abogado revise `/terminos` y
       `/privacidad` antes de crecer.
-- [ ] **Stripe · real (antes de la promo)**: clave restringida de la cuenta
-      real con los mismos permisos → `node tools/stripe/configurar.mjs
-      --webhook https://app.uphotox.com/api/stripe/webhook` con esa clave →
-      en Vercel (`uphotox-app`) `STRIPE_SECRET_KEY` y
-      `STRIPE_WEBHOOK_SECRET` → redeploy. **Sin esto, los estudios nuevos
-      no pueden pagar al terminar sus 7 días.** Crear el código de promoción
-      de la promo de Eliza en Stripe (Productos → Cupones).
+- [ ] **Stripe · promo**: crear el código de promoción de la promo de Eliza
+      en la cuenta UPHOTOX (Productos → Cupones).
 - [ ] **Lanzamiento · antes de cobrar**: pasar **Vercel a Pro** ($20/mes; el
       Hobby no permite uso comercial) y **Supabase a Pro** ($25/mes; hoy en
-      el plan gratis, sin copias de seguridad diarias). Activar Billing y
-      Connect en el Stripe de Upgradix (nombre y logo que verán los
-      estudios) y preguntar al contador por el impuesto de venta del
+      el plan gratis, sin copias de seguridad diarias). Activar Connect en la
+      cuenta de Stripe UPHOTOX (nombre y logo que verán los estudios) y preguntar al contador por el impuesto de venta del
       software.
 - [ ] **Marketing · encender** (v0.26.0): Ajustes → Canales → encender el
       correo con la dirección postal del estudio. En Marketing →
@@ -355,6 +352,26 @@ editar, paquetes y pagos.
 ---
 
 ## Historial
+
+### 16 dic 2026 · Stripe en real (cuenta UPHOTOX)
+
+- La cuenta nueva de Stripe «UPHOTOX» (`acct_1UnOEM…`, EE. UU., activada:
+  cobros y pagos encendidos) ya cobra en producción. Con su clave live se
+  corrió `node tools/stripe/configurar.mjs --webhook
+  https://app.uphotox.com/api/stripe/webhook`: producto Uphotox
+  (`prod_Vp2ynbHAIBe4Bn`), precios `uphotox_mensual` $19 y
+  `uphotox_anual` $190, portal de cliente y webhook
+  (`we_1UnOsXDUxc0fRVBo3Gj8WEgp`, los 12 eventos).
+- `STRIPE_SECRET_KEY` y `STRIPE_WEBHOOK_SECRET` puestos en Vercel
+  (`uphotox-app`, solo producción, tipo sensible; los valores no salieron
+  por pantalla) y redeploy de producción. Comprobado: el webhook sin firma
+  responde 400 «Firma no válida» (sin claves sería 503).
+- En `apps/app/.env.local` las claves live quedaron comentadas: con ellas el
+  servidor de pruebas y `suscripcion` crearían clientes reales. Falta el
+  sandbox de la cuenta UPHOTOX para probar en local.
+- Pendiente del usuario: pago real de prueba y reembolso, descriptor
+  «UPHOTOX» (hoy dice «UPGRADIX»), logo y color en Stripe, y cambiar la
+  `sk_live` por una `rk_live`.
 
 ### 16 dic 2026 · v0.36.0 · Aviso de versión nueva y borrado de fotos a los 60 días
 
