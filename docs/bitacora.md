@@ -82,9 +82,8 @@ De desarrollo:
       correos al día) se acaba con pocos estudios y sus campañas.
 - [ ] **Stripe real · lo que falta** (la cuenta «UPHOTOX» ya cobra en
       producción desde el 16 dic): (1) un pago real de prueba en /plan con
-      un estudio de prueba y reembolsarlo; (2) en el panel de Stripe cambiar
-      el descriptor del extracto de «UPGRADIX» a «UPHOTOX» y poner logo y
-      color (Ajustes → Marca); (3) cambiar la `sk_live` por una clave
+      un estudio de prueba y reembolsarlo; (2) hecho el 16 dic (descriptor,
+      recibos, correos, enlaces legales; ver historial); (3) cambiar la `sk_live` por una clave
       restringida `rk_live` (en Vercel `STRIPE_SECRET_KEY`, redeploy) y
       después revocar la `sk_live`; (4) crear un sandbox en la cuenta UPHOTOX,
       poner su clave en `apps/app/.env.local` y correr
@@ -369,9 +368,24 @@ editar, paquetes y pagos.
 - En `apps/app/.env.local` las claves live quedaron comentadas: con ellas el
   servidor de pruebas y `suscripcion` crearían clientes reales. Falta el
   sandbox de la cuenta UPHOTOX para probar en local.
-- Pendiente del usuario: pago real de prueba y reembolso, descriptor
-  «UPHOTOX» (hoy dice «UPGRADIX»), logo y color en Stripe, y cambiar la
-  `sk_live` por una `rk_live`.
+- Revisión del panel de Stripe (en el Chrome del usuario), cambiado:
+  descriptor del extracto «UPGRADIX» → «UPHOTOX» (también el abreviado);
+  recibos de pagos y reembolsos encendidos e idioma de los correos español
+  (Latinoamérica); correos de pago fallido y de tarjeta a punto de caducar
+  encendidos, con la página de Stripe para cambiar la tarjeta; aviso 7 días
+  antes de terminar la prueba y antes de cada renovación; enlace al portal
+  en los correos; mensaje «prueba finalizada» en el extracto; datos
+  públicos con correo de soporte y enlaces a /terminos, /privacidad y
+  /ayuda, mostrados en el pago. Ya estaban bien: logo, icono y color
+  (#00def2), reintentos inteligentes (8 en 2 semanas; tras el primer fallo
+  vencida, al agotarlos cancelada) y el portal. No se pudo guardar
+  «una suscripción por cliente» en Checkout (la app ya lo impide).
+- La clave «uphotox» es de acceso completo y Stripe no deja recortar sus
+  permisos: hay que crear una restringida nueva (escritura: Customers,
+  Checkout Sessions, Customer portal; lectura: Prices, Products,
+  Promotion codes, Coupons, Subscriptions).
+- Pendiente del usuario: pago real de prueba y reembolso, y la clave
+  restringida.
 
 ### 16 dic 2026 · v0.36.0 · Aviso de versión nueva y borrado de fotos a los 60 días
 
