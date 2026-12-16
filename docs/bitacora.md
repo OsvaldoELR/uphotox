@@ -21,13 +21,14 @@ Documentos relacionados:
 
 ---
 
-## Estado actual (15 dic 2026 · versión 0.35.0)
+## Estado actual (16 dic 2026 · versión 0.36.0)
 
-Versión publicada: **v0.35.0** (historial de versiones en `CHANGELOG.md`).
+Versión publicada: **v0.36.0** (historial de versiones en `CHANGELOG.md`).
 
 | Módulo | Estado | Dónde |
 | --- | --- | --- |
 | Login, registro y onboarding | Hecho | `/sign-in`, `/sign-up`, `/onboarding` |
+| Aviso de versión nueva | v0.36.0: si una pestaña abierta tiene una versión vieja, sale «Hay una versión nueva de Uphotox» con las novedades (`LATEST_NEWS` en `lib/app-version.ts`, se reescribe en cada versión) y «Actualizar»; en la galería del cliente, un aviso sin novedades | toda la app, `/g/<token>` |
 | Guías de primera vez | v0.34.0: una guía por pantalla (14) que sale sola la primera vez, una vez por persona en cualquier dispositivo; «Guía» arriba la repite | todas las pantallas principales, `lib/tours.ts` |
 | Panel | Hecho: saludo, avisos de configuración, embudo de cada tablero | `/` |
 | Tableros (tipo Trello) | Hecho: etapas (se pueden reordenar), arrastrar o «Mover a…», añadir arriba o abajo, foto, avisos por correo, historial | `/tableros` |
@@ -43,7 +44,7 @@ Versión publicada: **v0.35.0** (historial de versiones en `CHANGELOG.md`).
 | Formulario de reserva | Publicado (v0.16.0): enlace propio por estudio, sesión → paquete y extras → preguntas → datos, tarjeta con el paquete puesto y correo «Nueva reserva». v0.18.0: con el logo y el color del estudio; v0.18.1: la portada es del formulario («Apariencia»); v0.19.0: código QR y código para ponerlo en la web del estudio («Compartir»); v0.20.0: foto y texto por tipo de sesión, condiciones largas en las casillas de aceptación; v0.21.0: preguntas según el paquete elegido. El de Lente Libre está creado (apagado) con el catálogo y las preguntas de su Typeform. Faltan las claves de Turnstile | `/ajustes/formulario`, `/reservar/<dirección>` |
 | Ajustes | Hecho, por apartados (v0.17.0: cada uno con su página y submenú en el menú lateral): nombre, WhatsApp, zona horaria, marca (logo y color), catálogo, formulario de reserva, entrada de clientes (webhook), Galerías (precio de extras, libros con o sin contraportada, galería completa sin editar), Editor | `/ajustes` |
 | Entrada de clientes (Make/Typeform) | Hecho y publicado | `apps/api` |
-| Galerías (selección, sustituye a Pixieset) | Publicado (v0.4.0): subir fotos a Cloudflare R2, enviar al cliente, página del cliente con guía de primera visita, confirmar, lista para Lightroom, reabrir. v0.10.0: el cliente elige portada y contraportada del libro y la foto del canvas. v0.12.0: quién pidió la galería completa y filtros en la lista. Falta el borrado automático diario | `/galerias`, `/g/<código>` |
+| Galerías (selección, sustituye a Pixieset) | Publicado (v0.4.0): subir fotos a Cloudflare R2, enviar al cliente, página del cliente con guía de primera visita, confirmar, lista para Lightroom, reabrir. v0.10.0: el cliente elige portada y contraportada del libro y la foto del canvas. v0.12.0: quién pidió la galería completa y filtros en la lista. Falta el borrado automático diario. v0.36.0: las fotos se borran solas 60 días después de confirmar o caducar (se quedan nombres y selección; la fecha se ve en la galería y el cliente «Podrás verlas aquí hasta el…») | `/galerias`, `/g/<código>` |
 | Editor de imágenes | Publicado (v0.7.0): limpieza de fondos o edición completa (todo menos las caras) en Cloudflare, exigencia 1–3 y elección de modelo, subida, revisión, visor, descarga, correo, ajustes y consumo | `/editor`, `/galerias/<id>/limpieza`, `services/editor` |
 | Superadmin (plataforma) | Publicado (v0.9.0): ver todos los estudios; tope de IA y pausar cada estudio, con registro de cambios. Módulos que enciende por estudio (v0.26.0): Galerías, Editor, CRM, Marketing (necesita el CRM), Ofertas y Formulario de reserva (necesita Ofertas). v0.27.0: **Anuncios** (barra que pasa arriba de las galerías y formularios de todos los estudios, con clics contados) | `/admin`, `/admin/anuncios`, `docs/plan-superadmin.md` |
 
@@ -79,6 +80,18 @@ De desarrollo:
       no se entiende (están en `apps/app/lib/tours.ts`).
 - [ ] **Resend Pro ($20/mes) antes de la promo**: el plan gratis (100
       correos al día) se acaba con pocos estudios y sus campañas.
+- [ ] **Stripe en producción** (cuenta nueva «Uphotox» en la misma
+      organización de Stripe que Upgradix, decidido el 16 dic): activar la
+      cuenta, clave restringida `rk_live`, `node tools/stripe/configurar.mjs
+      --webhook https://app.uphotox.com/api/stripe/webhook` con esa clave,
+      `STRIPE_SECRET_KEY` y `STRIPE_WEBHOOK_SECRET` en Vercel, y un pago real
+      de prueba (luego reembolsar). Hoy producción no tiene claves de Stripe.
+      Crear también un sandbox en la cuenta nueva para `apps/app/.env.local`.
+- [ ] **Vercel Pro** antes de cobrar (Hobby no permite uso comercial); con
+      Pro, encender Skew Protection (las pestañas viejas siguen funcionando
+      tras publicar).
+- [ ] **Novedades en cada versión**: si cambia algo que vean los estudios,
+      reescribir `LATEST_NEWS` (`apps/app/lib/app-version.ts`).
 - [ ] **Agenda · importar tu Google Calendar** (v0.35.0): en Google
       Calendar → Configuración → Importar y exportar → Exportar; en Agenda →
       «Importar», subir el .zip y revisar la lista (que las horas y los días
@@ -87,8 +100,8 @@ De desarrollo:
       sincronización de ida y vuelta con Google (paso 6).
 - [ ] **Pasada final en producción** al terminar este bloque: desde
       `tools/pruebas-navegador`, `node correr.mjs --produccion --con-correo`
-      (las 27 pruebas; cada una crea y borra su estudio temporal). De la v0.18.0 a
-      la v0.35.0 solo están probadas en local (la última pasada completa en
+      (las 31 pruebas; cada una crea y borra su estudio temporal). De la v0.18.0 a
+      la v0.36.0 solo están probadas en local (la última pasada completa en
       producción fue la v0.14.0).
 - [ ] **Huecos sin prueba del navegador** (lista ordenada al final de
       `docs/mapa-funciones.md`): borrar cliente e importar CSV, el resto de
@@ -276,10 +289,6 @@ Del usuario:
       externos).
 
 De Galerías (por programar, en este orden):
-- [ ] Tarea diaria en `apps/api`: borrar fotos a los 60 días de confirmar
-      o caducar (`purged_at`), filas sin terminar de más de un día y lo que
-      quede en `storage_deletions`. Añadir `R2_*` al proyecto `uphotox-api`
-      de Vercel y `@repo/storage` a la API.
 - [ ] Probar en producción con una galería real antes de cancelar Pixieset.
 - [ ] Opcional: estado de la galería en la tarjeta del tablero (chip «Esperando
       · 5/12», «Selección recibida»).
@@ -346,6 +355,79 @@ editar, paquetes y pagos.
 ---
 
 ## Historial
+
+### 16 dic 2026 · v0.36.0 · Aviso de versión nueva y borrado de fotos a los 60 días
+
+Qué se hizo (pregunta: «cómo avisar de que tiene que refrescar porque salió
+una actualización» y «lo del espacio en R2»; R2 tenía 3,0 GB y 37.042
+archivos de 143 galerías, 1,5 GB al mes al ritmo de Lente Libre):
+- **Aviso de versión nueva**: `next.config.ts` mete en cada build
+  `NEXT_PUBLIC_APP_BUILD` (el commit en Vercel, «dev» en local), igual en
+  las páginas y en el servidor. `GET /api/version` (pública en `proxy.ts`,
+  `no-store`) responde ese build y `LATEST_NEWS` (`lib/app-version.ts`:
+  versión y 1–5 frases para los estudios). `components/update-notice.tsx`
+  pregunta cada 5 min y al volver a la pestaña (no más de una vez por
+  minuto, solo con la pestaña visible); si el build es otro, abajo a la
+  derecha (arriba en el móvil) sale «Hay una versión nueva de Uphotox» con
+  las novedades si son nuevas para esa página (o una frase genérica si es
+  un arreglo), «Actualizar» recarga y la X lo deja para luego (hasta otra
+  versión). Nunca recarga sola. En el layout de la app y en la galería del
+  cliente (`audience="client"`: sin novedades, «tus favoritas ya están
+  guardadas»). No en el formulario de reserva: recargar borraría lo escrito.
+  Regla nueva en CLAUDE.md (Releases): reescribir `LATEST_NEWS` en cada
+  versión con cambios visibles.
+- **Borrado de fotos a los 60 días** (lo que faltaba de las galerías: la UI
+  ya entendía `purged_at`, nadie lo escribía): `photosDeleteDate` /
+  `isPurgeDue` en `lib/gallery.ts` (60 días desde `submitted_at`, o desde
+  `expires_at` si el enlace caducó abierto; nunca borradores).
+  `lib/gallery-purge.ts`, llamado por el cron diario `/api/cron/purge`
+  (3:30 UTC, en la app, que ya tiene las claves de R2; no hacía falta la
+  API): busca las vencidas (100 por día como mucho) y llama por cada una a
+  la RPC nueva `purge_gallery_photos` (migración
+  `20261216164150_purge_gallery_photos.sql`, solo service role): en una
+  transacción pone `purged_at` y mete sus archivos en `storage_deletions`,
+  y vuelve a mirar las fechas, así una galería reabierta mientras tanto no
+  se toca. Borra también las filas de fotos sin `uploaded_at` de más de un
+  día (el trigger encola sus archivos). Después el cron vacía la cola
+  (reintenta solo si algo falla). Si la parte de galerías falla, se anota
+  y sigue con el resto.
+- La fecha se ve antes: en la galería del estudio, «Las fotos se borran del
+  almacenamiento el (fecha) (60 días después de elegir/caducar). Los nombres
+  y la selección se quedan.»; el cliente, al abrir su enlace después de
+  confirmar, «Podrás verlas aquí hasta el (fecha).» Después: «ya se
+  borraron» y el enlace «ya no está disponible» (ya existían).
+- Las primeras galerías reales que se borran: la del 18 oct el 17 dic; 20
+  en diciembre, 77 en enero, 30 en febrero.
+- Manual: `galerias.md` («Cuándo se borran las fotos» y una pregunta) y
+  `primeros-pasos.md` («Cuando hay una versión nueva»); mapa de funciones.
+- Pregunta de Stripe: cuenta nueva «Uphotox» dentro de la misma
+  organización de Stripe de Upgradix (mismo login y misma empresa), no
+  mezclarla con la cuenta de la agencia (ver Pendientes).
+
+Cómo se comprobó:
+- Pruebas unitarias: `gallery.test.ts` (fechas de borrado) y
+  `app-version.test.ts` nuevo; 408 en total.
+- Pruebas del navegador nuevas: `galeria-borrado` (16: cuatro galerías con
+  archivos reales en R2; antes del cron la fecha en el estudio y en el
+  cliente; el cron borra las dos vencidas y la subida a medias de R2, deja
+  la reciente; filas y selección se quedan; «ya se borraron» y «ya no está
+  disponible»; la RPC rechaza una galería no vencida y está cerrada a los
+  miembros) y `version-nueva` (9: `/api/version` pública, nada con el mismo
+  build, novedades con otro, «Más tarde», frase genérica con las mismas
+  novedades, «Actualizar» recarga, aviso del cliente en su galería). Más
+  `galeria`, `suscripcion` (27) y `guias` en verde; `npm run build` bien.
+- `suscripcion` dejó de pasar por un cambio de Stripe, no de Uphotox: su
+  página de pago ahora va dentro de marcos propios, cambia de orden entre
+  cargas (Apple Pay, Link, Amazon Pay, Cash App, Klarna) y lleva un hCaptcha
+  invisible, así que rellenar la tarjeta por coordenadas ya no sirve. La
+  prueba sigue comprobando que «Mensual» abre la página de Stripe y crea el
+  cliente; el pago se hace por la API con la tarjeta de prueba y el evento
+  llega al webhook firmado con un secreto local que `servidor.mjs` da a la
+  app (`lib/stripe-local.mjs`); contra producción lo manda Stripe. El
+  webhook sin firma ahora responde 400 en local (antes 503).
+- Al correr `galeria-borrado` en local, el cron borró además 3 filas de
+  fotos de otros estudios que nunca terminaron de subirse (sin
+  `uploaded_at`, de más de un día): es lo que hará cada noche.
 
 ### 15 dic 2026 · v0.35.0 · Importar el Google Calendar a la Agenda
 

@@ -31,7 +31,7 @@ import {
 } from "@/app/actions/client-gallery";
 import { StudioMark } from "@/components/studio-brand";
 import { formatInZone } from "@/lib/dates";
-import { formatMoney, selectionTotals } from "@/lib/gallery";
+import { formatMoney, photosDeleteDate, selectionTotals } from "@/lib/gallery";
 import {
   type ChoicePhoto,
   type ChoiceSlot,
@@ -50,6 +50,19 @@ const NAME_SPLIT = /\s+/;
 const SHORT_DATE: Intl.DateTimeFormatOptions = {
   day: "numeric",
   month: "short",
+};
+
+/** « Podrás verlas aquí hasta el 17 de diciembre.» (after confirming). */
+const keptUntil = (gallery: ClientGallery) => {
+  const date = photosDeleteDate({
+    status: "submitted",
+    submittedAt: gallery.submittedAt,
+    expiresAt: gallery.expiresAt,
+  });
+
+  return date
+    ? ` Podrás verlas aquí hasta el ${formatInZone(date.toISOString(), gallery.timeZone, { day: "numeric", month: "long" })}.`
+    : "";
 };
 
 const chip =
@@ -489,7 +502,7 @@ const GalleryHeader = ({
         </h1>
         <p className="mt-1 text-muted-foreground text-sm">
           {readOnly
-            ? "Estas son las fotos que elegiste."
+            ? `Estas son las fotos que elegiste.${keptUntil(gallery)}`
             : `Hola${firstName ? `, ${firstName}` : ""}. Elige tus fotos favoritas.`}
         </p>
       </div>

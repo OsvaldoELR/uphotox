@@ -163,6 +163,16 @@ Las dos piden confirmación y no se pueden deshacer.
 
 Guarda siempre tus originales en tu equipo: la galería sirve para que el cliente elija, no como copia de seguridad.
 
+## Cuándo se borran las fotos
+
+Las fotos de una galería se guardan 60 días después de que el cliente confirme su selección, o 60 días después de que caduque el enlace si no llegó a confirmar. Pasado ese tiempo se borran solas.
+
+- En la galería ves la fecha: «Las fotos se borran del almacenamiento el (fecha)».
+- El cliente también la ve al abrir su enlace después de confirmar: «Podrás verlas aquí hasta el (fecha)».
+- Si reabres la selección o renuevas el enlace antes de esa fecha, el plazo vuelve a contar desde el nuevo cierre.
+- Lo que se queda siempre: los nombres de archivo, las fotos que eligió, el libro y el canvas, y la lista para Lightroom.
+- Después del borrado, la galería dice «Las fotos de esta galería ya se borraron del almacenamiento» y el enlace del cliente dice que la galería ya no está disponible. Ya no se pueden subir fotos ni reabrirla.
+
 ## La lista de galerías
 
 En [Galerías](/galerias) ves todas las galerías del estudio: sesión, cliente, estado, fotos y elegidas, con marcas como «+2 extras» o «Libro o canvas».
@@ -189,6 +199,8 @@ Los cambios en «Libros» se guardan al momento. También se aplican a las galer
 **El cliente no recibió el correo.** Revisa que la tarjeta tenga su correo, o mándale el enlace con «WhatsApp» o «Copiar enlace».
 
 **¿El cliente paga las extras en la galería?** No. La galería le muestra cuántas extras lleva y su importe, y tú lo coordinas con él.
+
+**¿Las fotos se quedan para siempre?** No: se borran 60 días después de que el cliente confirme, o de que caduque el enlace. La selección y los nombres se quedan. Ver «Cuándo se borran las fotos».
 
 **¿Puedo subir más fotos después de enviarla?** Sí. El cliente las ve con el mismo enlace.
 

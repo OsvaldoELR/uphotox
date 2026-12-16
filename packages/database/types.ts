@@ -2362,6 +2362,10 @@ export type Database = {
           runs: number
         }[]
       }
+      purge_gallery_photos: {
+        Args: { keep_days: number; target: number }
+        Returns: number
+      }
       submit_booking: {
         Args: { entry: Json; target_form_id: number }
         Returns: Json

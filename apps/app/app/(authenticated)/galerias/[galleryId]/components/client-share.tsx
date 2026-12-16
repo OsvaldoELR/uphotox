@@ -24,7 +24,12 @@ import { toast } from "sonner";
 import { reopenGallery, sendGallery } from "@/app/actions/galleries";
 import { useTimeZone } from "@/components/time-zone";
 import { formatInZone } from "@/lib/dates";
-import { type GalleryState, lightroomFilter } from "@/lib/gallery";
+import {
+  GALLERY_RETENTION_DAYS,
+  type GalleryState,
+  lightroomFilter,
+  photosDeleteDate,
+} from "@/lib/gallery";
 
 export interface ClientShareProperties {
   readonly canManage: boolean;
@@ -229,6 +234,20 @@ export const ClientShare = (props: ClientShareProperties) => {
   const timeZone = useTimeZone();
   const date = (iso: string | null) =>
     iso ? formatInZone(iso, timeZone, LONG_DATE) : "—";
+  const deleteDate = photosDeleteDate({
+    status: state === "submitted" ? "submitted" : "open",
+    submittedAt,
+    expiresAt,
+  });
+  const deleteNote =
+    deleteDate && (state === "submitted" || state === "expired") ? (
+      <p className="text-muted-foreground text-xs" data-photos-delete-date>
+        Las fotos se borran del almacenamiento el{" "}
+        {date(deleteDate.toISOString())} ({GALLERY_RETENTION_DAYS} días después
+        de {state === "submitted" ? "elegir" : "caducar"}). Los nombres y la
+        selección se quedan.
+      </p>
+    ) : null;
 
   return (
     <section
@@ -267,6 +286,7 @@ export const ClientShare = (props: ClientShareProperties) => {
           <p className="text-flare text-sm">
             El enlace caducó el {date(expiresAt)} sin que el cliente confirmara.
           </p>
+          {deleteNote}
           <div className="flex flex-wrap gap-2">
             {canManage && (
               <SendButton {...props} label="Renovar y enviar de nuevo" />
@@ -284,6 +304,7 @@ export const ClientShare = (props: ClientShareProperties) => {
             {props.pickedFileNames.length === 1 ? "foto" : "fotos"}.
           </p>
           <LightroomBlock fileNames={props.pickedFileNames} />
+          {deleteNote}
           <div className="flex flex-wrap gap-2">
             <ShareLinks client={props.client} clientUrl={props.clientUrl} />
             {canManage && <ReopenButton galleryId={props.galleryId} />}

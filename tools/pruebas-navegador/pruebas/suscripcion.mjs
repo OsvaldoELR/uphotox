@@ -6,8 +6,10 @@
 // emails «termina» and «terminó» once each. The platform panel puts the
 // studio on a trial until a day or makes it a courtesy one (logged). The
 // Stripe webhook refuses unsigned calls. With STRIPE_SECRET_KEY (a sandbox
-// key) it also pays with Stripe's test card and the studio becomes active.
+// key) «Mensual» opens Stripe's checkout, the test card pays through the API
+// and the signed subscription event makes the studio active.
 // Temporary studio (14 dec 2026).
+import { LOCAL_WEBHOOK_SECRET } from "../lib/stripe-local.mjs";
 import { APP, admin, env, userClient, sleep, waitFor, check, fail, finish, logs, browser, signInAs } from "../lib/entorno.mjs";
 
 const stamp = Date.now();
@@ -125,27 +127,26 @@ try {
     await S.click('[data-plan="month"]');
     const onStripe = await waitFor(async () => (await S.evaluate("location.host")).includes("stripe.com"), 30_000);
     check("«Mensual» opens Stripe's checkout page", onStripe === true, await S.evaluate("location.href"));
-    await sleep(5000);
-    // Stripe's card fields live in its own secure frames: click and type
-    // like a person, at their place on the 1280×900 page.
-    const click = async (x, y) => { for (const type of ["mouseMoved", "mousePressed", "mouseReleased"]) await S.send("Input.dispatchMouseEvent", { type, x, y, button: "left", clickCount: 1, pointerType: "mouse" }); };
-    const typeAt = async (x, y, value) => { await click(x, y); await sleep(400); await S.send("Input.insertText", { text: value }); await sleep(400); };
-    await click(742, 319); await sleep(2500); // «Tarjeta»
-    await typeAt(840, 383, "4242424242424242");
-    await typeAt(815, 422, "1234");
-    await typeAt(990, 422, "123");
-    await typeAt(900, 489, "Prueba Uphotox");
-    await typeAt(900, 595, "33101");
-    await click(736, 696); await sleep(1500); // untick «Guardar mi información» (Link asks for a phone)
-    await S.evaluate("window.scrollTo(0, document.body.scrollHeight); true"); await sleep(1000);
-    await S.shot("suscripcion-stripe.png");
-    await click(903, 780); // «Suscríbete»
-    const back = await waitFor(async () => (await S.evaluate("location.href")).startsWith(`${APP}/plan`), 60_000);
-    check("back on /plan after paying", back === true, await S.evaluate("location.href"));
-    await sleep(3000);
-    text = await S.text();
+    // Paying on Stripe's page can't be automated any more (dec 2026: the
+    // form lives in Stripe's frames, its layout changes between loads and an
+    // invisible hCaptcha watches). So the test pays like the page would,
+    // through Stripe's API with the test card, and Stripe's event reaches
+    // the app's webhook: signed here with the local server's secret
+    // (servidor.mjs), or sent by Stripe itself against a deployed app.
+    const customer = (await billingOf(studio.id)).stripe_customer_id;
+    check("the checkout created the studio's Stripe customer", customer?.startsWith("cus_"), String(customer));
+    const card = await stripe.paymentMethods.attach("pm_card_visa", { customer });
+    await stripe.customers.update(customer, { invoice_settings: { default_payment_method: card.id } });
+    const [monthly] = (await stripe.prices.list({ lookup_keys: ["uphotox_mensual"] })).data;
+    const created = await stripe.subscriptions.create({ customer, items: [{ price: monthly.id }], trial_end: Math.floor(Date.parse(iso(5)) / 1000) });
+    if (new URL(APP).hostname === "localhost") {
+      const payload = JSON.stringify({ id: `evt_prueba_${stamp}`, object: "event", type: "customer.subscription.created", created: Math.floor(Date.now() / 1000), data: { object: created } });
+      const signature = stripe.webhooks.generateTestHeaderString({ payload, secret: LOCAL_WEBHOOK_SECRET });
+      const hook = await fetch(`${APP}/api/stripe/webhook`, { method: "POST", body: payload, headers: { "content-type": "application/json", "stripe-signature": signature } });
+      check("webhook: a signed subscription event is accepted", hook.ok, `${hook.status} ${await hook.text()}`);
+    }
+    await waitFor(async () => (await billingOf(studio.id)).billing_status === "active", 60_000).catch(() => {});
     billing = await billingOf(studio.id);
-    check("«¡Gracias! Plan activo»", text.toUpperCase().includes("¡GRACIAS! PLAN ACTIVO"), text.slice(0, 200));
     check("studio active, monthly, with its Stripe ids", billing.billing_status === "active" && billing.billing_interval === "month" && billing.stripe_customer_id?.startsWith("cus_") && billing.stripe_subscription_id?.startsWith("sub_"), JSON.stringify(billing));
     const sub = await stripe.subscriptions.retrieve(billing.stripe_subscription_id);
     check("first charge waits for the end of the trial", sub.status === "trialing" && Math.abs(sub.trial_end * 1000 - (Date.now() + 5 * DAY)) < DAY, `${sub.status} ${sub.trial_end}`);

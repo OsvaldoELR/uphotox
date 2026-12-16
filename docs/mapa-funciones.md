@@ -79,6 +79,7 @@ capturas de pantalla en `capturas/`. Más detalle en
 | Menú lateral y submenú de Ajustes | todas | miembro | `app/(authenticated)/components/sidebar.tsx`, `lib/settings-sections.ts` | `ajustes` |
 | **Buscador general** (por título o cliente) → abre la tarjeta | barra lateral → `/search` | `boards.view` | `components/search.tsx`, `app/(authenticated)/search/page.tsx` | `buscador` |
 | **Guías de primera vez** (v0.34.0): una por pantalla (Panel, Tableros, tablero, tarjeta, Clientes, ficha, Galerías, galería, Agenda, Marketing, Tareas, Ofertas, Formulario, Equipo); salen solas una vez por persona en cualquier dispositivo, «Guía» en la cabecera (y en la tarjeta) las repite; se saltan los pasos sin elemento visible (permisos, módulos, móvil) | todas esas pantallas | miembro | `lib/tours.ts` (pasos), `components/tour/` (`run-tour.ts`, `tour-button.tsx`, `tour-provider.tsx`, `tour.css`), `app/actions/tours.ts`, tabla `tours_seen`, marcas `data-tour="…"` en cada pantalla | `guias` · 🧪 `tours.test.ts` (cada paso apunta a una marca que existe) |
+| **Aviso de versión nueva** (v0.36.0): cada página abierta pregunta a `/api/version` (cada 5 min y al volver a la pestaña) qué versión hay; si es otra, abajo a la derecha (arriba en el móvil) «Hay una versión nueva de Uphotox» con las novedades (`LATEST_NEWS`), «Actualizar» recarga, X = «Más tarde». En la galería del cliente, el aviso sin novedades | toda la app, `/g/<token>` | miembro; cliente | `components/update-notice.tsx`, `lib/app-version.ts`, `app/api/version/route.ts` (pública), `next.config.ts` (`NEXT_PUBLIC_APP_BUILD` = commit) | `version-nueva` · 🧪 `app-version.test.ts` |
 
 ## Ayuda: manual y asistente con IA (módulo `assistant`)
 
@@ -201,7 +202,7 @@ Tareas). Antes de v0.26.0 eran «Campañas» y «Seguimientos» por separado;
 | Reabrir, borrar fotos, borrar galería (vacía R2) | `/galerias/<id>` | `galleries.manage` | `app/actions/galleries.ts`, `lib/storage-cleanup.ts` | `galeria` (borrar galería) |
 | Lista de galerías con filtros y búsqueda | `/galerias` | `galleries.view` | `galerias/components/gallery-list.tsx`, `lib/gallery-list.ts` | 🧪 `gallery-list.test.ts` (sin prueba del navegador) |
 | Ajustes: precio por foto extra, formatos de libro, oferta de galería completa | `/ajustes/galerias` | `settings.manage` | `ajustes/gallery-settings.tsx`, `app/actions/gallery-settings.ts` | ⚠️ sin prueba |
-| **Borrado automático de fotos a los 60 días** | tarea diaria | — | **no está hecho** (pendiente en la bitácora; `purged_at` no lo escribe nadie) | — |
+| **Borrado automático de fotos a los 60 días** (v0.36.0): 60 días después de confirmar o de caducar el enlace se borran de R2 y la galería queda `purged_at` (filas, selección, libro/canvas y lista de Lightroom se quedan); también las subidas sin terminar de más de un día. La fecha se ve en la galería («Las fotos se borran del almacenamiento el…») y el cliente «Podrás verlas aquí hasta el…»; después, «ya se borraron» y el enlace «ya no está disponible» | tarea diaria 3:30 UTC; `/galerias/<id>`, `/g/<token>` | — | `lib/gallery-purge.ts`, `lib/gallery.ts` (`photosDeleteDate`, `isPurgeDue`), RPC `purge_gallery_photos` (marca y encola en una transacción, revisa las fechas), `app/api/cron/purge/route.ts`, `client-share.tsx`, `client-gallery.tsx` | `galeria-borrado` · 🧪 `gallery.test.ts` |
 
 ## Editor con IA (módulo `editor`)
 
@@ -212,7 +213,7 @@ Tareas). Antes de v0.26.0 eran «Campañas» y «Seguimientos» por separado;
 | Aviso del servicio cuando termina («Fotos limpias listas») | `POST /api/editor/callback` | token del Editor | `app/api/editor/callback/route.ts`, `lib/editor-sync.tsx` | ⚠️ sin prueba |
 | Servicio en Cloudflare (cola + contenedor) | `services/editor` | — | `services/editor/README.md` | `npm run try` (una foto, manual) |
 | Ajustes del editor (modo, nivel, modelo, límite, días) | `/ajustes/editor` | `settings.manage` | `ajustes/editor-settings.tsx`, `components/edit-choice-fields.tsx` | `ajustes` (solo que se oculta con el módulo apagado) |
-| Borrado diario de fotos del editor | `GET /api/cron/purge` (3:30 UTC) | `CRON_SECRET` | `app/api/cron/purge/route.ts` | ⚠️ sin prueba |
+| Borrado diario de fotos del editor | `GET /api/cron/purge` (3:30 UTC) | `CRON_SECRET` | `app/api/cron/purge/route.ts` | ⚠️ sin prueba (la ruta la recorren `galeria-borrado` y `suscripcion`) |
 
 ## Ofertas (catálogo, módulo `catalog`)
 
@@ -307,7 +308,7 @@ Todos en `packages/email/templates/`, enviados con `lib/email.ts` (Resend).
 
 | Tarea | Cuándo | Archivos |
 | --- | --- | --- |
-| Borrar fotos del Editor caducadas y vaciar la cola de borrado de R2 | cada día 3:30 UTC | `apps/app/vercel.json`, `app/api/cron/purge/route.ts` |
+| Correos de la prueba, borrar fotos de galerías pasados 60 días y subidas sin terminar, fotos del Editor caducadas, y vaciar la cola de borrado de R2 | cada día 3:30 UTC | `apps/app/vercel.json`, `app/api/cron/purge/route.ts` |
 | Campañas automáticas del día y lo que quede en cola | cada día 14:00 UTC (9–10 h en Miami) | `apps/app/vercel.json`, `app/api/cron/campaigns/route.ts` |
 | Mantener despierta la base de datos | cada día | `apps/api/app/cron/keep-alive/route.ts` |
 
@@ -325,8 +326,6 @@ Por orden de riesgo (lo que más se usa cada día, primero):
 5. **Editor** (cuesta dinero por foto: mejor una prueba que falsee el
    servicio).
 6. **Panel de plataforma** y estudio pausado.
-7. **Borrado automático de las fotos de galerías a los 60 días**: no está
-   hecho todavía.
 
 Cubiertos el 30 nov 2026: tableros (`tableros`) y equipo y permisos
 (`equipo`). El 4 dic 2026: lista y ficha de clientes, etiquetas, familia,

@@ -30,6 +30,8 @@ const auth = authMiddleware({
     "/api/cron",
     "/api/stripe/webhook",
     "/api/agenda",
+    // Which build is live, asked by open pages (components/update-notice).
+    "/api/version",
     // Uphotox's public website (landing and legal pages).
     "/inicio",
     "/terminos",

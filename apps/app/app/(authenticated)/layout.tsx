@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { TimeZoneProvider } from "@/components/time-zone";
 import { TourProvider } from "@/components/tour/tour-provider";
+import { UpdateNotice } from "@/components/update-notice";
 import { env } from "@/env";
 import { countDueTasks } from "@/lib/crm-data";
 import { SITE } from "@/lib/site";
@@ -71,6 +72,7 @@ const AppLayout = async ({ children }: AppLayoutProperties) => {
         <TimeZoneProvider timeZone={context.studio.timeZone}>
           <TourProvider seen={toursSeen}>{children}</TourProvider>
         </TimeZoneProvider>
+        <UpdateNotice />
       </GlobalSidebar>
     </SidebarProvider>
   );

@@ -7,6 +7,22 @@ en `docs/bitacora.md`.
 Numeración: el primer número cambia con cambios grandes que rompen la forma de
 trabajar, el segundo con funciones nuevas y el tercero con arreglos.
 
+## [0.36.0] · 16 dic 2026 · Aviso de versión nueva y borrado de fotos a los 60 días
+
+**Nuevo**
+- **«Hay una versión nueva de Uphotox»**: si tienes la página abierta cuando
+  sale una versión nueva, abajo a la derecha (arriba en el móvil) aparece un
+  aviso con lo que trae y el botón «Actualizar». Nunca recarga sola, para no
+  perder lo que estés escribiendo; la X lo deja para más tarde. Tus clientes
+  ven un aviso parecido en su galería (sus favoritas ya están guardadas).
+- **Las fotos de las galerías se borran solas 60 días** después de que el
+  cliente confirme, o de que caduque el enlace sin confirmar. Se quedan los
+  nombres de archivo, la selección, el libro y el canvas, y la lista para
+  Lightroom. La galería muestra la fecha de borrado y el cliente ve «Podrás
+  verlas aquí hasta el…». Así el almacenamiento no crece sin fin y no
+  guardamos fotos de tus clientes más de lo necesario.
+- Las subidas de fotos que se quedaron a medias se limpian al día siguiente.
+
 ## [0.35.0] · 15 dic 2026 · Importar tu Google Calendar a la Agenda
 
 **Nuevo**

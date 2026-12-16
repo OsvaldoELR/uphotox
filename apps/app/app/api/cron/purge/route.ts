@@ -6,13 +6,15 @@ import { env } from "@/env";
 import { hasBearer } from "@/lib/bearer";
 import { sendTrialNotices } from "@/lib/billing-notify";
 import { isExpiredEditPhoto } from "@/lib/editor";
+import { purgeGalleries } from "@/lib/gallery-purge";
 
 /**
  * Daily (vercel.json): sends the trial emails of Uphotox's subscription
- * (lib/billing-notify.tsx), then deletes the Editor photos whose keep days are over
- * (Ajustes → Editor) or whose upload was abandoned. Deleting the rows
- * queues their R2 files in storage_deletions (trigger), which is emptied
- * here too. Public route (proxy.ts): Vercel sends CRON_SECRET as a Bearer
+ * (lib/billing-notify.tsx), removes the photos of galleries whose 60 days
+ * are over and abandoned gallery uploads (lib/gallery-purge.ts), then
+ * deletes the Editor photos whose keep days are over (Ajustes → Editor) or
+ * whose upload was abandoned. All of them queue their R2 files in
+ * storage_deletions, which is emptied here too. Public route (proxy.ts): Vercel sends CRON_SECRET as a Bearer
  * token.
  */
 
@@ -32,6 +34,12 @@ export const GET = async (request: Request) => {
   }
 
   const now = new Date();
+  // A failure here is logged and retried tomorrow; the rest still runs.
+  const galleries = await purgeGalleries(admin, now).catch((error) => {
+    log.error("Purge: galleries failed", { error: String(error) });
+    return null;
+  });
+
   const expired: number[] = [];
 
   for (let from = 0; ; from += PAGE) {
@@ -84,9 +92,14 @@ export const GET = async (request: Request) => {
   }
 
   const flushed = await flushStorageDeletions();
-  log.info("Purge done", { editPhotos: expired.length, objects: flushed });
+  log.info("Purge done", {
+    galleries: galleries?.galleries ?? "failed",
+    editPhotos: expired.length,
+    objects: flushed,
+  });
   return Response.json({
     trialEmails,
+    galleries,
     editPhotos: expired.length,
     objects: flushed,
   });

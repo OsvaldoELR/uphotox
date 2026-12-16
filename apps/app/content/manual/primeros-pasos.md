@@ -111,6 +111,14 @@ La primera vez que entras en cada pantalla (el Panel, un tablero, una tarjeta, C
 - Para verla otra vez, pulsa **«Guía»** arriba a la derecha de la pantalla (en el móvil es un icono de poste indicador). En la tarjeta, el botón «Guía» está debajo de su título.
 - Cada persona ve solo los pasos de lo que puede usar: si tu rol no tiene un permiso, o una parte no está activa en tu estudio, la guía se salta ese paso. En el móvil también se salta lo que solo se ve en el ordenador.
 
+## Cuando hay una versión nueva
+
+Uphotox se actualiza solo, sin cortes: no tienes que instalar nada. Si tenías la página abierta cuando salió una versión nueva, abajo a la derecha (arriba en el móvil) aparece «Hay una versión nueva de Uphotox» con lo que trae.
+
+- Pulsa **«Actualizar»** para recargar la página con la versión nueva. Antes, guarda lo que estés escribiendo.
+- Si estás en medio de algo, ciérralo con la X («Más tarde») y actualiza cuando termines. Vuelve a salir con la próxima versión.
+- Tus clientes ven un aviso parecido en su galería; sus favoritas ya están guardadas, así que pueden actualizar sin perder nada.
+
 ## El buscador
 
 Debajo del logo, en el menú, tienes la caja «Buscar». Escribe el título de una tarjeta o el nombre de un cliente y pulsa Intro o la flecha. Verás las tarjetas que coinciden, con su tablero y su etapa. Pulsa una para abrirla en su tablero.

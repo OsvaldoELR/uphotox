@@ -6,8 +6,10 @@ import {
   formatMoney,
   galleryState,
   isJpegName,
+  isPurgeDue,
   lightroomFilter,
   packageCountFromNotes,
+  photosDeleteDate,
   selectionTotals,
 } from "@/lib/gallery";
 
@@ -115,6 +117,58 @@ describe("galleryState", () => {
         now
       )
     ).toBe("submitted");
+  });
+});
+
+describe("photosDeleteDate and isPurgeDue", () => {
+  const confirmed = {
+    status: "submitted",
+    submittedAt: "2026-10-18T15:00:00Z",
+    expiresAt: "2026-12-17T15:00:00Z",
+    purgedAt: null,
+  };
+
+  test("60 days after the client confirms", () => {
+    expect(photosDeleteDate(confirmed)?.toISOString()).toBe(
+      "2026-12-17T15:00:00.000Z"
+    );
+    expect(isPurgeDue(confirmed, new Date("2026-12-17T14:59:59Z"))).toBe(false);
+    expect(isPurgeDue(confirmed, new Date("2026-12-17T15:00:00Z"))).toBe(true);
+  });
+
+  test("60 days after an unanswered link expires", () => {
+    const expired = {
+      status: "open",
+      submittedAt: null,
+      expiresAt: "2026-11-01T00:00:00Z",
+      purgedAt: null,
+    };
+    expect(photosDeleteDate(expired)?.toISOString()).toBe(
+      "2026-12-31T00:00:00.000Z"
+    );
+    expect(isPurgeDue(expired, new Date("2026-12-30T23:00:00Z"))).toBe(false);
+    expect(isPurgeDue(expired, new Date("2027-01-01T00:00:00Z"))).toBe(true);
+  });
+
+  test("never for drafts, missing dates or galleries already purged", () => {
+    const later = new Date("2030-01-01T00:00:00Z");
+    expect(
+      photosDeleteDate({ status: "draft", submittedAt: null, expiresAt: null })
+    ).toBeNull();
+    expect(
+      isPurgeDue(
+        {
+          status: "submitted",
+          submittedAt: null,
+          expiresAt: null,
+          purgedAt: null,
+        },
+        later
+      )
+    ).toBe(false);
+    expect(
+      isPurgeDue({ ...confirmed, purgedAt: "2026-12-18T03:30:00Z" }, later)
+    ).toBe(false);
   });
 });
 

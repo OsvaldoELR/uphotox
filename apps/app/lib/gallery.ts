@@ -40,6 +40,46 @@ export const galleryState = (
   return "draft";
 };
 
+const DAY_MS = 86_400_000;
+
+/**
+ * When the gallery's photos leave the storage: GALLERY_RETENTION_DAYS after
+ * the client confirms, or after an unanswered link expires. Null while a
+ * draft (never sent) or an open link is still running; reopening a gallery
+ * moves the date. The rows (file names and picks) are kept.
+ */
+export const photosDeleteDate = (gallery: {
+  readonly expiresAt: string | null;
+  readonly status: string;
+  readonly submittedAt: string | null;
+}) => {
+  let from: string | null = null;
+
+  if (gallery.status === "submitted") {
+    from = gallery.submittedAt;
+  } else if (gallery.status === "open") {
+    from = gallery.expiresAt;
+  }
+
+  const time = from ? new Date(from).getTime() : Number.NaN;
+
+  return Number.isNaN(time)
+    ? null
+    : new Date(time + GALLERY_RETENTION_DAYS * DAY_MS);
+};
+
+/** True when the daily job should remove the gallery's photos now. */
+export const isPurgeDue = (
+  gallery: Parameters<typeof photosDeleteDate>[0] & {
+    readonly purgedAt: string | null;
+  },
+  now: Date = new Date()
+) => {
+  const date = photosDeleteDate(gallery);
+
+  return !gallery.purgedAt && date !== null && date <= now;
+};
+
 const DIACRITICS = /\p{Diacritic}/gu;
 const JPEG_NAME = /\.jpe?g$/i;
 const EXTENSION = /\.[^./\\]+$/;

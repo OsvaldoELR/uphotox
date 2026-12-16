@@ -16,7 +16,12 @@
 // same server answers it with a fixed streamed answer and writes what it was
 // asked (prompt sizes, the studio context, the question) to
 // capturas/gemini.jsonl, so the tests spend no AI.
+//
+// Stripe's webhook gets a local secret (STRIPE_WEBHOOK_SECRET =
+// LOCAL_WEBHOOK_SECRET in lib/stripe-local.mjs), so a test can sign a Stripe
+// event itself and send it (Stripe cannot reach localhost).
 import { spawn } from "node:child_process";
+import { LOCAL_WEBHOOK_SECRET } from "./lib/stripe-local.mjs";
 import { randomUUID } from "node:crypto";
 import { appendFileSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import http from "node:http";
@@ -112,6 +117,7 @@ const next = spawn("npx", ["next", "dev", "-p", String(APP_PORT)], {
     ...process.env,
     RESEND_BASE_URL: `http://127.0.0.1:${FAKE_PORT}`,
     GEMINI_ASSISTANT_URL: `http://127.0.0.1:${FAKE_PORT}/gemini`,
+    STRIPE_WEBHOOK_SECRET: LOCAL_WEBHOOK_SECRET,
   },
   shell: true,
   stdio: "inherit",
