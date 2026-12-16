@@ -83,9 +83,9 @@ De desarrollo:
 - [ ] **Stripe real · lo que falta** (la cuenta «UPHOTOX» ya cobra en
       producción desde el 16 dic): (1) un pago real de prueba en /plan con
       un estudio de prueba y reembolsarlo; (2) hecho el 16 dic (descriptor,
-      recibos, correos, enlaces legales; ver historial); (3) cambiar la `sk_live` por una clave
-      restringida `rk_live` (en Vercel `STRIPE_SECRET_KEY`, redeploy) y
-      después revocar la `sk_live`; (4) crear un sandbox en la cuenta UPHOTOX,
+      recibos, correos, enlaces legales; ver historial); (3) la clave
+      restringida `rk_live` ya está en Vercel (16 dic): falta que Osvaldo
+      borre en Stripe la clave «uphotox» de acceso completo; (4) crear un sandbox en la cuenta UPHOTOX,
       poner su clave en `apps/app/.env.local` y correr
       `node tools/stripe/configurar.mjs` (sin --webhook): la live de ese
       archivo está comentada para que las pruebas no creen clientes reales.
@@ -351,6 +351,22 @@ editar, paquetes y pagos.
 ---
 
 ## Historial
+
+### 16 dic 2026 · Stripe con clave restringida
+
+- Osvaldo creó en el panel de Stripe (cuenta UPHOTOX) la clave restringida
+  «uphotox-app» (`rk_live_…`): escritura en Customers, Checkout Sessions y
+  Customer portal; lectura en Prices, Products, Promotion codes, Coupons y
+  Subscriptions.
+- Comprobada sin crear nada: las lecturas que hace la app dan 200; las
+  escrituras con un parámetro inventado dan 400 (tiene permiso), y el saldo,
+  los cargos y los payouts dan 403. Products y refunds devolvieron 400 al
+  escribir: puede que Stripe valide antes del permiso; la app no los escribe.
+- `STRIPE_SECRET_KEY` de producción en Vercel cambiada por la restringida
+  (PATCH sin mostrar el valor) y producción vuelta a desplegar: Ready, el
+  webhook responde 400 sin firma, `/sign-in` 200.
+- La clave ya no está en `apps/app/.env.local` (línea comentada). Falta:
+  borrar la clave completa «uphotox» en Stripe y el pago real de prueba.
 
 ### 16 dic 2026 · Stripe en real (cuenta UPHOTOX)
 
