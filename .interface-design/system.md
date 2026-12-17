@@ -159,6 +159,14 @@ Patrones de la app:
   flare cuando hay extras), contador mono `5 / 12` y botón «Confirmar»; vista ampliada a
   pantalla completa sobre `#0b1220` con miniatura debajo de la foto grande, flechas y
   botón píldora «Elegir esta foto». Es la única pantalla con fondo oscuro fijo.
+- **Carga de pantallas**: barra de 2px `bg-signal` con glow fijada arriba de la ventana
+  (escala en X, avanza sola hasta ~90 % y se completa y desvanece al llegar); el icono del
+  menú pulsado pasa a `LoaderCircle` girando en signal-ink. Esqueletos: el `Header` real
+  (el nombre en gris si es un dato) y bloques `bg-foreground/[0.07]` radio sm con pulso
+  (sin pulso con movimiento reducido) que copian la pantalla: filas `divide-y border bg-card`,
+  Panel con campos, embudo en celdas, columnas del kanban `w-72 bg-secondary/90` con
+  tarjetas `corner-notch` 8px, cuadrícula de fotos cuadradas, mes de la Agenda en 7
+  columnas. Sin textos ni spinners dentro; «Cargando…» solo para lector de pantalla.
 - **Guía de primera visita** (driver.js, clase `uphotox-tour`): popover `bg-popover` con
   borde, radio 6px, título mono 13px mayúsculas, texto sans 15px muted, progreso «2 de 8»
   mono 10px, «Siguiente» en signal y «Atrás» con borde; capa `#0b1220` al 62 %, recorte

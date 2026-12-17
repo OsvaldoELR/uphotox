@@ -21,10 +21,10 @@ export interface ReleaseNews {
  * the notice then says only that there is a new version.
  */
 export const LATEST_NEWS: ReleaseNews = {
-  release: "0.36.0",
+  release: "0.37.0",
   items: [
-    "Cuando haya una versión nueva de Uphotox te lo diremos aquí, con lo que trae.",
-    "Las fotos de cada galería se guardan 60 días después de que el cliente elija (o de que caduque el enlace). La fecha se ve en la galería; los nombres y la selección se quedan siempre.",
+    "Al pulsar un enlace ahora ves al momento que la app está cargando: una barra arriba y la forma de la pantalla en gris mientras llegan los datos.",
+    "En el móvil, el menú se cierra en cuanto tocas una opción.",
   ],
 };
 

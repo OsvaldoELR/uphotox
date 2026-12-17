@@ -6,6 +6,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { connection } from "next/server";
 import type { ReactNode } from "react";
+import { NavigationProgress } from "@/components/navigation-progress";
 import { nonceFromPolicy } from "@/lib/csp";
 import { rootMetadata } from "@/lib/metadata";
 
@@ -31,7 +32,11 @@ const RootLayout = async ({ children }: RootLayoutProperties) => {
     <html className={fonts} lang="es" suppressHydrationWarning>
       <body>
         <AnalyticsProvider>
-          <DesignSystemProvider nonce={nonce}>{children}</DesignSystemProvider>
+          <DesignSystemProvider nonce={nonce}>
+            {/* Bar at the top while a screen loads (every page). */}
+            <NavigationProgress />
+            {children}
+          </DesignSystemProvider>
         </AnalyticsProvider>
       </body>
     </html>

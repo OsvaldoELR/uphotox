@@ -7,6 +7,25 @@ en `docs/bitacora.md`.
 Numeración: el primer número cambia con cambios grandes que rompen la forma de
 trabajar, el segundo con funciones nuevas y el tercero con arreglos.
 
+## [0.37.0] · 17 dic 2026 · Las pantallas ya no se quedan congeladas al cargar
+
+**Mejorado**
+- **Al pulsar un enlace la app responde al momento**: arriba aparece una
+  barra fina de color que avanza mientras carga, y el icono del menú que
+  pulsaste gira. Antes la pantalla anterior se quedaba quieta, sin ninguna
+  señal, hasta que la nueva llegaba entera.
+- **Cada pantalla enseña su forma mientras llegan los datos**: un tablero
+  muestra sus columnas y tarjetas en gris, Clientes sus filas, la Agenda el
+  calendario, una galería la cuadrícula de fotos… y los datos aparecen
+  encima. Pasa en Panel, Tableros, cada tablero, Clientes, la ficha de un
+  cliente, Galerías, cada galería, Agenda, Marketing y Ajustes.
+- En la Agenda, al pasar de semana o de mes el calendario se queda en su
+  sitio y solo corre la barra de arriba.
+- En el móvil, el menú se cierra en cuanto tocas una opción, así ves la
+  pantalla nueva cargando.
+- El Panel y la ficha de cliente cargan algo más rápido: piden sus datos a
+  la vez en lugar de uno detrás de otro.
+
 ## [0.36.0] · 16 dic 2026 · Aviso de versión nueva y borrado de fotos a los 60 días
 
 **Nuevo**

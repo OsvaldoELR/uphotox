@@ -27,26 +27,26 @@ const Dashboard = async () => {
   const context = await requireStudio();
   const canViewBoards = context.can("boards.view");
   const supabase = await createClient();
-  const boards = canViewBoards ? await getBoardSummaries(supabase) : [];
+  // Marketing: the member's open tasks due today or earlier.
+  const withTasks = context.studio.modules.includes("campaigns");
+  // Everything at once (one wait instead of three in a row).
+  const [boards, steps, [myTasks, team]] = await Promise.all([
+    canViewBoards ? getBoardSummaries(supabase) : [],
+    // The owner's set-up list (it also asks for the WhatsApp).
+    context.member.role === "owner" ? loadFirstSteps(supabase, context) : [],
+    withTasks
+      ? Promise.all([
+          loadTasks(supabase, { assignedTo: context.userId }),
+          loadTeam(supabase),
+        ])
+      : ([[], []] as const),
+  ]);
   const firstName = context.member.fullName?.split(" ")[0];
   const showEmailNotice = context.can("settings.manage") && !isEmailEnabled();
-  // The owner's set-up list (it also asks for the WhatsApp).
-  const steps =
-    context.member.role === "owner"
-      ? await loadFirstSteps(supabase, context)
-      : [];
   const showSteps = firstStepsPending(steps);
   const showWhatsappNotice =
     !showSteps && context.can("settings.manage") && !context.studio.whatsapp;
-  // Marketing: the member's open tasks due today or earlier.
-  const withTasks = context.studio.modules.includes("campaigns");
   const now = new Date();
-  const [myTasks, team] = withTasks
-    ? await Promise.all([
-        loadTasks(supabase, { assignedTo: context.userId }),
-        loadTeam(supabase),
-      ])
-    : [[], []];
   const dueTasks = myTasks
     .filter((task) =>
       ["overdue", "today"].includes(

@@ -21,13 +21,14 @@ Documentos relacionados:
 
 ---
 
-## Estado actual (16 dic 2026 · versión 0.36.0)
+## Estado actual (17 dic 2026 · versión 0.37.0)
 
-Versión publicada: **v0.36.0** (historial de versiones en `CHANGELOG.md`).
+Versión publicada: **v0.37.0** (historial de versiones en `CHANGELOG.md`).
 
 | Módulo | Estado | Dónde |
 | --- | --- | --- |
 | Login, registro y onboarding | Hecho | `/sign-in`, `/sign-up`, `/onboarding` |
+| Carga de pantallas | v0.37.0: al pulsar un enlace, barra arriba e icono del menú girando; cada pantalla principal enseña su forma en gris (esqueleto) mientras llegan los datos; en el móvil el menú se cierra al tocar | toda la app, `components/navigation-progress.tsx`, `loading.tsx` |
 | Aviso de versión nueva | v0.36.0: si una pestaña abierta tiene una versión vieja, sale «Hay una versión nueva de Uphotox» con las novedades (`LATEST_NEWS` en `lib/app-version.ts`, se reescribe en cada versión) y «Actualizar»; en la galería del cliente, un aviso sin novedades | toda la app, `/g/<token>` |
 | Guías de primera vez | v0.34.0: una guía por pantalla (14) que sale sola la primera vez, una vez por persona en cualquier dispositivo; «Guía» arriba la repite | todas las pantallas principales, `lib/tours.ts` |
 | Panel | Hecho: saludo, avisos de configuración, embudo de cada tablero | `/` |
@@ -351,6 +352,50 @@ editar, paquetes y pagos.
 ---
 
 ## Historial
+
+### 17 dic 2026 · v0.37.0 · Las pantallas ya no se quedan congeladas al cargar
+
+- **Por qué**: viendo trabajar a su esposa, Osvaldo notó que al pulsar un
+  tablero (y en otras partes) la app se quedaba quieta hasta saltar a la
+  pantalla nueva ya cargada. Causa: ninguna pantalla tenía `loading.tsx`,
+  así que Next esperaba la respuesta entera sin enseñar nada.
+- **Barra arriba** (`components/navigation-progress.tsx`, en el layout
+  raíz): un clic en cualquier enlace interno la arranca (si tarda más de
+  120 ms), avanza sola hasta ~90 % y se completa al cambiar la dirección; si
+  hay un esqueleto en pantalla (`PendingMark`) sigue hasta que llegan los
+  datos; a los 15 s se rinde. `startNavigationProgress()` para un
+  `router.push` que no venga de un clic (no se usa aún).
+- **Menú**: el icono de la opción pulsada gira mientras carga
+  (`LinkStatusIcon`, `useLinkStatus` de Next) y en el móvil el menú se
+  cierra al tocar (antes se quedaba abierto encima).
+- **Esqueletos** (`components/page-skeleton.tsx` + `loading.tsx`): Panel (y
+  el de reserva para pantallas sin uno propio), Tableros, tablero (columnas
+  y tarjetas; una sola columna en el móvil), Clientes, ficha de cliente,
+  Galerías, galería (cifras y cuadrícula de fotos), Agenda (mes), Marketing
+  (todas sus pestañas) y Ajustes (todas sus secciones). Cada uno lleva
+  `data-skeleton` con su nombre.
+- **Cómo se comporta Next** (comprobado): el `loading.tsx` de una carpeta
+  envuelve a sus hijas, así que en `next dev` (sin precarga) al entrar en
+  Clientes se ve un instante el esqueleto del Panel y luego el suyo. En
+  producción Next precarga los esqueletos de los enlaces visibles y sale el
+  propio al momento: comprobado con `next build` + `next start`. La
+  precarga son ~28 peticiones pequeñas al abrir el Panel (15–26 ms cada una,
+  sin consultas a la base). Cambiar solo los parámetros (días de la Agenda)
+  no vuelve a mostrar el esqueleto: el calendario se queda y corre la barra.
+- **Velocidad**: medido desde este PC contra la base (cada consulta cruza
+  internet, en Vercel es mucho menos): Panel ~600 ms → ~460 ms al juntar sus
+  tres esperas en un `Promise.all`; la ficha de cliente pide el cliente,
+  sus tareas, el equipo y las etiquetas a la vez. Tablero con 80 tarjetas
+  ~300 ms; el resto 270–440 ms. Vercel (`iad1`) y Supabase (`us-east-1`)
+  están en la misma región.
+- **Prueba nueva** `pruebas/carga.mjs`: con Chrome en conexión lenta, abre
+  las 10 pantallas desde el menú o la lista y comprueba barra (< 300 ms),
+  icono girando, su esqueleto, y luego la pantalla real sin barra ni
+  esqueleto; «Siguiente» en la Agenda sin esqueleto; en el móvil el menú se
+  cierra. Contra una versión de producción (`next start` o `--produccion`) comprueba además que el
+  primer esqueleto es el propio. Capturas `capturas/carga-*.png`.
+- Docs: CLAUDE.md (regla «Loading feedback»), `.interface-design/system.md`
+  («Carga de pantallas»), mapa de funciones, CHANGELOG, `LATEST_NEWS`.
 
 ### 16 dic 2026 · Stripe con clave restringida
 

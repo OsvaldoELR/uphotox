@@ -40,6 +40,7 @@ import { usePathname } from "next/navigation";
 import { type ReactNode, useState } from "react";
 import { AssistantSheet } from "@/components/assistant-sheet";
 import { BrandLogo } from "@/components/brand-logo";
+import { LinkStatusIcon } from "@/components/navigation-progress";
 import type { Permission } from "@/lib/permissions";
 import { settingsSections } from "@/lib/settings-sections";
 import { Search } from "./search";
@@ -154,29 +155,45 @@ const isActive = (pathname: string, url: string) =>
     ? pathname === "/"
     : pathname === url || pathname.startsWith(`${url}/`);
 
+/**
+ * On phones the menu is a sheet over the screen: close it as soon as a link
+ * is tapped, so the next screen (or its skeleton) is seen loading.
+ */
+const useCloseOnPhone = () => {
+  const { isMobile, setOpenMobile } = useSidebar();
+  return () => {
+    if (isMobile) {
+      setOpenMobile(false);
+    }
+  };
+};
+
 const SubMenu = ({
   items,
   pathname,
 }: {
   readonly items: readonly NavLink[];
   readonly pathname: string;
-}) => (
-  <SidebarMenuSub>
-    {items.map((sub) => (
-      <SidebarMenuSubItem key={sub.url}>
-        <SidebarMenuSubButton
-          asChild
-          className="data-[active=true]:font-semibold data-[active=true]:text-signal-ink"
-          isActive={isActive(pathname, sub.url)}
-        >
-          <Link href={sub.url}>
-            <span>{sub.title}</span>
-          </Link>
-        </SidebarMenuSubButton>
-      </SidebarMenuSubItem>
-    ))}
-  </SidebarMenuSub>
-);
+}) => {
+  const closeOnPhone = useCloseOnPhone();
+  return (
+    <SidebarMenuSub>
+      {items.map((sub) => (
+        <SidebarMenuSubItem key={sub.url}>
+          <SidebarMenuSubButton
+            asChild
+            className="data-[active=true]:font-semibold data-[active=true]:text-signal-ink"
+            isActive={isActive(pathname, sub.url)}
+          >
+            <Link href={sub.url} onClick={closeOnPhone}>
+              <span>{sub.title}</span>
+            </Link>
+          </SidebarMenuSubButton>
+        </SidebarMenuSubItem>
+      ))}
+    </SidebarMenuSub>
+  );
+};
 
 const NavGroup = ({
   items,
@@ -186,50 +203,53 @@ const NavGroup = ({
   readonly items: NavItem[];
   readonly label: string;
   readonly pathname: string;
-}) => (
-  <SidebarGroup>
-    <SidebarGroupLabel className={groupLabel}>{label}</SidebarGroupLabel>
-    <SidebarGroupContent>
-      <SidebarMenu>
-        {items.map((item) => (
-          <SidebarMenuItem key={item.title}>
-            {item.url ? (
-              <SidebarMenuButton
-                asChild
-                className={menuButton}
-                isActive={isActive(pathname, item.url)}
-                tooltip={item.title}
-              >
-                <Link href={item.url}>
-                  <item.icon />
-                  <span>{item.title}</span>
-                </Link>
-              </SidebarMenuButton>
-            ) : (
-              <>
-                <SidebarMenuButton aria-disabled tooltip={item.title}>
-                  <item.icon />
-                  <span>{item.title}</span>
+}) => {
+  const closeOnPhone = useCloseOnPhone();
+  return (
+    <SidebarGroup>
+      <SidebarGroupLabel className={groupLabel}>{label}</SidebarGroupLabel>
+      <SidebarGroupContent>
+        <SidebarMenu>
+          {items.map((item) => (
+            <SidebarMenuItem key={item.title}>
+              {item.url ? (
+                <SidebarMenuButton
+                  asChild
+                  className={menuButton}
+                  isActive={isActive(pathname, item.url)}
+                  tooltip={item.title}
+                >
+                  <Link href={item.url} onClick={closeOnPhone}>
+                    <LinkStatusIcon icon={item.icon} />
+                    <span>{item.title}</span>
+                  </Link>
                 </SidebarMenuButton>
-                <SidebarMenuBadge className="font-mono text-[9px] text-muted-foreground uppercase tracking-[0.2em]">
-                  Pronto
+              ) : (
+                <>
+                  <SidebarMenuButton aria-disabled tooltip={item.title}>
+                    <item.icon />
+                    <span>{item.title}</span>
+                  </SidebarMenuButton>
+                  <SidebarMenuBadge className="font-mono text-[9px] text-muted-foreground uppercase tracking-[0.2em]">
+                    Pronto
+                  </SidebarMenuBadge>
+                </>
+              )}
+              {item.url && item.badge ? (
+                <SidebarMenuBadge className="tabular font-bold font-mono text-[10px] text-signal-ink">
+                  {item.badge > 99 ? "99+" : item.badge}
                 </SidebarMenuBadge>
-              </>
-            )}
-            {item.url && item.badge ? (
-              <SidebarMenuBadge className="tabular font-bold font-mono text-[10px] text-signal-ink">
-                {item.badge > 99 ? "99+" : item.badge}
-              </SidebarMenuBadge>
-            ) : null}
-            {item.items && item.url && isActive(pathname, item.url) ? (
-              <SubMenu items={item.items} pathname={pathname} />
-            ) : null}
-          </SidebarMenuItem>
-        ))}
-      </SidebarMenu>
-    </SidebarGroupContent>
-  </SidebarGroup>
-);
+              ) : null}
+              {item.items && item.url && isActive(pathname, item.url) ? (
+                <SubMenu items={item.items} pathname={pathname} />
+              ) : null}
+            </SidebarMenuItem>
+          ))}
+        </SidebarMenu>
+      </SidebarGroupContent>
+    </SidebarGroup>
+  );
+};
 
 /** «Ayuda»: the assistant's chat, or the help center when it is off. */
 const HelpButton = ({

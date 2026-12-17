@@ -34,13 +34,25 @@ const ClientPage = async ({ params }: ClientPageProperties) => {
   }
 
   const supabase = await createClient();
-  const { data: client } = await supabase
-    .from("clients")
-    .select(
-      "id, full_name, email, phone, notes, created_at, unsubscribed_at, tags:client_tags(name), people:client_people(id, name, relation, birth_date), cards(id, title, session_at, board_id, created_at, boards(name), board_stages!cards_stage_id_board_id_fkey(name), package:packages!cards_package_fkey(name, price), card_extras(extra:extras!card_extras_extra_fkey(price)))"
-    )
-    .eq("id", clientId)
-    .maybeSingle();
+  const crm = context.studio.modules.includes("crm");
+  const marketing = context.studio.modules.includes("campaigns");
+  // The client and what only needs its id, at once.
+  const [{ data: client }, tasks, team, tagRows] = await Promise.all([
+    supabase
+      .from("clients")
+      .select(
+        "id, full_name, email, phone, notes, created_at, unsubscribed_at, tags:client_tags(name), people:client_people(id, name, relation, birth_date), cards(id, title, session_at, board_id, created_at, boards(name), board_stages!cards_stage_id_board_id_fkey(name), package:packages!cards_package_fkey(name, price), card_extras(extra:extras!card_extras_extra_fkey(price)))"
+      )
+      .eq("id", clientId)
+      .maybeSingle(),
+    marketing
+      ? loadTasks(supabase, { clientId, doneSince: "1970-01-01T00:00:00Z" })
+      : Promise.resolve([]),
+    loadTeam(supabase),
+    crm
+      ? supabase.from("client_tags").select("name").limit(5000)
+      : Promise.resolve({ data: [] }),
+  ]);
 
   // RLS hides other studios' clients (and, for «only assigned» members,
   // clients without a card of theirs).
@@ -55,17 +67,6 @@ const ClientPage = async ({ params }: ClientPageProperties) => {
     b.created_at.localeCompare(a.created_at)
   );
 
-  const crm = context.studio.modules.includes("crm");
-  const marketing = context.studio.modules.includes("campaigns");
-  const [tasks, team, tagRows] = await Promise.all([
-    marketing
-      ? loadTasks(supabase, { clientId, doneSince: "1970-01-01T00:00:00Z" })
-      : Promise.resolve([]),
-    loadTeam(supabase),
-    crm
-      ? supabase.from("client_tags").select("name").limit(5000)
-      : Promise.resolve({ data: [] }),
-  ]);
   const timeline = crm
     ? await loadTimeline(
         supabase,
