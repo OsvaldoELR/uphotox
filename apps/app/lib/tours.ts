@@ -496,6 +496,38 @@ export const TOURS = [
       text: "Tócala para cambiar sus permisos, limitarla a las tarjetas que tenga asignadas o quitarle el acceso.",
     },
   ]),
+  tour("pagos", "Pagos", [
+    {
+      title: "Tus cobros",
+      text: "Aquí ves lo que te pagan tus clientes con tarjeta. Viene de tu cuenta de Stripe, pero no tienes que entrar en Stripe: todo está aquí.",
+    },
+    {
+      target: "payments-tabs",
+      title: "Saldo, cobros y más",
+      text: "«Saldo»: lo que tienes y lo que va a tu banco. «Cobros»: cada pago, y devolverlo. «Disputas»: si un cliente reclama. «Documentos»: el 1099.",
+    },
+    {
+      title: "¿Cuándo llega el dinero?",
+      text: "Stripe lo manda solo a tu banco cada día y tarda 1 o 2 días hábiles. Si lo necesitas antes, el pago instantáneo cuesta el 1 %.",
+    },
+  ]),
+  tour("ajustes-pagos", "Ajustes · Pagos", [
+    {
+      target: "payments-checklist",
+      title: "Antes de empezar",
+      text: "Ten esto a mano y el alta te lleva unos 5 minutos. Lo escribes directamente en Stripe: Uphotox no ve tu SSN ni tu banco.",
+    },
+    {
+      target: "payments-steps",
+      title: "Cuatro pasos",
+      text: "Tu negocio, tú, tu banco y aceptar. Se marcan solos cuando Stripe tiene lo que necesita. Puedes dejarlo a medias y seguir otro día.",
+    },
+    {
+      target: "payments-activate",
+      title: "Activar cobros",
+      text: "Abre el alta de Stripe aquí mismo. Cuando termines, verás «Listo para cobrar».",
+    },
+  ]),
 ] as const satisfies readonly Tour[];
 
 export type TourId = (typeof TOURS)[number]["id"];

@@ -67,6 +67,13 @@ export const MANUAL: readonly ManualEntry[] = [
     module: "editor",
   },
   {
+    slug: "cobros",
+    title: "Cobros con tarjeta",
+    description:
+      "Activar los cobros, qué tener a mano, el saldo y cuándo llega el dinero.",
+    module: "payments",
+  },
+  {
     slug: "marketing",
     title: "Marketing",
     description: "Automatizaciones, envíos de correo y tareas del equipo.",

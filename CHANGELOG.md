@@ -7,6 +7,29 @@ en `docs/bitacora.md`.
 Numeración: el primer número cambia con cambios grandes que rompen la forma de
 trabajar, el segundo con funciones nuevas y el tercero con arreglos.
 
+## [0.40.0] · 27 dic 2026 · Pagos: activar los cobros con tarjeta (apagado)
+
+**Nuevo**
+- Módulo **Pagos** (apagado por defecto; el superadmin lo enciende por
+  estudio). En **Ajustes → Pagos**, la dueña activa los cobros con tarjeta:
+  - la lista de lo que hay que tener a mano (SSN o ITIN, banco…);
+  - cuatro pasos que se marcan solos;
+  - el alta de Stripe dentro de Uphotox, sin entrar en Stripe.
+- **Pagos** en el menú: saldo, transferencias a tu banco (cada día, o al
+  momento), cobros con devoluciones, disputas y documentos de impuestos.
+  El equipo ve los cobros solo con permiso.
+- Uphotox no se queda nada de los cobros y nunca ve el SSN ni el banco.
+  Todavía no se cobra a los clientes: llega en la próxima fase.
+## [0.39.1] · 27 dic 2026 · Horas de la llamada más claras
+
+**Mejorado**
+- **Agendar la llamada con Osvaldo** (`/llamada`): primero eliges el día y
+  después la hora, separada en mañana y tarde, con reloj de 12 horas
+  («4:30 p. m.»). Antes salían todas las horas de todos los días seguidas y
+  en formato de 24 horas. La zona se nombra como en Ajustes («Miami / Nueva
+  York (hora del Este)») y el botón dice el día y la hora elegidos. Los
+  correos de la llamada también usan el reloj de 12 horas.
+
 ## [0.39.0] · 27 dic 2026 · Carteles en el Panel para pedir ideas
 
 **Nuevo**

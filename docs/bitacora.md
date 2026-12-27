@@ -25,12 +25,13 @@ Documentos relacionados:
 
 ---
 
-## Estado actual (27 dic 2026 · versión 0.39.0)
+## Estado actual (27 dic 2026 · versión 0.40.0)
 
-Versión publicada: **v0.39.0** (historial de versiones en `CHANGELOG.md`).
+Versión publicada: **v0.40.0** (historial de versiones en `CHANGELOG.md`).
 
 | Módulo | Estado | Dónde |
 | --- | --- | --- |
+| Pagos (módulo `payments`, apagado) | v0.40.0, fase 5a de `docs/plan-pagos.md`: la dueña activa los cobros en Ajustes → Pagos (qué tener a mano, cuatro tarjetas que se marcan solas, alta de Stripe dentro de Uphotox) y ve saldo, transferencias, cobros, disputas y documentos en Pagos. Cuenta v2 de Stripe sin panel; Stripe cobra sus comisiones y responde por las pérdidas. Todavía no cobra a los clientes (5b) | `/ajustes/pagos`, `/pagos`, `lib/stripe-connect.ts` |
 | Login, registro y onboarding | Hecho | `/sign-in`, `/sign-up`, `/onboarding` |
 | Carga de pantallas | v0.37.0: al pulsar un enlace, barra arriba e icono del menú girando; cada pantalla principal enseña su forma en gris (esqueleto) mientras llegan los datos; en el móvil el menú se cierra al tocar | toda la app, `components/navigation-progress.tsx`, `loading.tsx` |
 | Aviso de versión nueva | v0.36.0: si una pestaña abierta tiene una versión vieja, sale «Hay una versión nueva de Uphotox» con las novedades (`LATEST_NEWS` en `lib/app-version.ts`, se reescribe en cada versión) y «Actualizar»; en la galería del cliente, un aviso sin novedades | toda la app, `/g/<token>` |
@@ -155,7 +156,7 @@ Del lanzamiento (`docs/plan-lanzamiento.md`, en este orden):
       disponibilidad, enlace iCal, recordatorio antes de la sesión) y fecha
       y hora en el formulario (reserva directa o solicitud, mini sesiones).
       v0.35.0: importar el calendario de Google (.ics/.zip) como bloqueos.
-- [ ] Paso 5: depósitos con Stripe Connect (0 % de comisión).
+- [ ] Paso 5: cobros con Stripe Connect (0 % de comisión). 5a hecho (v0.40.0, apagado); siguen 5b «Pedir un pago», 5c depósito, 5d extras de la galería, 5e plazos.
 - [ ] Paso 6–7: Google Calendar de ida y vuelta, contrato con firma,
       galería de entrega, informes.
 
@@ -185,7 +186,8 @@ De marketing (`docs/plan-marketing.md`):
       embajadores (el permiso para nombrarlos ya está, 27 dic).
 - [ ] TikTok: fijar arriba el reel `v4` cuando salga (mar 29 dic, 7 p. m.) y
       comprobar que salen `v3` (4 ene) y `v2` (11 ene).
-- [ ] Osvaldo: aprobar el guion `v5` (Lightroom), para el 15 ene.
+- [ ] Osvaldo: ver el reel `v5` (Lightroom) y dar el sí para programarlo el
+      vie 15 ene, 7 p. m. El primer comentario de cada reel se pone a mano.
 - [ ] «Crear con IA» en el teléfono: el botón «Añadir 2 tipos de sesión…» se
       sale del diálogo y queda cortado (`ajustes/ofertas/catalog-ai.tsx`).
 - [ ] Osvaldo: aprobar los correos a estudios (y dar la dirección postal para
@@ -434,6 +436,127 @@ Qué se hizo (módulo todavía apagado para todos):
   `feat/entregas-fase-2`) mientras otra sesión hacía Pagos en la suya.
 - **Arreglado de la fase 1:** `pruebas/entregas.mjs` usaba una función que solo
   existía en un cambio sin guardar de otra sesión.
+
+### 27 dic 2026 · v0.40.0 · Pagos, fase 5a: activar los cobros dentro de Uphotox
+
+**Qué hace.** El módulo nuevo **Pagos** (`payments`) viene **apagado para todos**;
+el superadmin lo enciende por estudio. Con él encendido, la dueña tiene dos
+pantallas:
+- **Ajustes → Pagos**:
+  - la tarjeta «Antes de empezar», con lo que hay que tener a mano: tipo de
+    negocio, SSN o ITIN (o EIN), fecha de nacimiento y dirección, banco,
+    móvil y licencia por si acaso;
+  - las cuatro tarjetas del alta (negocio, tú, banco, aceptar), que se marcan
+    solas según lo que Stripe aún pide;
+  - el estado: sin activar, te falta terminar, Stripe revisando o listo;
+  - «Activar cobros», que abre el alta de Stripe **dentro de la página**.
+- **Pagos** (menú), en pestañas:
+  - Saldo, con las transferencias al banco y el pago instantáneo;
+  - Cobros, con la opción de devolverlos;
+  - Disputas;
+  - Documentos (el 1099).
+
+Lo que ve el equipo:
+- con `payments.view`, solo Cobros y Disputas;
+- para devolver un cobro y responder disputas hace falta `payments.manage`;
+- el saldo, el banco y los documentos son solo de la dueña.
+
+Todavía no se cobra a los clientes: eso es la fase 5b.
+
+**Cómo está hecho:**
+- **Cuenta de Stripe v2 por estudio** con `dashboard: "none"` y
+  `fees_collector` y `losses_collector` de Stripe. Stripe pide los datos de
+  identidad y Uphotox no puede escribir el SSN ni el banco.
+- **Al crearla se rellenan**: el MCC 7221 (fotografía), el teléfono (el
+  WhatsApp del estudio), la web (el formulario de reserva) y `es-419`.
+  Stripe deja de preguntarlos.
+- **Las piezas de Stripe** (`@stripe/connect-js` y
+  `@stripe/react-connect-js`) se abren con una **Account Session v1 sobre la
+  cuenta v2**: funciona sin la vista previa.
+- **`studios.stripe_account_id` y `payments_status`** solo los escribe el
+  servidor. Se leen de Stripe al abrir las pantallas y al cerrar el alta.
+- **Migración `20261227200000_payments.sql`**, que solo añade cosas:
+  - el módulo en `studios_modules_check`;
+  - los permisos en `studio_members_permissions_check`;
+  - la línea en `has_permission`;
+  - las columnas nuevas.
+- **Las dos pantallas**:
+  - llevan las direcciones de Stripe en la CSP (`stripeConnect` en
+    `lib/csp.ts`);
+  - van sin COEP ni COOP (`proxy.ts`), porque los iframes y la ventana de
+    verificación de Stripe no funcionan con ellas.
+- **Archivos:**
+  - `lib/payments.ts` (reglas, con pruebas);
+  - `lib/stripe-connect.ts`;
+  - `app/actions/payments.ts`;
+  - `components/stripe-connect.tsx`;
+  - `ajustes/pagos/`, `pagos/`.
+- **Ayuda:**
+  - guías nuevas «Pagos» y «Ajustes · Pagos» (`SectionShell` acepta
+    `tour`);
+  - tema del manual `cobros.md`;
+  - Pagos en el asistente (enlaces y preguntas sugeridas).
+
+**Cómo se trabajó.** En una copia aparte del repositorio (`../wt-pagos`,
+rama `feat/pagos-5a`, con su propio `npm ci`), porque la sesión de Entregas
+tocaba los mismos archivos. Se acordó con ella que Pagos publica antes
+(v0.40.0) y Entregas toma la siguiente.
+
+**Comprobado:**
+- prueba nueva del navegador `pagos.mjs`: 27 comprobaciones contra el
+  sandbox. Crea una cuenta de Stripe de verdad (de prueba), comprueba su
+  configuración, que se abre el alta dentro de la página, las pestañas según
+  el permiso, que ni la dueña puede escribir el id de la cuenta, las
+  cabeceras y la CSP, y al final cierra la cuenta;
+- `carga.mjs` con la fila de Pagos;
+- pruebas de código: `payments.test.ts`, la CSP y los módulos del panel de
+  plataforma (462 en total);
+- `tsc` sin errores.
+
+**Antes de encenderlo a un estudio real** (tareas para producción):
+1. Poner `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` (la `pk_live` de UPHOTOX) en
+   Vercel.
+2. Dar a la clave restringida `rk_live` los permisos de Connect (cuentas,
+   Account Sessions) y de Checkout en cuentas conectadas.
+3. Hacer «confirmar la integración» de Connect en el panel de Stripe.
+### 27 dic 2026 · v0.39.1 · Horas de la llamada más claras
+
+**Pedido:** «en el panel para agendar la llamada salen las horas muy raro».
+En producción `/llamada` enseñaba 10 días × 14 horas seguidas, en formato
+de 24 horas («16:30») y la zona como «AMERICA/NEW YORK».
+
+**Hecho:** primero los días (botones «lun 28», «mar 29»…, hasta 10 con
+horas libres), después las horas de ese día en «Mañana» y «Tarde» con reloj
+de 12 horas («4:30 p. m.»); la zona con el nombre de Ajustes; el botón dice
+«Agendar · lun 28 · 10:30 a. m.». `callWhen` (correos y página) también en
+12 horas. Reglas en `apps/app/lib/setup-call.ts` (`slotDays`, `callClock`,
+`zoneLabel`, probadas en `__tests__/tips.test.ts`); pantalla en
+`app/(authenticated)/llamada/`.
+
+**Comprobado:** pruebas unitarias; prueba del navegador `acompanamiento` en
+local (reserva y cancela con el selector nuevo) y captura revisada; la
+página real se miró antes en producción con un estudio temporal.
+
+### 27 dic 2026 · Marketing: reel de Lightroom (v5) y nombres de los videos
+
+Qué se hizo (pedido: «haz el video de Lightroom y empieza a ponerles nombres a
+los videos y a ponerle metadatos con la descripción y el primer comentario»):
+- **v5 · Encuentra en Lightroom las fotos que eligió tu cliente** (30,4 s):
+  copiar la lista en Uphotox, Biblioteca, tecla `\`, Texto · Nombre de
+  archivo · Contiene, pegar. La ventana de Lightroom es un dibujo nuestro. De
+  la captura de Uphotox se quitaron la fecha y los botones que no hacen falta.
+- **Nombres:** los reels se entregan en `Downloads/uphotox-videos/` como
+  `<fecha de publicación> <nombre>.mp4`, con título, descripción, palabras
+  clave y primer comentario dentro del archivo, y un `.txt` igual. Lo hace
+  `D:/reels/uphotox/v/_r/publicar.py`. Se quitaron las copias con el nombre
+  viejo (los originales siguen en `D:/reels/uphotox/v/`).
+- **Ojo:** TikTok no lee esos metadatos ni deja programar el primer
+  comentario: se pone a mano al salir cada video.
+- **Comprobado:** control técnico sin errores, revisión independiente (apto;
+  sus cuatro mejoras se aplicaron después, sin otra revisión), volumen a −14
+  LUFS y metadatos leídos de vuelta. Los pasos coinciden con el manual de
+  Uphotox, pero no se probaron dentro de Lightroom. Sin programar.
+
 ### 27 dic 2026 · v0.39.0 · Carteles en el Panel para pedir ideas
 
 **Pedido:** carteles que salgan de vez en cuando en el Panel de los estudios

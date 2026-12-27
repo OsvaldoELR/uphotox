@@ -26,6 +26,7 @@ import {
   ApertureIcon,
   CalendarDaysIcon,
   CircleHelpIcon,
+  CreditCardIcon,
   ImagesIcon,
   KanbanIcon,
   LayoutDashboardIcon,
@@ -127,6 +128,13 @@ const studio: NavItem[] = [
     url: "/entregas",
     icon: PackageOpenIcon,
     permission: ["deliveries.view", "deliveries.manage"],
+  },
+  {
+    title: "Pagos",
+    url: "/pagos",
+    icon: CreditCardIcon,
+    module: "payments",
+    permission: "payments.view",
   },
   {
     title: "Editor",

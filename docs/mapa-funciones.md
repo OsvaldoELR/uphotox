@@ -224,6 +224,22 @@ Tareas). Antes de v0.26.0 eran «Campañas» y «Seguimientos» por separado;
 | Días para descargar (30, 90 o 365) | `/ajustes/entregas` | `settings.manage` | `ajustes/entregas/` | `entregas` |
 | Borrado diario de subidas sin terminar | `GET /api/cron/purge` | `CRON_SECRET` | `lib/delivery-data.ts` | `entregas` |
 
+## Pagos (módulo `payments`, apagado: fase 5a de `docs/plan-pagos.md`)
+
+Cada estudio tiene su cuenta de Stripe (Connect, cuentas v2 sin panel de
+Stripe; Stripe cobra sus comisiones y responde por las pérdidas). El alta, el
+saldo, las transferencias, los cobros y las disputas son componentes
+incrustados de Stripe dentro de Uphotox. Cobrar a los clientes llega en 5b.
+
+| Función | Dónde | Quién | Archivos | Prueba |
+| --- | --- | --- | --- | --- |
+| «Antes de empezar» (qué tener a mano), las cuatro tarjetas del alta (se marcan con lo que Stripe aún pide) y el estado | `/ajustes/pagos` | la dueña (`settings.manage` ve el aviso) | `ajustes/pagos/payments-settings.tsx`, `lib/payments.ts` (`PAYMENTS_CHECKLIST`, `onboardingProgress`, `paymentsStatus`) | `pagos` · 🧪 `payments.test.ts` |
+| «Activar cobros»: crea la cuenta (una por estudio, clave de idempotencia; MCC 7221, teléfono y web rellenos) y abre el alta de Stripe en la página | `/ajustes/pagos` | la dueña | `app/actions/payments.ts` (`activatePayments`), `lib/stripe-connect.ts` (`createStudioAccount`), `components/stripe-connect.tsx` | `pagos` |
+| Estado leído de Stripe al abrir la página y al cerrar el alta (`studios.payments_status`, solo el servidor) | `/ajustes/pagos`, `/pagos` | — | `syncPaymentsStatus`, `refreshPaymentsStatus` | `pagos` |
+| Datos del negocio y del banco, avisos de Stripe | `/ajustes/pagos` | la dueña | `ConnectAccountManagement`, `ConnectNotificationBanner` | ⚠️ sin prueba (necesita un alta terminada) |
+| Pagos: Saldo y transferencias, Cobros (devolver), Disputas, Documentos | `/pagos` | Saldo y Documentos: la dueña; Cobros y Disputas: `payments.view` (devolver y disputas: `payments.manage`) | `pagos/page.tsx`, `pagos/payments-dashboard.tsx`, `accountSessionSecret` | `pagos`, `carga` |
+| CSP y cabeceras para los iframes de Stripe (sin COEP ni COOP solo en estas páginas) | `/pagos`, `/ajustes/pagos` | — | `lib/csp.ts` (`stripeConnect`), `proxy.ts` | `pagos` · 🧪 `csp.test.ts` |
+
 ## Editor con IA (módulo `editor`)
 
 | Función | Dónde | Quién | Archivos | Prueba |
