@@ -7,6 +7,27 @@ en `docs/bitacora.md`.
 Numeración: el primer número cambia con cambios grandes que rompen la forma de
 trabajar, el segundo con funciones nuevas y el tercero con arreglos.
 
+## [0.42.0] · 27 dic 2026 · Pagos: pedir y apuntar pagos desde la tarjeta (apagado)
+
+**Nuevo**
+- Módulo **Pagos**, fase 5b (sigue apagado hasta probarlo con un estudio):
+  - en la tarjeta, el bloque **Pagos**: total del paquete y sus extras,
+    pagado y lo que falta, con cada pago y su estado;
+  - «Pedir un pago» (el depósito, el resto u otra cantidad): crea un enlace
+    para mandar por WhatsApp o por correo; el cliente paga sin cuenta, con
+    tarjeta, Apple Pay o Google Pay, en una página con la marca del estudio,
+    y el dinero va directo a la cuenta del estudio;
+  - «Apuntar un pago» de fuera (efectivo, Zelle, Venmo…);
+  - en el tablero, «Sin pagar», «Falta $245» o «Pagado» en cada tarjeta;
+  - en la ficha del cliente, lo que ha pagado en todas sus sesiones;
+  - correo «Pago recibido» a la dueña y a la responsable de la tarjeta;
+  - en Ajustes → Pagos, el depósito (fijo o porcentaje, y por tipo de
+    sesión) y las formas de pago de fuera.
+
+**Cambiado**
+- El permiso «Devolver cobros y responder disputas» se llama ahora «Pedir
+  pagos, devolverlos y responder disputas».
+
 ## [0.41.0] · 27 dic 2026 · Entregas: el cliente ve y descarga sus fotos (apagado)
 
 **Nuevo**

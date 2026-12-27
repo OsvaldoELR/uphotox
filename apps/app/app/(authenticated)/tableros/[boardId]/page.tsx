@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { loadCatalog } from "@/lib/catalog-data";
 import { isEmailEnabled } from "@/lib/email";
+import { loadBoardPaymentBadges } from "@/lib/payment-requests";
 import { requirePermission } from "@/lib/studio";
 import { Header } from "../../components/header";
 import { KanbanBoard } from "./components/kanban-board";
@@ -30,7 +31,9 @@ const BoardPage = async ({ params, searchParams }: BoardPageProperties) => {
   }
 
   const supabase = await createClient();
-  const [board, stages, cards, members, catalog] = await Promise.all([
+  const canViewPayments =
+    context.can("payments.view") || context.can("payments.manage");
+  const [board, stages, cards, members, catalog, badges] = await Promise.all([
     supabase.from("boards").select("id, name").eq("id", boardId).maybeSingle(),
     supabase
       .from("board_stages")
@@ -51,6 +54,8 @@ const BoardPage = async ({ params, searchParams }: BoardPageProperties) => {
     context.studio.modules.includes("catalog")
       ? loadCatalog(supabase)
       : Promise.resolve(null),
+    // Pagos: what each card was paid and asked (the marks on the board).
+    canViewPayments ? loadBoardPaymentBadges(supabase, boardId) : null,
   ]);
 
   // RLS hides boards from other studios, so this is also the access check.
@@ -73,6 +78,7 @@ const BoardPage = async ({ params, searchParams }: BoardPageProperties) => {
   const boardCards: BoardCard[] = (cards.data ?? []).map(
     ({ extras, ...card }) => ({
       ...card,
+      payment_badge: badges?.get(card.id) ?? null,
       extra_ids: extras.map((row) => row.extra_id),
       cover_url: card.cover_path
         ? (coverUrls.get(card.cover_path) ?? null)
@@ -104,6 +110,7 @@ const BoardPage = async ({ params, searchParams }: BoardPageProperties) => {
           canDelete: context.can("cards.delete"),
           canManage: context.can("boards.manage"),
           canManageCatalog: context.can("settings.manage"),
+          canViewPayments,
           canViewGalleries:
             context.can("galleries.view") || context.can("galleries.manage"),
           canManageGalleries: context.can("galleries.manage"),

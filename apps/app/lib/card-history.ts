@@ -17,7 +17,10 @@ export interface CardHistoryEntry {
     | "full_gallery_delivered"
     | "delivery_sent"
     | "delivery_extended"
-    | "delivery_downloaded";
+    | "delivery_downloaded"
+    | "payment_requested"
+    | "payment_received"
+    | "payment_refunded";
   readonly to: string | null;
 }
 
@@ -52,6 +55,16 @@ export const describeCardEvent = (event: CardHistoryEntry) => {
       return `${who} envió las fotos finales al cliente`;
     case "delivery_extended":
       return `${who} alargó el plazo para descargar las fotos finales`;
+    // The amounts stay in Pagos (payments.view): the history shows what.
+    case "payment_requested":
+      return `${who} pidió un pago · ${event.detail ?? ""}`;
+    case "payment_received":
+      // No actor: the client paid the link.
+      return event.actor
+        ? `${who} apuntó un pago · ${event.detail ?? ""}`
+        : `El cliente pagó · ${event.detail ?? ""}`;
+    case "payment_refunded":
+      return `Pago devuelto · ${event.detail ?? ""}`;
     case "delivery_downloaded":
       // No actor: the client, from the delivery page.
       return "El cliente empezó a descargar sus fotos finales";

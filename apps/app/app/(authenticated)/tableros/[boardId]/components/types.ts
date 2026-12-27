@@ -1,3 +1,4 @@
+import type { BadgeTone } from "@/lib/payments";
 import type { Role } from "@/lib/permissions";
 
 export interface BoardStage {
@@ -28,6 +29,11 @@ export interface BoardCard {
   readonly id: number;
   readonly notes: string | null;
   readonly package_id: number | null;
+  /** «Pagado», «Falta $245»… (module Pagos, with payments.view). */
+  readonly payment_badge: {
+    readonly text: string;
+    readonly tone: BadgeTone;
+  } | null;
   readonly position: number;
   readonly session_at: string | null;
   /** Proposed by the client in the booking form; not confirmed yet. */
@@ -57,6 +63,8 @@ export interface BoardAccess {
   readonly canMove: boolean;
   readonly canViewDeliveries: boolean;
   readonly canViewGalleries: boolean;
+  /** Pagos: the card's payments block and the board's marks. */
+  readonly canViewPayments: boolean;
   /** The photo storage (R2) is configured, so galleries can be created. */
   readonly galleriesReady: boolean;
   readonly onlyAssigned: boolean;

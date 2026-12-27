@@ -1,6 +1,6 @@
 Con los cobros activados, tu estudio recibe pagos con tarjeta, Apple Pay y Google Pay. El dinero va directo a tu banco y Uphotox no se queda nada. Por debajo funciona con Stripe, pero no tienes que entrar en Stripe ni aprender a usarlo: el alta, el saldo y los cobros se ven dentro de Uphotox. Pagos es un módulo: si no aparece en tu menú ni en Ajustes, no está activo para tu estudio y puedes pedir a soporte que lo active.
 
-Por ahora puedes activar los cobros y ver tu saldo. Muy pronto podrás pedir pagos a tus clientes desde la tarjeta, cobrar el depósito al reservar y cobrar las fotos extra de la galería.
+Puedes pedir pagos a tus clientes desde la tarjeta de cada sesión, con un enlace que les mandas por WhatsApp o por correo, y apuntar lo que te pagan en efectivo o por Zelle. Muy pronto podrás cobrar el depósito al reservar en el formulario y cobrar las fotos extra de la galería.
 
 ## Activar los cobros
 
@@ -32,6 +32,53 @@ Tu SSN, tu banco y tus documentos los escribes directamente en Stripe. **Uphotox
 
 Si Stripe necesita algo más adelante, por ejemplo un documento, te sale un aviso en Ajustes → Pagos y en Pagos para que lo mandes desde ahí mismo.
 
+## Pedir un pago a un cliente
+
+Abre la tarjeta de la sesión en su tablero. En el bloque **Pagos** ves el total del paquete y sus extras, lo pagado y lo que falta.
+
+1. Pulsa «Pedir un pago».
+2. Elige qué le pides: el **depósito**, **el resto** (lo que falta, sin contar lo que ya pediste) u **otra cantidad**.
+3. Si quieres, cambia el texto que verá el cliente, por ejemplo «Fotos extra impresas».
+4. Pulsa «Crear enlace de pago».
+5. Mándaselo con «Enviar por WhatsApp» (se abre WhatsApp con el mensaje y el enlace escritos), con «Enviar por correo» o con «Copiar enlace».
+
+Tu cliente abre el enlace sin crear ninguna cuenta. Ve tu logo, qué paga y cuánto, y paga con tarjeta, Apple Pay o Google Pay en la página segura de Stripe. Stripe le manda el recibo. En cuanto paga:
+
+- el pago sale como **Pagado** en la tarjeta;
+- en el tablero, la tarjeta lleva su marca: «Sin pagar», «Falta $245» o «Pagado»;
+- te llega el correo «Pago recibido», a ti y a quien tenga asignada la tarjeta;
+- el pago queda en el historial de la tarjeta.
+
+El enlace sirve hasta que se pague. Si te equivocaste, pulsa «Cancelar» en el pago y el enlace deja de funcionar.
+
+Para pedir pagos necesitas tener los cobros activados. Si todavía no, el botón «Pedir un pago» sale apagado.
+
+## El depósito
+
+En [Ajustes → Pagos](/ajustes/pagos), en **Depósito**, elige:
+
+- **Sin depósito**;
+- **Una cantidad fija**, por ejemplo $100;
+- **Un porcentaje del paquete**, por ejemplo el 30 %. Se calcula sobre el paquete y sus extras, redondeado a dólares.
+
+Si un tipo de sesión necesita otro depósito, cámbialo en «Por tipo de sesión»: el del estudio, sin depósito, una cantidad fija o un porcentaje. El depósito nunca es más que el total del paquete.
+
+Con el depósito puesto, «Pedir un pago» te lo ofrece primero en cada tarjeta, ya calculado.
+
+## Apuntar un pago de fuera
+
+Si te pagan en efectivo, por Zelle, Venmo o Cash App, apúntalo para que «lo que falta» cuadre:
+
+1. En la tarjeta, pulsa «Apuntar un pago».
+2. Escribe la cantidad, elige cómo te pagó y si es el depósito, el resto u otro pago, y el día.
+3. Pulsa «Apuntar pago».
+
+Si lo apuntaste por error, pulsa «Quitar» en ese pago. Las formas de pago de la lista las eliges tú en [Ajustes → Pagos](/ajustes/pagos), en **Pagos fuera de Uphotox**: puedes quitar las que no uses y añadir otras, como PayPal. Si no quieres apuntar pagos de fuera, apaga ese interruptor y el botón desaparece de las tarjetas.
+
+## Los pagos de un cliente
+
+En la ficha del cliente, en [Clientes](/clientes), el bloque **Pagos** suma lo que te ha pagado en todas sus sesiones y lista cada pago con su sesión, cómo pagó y su estado.
+
 ## Tu saldo y tus cobros
 
 Ve a [Pagos](/pagos):
@@ -41,7 +88,9 @@ Ve a [Pagos](/pagos):
 - **Disputas**: si un cliente reclama un cargo a su banco. Aquí ves la disputa y mandas tus pruebas.
 - **Documentos**: los papeles de impuestos que prepara Stripe, como el 1099.
 
-La dueña lo ve todo. A alguien del equipo le puedes dar, en [Equipo](/equipo), el permiso «Ver los cobros a los clientes», con el que solo ve los cobros y las disputas. Para devolver cobros y responder disputas necesita además «Devolver cobros y responder disputas». El saldo, el banco y los documentos son solo de la dueña.
+La dueña lo ve todo. A alguien del equipo le puedes dar, en [Equipo](/equipo), el permiso «Ver los cobros a los clientes», con el que ve los pagos de las tarjetas, los cobros y las disputas. Para pedir y apuntar pagos, devolver cobros y responder disputas necesita además «Pedir pagos, devolverlos y responder disputas». El saldo, el banco y los documentos son solo de la dueña.
+
+Si devuelves un cobro desde aquí, la tarjeta lo muestra como **Devuelto** y vuelve a sumarlo a «lo que falta».
 
 ## Cuándo llega el dinero
 

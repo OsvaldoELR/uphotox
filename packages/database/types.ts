@@ -1804,6 +1804,111 @@ export type Database = {
           },
         ]
       }
+      payments: {
+        Row: {
+          amount_cents: number
+          card_id: number | null
+          checkout_expires_at: string | null
+          checkout_session_id: string | null
+          client_id: number | null
+          created_at: string
+          created_by: string | null
+          currency: string
+          description: string
+          emailed_at: string | null
+          id: number
+          kind: string
+          method: string
+          method_label: string | null
+          note: string | null
+          paid_at: string | null
+          payment_intent_id: string | null
+          refunded_cents: number
+          status: string
+          studio_id: number
+          token: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_cents: number
+          card_id?: number | null
+          checkout_expires_at?: string | null
+          checkout_session_id?: string | null
+          client_id?: number | null
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          description: string
+          emailed_at?: string | null
+          id?: never
+          kind?: string
+          method: string
+          method_label?: string | null
+          note?: string | null
+          paid_at?: string | null
+          payment_intent_id?: string | null
+          refunded_cents?: number
+          status?: string
+          studio_id: number
+          token?: string | null
+          updated_at?: string
+        }
+        Update: {
+          amount_cents?: number
+          card_id?: number | null
+          checkout_expires_at?: string | null
+          checkout_session_id?: string | null
+          client_id?: number | null
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          description?: string
+          emailed_at?: string | null
+          id?: never
+          kind?: string
+          method?: string
+          method_label?: string | null
+          note?: string | null
+          paid_at?: string | null
+          payment_intent_id?: string | null
+          refunded_cents?: number
+          status?: string
+          studio_id?: number
+          token?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payments_card_id_studio_id_fkey"
+            columns: ["card_id", "studio_id"]
+            isOneToOne: false
+            referencedRelation: "cards"
+            referencedColumns: ["id", "studio_id"]
+          },
+          {
+            foreignKeyName: "payments_client_id_studio_id_fkey"
+            columns: ["client_id", "studio_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id", "studio_id"]
+          },
+          {
+            foreignKeyName: "payments_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payments_studio_id_fkey"
+            columns: ["studio_id"]
+            isOneToOne: false
+            referencedRelation: "studios"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       platform_admins: {
         Row: {
           created_at: string
@@ -2370,6 +2475,8 @@ export type Database = {
           archived_at: string | null
           booking_dates: Json | null
           created_at: string
+          deposit_amount: number | null
+          deposit_mode: string
           description: string | null
           duration_minutes: number | null
           id: number
@@ -2384,6 +2491,8 @@ export type Database = {
           archived_at?: string | null
           booking_dates?: Json | null
           created_at?: string
+          deposit_amount?: number | null
+          deposit_mode?: string
           description?: string | null
           duration_minutes?: number | null
           id?: never
@@ -2397,6 +2506,8 @@ export type Database = {
           archived_at?: string | null
           booking_dates?: Json | null
           created_at?: string
+          deposit_amount?: number | null
+          deposit_mode?: string
           description?: string | null
           duration_minutes?: number | null
           id?: never
@@ -2432,6 +2543,28 @@ export type Database = {
           created_at?: string
           id?: never
           object_key?: string
+        }
+        Relationships: []
+      }
+      stripe_events: {
+        Row: {
+          account: string | null
+          id: string
+          received_at: string
+          type: string
+        }
+        ComputedFields: never
+        Insert: {
+          account?: string | null
+          id: string
+          received_at?: string
+          type: string
+        }
+        Update: {
+          account?: string | null
+          id?: string
+          received_at?: string
+          type?: string
         }
         Relationships: []
       }
@@ -2566,6 +2699,8 @@ export type Database = {
           created_at: string
           current_period_end: string | null
           delivery_days: number
+          deposit_amount: number | null
+          deposit_mode: string
           editor_framing: boolean
           editor_helpers: boolean
           editor_keep_days: number
@@ -2581,7 +2716,9 @@ export type Database = {
           id: number
           modules: string[]
           name: string
+          offline_payments: boolean
           owner_id: string
+          payment_methods: string[]
           payments_checked_at: string | null
           payments_status: string
           postal_address: string | null
@@ -2618,6 +2755,8 @@ export type Database = {
           created_at?: string
           current_period_end?: string | null
           delivery_days?: number
+          deposit_amount?: number | null
+          deposit_mode?: string
           editor_framing?: boolean
           editor_helpers?: boolean
           editor_keep_days?: number
@@ -2633,7 +2772,9 @@ export type Database = {
           id?: never
           modules?: string[]
           name: string
+          offline_payments?: boolean
           owner_id: string
+          payment_methods?: string[]
           payments_checked_at?: string | null
           payments_status?: string
           postal_address?: string | null
@@ -2669,6 +2810,8 @@ export type Database = {
           created_at?: string
           current_period_end?: string | null
           delivery_days?: number
+          deposit_amount?: number | null
+          deposit_mode?: string
           editor_framing?: boolean
           editor_helpers?: boolean
           editor_keep_days?: number
@@ -2684,7 +2827,9 @@ export type Database = {
           id?: never
           modules?: string[]
           name?: string
+          offline_payments?: boolean
           owner_id?: string
+          payment_methods?: string[]
           payments_checked_at?: string | null
           payments_status?: string
           postal_address?: string | null

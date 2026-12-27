@@ -49,6 +49,13 @@ export const env = createEnv({
       .regex(/^(rk|sk)_(test|live)_/, "Clave de Stripe no válida")
       .optional(),
     STRIPE_WEBHOOK_SECRET: z.string().startsWith("whsec_").optional(),
+    // The Connect webhook (/api/stripe/connect-webhook: payments of the
+    // studios' clients, on their own accounts), its own endpoint and secret.
+    STRIPE_CONNECT_WEBHOOK_SECRET: z.string().startsWith("whsec_").optional(),
+    // Only for the browser tests: where the Stripe SDK sends its requests (a
+    // fake one in tools/pruebas-navegador/servidor.mjs that answers for the
+    // test accounts and passes the rest to Stripe). Unset = api.stripe.com.
+    STRIPE_API_URL: z.url().optional(),
     // Osvaldo's Google Calendar «secret address in iCal format»: his busy
     // times are left out of the set-up calls new studios book (/llamada).
     // Unset = only the hours of the platform panel and the calls booked.
@@ -75,6 +82,8 @@ export const env = createEnv({
     GEMINI_ASSISTANT_URL: process.env.GEMINI_ASSISTANT_URL,
     STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY,
     STRIPE_WEBHOOK_SECRET: process.env.STRIPE_WEBHOOK_SECRET,
+    STRIPE_CONNECT_WEBHOOK_SECRET: process.env.STRIPE_CONNECT_WEBHOOK_SECRET,
+    STRIPE_API_URL: process.env.STRIPE_API_URL,
     PLATFORM_CALENDAR_ICS_URL: process.env.PLATFORM_CALENDAR_ICS_URL,
     NEXT_PUBLIC_TURNSTILE_SITE_KEY: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY,
     NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY:

@@ -157,14 +157,14 @@ export const TOURS = [
         text: "Cámbiala también desde aquí. Si la nueva etapa avisa al cliente, le llega su correo.",
       },
       {
-        target: "card-cover",
-        title: "Foto",
-        text: "Una foto de la sesión para reconocer la tarjeta de un vistazo en el tablero.",
-      },
-      {
         target: "card-gallery",
         title: "Galería de selección",
         text: "Sube las fotos y envíale el enlace al cliente para que elija sus favoritas. Al enviarla, la tarjeta pasa sola a su etapa.",
+      },
+      {
+        target: "card-payments",
+        title: "Pagos",
+        text: "Lo pagado y lo que falta. «Pedir un pago» crea un enlace para mandar por WhatsApp o correo, y «Apuntar un pago» guarda lo que te pagan en efectivo o por Zelle.",
       },
       {
         target: "card-client",

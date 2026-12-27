@@ -128,7 +128,7 @@ Cada tarjeta se marca hecha según el estado de la cuenta.
 | Fase | Qué | Por qué en este orden |
 | --- | --- | --- |
 | **5a** ✅ v0.40.0 (27 dic, módulo apagado por defecto) | Comprobaciones del sandbox hechas (punto 6). módulo `payments`, **Ajustes → Pagos** con el alta incrustada, y la pantalla **Pagos** (saldo, transferencias, pagos, devoluciones, disputas, documentos) | Sin cuenta conectada no hay nada que cobrar |
-| **5b** | **«Pedir un pago»** desde la tarjeta (enlace por WhatsApp o correo), **«Apuntar un pago»** de fuera, estado en tarjeta, tablero y ficha | Sirve desde el primer día, sin tocar el formulario; es lo que el estudio hace hoy a mano |
+| **5b** ✅ v0.42.0 (27 dic, módulo apagado) | **«Pedir un pago»** desde la tarjeta (enlace por WhatsApp o correo), **«Apuntar un pago»** de fuera, estado en tarjeta, tablero y ficha; depósito configurable (estudio y tipo de sesión) y formas de pago de fuera en Ajustes → Pagos; webhook de Connect | Sirve desde el primer día, sin tocar el formulario; es lo que el estudio hace hoy a mano |
 | **5c** | **Depósito en el formulario** con el hueco retenido 30 min; reserva sin pagar → disparador | Necesita 5b (pagos y webhook) |
 | **5d** | **Pagar en la galería** las fotos extra y la galería completa | Reutiliza el enlace de pago |
 | **5e** | **Plazos** (calendario de pagos con recordatorio automático), «Cobrado este mes» | Lo pide un estudio con paquetes caros; informes del paso 7 |
@@ -307,6 +307,24 @@ Cada tarjeta se marca hecha según el estado de la cuenta.
 5. Que el abogado revise la línea de los términos sobre los pagos: Uphotox
    no es quien vende y el estudio acepta el acuerdo de cuentas conectadas de
    Stripe.
+
+### Para cobrar de verdad (después de 5b)
+
+1. En Vercel (producción): `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` (`pk_live_…`
+   de la cuenta UPHOTOX) y redesplegar.
+2. En la clave restringida `rk_live` «uphotox-app», los permisos de Connect:
+   cuentas (v2), Account Sessions y Checkout Sessions en cuentas conectadas
+   (escritura), y leer cargos y disputas.
+3. En Stripe (modo real), un destino de eventos **de cuentas conectadas** a
+   `https://app.uphotox.com/api/stripe/connect-webhook` con
+   `checkout.session.completed`, `checkout.session.async_payment_succeeded`,
+   `charge.refunded`, `charge.dispute.created`, `charge.dispute.closed`,
+   `charge.dispute.funds_withdrawn`, `charge.dispute.funds_reinstated` y
+   `account.updated`; su secreto en Vercel como
+   `STRIPE_CONNECT_WEBHOOK_SECRET`.
+4. «Confirmar la integración» de Connect en el panel de Stripe.
+5. Encender el módulo Pagos a Lente Libre en el superadmin, que haga el alta
+   y un pago de prueba de $1 a su propia tarjeta, y devolverlo desde Pagos.
 
 ## 8. Por decidir (Osvaldo)
 

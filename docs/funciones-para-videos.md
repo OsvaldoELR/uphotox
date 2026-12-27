@@ -24,6 +24,7 @@ pantallas y textos exactos están en el manual
 
 | Versión | Fecha | Función | Estado |
 | --- | --- | --- | --- |
+| 0.42.0 | 27 dic 2026 | Pagos: «Pedir un pago» desde la tarjeta (enlace por WhatsApp o correo), apuntar Zelle o efectivo, «Falta $245» en el tablero, depósito configurable | 🟡 apagado hasta probarlo con un estudio |
 | 0.40.0 | 27 dic 2026 | Pagos: activar los cobros con Stripe dentro de Uphotox (saldo, transferencias, cobros) | 🟡 apagado; aún no cobra a clientes |
 | 0.39.0 | 27 dic 2026 | Carteles de Uphotox en el Panel (encuesta «¿qué te gustaría?», ideas) | interna, no es tema de video |
 | 0.38.0 | 27 dic 2026 | Acompañamiento al empezar: consejos por correo, llamada de 15 minutos con Osvaldo, «Tu opinión» | ✅ |
@@ -236,7 +237,7 @@ pantallas y textos exactos están en el manual
 | Función | Por qué |
 | --- | --- |
 | 🟡 Editor con IA (limpieza de fondos) | Apagado por defecto; sale cuando se ofrezca a todos |
-| 🟡 Pagos: activar los cobros, saldo y transferencias (v0.40.0) | Apagado por defecto y todavía no cobra a los clientes. Sale en un video cuando estén «Pedir un pago» y el depósito (5b–5c). Ya se puede grabar: «Ten a mano» + las cuatro tarjetas + el alta de Stripe dentro de Uphotox (`/ajustes/pagos`), y el saldo en `/pagos` |
+| 🟡 Pagos: activar los cobros, saldo y transferencias (v0.40.0); pedir y apuntar pagos (v0.42.0) | Apagado por defecto hasta probarlo con un estudio real (Lente Libre). Ya se puede grabar con el estudio demo y el Stripe falso de `servidor.mjs`: «Ten a mano» + el alta (`/ajustes/pagos`); en la tarjeta, «Pedir un pago» → «Enviar por WhatsApp» → la página `/pagar/…` del cliente con la marca del estudio → «Pagado» y la marca «Falta $245» en el tablero; «Apuntar un pago» por Zelle. **Dolor que quita:** «llevo los depósitos de memoria y por WhatsApp; nunca sé quién me debe». **Se puede prometer** cuando pase a ✅ |
 | Panel de superadmin, anuncios de la plataforma, módulos | Internos de Upgradix |
 | Carga de pantallas, aviso de versión, borrado de fotos, seguridad | No son algo que el estudio «use» (como mucho, una frase: «tus fotos se borran solas a los 60 días») |
 | Entrada por webhook (Make, Zapier) | Técnico; solo para un video para estudios avanzados |

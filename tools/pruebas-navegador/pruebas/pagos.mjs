@@ -104,7 +104,7 @@ try {
   await signInAs(M, viewer);
   await M.go(`${APP}/pagos`, 8000);
   check("payments.view: only Cobros and Disputas", (await M.evaluate(`[...document.querySelectorAll('[role="tab"]')].map((t) => t.textContent).join(",")`)) === "Cobros,Disputas");
-  check("…and the note about refunds", (await text(M)).includes("Devolver cobros y responder disputas"));
+  check("…and the note about refunds", (await text(M)).includes("Pedir pagos, devolverlos y responder disputas"));
   await M.go(`${APP}/ajustes/pagos`, 5000);
   check("payments.view without settings.manage: no Ajustes → Pagos", await notFound(M));
 

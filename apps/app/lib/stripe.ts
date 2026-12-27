@@ -29,8 +29,17 @@ export const getStripe = () => {
     return null;
   }
 
+  // STRIPE_API_URL: the browser tests' fake Stripe (never set elsewhere).
+  const api = env.STRIPE_API_URL ? new URL(env.STRIPE_API_URL) : null;
   client ??= new Stripe(env.STRIPE_SECRET_KEY, {
     appInfo: { name: "Uphotox", url: "https://app.uphotox.com" },
+    ...(api
+      ? {
+          host: api.hostname,
+          port: Number(api.port || (api.protocol === "https:" ? 443 : 80)),
+          protocol: api.protocol === "https:" ? "https" : "http",
+        }
+      : {}),
   });
   return client;
 };

@@ -22,6 +22,8 @@ const auth = authMiddleware({
     "/g",
     // The client's final photos (/e/<token>), to see and download.
     "/e",
+    // A payment the studio asks for (/pagar/<token>), paid on Stripe's page.
+    "/pagar",
     "/reservar",
     // Clicks on the platform announcements in those pages (counted, then
     // redirected to the announcement's own link).
@@ -36,6 +38,8 @@ const auth = authMiddleware({
     "/api/entregas/zip",
     "/api/cron",
     "/api/stripe/webhook",
+    // Payments on the studios' own Stripe accounts (Connect), signed too.
+    "/api/stripe/connect-webhook",
     "/api/agenda",
     // Which build is live, asked by open pages (components/update-notice).
     "/api/version",
