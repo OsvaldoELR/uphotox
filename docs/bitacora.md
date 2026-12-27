@@ -186,7 +186,8 @@ De marketing (`docs/plan-marketing.md`):
       embajadores (el permiso para nombrarlos ya está, 27 dic).
 - [ ] TikTok: fijar arriba el reel `v4` cuando salga (mar 29 dic, 7 p. m.) y
       comprobar que salen `v3` (4 ene) y `v2` (11 ene).
-- [ ] Osvaldo: aprobar el guion `v5` (Lightroom), para el 15 ene.
+- [ ] Osvaldo: ver el reel `v5` (Lightroom) y dar el sí para programarlo el
+      vie 15 ene, 7 p. m. El primer comentario de cada reel se pone a mano.
 - [ ] «Crear con IA» en el teléfono: el botón «Añadir 2 tipos de sesión…» se
       sale del diálogo y queda cortado (`ajustes/ofertas/catalog-ai.tsx`).
 - [ ] Osvaldo: aprobar los correos a estudios (y dar la dirección postal para
@@ -403,6 +404,26 @@ editar, paquetes y pagos.
 ---
 
 ## Historial
+
+### 27 dic 2026 · Marketing: reel de Lightroom (v5) y nombres de los videos
+
+Qué se hizo (pedido: «haz el video de Lightroom y empieza a ponerles nombres a
+los videos y a ponerle metadatos con la descripción y el primer comentario»):
+- **v5 · Encuentra en Lightroom las fotos que eligió tu cliente** (30,4 s):
+  copiar la lista en Uphotox, Biblioteca, tecla `\`, Texto · Nombre de
+  archivo · Contiene, pegar. La ventana de Lightroom es un dibujo nuestro. De
+  la captura de Uphotox se quitaron la fecha y los botones que no hacen falta.
+- **Nombres:** los reels se entregan en `Downloads/uphotox-videos/` como
+  `<fecha de publicación> <nombre>.mp4`, con título, descripción, palabras
+  clave y primer comentario dentro del archivo, y un `.txt` igual. Lo hace
+  `D:/reels/uphotox/v/_r/publicar.py`. Se quitaron las copias con el nombre
+  viejo (los originales siguen en `D:/reels/uphotox/v/`).
+- **Ojo:** TikTok no lee esos metadatos ni deja programar el primer
+  comentario: se pone a mano al salir cada video.
+- **Comprobado:** control técnico sin errores, revisión independiente (apto;
+  sus cuatro mejoras se aplicaron después, sin otra revisión), volumen a −14
+  LUFS y metadatos leídos de vuelta. Los pasos coinciden con el manual de
+  Uphotox, pero no se probaron dentro de Lightroom. Sin programar.
 
 ### 27 dic 2026 · v0.39.0 · Carteles en el Panel para pedir ideas
 
