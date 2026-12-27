@@ -340,7 +340,7 @@ export const TOURS = [
     {
       target: "delivery-share",
       title: "Enviar al cliente",
-      text: "Le llega un correo con su enlace para verlas y descargarlas, sin cuenta. Aquí ves si ya lo abrió y puedes alargar el plazo.",
+      text: "Le llega un correo con su enlace para verlas y descargarlas todas, en el ordenador o en su móvil, sin cuenta. Aquí ves si ya lo abrió y puedes alargar el plazo.",
     },
     {
       target: "delivery-photos",

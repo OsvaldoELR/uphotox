@@ -32,6 +32,8 @@ const auth = authMiddleware({
     // «No quiero más consejos» (the token in the link is the key).
     "/consejos",
     "/api/editor/callback",
+    // What a ZIP of a delivery holds, asked by services/entregas (Bearer).
+    "/api/entregas/zip",
     "/api/cron",
     "/api/stripe/webhook",
     "/api/agenda",

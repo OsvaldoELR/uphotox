@@ -1,18 +1,21 @@
 import "server-only";
 
-import { createAdminClient } from "@repo/database/admin";
 import { isStorageConfigured, signedGetUrls } from "@repo/storage";
 import { deliveryPhotoKeys } from "@repo/storage/delivery";
 import { cache } from "react";
 import { type StudioBrand, studioBrand } from "@/lib/brand-assets";
 import { safeTimeZone } from "@/lib/dates";
-import { type DeliveryState, MAX_DELIVERY_PHOTOS } from "@/lib/delivery";
+import type { DeliveryState } from "@/lib/delivery";
+import { zipParts } from "@/lib/delivery-download";
+import { isZipConfigured, loadDeliveredFiles } from "@/lib/delivery-files";
 import { deliveryByToken } from "@/lib/delivery-link";
-import { baseName, compareFileNames } from "@/lib/gallery";
+import { baseName } from "@/lib/gallery";
 import { whatsappUrl } from "@/lib/whatsapp";
 
 export interface DeliveredPhoto {
   readonly bytes: number;
+  /** Its name with extension, for the file saved. */
+  readonly fileName: string;
   readonly height: number;
   readonly id: number;
   readonly name: string;
@@ -31,19 +34,15 @@ export interface ClientDelivery {
   readonly timeZone: string;
   readonly token: string;
   readonly whatsappUrl: string | null;
+  /** «Descargar todas»: one ZIP, or several parts. Empty = not offered. */
+  readonly zips: readonly {
+    readonly bytes: number;
+    readonly firstPhotoId: number;
+  }[];
 }
 
 const loadPhotos = async (studioId: number, deliveryId: number) => {
-  const { data } = await createAdminClient()
-    .from("delivery_photos")
-    .select("id, file_name, bytes, width, height")
-    .eq("delivery_id", deliveryId)
-    .eq("studio_id", studioId)
-    .not("uploaded_at", "is", null)
-    .limit(MAX_DELIVERY_PHOTOS);
-  const rows = [...(data ?? [])].sort((a, b) =>
-    compareFileNames(a.file_name, b.file_name)
-  );
+  const rows = await loadDeliveredFiles(studioId, deliveryId);
   const urls = await signedGetUrls(
     rows.flatMap((row) => {
       const keys = deliveryPhotoKeys({ studioId, deliveryId, id: row.id });
@@ -54,6 +53,7 @@ const loadPhotos = async (studioId: number, deliveryId: number) => {
   return rows.map((row, index) => ({
     id: row.id,
     name: baseName(row.file_name),
+    fileName: row.file_name,
     bytes: row.bytes,
     width: row.width,
     height: row.height,
@@ -76,6 +76,10 @@ export const loadClientDelivery = cache(
 
     const { card, state, studio } = delivery;
     const clientName = card.client?.full_name;
+    const photos =
+      state === "open" && isStorageConfigured()
+        ? await loadPhotos(delivery.studio_id, delivery.id)
+        : [];
 
     return {
       token,
@@ -85,9 +89,14 @@ export const loadClientDelivery = cache(
       brand: studioBrand(studio),
       expiresAt: delivery.expires_at,
       timeZone: safeTimeZone(studio.timezone),
-      photos:
-        state === "open" && isStorageConfigured()
-          ? await loadPhotos(delivery.studio_id, delivery.id)
+      photos,
+      // One photo needs no ZIP: it has its own button.
+      zips:
+        isZipConfigured() && photos.length > 1
+          ? zipParts(photos).map((part) => ({
+              bytes: part.reduce((sum, photo) => sum + photo.bytes, 0),
+              firstPhotoId: part[0]?.id ?? 0,
+            }))
           : [],
       whatsappUrl: studio.whatsapp
         ? whatsappUrl(

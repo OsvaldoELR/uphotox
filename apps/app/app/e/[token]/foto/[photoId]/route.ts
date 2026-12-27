@@ -2,47 +2,14 @@ import { createAdminClient } from "@repo/database/admin";
 import { isStorageConfigured, signedDownloadUrl } from "@repo/storage";
 import { deliveryPhotoKeys } from "@repo/storage/delivery";
 import { NextResponse } from "next/server";
+import { recordDownload } from "@/lib/delivery-files";
 import { deliveryByToken } from "@/lib/delivery-link";
-import { isStudioMember } from "@/lib/delivery-visitor";
 
 const PHOTO_ID = /^\d{1,15}$/;
 
 interface DownloadContext {
   readonly params: Promise<{ photoId: string; token: string }>;
 }
-
-/** Marks the first download, once, in the delivery and the card's history. */
-const recordDownload = async (delivery: {
-  readonly card_id: number;
-  readonly downloaded_at: string | null;
-  readonly first_viewed_at: string | null;
-  readonly id: number;
-  readonly studio_id: number;
-}) => {
-  if (delivery.downloaded_at || (await isStudioMember(delivery.studio_id))) {
-    return;
-  }
-
-  const admin = createAdminClient();
-  const now = new Date().toISOString();
-  const { data } = await admin
-    .from("deliveries")
-    .update({
-      downloaded_at: now,
-      first_viewed_at: delivery.first_viewed_at ?? now,
-    })
-    .eq("id", delivery.id)
-    .is("downloaded_at", null)
-    .select("id");
-
-  if (data?.length) {
-    await admin.from("card_events").insert({
-      studio_id: delivery.studio_id,
-      card_id: delivery.card_id,
-      kind: "delivery_downloaded",
-    });
-  }
-};
 
 /**
  * Downloads one original, under its own file name: checks the token and

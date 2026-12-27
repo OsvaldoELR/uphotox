@@ -60,6 +60,13 @@ export const MANUAL: readonly ManualEntry[] = [
     module: "galleries",
   },
   {
+    slug: "entregas",
+    title: "Entregas",
+    description:
+      "Las fotos finales en alta: subirlas, enviarlas y ver si el cliente las descargó.",
+    module: "deliveries",
+  },
+  {
     slug: "editor",
     title: "Editor con IA",
     description:

@@ -1,0 +1,20 @@
+{
+  "name": "uphotox-entregas",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Servicio de Entregas en Cloudflare: «Descargar todas», las fotos de una entrega en un ZIP.",
+  "type": "module",
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "test": "node --test --test-timeout=30000 --test-force-exit test/zip.test.mjs",
+    "typecheck": "tsc --noEmit",
+    "types": "wrangler types"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "fflate": "0.8.4",
+    "miniflare": "4.20260730.0",
+    "typescript": "5.9.3",
+    "wrangler": "4.151.1"
+  }
+}

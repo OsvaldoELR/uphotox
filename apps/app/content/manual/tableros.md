@@ -98,6 +98,7 @@ Al cambiarla de etapa verás un aviso con la etapa nueva. Si el cliente va a rec
 - **Al cliente**: cuando su tarjeta entra en una etapa con «Avisar al cliente», si tiene correo. Sale cada vez que entra, también al añadirla directamente en esa etapa. El asunto es el nombre de la etapa y tu estudio.
 - **A la dueña del estudio**: cuando alguien del equipo mueve o añade una tarjeta, te llega un aviso con la tarjeta y la etapa. Si lo haces tú, no.
 - **Galerías**: al enviar una galería, el cliente recibe el correo de galería lista en lugar del de la etapa. Mientras su galería esté abierta, cada correo de etapa lleva el botón «Elegir mis fotos».
+- **Entregas**: al enviar las fotos finales, el cliente recibe el correo «Tus fotos están listas» en lugar del de la etapa.
 
 No se envía nada al importar un CSV ni al recibir clientes por la Entrada de clientes. Los avisos empiezan cuando mueves esas tarjetas.
 
@@ -112,6 +113,7 @@ Pulsa una tarjeta para abrir su ficha a la derecha. Arriba ves el título, la et
 - **Etapa**: mueve la tarjeta (con su correo, si la etapa avisa).
 - **Foto**: «Añadir foto» sube una foto de la sesión. Se guarda una miniatura ligera para el tablero. Puedes «Cambiar» o «Quitar».
 - **Galería de selección**: «Crear galería» crea la galería del cliente y te lleva a ella para subir las fotos. Si ya existe, verás «Abrir galería». Necesitas el permiso «Crear galerías, subir fotos y enviarlas al cliente». Si no la ves, el módulo de galerías no está activo en tu estudio: pide a soporte que lo active.
+- **Entrega**: «Preparar entrega» crea la página donde el cliente descarga sus fotos finales y te lleva a ella para subirlas. Si ya existe, verás «Abrir entrega». Solo aparece si el módulo [Entregas](/entregas) está activo en tu estudio.
 
 ### Lo que se guarda con «Guardar»
 

@@ -10,7 +10,7 @@ Ve a [Ajustes](/ajustes). Verás una tarjeta por apartado, con una línea que te
 
 Mientras estás en Ajustes, el menú de la izquierda muestra los apartados debajo de «Ajustes», para saltar de uno a otro.
 
-Algunos apartados solo aparecen si su módulo está activo en tu estudio (Ofertas, Formulario de reserva, Agenda, Canales, Galerías, Editor). Si falta uno, no está activo para tu estudio: escribe a soporte para pedirlo.
+Algunos apartados solo aparecen si su módulo está activo en tu estudio (Ofertas, Formulario de reserva, Agenda, Canales, Galerías, Entregas, Editor). Si falta uno, no está activo para tu estudio: escribe a soporte para pedirlo.
 
 ## Estudio
 
@@ -87,6 +87,10 @@ La portada no está en Marca: es de cada formulario. Se pone en [Ajustes → For
 ### Galerías
 
 [Ajustes → Galerías](/ajustes/galerias): lo que ve el cliente al elegir sus fotos. El precio de cada foto extra, la oferta de la galería completa sin editar y qué tamaños de libro llevan contraportada.
+
+### Entregas
+
+[Ajustes → Entregas](/ajustes/entregas): cuántos días tiene el cliente para descargar sus fotos finales (30, 90 o 365) y cuánto espacio llevas usado.
 
 ### Editor
 

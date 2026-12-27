@@ -26,7 +26,7 @@ export const deliveryByToken = async (token: string) => {
   const { data } = await createAdminClient()
     .from("deliveries")
     .select(
-      "id, studio_id, card_id, status, expires_at, first_viewed_at, downloaded_at, purged_at, studio:studios(name, whatsapp, timezone, modules, suspended_at, billing_status, trial_ends_at, current_period_end, brand_color, brand_logo_path), card:cards!deliveries_card_id_studio_id_fkey(title, client:clients(full_name))"
+      "id, studio_id, card_id, status, sent_at, expires_at, first_viewed_at, downloaded_at, purged_at, studio:studios(name, whatsapp, timezone, modules, suspended_at, billing_status, trial_ends_at, current_period_end, brand_color, brand_logo_path), card:cards!deliveries_card_id_studio_id_fkey(title, client:clients(full_name))"
     )
     .eq("token", token)
     .maybeSingle();

@@ -25,6 +25,10 @@ export const env = createEnv({
     // background clean-up is off.
     EDITOR_URL: z.url().optional(),
     EDITOR_TOKEN: z.string().min(32).optional(),
+    // Entregas service on Cloudflare (services/entregas): «Descargar todas»
+    // in a ZIP. Without both, clients download photo by photo.
+    ENTREGAS_URL: z.url().optional(),
+    ENTREGAS_TOKEN: z.string().min(32).optional(),
     // Vercel sends it to the daily clean-up (vercel.json crons).
     CRON_SECRET: z.string().min(16).optional(),
     // Cloudflare Turnstile on the public booking form (/reservar). Without
@@ -63,6 +67,8 @@ export const env = createEnv({
   runtimeEnv: {
     EDITOR_URL: process.env.EDITOR_URL,
     EDITOR_TOKEN: process.env.EDITOR_TOKEN,
+    ENTREGAS_URL: process.env.ENTREGAS_URL,
+    ENTREGAS_TOKEN: process.env.ENTREGAS_TOKEN,
     CRON_SECRET: process.env.CRON_SECRET,
     TURNSTILE_SECRET_KEY: process.env.TURNSTILE_SECRET_KEY,
     GEMINI_API_KEY: process.env.GEMINI_API_KEY,

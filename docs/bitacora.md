@@ -18,7 +18,7 @@ Documentos relacionados:
 - `docs/plan-formularios.md`: plan de formularios de reserva propios (fase 2 en marcha).
 - `docs/plan-marketing.md`: Instagram, contenido y anuncios de Uphotox.
 - `docs/plan-asistente.md`: asistente de ayuda con IA (fase 1 hecha en v0.33.0).
-- `docs/plan-entrega.md`: entrega de las fotos finales (módulo Entregas, fases 1 y 2 hechas).
+- `docs/plan-entrega.md`: entrega de las fotos finales (módulo Entregas, fases 1 a 3 hechas; falta desplegar el ZIP).
 - `docs/plan-pagos.md`: cobros del estudio a sus clientes con Stripe Connect (paso 5).
 - `docs/funciones-para-videos.md`: qué se puede enseñar en los videos y cómo.
 - `.interface-design/system.md`: estilo visual y patrones de pantalla.
@@ -74,10 +74,11 @@ Configuración:
 ## Pendientes
 
 De desarrollo:
-- [ ] **Entregas** (`docs/plan-entrega.md`): fase 3 (descargar todas en un
-      ZIP, «Guardar en mis fotos» y tema del manual), fase 4 (espacio extra con Stripe). No encender el módulo a
-      ningún estudio real antes de la 3. **Lo que te toca:** decir cuánto pesan
-      2 o 3 entregas reales de Lente Libre.
+- [ ] **Entregas** (`docs/plan-entrega.md`): desplegar el servicio del ZIP en
+      Cloudflare y poner sus dos claves en Vercel (`services/entregas/README.md`);
+      probar «Guardar en mis fotos» en un iPhone y un Android reales; encender el
+      módulo a Lente Libre y medir 2 o 3 entregas reales. Después, fase 4
+      (avisos de espacio y +100 GB con Stripe).
 - [ ] **`galeria-borrado` llama al trabajo diario**, que también manda los
       avisos de fin de prueba de los estudios reales. Con el Resend falso se
       darían por enviados sin salir. `entregas` ya lo evita; falta ponerle la
@@ -405,6 +406,30 @@ editar, paquetes y pagos.
 
 ## Historial
 
+### 27 dic 2026 · Entregas, fase 3: descargar todas las fotos
+
+Qué se hizo (módulo todavía apagado para todos):
+- **«Descargar todas»** en la página del cliente: un ZIP con los originales y
+  sus nombres. Si pesan más de 2 GB, sale en partes.
+- **«Guardar en mis fotos»** en el móvil, porque un ZIP acaba en Archivos y no
+  en la galería: grupos de 15 fotos o 100 MB. En iPhone y iPad con el menú de
+  compartir; en Android como descargas.
+- **Servicio nuevo en Cloudflare** `services/entregas` (Worker, 8 KB, sin
+  contenedor): arma el ZIP mientras lo envía y no guarda nada. En cada descarga
+  pregunta a la app (`/api/entregas/zip/<código>/<parte>`, con
+  `ENTREGAS_TOKEN`) qué lleva. Enseña el progreso, se reanuda si se corta, y si
+  una foto no cuadra falla en vez de entregar un ZIP roto.
+- **Sin `ENTREGAS_URL` y `ENTREGAS_TOKEN`** el botón del ZIP no sale; lo demás
+  funciona.
+- **Manual**: tema nuevo «Entregas», y «Correos» al día. Preguntas sugeridas
+  del asistente.
+- **Sin cambios en la base de datos.**
+- **Comprobado:** prueba nueva `entrega-descargas` (ordenador, iPhone y Android
+  simulados), `npm test` del servicio y un ZIP de 2 GB verificado foto a foto.
+- La prueba `asistente` tenía el número de temas del manual escrito a mano y
+  fallaba desde que entró «Cobros»; ahora cuenta los archivos.
+- **Falta antes de encenderlo:** desplegar el servicio en Cloudflare
+  (`services/entregas/README.md`) y probar en un iPhone y un Android de verdad.
 ### 27 dic 2026 · v0.41.0 · Entregas, fase 2: el cliente ve y descarga sus fotos
 
 Qué se hizo (módulo todavía apagado para todos):

@@ -18,7 +18,7 @@ Uphotox manda correos solos: a tus clientes cuando avanza su sesión, y a ti y a
 
 **Qué dice:** «Novedades de tu sesión» y el «Mensaje al cliente» de esa etapa. Si la etapa no tiene mensaje, usa uno por defecto: «Tu sesión con (tu estudio) pasó a la etapa «(etapa)».». Además puede llevar:
 
-- «Ver mi álbum», si la tarjeta tiene un «Álbum de entrega» (por ejemplo, un álbum compartido de Google Fotos).
+- «Ver mi álbum», si la tarjeta tiene una entrega enviada y abierta, o un «Álbum de entrega» (por ejemplo, un álbum compartido de Google Fotos).
 - «Elegir mis fotos», mientras la galería de selección de ese cliente está abierta.
 - «Escribir por WhatsApp».
 
@@ -37,6 +37,14 @@ Uphotox manda correos solos: a tus clientes cuando avanza su sesión, y a ti y a
 **Cuándo:** cuando el cliente confirma sus fotos, su tarjeta pasa a la etapa del tablero donde llegan las selecciones recibidas. Si esa etapa tiene «Avisar al cliente» encendido, el cliente recibe el aviso de esa etapa con su mensaje.
 
 Si ofreces la galería completa sin editar (en [Ajustes → Galerías](/ajustes/galerias)), este correo añade el bloque «¿Quieres todas las fotos de tu sesión?» con el precio y el botón «La quiero», que abre WhatsApp con el mensaje listo para pedirla.
+
+### Tus fotos están listas (entrega)
+
+**Cuándo:** cuando envías las fotos finales desde [Entregas](/entregas).
+
+**Asunto:** «Tus fotos están listas · Tu estudio».
+
+**Qué dice:** cuántas fotos son, de qué sesión y hasta qué día puede descargarlas, con el botón que abre su página. Si quedan 7 días y no ha descargado nada, le llega una vez un recordatorio: «Tienes hasta el (día) para descargar tus fotos».
 
 ### Correos de Marketing
 

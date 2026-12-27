@@ -90,6 +90,7 @@ En «Estudio» están:
 - **Clientes**: la lista de clientes y su ficha.
 - **Marketing**: automatizaciones, envíos de correo y tareas. El número a su derecha son tus tareas de hoy o atrasadas.
 - **Galerías**: las galerías donde tus clientes eligen sus fotos.
+- **Entregas**: las fotos finales que tus clientes descargan, si tu estudio tiene esa parte activa.
 - **Editor**: la limpieza de fondos con IA.
 
 En «Administración» están:
@@ -99,7 +100,7 @@ En «Administración» están:
 
 Cada persona ve solo lo que su rol le permite. Por ejemplo, sin el permiso «Cambiar los ajustes del estudio» no aparece «Ajustes».
 
-**¿Por qué no veo Agenda, Marketing, Galerías o Editor?** Puede ser por tus permisos o porque esa parte no está activa en tu estudio. Algunas partes de Uphotox se activan por estudio (el Editor viene apagado en los estudios nuevos). Si no está en el menú de la dueña, no está activa: pide a soporte que la active.
+**¿Por qué no veo Agenda, Marketing, Galerías, Entregas o Editor?** Puede ser por tus permisos o porque esa parte no está activa en tu estudio. Algunas partes de Uphotox se activan por estudio (el Editor y Entregas vienen apagados en los estudios nuevos). Si no está en el menú de la dueña, no está activa: pide a soporte que la active.
 
 ## Las guías de cada pantalla
 

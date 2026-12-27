@@ -9,6 +9,7 @@ import { PhotoViewer } from "@/app/g/[token]/components/photo-viewer";
 import { StudioMark } from "@/components/studio-brand";
 import { formatBytes } from "@/lib/delivery";
 import type { ClientDelivery, DeliveredPhoto } from "../data";
+import { DownloadAll } from "./download-all";
 
 const NO_PICKS: ReadonlySet<number> = new Set();
 
@@ -101,10 +102,11 @@ export const ClientDeliveryView = ({
             {photos.length === 1
               ? "Tu foto está lista"
               : `Tus ${photos.length} fotos están listas`}
-            . Toca una para verla en grande y descárgala en alta resolución con
-            la flecha.
+            . Toca una para verla en grande, o descárgala en alta resolución con
+            su flecha.
           </p>
         </div>
+        <DownloadAll photos={photos} token={token} zips={delivery.zips} />
         <div className="flex flex-wrap items-center gap-3">
           {deadline ? (
             <p

@@ -247,6 +247,15 @@ const SUGGESTIONS: readonly {
     ],
   },
   {
+    prefix: "/entregas",
+    module: "deliveries",
+    questions: [
+      "¿Cómo descarga el cliente todas sus fotos?",
+      "¿Cuándo se borran las fotos de una entrega?",
+      "¿Cómo alargo el plazo de un enlace?",
+    ],
+  },
+  {
     prefix: "/pagos",
     module: "payments",
     questions: [

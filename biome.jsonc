@@ -21,6 +21,7 @@
       "!packages/database/types.ts",
       "!packages/database/supabase/.temp",
       "!services/editor/worker-configuration.d.ts",
+      "!services/entregas/worker-configuration.d.ts",
       "!tools/pruebas-navegador"
     ]
   }

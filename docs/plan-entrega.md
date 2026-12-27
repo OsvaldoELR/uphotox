@@ -2,8 +2,8 @@
 
 Paso 7 de `docs/plan-lanzamiento.md` (Bloque D, «Galería de entrega»),
 detallado el 27 dic 2026. Módulo nuevo **`deliveries`** («Entregas»), con su
-interruptor en el superadmin. **Fases 1 y 2 hechas el 27 dic 2026; módulo
-apagado para todos.**
+interruptor en el superadmin. **Fases 1, 2 y 3 hechas el 27 dic 2026.
+Módulo apagado para todos**: falta desplegar el servicio del ZIP (punto 8).
 
 ## 1. Qué queremos
 
@@ -81,7 +81,8 @@ tal cual. Al borrar filas, un trigger deja las rutas en `storage_deletions`.
 ### Descargar todas (ZIP)
 
 - Lo hace un **Worker de Cloudflare** nuevo y pequeño (`services/entregas`),
-  aparte del Editor. La app le da al cliente un enlace firmado que caduca.
+  aparte del Editor. En cada descarga pregunta a la app qué lleva el ZIP, así
+  que una entrega cerrada deja de bajarse al momento.
 - El ZIP va **sin comprimir** (un JPG no baja de peso) y se envía mientras se
   lee, sin guardarlo. El `crc32` que pide el formato se calcula en el
   navegador del estudio al subir, para que el Worker solo pase los bytes.
@@ -90,8 +91,9 @@ tal cual. Al borrar filas, un trigger deja las rutas en `storage_deletions`.
 ### En el móvil
 
 Un ZIP en el iPhone acaba en Archivos, no en Fotos. En el móvil, el botón
-principal será «Guardar en mis fotos»: usa el menú de compartir del teléfono,
-por tandas. El ZIP queda como segunda opción.
+principal es «Guardar en mis fotos», por grupos de 15 fotos o 100 MB: en el
+iPhone, con el menú de compartir; en Android, como descargas, que ya salen en
+su galería. El ZIP queda como segunda opción.
 
 ### Caducidad
 
@@ -132,9 +134,8 @@ la 1, la 2 y la 3.
    tarjeta y pantalla de subida.
 2. **Cliente** (hecha): `/e/<código>`, enviar, correos, descargar una a una,
    caducidad y borrado diario, y las guías de primera vez.
-3. **Descargar todas**: Worker del ZIP y «Guardar en mis fotos» en el móvil.
-   Con ella, el tema del manual: es público, y hasta entonces no se puede
-   encender el módulo.
+3. **Descargar todas** (hecha): Worker del ZIP y «Guardar en mis fotos» en el móvil.
+   Con ella, el tema del manual.
 4. **Espacio extra**: avisos de 80 % / 100 % y compra con Stripe.
 5. **Después**: video, y mandar a la entrega las fotos aprobadas en el Editor.
 
@@ -146,13 +147,16 @@ carga, prueba del navegador y registro para videos, como pide `CLAUDE.md`.
 - Fase 1: peso real de las fotos finales de Lente Libre.
 - Fase 2: que R2 respete el nombre del archivo en la descarga firmada
   (`response-content-disposition`). **Comprobado**: sí, con tildes y ñ.
-- Fase 3: el menú de compartir con 30–40 fotos grandes en un iPhone real, y un
-  ZIP de 2 GB de principio a fin.
+- Fase 3: un ZIP de 2 GB de principio a fin. **Comprobado** en local: 200
+  fotos, 2 GB, todas correctas.
+- Fase 3, **pendiente**: el menú de compartir con 30–40 fotos grandes en un
+  iPhone real y las descargas en un Android real, antes de encender el módulo.
 
 ## 8. Lo que le toca a Osvaldo
 
 - **Fase 3**: crear en Cloudflare el despliegue del Worker nuevo (como el del
-  Editor).
+  Editor), con los pasos de `services/entregas/README.md`, y probar «Guardar
+  en mis fotos» en un iPhone.
 - **Fase 4**: nada en el panel de Stripe; el precio lo crea
   `tools/stripe/configurar.mjs`.
 - Poner un aviso de gasto en Cloudflare, para enterarse si se dispara.

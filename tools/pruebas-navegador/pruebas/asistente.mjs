@@ -16,7 +16,7 @@
 // - platform panel: usage per month and the monthly cap, logged.
 // With ASISTENTE_REAL=1 (an app without the fake Gemini) it asks one real
 // question and only checks that a Spanish answer with a screen link arrives.
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { APP, admin, browser, check, fail, finish, logs, out, signInAs, sleep, waitFor } from "../lib/entorno.mjs";
 
@@ -185,7 +185,9 @@ try {
     // 9. The public help center, without a session.
     V = await browser("visitante", { width: 1280 });
     await V.go(`${APP}/ayuda`, 7000);
-    check("/ayuda lists every topic", (await V.evaluate(`document.querySelectorAll("[data-help-topic]").length`)) === 13);
+    const topics = readdirSync(join(import.meta.dirname, "../../../apps/app/content/manual")).filter((name) => name.endsWith(".md")).length;
+    const listed = await V.evaluate(`document.querySelectorAll("[data-help-topic]").length`);
+    check("/ayuda lists every topic", topics > 0 && listed === topics, `${listed} of ${topics}`);
     await V.go(`${APP}/ayuda/formulario-de-reserva`, 7000);
     const article = await V.evaluate(`document.querySelector('[data-help-article="formulario-de-reserva"]')?.textContent ?? ""`);
     await V.shot("asistente-02-centro-de-ayuda.png");

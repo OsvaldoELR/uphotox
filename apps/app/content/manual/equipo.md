@@ -61,6 +61,11 @@ Los permisos están en grupos. Cada grupo tiene un interruptor que enciende o ap
 - **«Ver galerías y copiar la selección para Lightroom»**: ver el menú Galerías, cada galería y la lista de fotos elegidas por el cliente para Lightroom.
 - **«Crear galerías, subir fotos y enviarlas al cliente»**: crear la galería desde la tarjeta, subir y borrar fotos, enviarla, reabrirla y borrarla.
 
+### Entregas
+
+- **«Ver las entregas de fotos finales»**: ver el menú Entregas y si cada cliente ya descargó sus fotos.
+- **«Crear entregas y subir las fotos finales»**: crear la entrega desde la tarjeta, subir y borrar fotos, enviarla, alargar el plazo y borrarla.
+
 ### Editor de imágenes
 
 - **«Usar el editor»**: ver el menú Editor y limpiar fondos con IA.
@@ -71,9 +76,9 @@ Los permisos están en grupos. Cada grupo tiene un interruptor que enciende o ap
 
 ### Ajustes del estudio
 
-- **«Cambiar los ajustes del estudio»**: ver el menú Ajustes y cambiar todo lo que hay en [Ajustes](/ajustes): estudio, marca, ofertas, formulario de reserva, agenda, canales, entrada de clientes, galerías y editor.
+- **«Cambiar los ajustes del estudio»**: ver el menú Ajustes y cambiar todo lo que hay en [Ajustes](/ajustes): estudio, marca, ofertas, formulario de reserva, agenda, canales, entrada de clientes, galerías, entregas y editor.
 
-Los grupos de Agenda, Marketing, Galerías y Editor solo aparecen si esa parte está activa en tu estudio. Si no los ves, ese módulo no está activo: puedes pedir a soporte que lo active.
+Los grupos de Agenda, Marketing, Galerías, Entregas y Editor solo aparecen si esa parte está activa en tu estudio. Si no los ves, ese módulo no está activo: puedes pedir a soporte que lo active.
 
 ## Solo datos asignados
 

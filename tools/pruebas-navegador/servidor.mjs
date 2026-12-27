@@ -20,7 +20,11 @@
 // Stripe's webhook gets a local secret (STRIPE_WEBHOOK_SECRET =
 // LOCAL_WEBHOOK_SECRET in lib/stripe-local.mjs), so a test can sign a Stripe
 // event itself and send it (Stripe cannot reach localhost).
+//
+// «Descargar todas» (ENTREGAS_URL) points to lib/entregas-local.mjs, where
+// pruebas/entrega-descargas.mjs runs the ZIP service.
 import { spawn } from "node:child_process";
+import { LOCAL_ZIP_TOKEN, LOCAL_ZIP_URL } from "./lib/entregas-local.mjs";
 import { LOCAL_WEBHOOK_SECRET } from "./lib/stripe-local.mjs";
 import { randomUUID } from "node:crypto";
 import { appendFileSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
@@ -118,6 +122,8 @@ const next = spawn("npx", ["next", "dev", "-p", String(APP_PORT)], {
     RESEND_BASE_URL: `http://127.0.0.1:${FAKE_PORT}`,
     GEMINI_ASSISTANT_URL: `http://127.0.0.1:${FAKE_PORT}/gemini`,
     STRIPE_WEBHOOK_SECRET: LOCAL_WEBHOOK_SECRET,
+    ENTREGAS_URL: LOCAL_ZIP_URL,
+    ENTREGAS_TOKEN: LOCAL_ZIP_TOKEN,
   },
   shell: true,
   stdio: "inherit",

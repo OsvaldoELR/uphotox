@@ -206,7 +206,7 @@ Tareas). Antes de v0.26.0 eran «Campañas» y «Seguimientos» por separado;
 | Ajustes: precio por foto extra, formatos de libro, oferta de galería completa | `/ajustes/galerias` | `settings.manage` | `ajustes/gallery-settings.tsx`, `app/actions/gallery-settings.ts` | ⚠️ sin prueba |
 | **Borrado automático de fotos a los 60 días** (v0.36.0): 60 días después de confirmar o de caducar el enlace se borran de R2 y la galería queda `purged_at` (filas, selección, libro/canvas y lista de Lightroom se quedan); también las subidas sin terminar de más de un día. La fecha se ve en la galería («Las fotos se borran del almacenamiento el…») y el cliente «Podrás verlas aquí hasta el…»; después, «ya se borraron» y el enlace «ya no está disponible» | tarea diaria 3:30 UTC; `/galerias/<id>`, `/g/<token>` | — | `lib/gallery-purge.ts`, `lib/gallery.ts` (`photosDeleteDate`, `isPurgeDue`), RPC `purge_gallery_photos` (marca y encola en una transacción, revisa las fechas), `app/api/cron/purge/route.ts`, `client-share.tsx`, `client-gallery.tsx` | `galeria-borrado` · 🧪 `gallery.test.ts` |
 
-## Entregas (módulo `deliveries`, apagado: fases 1 y 2 de `docs/plan-entrega.md`)
+## Entregas (módulo `deliveries`, apagado: fases 1 a 3 de `docs/plan-entrega.md`)
 
 | Función | Dónde | Quién | Archivos | Prueba |
 | --- | --- | --- | --- | --- |
@@ -217,6 +217,8 @@ Tareas). Antes de v0.26.0 eran «Campañas» y «Seguimientos» por separado;
 | Lista de entregas con buscador y filtros (sin enviar, enviadas, sin descargar, caducan pronto, caducadas) | `/entregas` | `deliveries.view` | `app/(authenticated)/entregas/page.tsx`, `entregas/components/delivery-list.tsx` | `entregas`, `entrega-cliente`, `carga` · 🧪 `delivery.test.ts` |
 | Enviar al cliente (correo, tarjeta a «Entregadas», días de Ajustes), enviar de nuevo y alargar el plazo | `/entregas/<id>` | `deliveries.manage` | `entregas/[deliveryId]/components/delivery-share.tsx`, `app/actions/deliveries.ts` (`sendDelivery`, `extendDelivery`), `lib/card-stage.ts` | `entrega-cliente` |
 | Página del cliente: ver las fotos y descargar cada original con su nombre | `/e/<código>` | cliente sin cuenta | `app/e/[token]/`, `lib/delivery-link.ts`, `signedDownloadUrl` (`packages/storage`) | `entrega-cliente` · 🧪 `delivery.test.ts` |
+| «Descargar todas»: ZIP con los originales, en partes si pasa de 2 GB | `/e/<código>/zip/<parte>` | cliente sin cuenta | `services/entregas` (Worker), `app/e/[token]/zip/`, `app/api/entregas/zip/`, `lib/delivery-download.ts`, `lib/delivery-files.ts` | `entrega-descargas` · `npm test` en `services/entregas` · 🧪 `delivery-download.test.ts` |
+| «Guardar en mis fotos» en el móvil, por grupos (iPhone: compartir; Android: descargas) | `/e/<código>` | cliente sin cuenta | `app/e/[token]/components/save-photos.tsx`, `download-all.tsx` | `entrega-descargas` (teléfonos simulados) · 🧪 `delivery-download.test.ts` |
 | Saber si el cliente la abrió y si descargó (las visitas del estudio no cuentan) | `/entregas/<id>`, ficha, historial | `deliveries.view` | `app/actions/client-delivery.ts`, `app/e/[token]/foto/[photoId]/route.ts` | `entrega-cliente` |
 | Recordatorio cuando quedan 7 días y no ha descargado | `GET /api/cron/campaigns` | `CRON_SECRET` | `lib/delivery-notify.tsx` (`sendDeliveryReminders`) | 🧪 `delivery-reminders.test.ts`, `delivery-emails.test.tsx` |
 | Los correos de etapa llevan el enlace de la entrega abierta | — | — | `lib/notify.tsx`, `openDeliveryUrlForCard` | `entrega-cliente` |
