@@ -86,10 +86,6 @@ De desarrollo:
       (prueba alargada al 3 ene) recibirán mañana a las 9:00 «¿lo dejamos
       listo juntos?»; si quieres que también les llegue «Te regalamos N días
       más», vuelve a guardar su prueba con «avisarle por correo».
-- [ ] **Estudios de prueba que quedaron** («Estudio CRM 1797289965405»,
-      «Estudio Catálogo 1797291819829», 14 dic): pruebas del navegador que
-      no se borraron; salen en el superadmin como pruebas vencidas. Borrarlos
-      cuando se revise.
 - [ ] **Siguiente: el paso 5 del lanzamiento** (cobros con Stripe
       Connect, por fases en `docs/plan-pagos.md`; antes, las decisiones y
       tareas de Osvaldo de sus puntos 7 y 8). El asistente de ayuda tiene hecha la fase 1 (v0.33.0); las
@@ -560,6 +556,10 @@ números de Lente Libre salen en los consejos (confirmarlo con Eliza).
 `app/(authenticated)/llamada/`, `app/(authenticated)/opinion/`,
 `app/consejos/`, plantilla `packages/email/templates/platform-note.tsx`;
 `lib/email.ts` admite copia y adjuntos.
+
+**Después:** borrados los dos estudios de pruebas que quedaron del 14 dic
+(«Estudio CRM 1797289965405» y «Estudio Catálogo 1797291819829»: sin fotos
+ni archivos; sus cuentas de prueba `@resend.dev` siguen, sin estudio).
 
 **Comprobado:** 432 pruebas unitarias; prueba del navegador nueva
 `acompanamiento` en local (todo, con Resend falso, que ahora guarda copia,
