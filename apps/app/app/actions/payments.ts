@@ -1,10 +1,11 @@
 "use server";
 
 import { createAdminClient } from "@repo/database/admin";
+import { createClient } from "@repo/database/server";
 import { log } from "@repo/observability/log";
 import { revalidatePath } from "next/cache";
 import { env } from "@/env";
-import type { PaymentsStatus } from "@/lib/payments";
+import { cleanPaymentMethods, type PaymentsStatus } from "@/lib/payments";
 import {
   accountSessionSecret,
   createStudioAccount,
@@ -168,4 +169,109 @@ export const refreshPaymentsStatus = async (): Promise<{
   );
   revalidate();
   return { status };
+};
+
+export interface PaymentRulesInput {
+  readonly depositAmount: number | null;
+  readonly depositMode: string;
+  readonly methods: readonly string[];
+  readonly offline: boolean;
+  readonly types: readonly {
+    readonly amount: number | null;
+    readonly id: number;
+    readonly mode: string;
+  }[];
+}
+
+const TYPE_MODES = new Set(["studio", "off", "fixed", "percent"]);
+
+/** A deposit amount that fits its mode, or an error to show. */
+const depositProblem = (mode: string, amount: number | null) => {
+  if (mode === "fixed" && !(amount && amount >= 1 && amount <= 99_999)) {
+    return "Escribe la cantidad fija del depósito, en dólares.";
+  }
+
+  if (mode === "percent" && !(amount && amount >= 1 && amount <= 100)) {
+    return "El porcentaje del depósito va de 1 a 100.";
+  }
+
+  return null;
+};
+
+/**
+ * Ajustes → Pagos (settings.manage, through RLS): the deposit, per studio
+ * and per session type, and the payments written down outside Uphotox.
+ */
+export const savePaymentRules = async (
+  input: PaymentRulesInput
+): Promise<{ ok: true } | { error: string }> => {
+  const context = await paymentsContext();
+
+  if (!context?.can("settings.manage")) {
+    return { error: OFF };
+  }
+
+  const mode = ["off", "fixed", "percent"].includes(input.depositMode)
+    ? input.depositMode
+    : "off";
+  const problem = depositProblem(mode, input.depositAmount);
+
+  if (problem) {
+    return { error: problem };
+  }
+
+  const methods = cleanPaymentMethods(input.methods);
+
+  if (input.offline && methods.length === 0) {
+    return { error: "Añade al menos una forma de pago, por ejemplo Zelle." };
+  }
+
+  for (const type of input.types) {
+    if (!TYPE_MODES.has(type.mode)) {
+      return { error: "Revisa el depósito de los tipos de sesión." };
+    }
+
+    const typeProblem = depositProblem(type.mode, type.amount);
+
+    if (typeProblem) {
+      return { error: typeProblem };
+    }
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("studios")
+    .update({
+      deposit_mode: mode,
+      deposit_amount: mode === "off" ? null : input.depositAmount,
+      offline_payments: input.offline,
+      ...(methods.length > 0 ? { payment_methods: methods } : {}),
+    })
+    .eq("id", context.studio.id);
+
+  if (error) {
+    log.error("payments: could not save the rules", { error: error.message });
+    return { error: "No se pudieron guardar los ajustes de pagos." };
+  }
+
+  const results = await Promise.all(
+    input.types.map((type) =>
+      supabase
+        .from("session_types")
+        .update({
+          deposit_mode: type.mode,
+          deposit_amount: ["fixed", "percent"].includes(type.mode)
+            ? type.amount
+            : null,
+        })
+        .eq("id", type.id)
+    )
+  );
+
+  if (results.some((result) => result.error)) {
+    return { error: "No se pudo guardar el depósito de algún tipo de sesión." };
+  }
+
+  revalidate();
+  return { ok: true };
 };

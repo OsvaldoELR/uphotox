@@ -194,6 +194,7 @@ const SUGGESTIONS: readonly {
     module: "payments",
     questions: [
       "¿Qué necesito para activar los cobros?",
+      "¿Cómo pongo el depósito que pido?",
       "¿Uphotox ve mi SSN o mi banco?",
     ],
   },
@@ -251,6 +252,7 @@ const SUGGESTIONS: readonly {
     module: "payments",
     questions: [
       "¿Cuándo llega el dinero a mi banco?",
+      "¿Cómo le pido un pago a un cliente?",
       "¿Cómo devuelvo un cobro?",
     ],
   },

@@ -11,6 +11,8 @@ import {
 } from "@/lib/crm";
 import { loadTasks, loadTeam, loadTimeline } from "@/lib/crm-data";
 import { dayKey } from "@/lib/dates";
+import { toLine } from "@/lib/payment-requests";
+import { keptCents, type PaymentStatus } from "@/lib/payments";
 import { requirePermission } from "@/lib/studio";
 import { Header } from "../../components/header";
 import { ClientRecord } from "./components/client-record";
@@ -37,22 +39,36 @@ const ClientPage = async ({ params }: ClientPageProperties) => {
   const crm = context.studio.modules.includes("crm");
   const marketing = context.studio.modules.includes("campaigns");
   // The client and what only needs its id, at once.
-  const [{ data: client }, tasks, team, tagRows] = await Promise.all([
-    supabase
-      .from("clients")
-      .select(
-        "id, full_name, email, phone, notes, created_at, unsubscribed_at, tags:client_tags(name), people:client_people(id, name, relation, birth_date), cards(id, title, session_at, board_id, created_at, boards(name), board_stages!cards_stage_id_board_id_fkey(name), package:packages!cards_package_fkey(name, price), card_extras(extra:extras!card_extras_extra_fkey(price)))"
-      )
-      .eq("id", clientId)
-      .maybeSingle(),
-    marketing
-      ? loadTasks(supabase, { clientId, doneSince: "1970-01-01T00:00:00Z" })
-      : Promise.resolve([]),
-    loadTeam(supabase),
-    crm
-      ? supabase.from("client_tags").select("name").limit(5000)
-      : Promise.resolve({ data: [] }),
-  ]);
+  const canViewPayments =
+    context.can("payments.view") || context.can("payments.manage");
+  const [{ data: client }, tasks, team, tagRows, paymentRows] =
+    await Promise.all([
+      supabase
+        .from("clients")
+        .select(
+          "id, full_name, email, phone, notes, created_at, unsubscribed_at, tags:client_tags(name), people:client_people(id, name, relation, birth_date), cards(id, title, session_at, board_id, created_at, boards(name), board_stages!cards_stage_id_board_id_fkey(name), package:packages!cards_package_fkey(name, price), card_extras(extra:extras!card_extras_extra_fkey(price)))"
+        )
+        .eq("id", clientId)
+        .maybeSingle(),
+      marketing
+        ? loadTasks(supabase, { clientId, doneSince: "1970-01-01T00:00:00Z" })
+        : Promise.resolve([]),
+      loadTeam(supabase),
+      crm
+        ? supabase.from("client_tags").select("name").limit(5000)
+        : Promise.resolve({ data: [] }),
+      canViewPayments
+        ? supabase
+            .from("payments")
+            .select(
+              "id, kind, description, amount_cents, refunded_cents, status, method, method_label, paid_at, created_at, card:cards!payments_card_id_studio_id_fkey(title)"
+            )
+            .eq("client_id", clientId)
+            .neq("status", "canceled")
+            .order("created_at", { ascending: false })
+            .limit(200)
+        : Promise.resolve({ data: null }),
+    ]);
 
   // RLS hides other studios' clients (and, for «only assigned» members,
   // clients without a card of theirs).
@@ -147,6 +163,29 @@ const ClientPage = async ({ params }: ClientPageProperties) => {
                   : nextMilestone(person.birth_date, today);
               })(),
             })),
+          payments: paymentRows.data
+            ? {
+                paidCents: paymentRows.data.reduce(
+                  (sum, row) => sum + keptCents(toLine(row)),
+                  0
+                ),
+                pendingCents: paymentRows.data
+                  .filter((row) => row.status === "pending")
+                  .reduce((sum, row) => sum + row.amount_cents, 0),
+                list: paymentRows.data.map((row) => ({
+                  id: row.id,
+                  cardTitle: row.card?.title ?? null,
+                  description: row.description,
+                  amountCents: row.amount_cents,
+                  status: row.status as PaymentStatus,
+                  how:
+                    row.method === "offline"
+                      ? (row.method_label ?? "Fuera de Uphotox")
+                      : "Enlace de pago",
+                  at: row.paid_at ?? row.created_at,
+                })),
+              }
+            : null,
           sessions: cards.map((card) => ({
             id: card.id,
             title: card.title,

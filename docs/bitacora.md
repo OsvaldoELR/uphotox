@@ -25,13 +25,13 @@ Documentos relacionados:
 
 ---
 
-## Estado actual (27 dic 2026 · versión 0.41.0)
+## Estado actual (27 dic 2026 · versión 0.42.0)
 
-Versión publicada: **v0.41.0** (historial de versiones en `CHANGELOG.md`).
+Versión publicada: **v0.42.0** (historial de versiones en `CHANGELOG.md`).
 
 | Módulo | Estado | Dónde |
 | --- | --- | --- |
-| Pagos (módulo `payments`, apagado) | v0.40.0, fase 5a de `docs/plan-pagos.md`: la dueña activa los cobros en Ajustes → Pagos (qué tener a mano, cuatro tarjetas que se marcan solas, alta de Stripe dentro de Uphotox) y ve saldo, transferencias, cobros, disputas y documentos en Pagos. Cuenta v2 de Stripe sin panel; Stripe cobra sus comisiones y responde por las pérdidas. Todavía no cobra a los clientes (5b) | `/ajustes/pagos`, `/pagos`, `lib/stripe-connect.ts` |
+| Pagos (módulo `payments`, apagado) | v0.40.0, fase 5a de `docs/plan-pagos.md`: la dueña activa los cobros en Ajustes → Pagos (qué tener a mano, cuatro tarjetas que se marcan solas, alta de Stripe dentro de Uphotox) y ve saldo, transferencias, cobros, disputas y documentos en Pagos. Cuenta v2 de Stripe sin panel; Stripe cobra sus comisiones y responde por las pérdidas. v0.42.0, fase 5b: «Pedir un pago» desde la tarjeta (enlace `/pagar/…` por WhatsApp o correo, cobro directo en la cuenta del estudio), «Apuntar un pago» de fuera, marca en el tablero, pagos en la ficha del cliente, depósito configurable. Falta la parte real de Stripe para cobrar de verdad (`docs/plan-pagos.md`, «Para cobrar de verdad») | `/ajustes/pagos`, `/pagos`, `/pagar/<código>`, `lib/payment-requests.ts` |
 | Login, registro y onboarding | Hecho | `/sign-in`, `/sign-up`, `/onboarding` |
 | Carga de pantallas | v0.37.0: al pulsar un enlace, barra arriba e icono del menú girando; cada pantalla principal enseña su forma en gris (esqueleto) mientras llegan los datos; en el móvil el menú se cierra al tocar | toda la app, `components/navigation-progress.tsx`, `loading.tsx` |
 | Aviso de versión nueva | v0.36.0: si una pestaña abierta tiene una versión vieja, sale «Hay una versión nueva de Uphotox» con las novedades (`LATEST_NEWS` en `lib/app-version.ts`, se reescribe en cada versión) y «Actualizar»; en la galería del cliente, un aviso sin novedades | toda la app, `/g/<token>` |
@@ -96,9 +96,15 @@ De desarrollo:
       (prueba alargada al 3 ene) recibirán mañana a las 9:00 «¿lo dejamos
       listo juntos?»; si quieres que también les llegue «Te regalamos N días
       más», vuelve a guardar su prueba con «avisarle por correo».
-- [ ] **Siguiente: el paso 5 del lanzamiento** (cobros con Stripe
-      Connect, por fases en `docs/plan-pagos.md`; antes, las decisiones y
-      tareas de Osvaldo de sus puntos 7 y 8). El asistente de ayuda tiene hecha la fase 1 (v0.33.0); las
+- [ ] **Pagos · lo que te toca para cobrar de verdad** (v0.42.0): los
+      cinco pasos de «Para cobrar de verdad» en `docs/plan-pagos.md` (clave
+      publicable real en Vercel, permisos de Connect en la clave
+      restringida, destino de eventos de cuentas conectadas con su secreto
+      `STRIPE_CONNECT_WEBHOOK_SECRET`, «confirmar la integración», y un pago
+      de $1 con Lente Libre devuelto desde Pagos).
+- [ ] **Siguiente en Pagos: la fase 5c** (depósito en el formulario de
+      reserva, con el hueco retenido 30 min) y después 5d (extras de la
+      galería) y 5e (plazos), en `docs/plan-pagos.md`. El asistente de ayuda tiene hecha la fase 1 (v0.33.0); las
       fases 2 (hace cosas) y 3 (avisa solo) están en `docs/plan-asistente.md`.
 - [ ] **Ayuda · probarla** (v0.33.0): abrir «Ayuda» en el menú y hacerle
       unas preguntas reales de la dueña; leer el centro de ayuda
@@ -404,6 +410,82 @@ editar, paquetes y pagos.
 ---
 
 ## Historial
+
+### 27 dic 2026 · v0.42.0 · Pagos, fase 5b: pedir y apuntar pagos desde la tarjeta
+
+**Qué hace.** Con el módulo Pagos encendido (sigue apagado para todos), la
+tarjeta tiene un bloque **Pagos** con el total (paquete + extras a los precios
+de hoy), lo pagado y lo que falta, y cada pago con su estado:
+- **«Pedir un pago»**: el depósito (de Ajustes → Pagos), el resto (lo que
+  falta menos lo ya pedido) u otra cantidad, con el texto que verá el
+  cliente. Crea un enlace `/pagar/<código>` que se manda con «Enviar por
+  WhatsApp» (mensaje ya escrito al número del cliente), «Enviar por correo»
+  (plantilla `payment-request`, con la marca del estudio) o «Copiar enlace».
+  «Cancelar» lo deja sin efecto y cierra su página de Stripe.
+- **La página del cliente** (`/pagar/<código>`, sin cuenta): logo y color del
+  estudio, qué paga y cuánto, «Pagar» → página de Stripe Checkout **en la
+  cuenta del estudio** (cobro directo; recibo de Stripe con el nombre del
+  estudio). Al volver ve «¡Gracias! Tu pago está hecho».
+- **«Apuntar un pago»** de fuera: cantidad, cómo (las formas del estudio),
+  si es depósito, resto u otro, y el día. «Quitar» si fue un error.
+- **Tablero**: «Sin pagar», «Falta $245», «Pagado» o «En disputa».
+- **Ficha del cliente**: lo pagado en todas sus sesiones y la lista.
+- **Correo «Pago recibido»** a la dueña y a la responsable de la tarjeta.
+- **Ajustes → Pagos**: depósito sin, fijo o porcentaje (sobre paquete y
+  extras, redondeado a dólares, nunca más que el total) y por tipo de sesión;
+  interruptor «Pagos fuera de Uphotox» con su lista de formas de pago.
+- El permiso `payments.manage` se llama «Pedir pagos, devolverlos y
+  responder disputas».
+
+**Decisiones.**
+- Las cantidades del depósito y del resto se calculan en el servidor; del
+  navegador solo se acepta «Otra cantidad».
+- Los pagos de Stripe solo los escribe el servidor; por la base de datos
+  (RLS) el equipo solo puede escribir pagos `offline`.
+- Una sola página de Stripe abierta por pago: se reutiliza si le quedan más
+  de 5 minutos; si no, se cierra antes de crear otra, para que nunca entren
+  dos pagos del mismo enlace.
+- Se da por pagado con el aviso de Stripe (webhook de Connect, con su propio
+  secreto y una tabla `stripe_events` para no aplicarlo dos veces) **o** al
+  volver de Stripe (la página lee la sesión), lo que llegue antes.
+- El historial de la tarjeta dice «pidió un pago», «el cliente pagó» o «pago
+  devuelto», **sin cantidades**: el dinero solo lo ve quien tiene
+  `payments.view`.
+- Basta con que el estudio tenga cuenta de Stripe para que salga «Pedir un
+  pago»; si Stripe aún no le deja cobrar, al pedir se vuelve a leer la
+  cuenta y lo dice.
+
+**Dónde está.**
+- Migración `20261227220000_payment_requests.sql` (aplicada): tabla
+  `payments`, `stripe_events`, columnas de depósito y pagos de fuera en
+  `studios` y `session_types`, tipos nuevos del historial.
+- Reglas puras en `lib/payments.ts` (`depositFor`, `cardBalance`,
+  `paymentBadge`, `requestOptions`…; `__tests__/payment-requests.test.ts`).
+- Servidor: `lib/payment-requests.ts` (cuenta de la tarjeta, página de
+  Stripe, aplicar pagos, devoluciones y disputas), `lib/payment-notify.tsx`,
+  `app/actions/payment-requests.ts`, `app/actions/pay.ts`,
+  `app/api/stripe/connect-webhook/route.ts`.
+- Pantallas: `tableros/[boardId]/components/card-payments.tsx`,
+  `components/payment-chips.tsx`, `app/pagar/[token]`,
+  `clientes/[clientId]/components/client-payments.tsx`,
+  `ajustes/pagos/payment-rules.tsx`.
+- Manual «Cobros», guía de la tarjeta, preguntas de «Ayuda», mapa de
+  funciones, registro de videos y `docs/plan-pagos.md` («Para cobrar de
+  verdad»).
+
+**Cómo se probó.**
+- Pruebas unitarias: 505 bien; `tsc` limpio; Biome en los archivos tocados.
+- Prueba nueva del navegador `cobros` (47 comprobaciones) con un **Stripe
+  falso** en `servidor.mjs` (`lib/stripe-falso.mjs`): contesta por las
+  cuentas `acct_pruebas…`, tiene su página de pago y firma el aviso de
+  Connect; todo lo demás lo pasa al sandbox de Stripe de verdad. Recorre:
+  módulo apagado, totales, Ajustes, pedir el depósito, WhatsApp y correo,
+  pagar (con aviso y sin aviso), «Otra cantidad», el resto, cancelar,
+  apuntar un Zelle, devolución, evento de otra cuenta, sin firma, ficha del
+  cliente, quitar, permisos, otro estudio y la API.
+- También bien: `pagos` (27, contra el sandbox real a través del proxy),
+  `suscripcion` 27, `tableros` 38, `crm` 33, `ajustes` 23, `modulos` 22,
+  `equipo` 25, `guias` 32, `carga` 67.
 
 ### 27 dic 2026 · v0.41.0 · Entregas, fase 2: el cliente ve y descarga sus fotos
 

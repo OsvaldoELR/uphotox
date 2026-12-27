@@ -99,7 +99,7 @@ export const PaymentsDashboard = ({
           {tab !== "summary" && tab !== "documents" && !manage ? (
             <p className="text-muted-foreground text-xs">
               Para devolver un cobro o responder una disputa hace falta el
-              permiso «Devolver cobros y responder disputas».
+              permiso «Pedir pagos, devolverlos y responder disputas».
             </p>
           ) : null}
         </Panel>

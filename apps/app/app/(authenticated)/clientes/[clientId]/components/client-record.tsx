@@ -17,6 +17,7 @@ import { useTimeZone } from "@/components/time-zone";
 import type { TeamMember, TimelineEntry } from "@/lib/crm-data";
 import { formatInZone } from "@/lib/dates";
 import { ClientDetails, ContactLinks, Sessions } from "./client-details";
+import { ClientPayments } from "./client-payments";
 import { ImportantDates } from "./important-dates";
 import { TagsEditor } from "./tags-editor";
 import { Timeline } from "./timeline";
@@ -220,6 +221,7 @@ export const ClientRecord = ({
             <div data-tour="client-sessions">
               <Sessions client={client} />
             </div>
+            {client.payments && <ClientPayments payments={client.payments} />}
             <div data-tour="client-details">
               <ClientDetails access={access} client={client} />
             </div>
@@ -234,6 +236,7 @@ export const ClientRecord = ({
           <div data-tour="client-details">
             <ClientDetails access={access} client={client} />
           </div>
+          {client.payments && <ClientPayments payments={client.payments} />}
         </div>
       )}
     </div>

@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import type { SyntheticEvent } from "react";
+import { PaymentBadge } from "@/components/payment-chips";
 import { useTimeZone } from "@/components/time-zone";
 import { formatDateTime, initials, timeInStage } from "./format";
 import type {
@@ -147,6 +148,13 @@ export const BoardCard = ({
               <p className="truncate text-muted-foreground text-xs">
                 {client.full_name}
               </p>
+            )}
+            {card.payment_badge && (
+              <PaymentBadge
+                className="mt-1.5 inline-block w-fit"
+                text={card.payment_badge.text}
+                tone={card.payment_badge.tone}
+              />
             )}
             <div className="mt-1.5 flex items-center gap-2 text-muted-foreground">
               {card.session_at && (

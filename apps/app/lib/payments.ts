@@ -216,3 +216,340 @@ export const accountPrefill = ({
   mcc: "7221",
   productDescription: "Sesiones de fotografía y fotos impresas",
 });
+
+// ---------------------------------------------------------------------------
+// Phase 5b: asking for payments and writing them down (docs/plan-pagos.md).
+// Amounts are cents (integers) everywhere; the catalog keeps dollars.
+// ---------------------------------------------------------------------------
+
+export type PaymentKind =
+  | "deposit"
+  | "balance"
+  | "extras"
+  | "full_gallery"
+  | "installment"
+  | "other";
+
+export type PaymentStatus =
+  | "pending"
+  | "paid"
+  | "canceled"
+  | "refunded"
+  | "partially_refunded"
+  | "disputed";
+
+export type PaymentMethod = "stripe" | "offline";
+
+/** Stripe's smallest charge in dollars ($0.50), and our largest. */
+export const MIN_PAYMENT_CENTS = 50;
+export const MAX_PAYMENT_CENTS = 9_999_999;
+
+export const PAYMENT_KIND_LABEL: Record<PaymentKind, string> = {
+  deposit: "Depósito",
+  balance: "Resto",
+  extras: "Fotos extra",
+  full_gallery: "Galería completa",
+  installment: "Plazo",
+  other: "Pago",
+};
+
+export const PAYMENT_STATUS_LABEL: Record<PaymentStatus, string> = {
+  pending: "Sin pagar",
+  paid: "Pagado",
+  canceled: "Cancelado",
+  refunded: "Devuelto",
+  partially_refunded: "Devuelto en parte",
+  disputed: "En disputa",
+};
+
+/** Dollars from the catalog (numeric, maybe a string) to cents. */
+export const toCents = (dollars: number | string | null | undefined) => {
+  const value = typeof dollars === "string" ? Number(dollars) : dollars;
+  return typeof value === "number" && Number.isFinite(value)
+    ? Math.round(value * 100)
+    : null;
+};
+
+const whole = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+  maximumFractionDigits: 0,
+});
+const exact = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+  minimumFractionDigits: 2,
+});
+
+/** «$245», or «$245.50» when there are cents. */
+export const formatMoney = (cents: number) =>
+  (cents % 100 === 0 ? whole : exact).format(cents / 100);
+
+const SPACES = /\s+/g;
+const SPACE = /\s+/;
+const MONEY = /^\$?\s*(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{1,2}))?$/;
+
+/** What the studio typed («245», «$1,200.50») in cents, or null. */
+export const parseMoney = (input: string) => {
+  const match = MONEY.exec(input.trim());
+
+  if (!match) {
+    return null;
+  }
+
+  const dollars = Number(match[1].replaceAll(",", ""));
+  const cents = Number((match[2] ?? "").padEnd(2, "0"));
+  return dollars * 100 + cents;
+};
+
+export type DepositMode = "off" | "fixed" | "percent";
+
+export interface DepositSetting {
+  /** Dollars (fixed) or a percent (1–100). */
+  readonly amount: number | null;
+  readonly mode: DepositMode;
+}
+
+export const toDepositMode = (value: string | null | undefined): DepositMode =>
+  value === "fixed" || value === "percent" ? value : "off";
+
+/**
+ * The session type's own deposit when it has one ("studio" = the studio's).
+ */
+export const depositSettingFor = (
+  studio: DepositSetting,
+  type: { readonly amount: number | null; readonly mode: string } | null
+): DepositSetting =>
+  type && type.mode !== "studio"
+    ? { mode: toDepositMode(type.mode), amount: type.amount }
+    : studio;
+
+/**
+ * The deposit in cents, or null without one. A percent is of the package
+ * and its extras, rounded to whole dollars; neither kind is ever more than
+ * the total, nor less than Stripe's minimum.
+ */
+export const depositFor = (
+  setting: DepositSetting,
+  totalCents: number | null
+) => {
+  if (setting.mode === "off" || !setting.amount || setting.amount <= 0) {
+    return null;
+  }
+
+  let cents: number | null = null;
+
+  if (setting.mode === "fixed") {
+    cents = Math.round(setting.amount * 100);
+  } else if (totalCents && totalCents > 0) {
+    cents =
+      Math.round((totalCents * Math.min(setting.amount, 100)) / 100 / 100) *
+      100;
+  }
+
+  if (cents !== null && totalCents && totalCents > 0) {
+    cents = Math.min(cents, totalCents);
+  }
+
+  return cents !== null && cents >= MIN_PAYMENT_CENTS ? cents : null;
+};
+
+/** The part of a payment row these rules read. */
+export interface PaymentLine {
+  readonly amountCents: number;
+  readonly kind: PaymentKind;
+  readonly refundedCents: number;
+  readonly status: PaymentStatus;
+}
+
+/** What still counts as paid: refunds and open disputes take it back. */
+export const keptCents = (payment: PaymentLine) => {
+  switch (payment.status) {
+    case "paid":
+    case "partially_refunded":
+      return payment.amountCents - payment.refundedCents;
+    default:
+      return 0;
+  }
+};
+
+export interface CardBalance {
+  /** Left to pay, or null when the card has no package price. */
+  readonly dueCents: number | null;
+  readonly paidCents: number;
+  /** Asked and not paid yet. */
+  readonly pendingCents: number;
+  readonly totalCents: number | null;
+}
+
+/** Total of the package and extras against what was paid and asked. */
+export const cardBalance = (
+  totalCents: number | null,
+  payments: readonly PaymentLine[]
+): CardBalance => {
+  const paidCents = payments.reduce((sum, p) => sum + keptCents(p), 0);
+  const pendingCents = payments
+    .filter((p) => p.status === "pending")
+    .reduce((sum, p) => sum + p.amountCents, 0);
+  const total = totalCents && totalCents > 0 ? totalCents : null;
+
+  return {
+    totalCents: total,
+    paidCents,
+    pendingCents,
+    dueCents: total === null ? null : Math.max(total - paidCents, 0),
+  };
+};
+
+export type BadgeTone = "ok" | "due" | "warn";
+
+/**
+ * The mark on the board card: «Pagado», «Falta $245», «Sin pagar» or «En
+ * disputa». Null when nothing was asked or paid (most cards).
+ */
+export const paymentBadge = (
+  balance: CardBalance,
+  payments: readonly PaymentLine[]
+): { readonly text: string; readonly tone: BadgeTone } | null => {
+  if (payments.some((p) => p.status === "disputed")) {
+    return { text: "En disputa", tone: "warn" };
+  }
+
+  if (balance.paidCents > 0) {
+    if (balance.dueCents === null) {
+      return { text: `Pagado ${formatMoney(balance.paidCents)}`, tone: "ok" };
+    }
+
+    return balance.dueCents === 0
+      ? { text: "Pagado", tone: "ok" }
+      : { text: `Falta ${formatMoney(balance.dueCents)}`, tone: "due" };
+  }
+
+  return balance.pendingCents > 0 ? { text: "Sin pagar", tone: "due" } : null;
+};
+
+/** «Pedir un pago»: what the studio can ask for now, with its amount. */
+export const requestOptions = ({
+  balance,
+  depositCents,
+  payments,
+}: {
+  readonly balance: CardBalance;
+  readonly depositCents: number | null;
+  readonly payments: readonly PaymentLine[];
+}): readonly {
+  readonly amountCents: number | null;
+  readonly kind: "deposit" | "balance" | "other";
+}[] => {
+  const options: {
+    amountCents: number | null;
+    kind: "deposit" | "balance" | "other";
+  }[] = [];
+  const depositTaken = payments.some(
+    (p) => p.kind === "deposit" && (p.status === "pending" || keptCents(p) > 0)
+  );
+
+  if (depositCents && !depositTaken && balance.paidCents === 0) {
+    options.push({ kind: "deposit", amountCents: depositCents });
+  }
+
+  // The rest: what is left once what was asked is paid.
+  const rest =
+    balance.dueCents === null ? null : balance.dueCents - balance.pendingCents;
+
+  if (rest !== null && rest >= MIN_PAYMENT_CENTS) {
+    options.push({ kind: "balance", amountCents: rest });
+  }
+
+  options.push({ kind: "other", amountCents: null });
+  return options;
+};
+
+/** What the client reads on the link, the email and Stripe's page. */
+export const paymentDescription = (
+  kind: PaymentKind,
+  sessionTypeName: string | null
+) => {
+  const session = sessionTypeName?.trim()
+    ? `tu sesión de ${sessionTypeName.trim().toLowerCase()}`
+    : "tu sesión";
+
+  switch (kind) {
+    case "deposit":
+      return `Depósito de ${session}`;
+    case "balance":
+      return `Resto de ${session}`;
+    case "extras":
+      return `Fotos extra de ${session}`;
+    case "full_gallery":
+      return `Galería completa de ${session}`;
+    case "installment":
+      return `Plazo de ${session}`;
+    default:
+      return `Pago de ${session}`;
+  }
+};
+
+/** The studio's own ways of being paid: trimmed, no repeats, at most 12. */
+export const cleanPaymentMethods = (methods: readonly string[]) => {
+  const seen = new Set<string>();
+  const clean: string[] = [];
+
+  for (const method of methods) {
+    const label = method.replace(SPACES, " ").trim().slice(0, 40);
+    const key = label.toLocaleLowerCase("es");
+
+    if (label && !seen.has(key) && clean.length < 12) {
+      seen.add(key);
+      clean.push(label);
+    }
+  }
+
+  return clean;
+};
+
+/** The WhatsApp message with the link, in the studio's voice. */
+export const paymentRequestMessage = ({
+  amountCents,
+  clientName,
+  description,
+  studioName,
+  url,
+}: {
+  readonly amountCents: number;
+  readonly clientName: string | null;
+  readonly description: string;
+  readonly studioName: string;
+  readonly url: string;
+}) => {
+  const first = clientName?.trim().split(SPACE)[0];
+  const hello = first ? `Hola ${first}` : "Hola";
+
+  return `${hello}, soy de ${studioName}. Este es el enlace para pagar «${description}» (${formatMoney(amountCents)}) con tarjeta, Apple Pay o Google Pay: ${url}`;
+};
+
+/** Stripe keeps a Checkout page open at least 30 minutes; we ask for 31. */
+export const CHECKOUT_MINUTES = 31;
+
+/**
+ * Whether the open Checkout page can still be sent to the client, or a new
+ * one is needed (it closes in under 5 minutes, or it is gone).
+ */
+export const checkoutReusable = (
+  expiresAt: string | null,
+  now: Date = new Date()
+) =>
+  Boolean(expiresAt) &&
+  new Date(expiresAt as string).getTime() - now.getTime() > 5 * 60 * 1000;
+
+/** Status after Stripe's refund total for the charge. */
+export const statusAfterRefund = (
+  amountCents: number,
+  refundedCents: number
+): PaymentStatus => {
+  if (refundedCents <= 0) {
+    return "paid";
+  }
+
+  return refundedCents >= amountCents ? "refunded" : "partially_refunded";
+};

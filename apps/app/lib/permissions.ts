@@ -86,7 +86,7 @@ export const PERMISSION_GROUPS = [
       { key: "payments.view", label: "Ver los cobros a los clientes" },
       {
         key: "payments.manage",
-        label: "Devolver cobros y responder disputas",
+        label: "Pedir pagos, devolverlos y responder disputas",
       },
     ],
   },

@@ -224,12 +224,14 @@ Tareas). Antes de v0.26.0 eran «Campañas» y «Seguimientos» por separado;
 | Días para descargar (30, 90 o 365) | `/ajustes/entregas` | `settings.manage` | `ajustes/entregas/` | `entregas` |
 | Borrado diario de subidas sin terminar | `GET /api/cron/purge` | `CRON_SECRET` | `lib/delivery-data.ts` | `entregas` |
 
-## Pagos (módulo `payments`, apagado: fase 5a de `docs/plan-pagos.md`)
+## Pagos (módulo `payments`, apagado: fases 5a y 5b de `docs/plan-pagos.md`)
 
 Cada estudio tiene su cuenta de Stripe (Connect, cuentas v2 sin panel de
 Stripe; Stripe cobra sus comisiones y responde por las pérdidas). El alta, el
 saldo, las transferencias, los cobros y las disputas son componentes
-incrustados de Stripe dentro de Uphotox. Cobrar a los clientes llega en 5b.
+incrustados de Stripe dentro de Uphotox. Desde 5b el estudio pide pagos
+desde la tarjeta (enlace `/pagar/<token>`, cobro directo en su cuenta con
+Stripe Checkout) y apunta los de fuera; el depósito al reservar llega en 5c.
 
 | Función | Dónde | Quién | Archivos | Prueba |
 | --- | --- | --- | --- | --- |
@@ -239,6 +241,14 @@ incrustados de Stripe dentro de Uphotox. Cobrar a los clientes llega en 5b.
 | Datos del negocio y del banco, avisos de Stripe | `/ajustes/pagos` | la dueña | `ConnectAccountManagement`, `ConnectNotificationBanner` | ⚠️ sin prueba (necesita un alta terminada) |
 | Pagos: Saldo y transferencias, Cobros (devolver), Disputas, Documentos | `/pagos` | Saldo y Documentos: la dueña; Cobros y Disputas: `payments.view` (devolver y disputas: `payments.manage`) | `pagos/page.tsx`, `pagos/payments-dashboard.tsx`, `accountSessionSecret` | `pagos`, `carga` |
 | CSP y cabeceras para los iframes de Stripe (sin COEP ni COOP solo en estas páginas) | `/pagos`, `/ajustes/pagos` | — | `lib/csp.ts` (`stripeConnect`), `proxy.ts` | `pagos` · 🧪 `csp.test.ts` |
+| Depósito del estudio (sin, fijo, porcentaje del paquete + extras) y por tipo de sesión; pagos fuera de Uphotox (interruptor y formas de pago) | `/ajustes/pagos` | `settings.manage` | `ajustes/pagos/payment-rules.tsx`, `savePaymentRules` (`app/actions/payments.ts`), `lib/payments.ts` (`depositFor`, `cleanPaymentMethods`) | `cobros` · 🧪 `payment-requests.test.ts` |
+| Bloque «Pagos» de la tarjeta: total, pagado, falta y cada pago con su estado | ficha de la tarjeta | `payments.view` | `tableros/[boardId]/components/card-payments.tsx`, `getCardPayments` (`app/actions/payment-requests.ts`), `lib/payment-requests.ts` (`loadCardMoney`) | `cobros` |
+| «Pedir un pago» (depósito, el resto, otra cantidad) → enlace; «Enviar por WhatsApp», «Enviar por correo», «Copiar enlace», «Cancelar» | ficha de la tarjeta | `payments.manage` | `requestPayment`, `emailPaymentRequest`, `cancelPaymentRequest`, `lib/payment-notify.tsx`, plantilla `payment-request` | `cobros` |
+| «Apuntar un pago» de fuera (efectivo, Zelle…) y «Quitar» | ficha de la tarjeta | `payments.manage` (RLS: solo `method = offline`) | `recordPayment`, `removePayment` | `cobros` |
+| Marca en el tablero: «Sin pagar», «Falta $245», «Pagado», «En disputa» | tablero | `payments.view` | `loadBoardPaymentBadges`, `paymentBadge`, `components/payment-chips.tsx` | `cobros` · 🧪 `payment-requests.test.ts` |
+| Pagos del cliente en su ficha (total pagado de todas sus sesiones) | `/clientes/<id>` | `payments.view` | `clientes/[clientId]/components/client-payments.tsx` | `cobros` |
+| Página de pago del cliente: marca del estudio, qué y cuánto, «Pagar» → Stripe Checkout en la cuenta del estudio (una página abierta a la vez, 31 min); al volver lee el pago aunque no haya llegado el aviso | `/pagar/<token>` (pública) | el cliente, sin cuenta | `app/pagar/[token]`, `app/actions/pay.ts`, `checkoutForPayment` | `cobros` |
+| Webhook de Connect: pagado, devuelto, disputa; cada evento una vez (`stripe_events`); «Pago recibido» a la dueña y la responsable | `POST /api/stripe/connect-webhook` | firma `STRIPE_CONNECT_WEBHOOK_SECRET` | `app/api/stripe/connect-webhook/route.ts`, `applyCheckoutSession`, `applyRefund`, `applyDispute`, plantilla `payment-received` | `cobros` (Stripe falso de `servidor.mjs`) |
 
 ## Editor con IA (módulo `editor`)
 
@@ -366,6 +376,10 @@ Por orden de riesgo (lo que más se usa cada día, primero):
 5. **Editor** (cuesta dinero por foto: mejor una prueba que falsee el
    servicio).
 6. **Panel de plataforma** y estudio pausado.
+7. **Pagos con Stripe de verdad**: `cobros` paga con el Stripe falso de
+   `servidor.mjs`; el pago en una cuenta conectada real, las disputas y el
+   depósito por tipo de sesión en Ajustes no tienen prueba (se prueban a mano
+   con Lente Libre cuando la parte real de Stripe esté lista).
 
 Cubiertos el 30 nov 2026: tableros (`tableros`) y equipo y permisos
 (`equipo`). El 4 dic 2026: lista y ficha de clientes, etiquetas, familia,

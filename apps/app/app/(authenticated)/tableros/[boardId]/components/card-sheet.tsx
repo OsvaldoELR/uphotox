@@ -47,6 +47,7 @@ import { ROLES } from "@/lib/permissions";
 import { CardDelivery } from "./card-delivery";
 import { CardGallery } from "./card-gallery";
 import { CardPackage, readCatalogFields } from "./card-package";
+import { CardPayments } from "./card-payments";
 import { CoverField } from "./cover-field";
 import {
   formatDateTime,
@@ -264,6 +265,9 @@ export const CardSheet = ({
                 </div>
               )}
               <CardDelivery access={access} cardId={card.id} />
+              <div data-tour="card-payments">
+                <CardPayments access={access} cardId={card.id} />
+              </div>
             </section>
 
             <form className="grid gap-5 p-4" key={card.id} onSubmit={save}>

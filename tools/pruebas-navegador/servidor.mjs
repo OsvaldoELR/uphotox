@@ -17,11 +17,15 @@
 // asked (prompt sizes, the studio context, the question) to
 // capturas/gemini.jsonl, so the tests spend no AI.
 //
-// Stripe's webhook gets a local secret (STRIPE_WEBHOOK_SECRET =
-// LOCAL_WEBHOOK_SECRET in lib/stripe-local.mjs), so a test can sign a Stripe
-// event itself and send it (Stripe cannot reach localhost).
+// Stripe's webhooks get local secrets (STRIPE_WEBHOOK_SECRET and
+// STRIPE_CONNECT_WEBHOOK_SECRET from lib/stripe-local.mjs), so a test can
+// sign a Stripe event itself and send it (Stripe cannot reach localhost).
+// The app's Stripe SDK goes through the same server (STRIPE_API_URL): it
+// fakes the test studios' connected accounts and their Checkout pages, and
+// passes the rest to Stripe (lib/stripe-falso.mjs).
 import { spawn } from "node:child_process";
-import { LOCAL_WEBHOOK_SECRET } from "./lib/stripe-local.mjs";
+import { handleStripe } from "./lib/stripe-falso.mjs";
+import { LOCAL_CONNECT_WEBHOOK_SECRET, LOCAL_WEBHOOK_SECRET } from "./lib/stripe-local.mjs";
 import { randomUUID } from "node:crypto";
 import { appendFileSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import http from "node:http";
@@ -86,7 +90,10 @@ const fake = http.createServer((request, response) => {
   request.on("data", (chunk) => {
     body += chunk;
   });
-  request.on("end", () => {
+  request.on("end", async () => {
+    if (await handleStripe({ request, body, response, appUrl: `http://localhost:${APP_PORT}`, fakeUrl: `http://127.0.0.1:${FAKE_PORT}` })) {
+      return;
+    }
     let payload = null;
     try {
       payload = body ? JSON.parse(body) : null;
@@ -109,7 +116,7 @@ const fake = http.createServer((request, response) => {
 });
 
 await new Promise((resolve) => fake.listen(FAKE_PORT, "127.0.0.1", resolve));
-console.log(`Resend y Gemini falsos en http://127.0.0.1:${FAKE_PORT} (capturas/correos.jsonl, capturas/gemini.jsonl)`);
+console.log(`Resend, Gemini y Stripe (cuentas de prueba) falsos en http://127.0.0.1:${FAKE_PORT} (capturas/correos.jsonl, capturas/gemini.jsonl)`);
 
 const next = spawn("npx", ["next", "dev", "-p", String(APP_PORT)], {
   cwd: app,
@@ -118,6 +125,8 @@ const next = spawn("npx", ["next", "dev", "-p", String(APP_PORT)], {
     RESEND_BASE_URL: `http://127.0.0.1:${FAKE_PORT}`,
     GEMINI_ASSISTANT_URL: `http://127.0.0.1:${FAKE_PORT}/gemini`,
     STRIPE_WEBHOOK_SECRET: LOCAL_WEBHOOK_SECRET,
+    STRIPE_CONNECT_WEBHOOK_SECRET: LOCAL_CONNECT_WEBHOOK_SECRET,
+    STRIPE_API_URL: `http://127.0.0.1:${FAKE_PORT}`,
   },
   shell: true,
   stdio: "inherit",
