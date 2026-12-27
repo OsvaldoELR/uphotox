@@ -18,6 +18,8 @@ Documentos relacionados:
 - `docs/plan-formularios.md`: plan de formularios de reserva propios (fase 2 en marcha).
 - `docs/plan-marketing.md`: Instagram, contenido y anuncios de Uphotox.
 - `docs/plan-asistente.md`: asistente de ayuda con IA (fase 1 hecha en v0.33.0).
+- `docs/plan-pagos.md`: cobros del estudio a sus clientes con Stripe Connect (paso 5).
+- `docs/funciones-para-videos.md`: qué se puede enseñar en los videos y cómo.
 - `.interface-design/system.md`: estilo visual y patrones de pantalla.
 
 ---
@@ -70,8 +72,9 @@ Configuración:
 ## Pendientes
 
 De desarrollo:
-- [ ] **Siguiente: el paso 5 del lanzamiento** (depósitos con Stripe
-      Connect). El asistente de ayuda tiene hecha la fase 1 (v0.33.0); las
+- [ ] **Siguiente: el paso 5 del lanzamiento** (cobros con Stripe
+      Connect, por fases en `docs/plan-pagos.md`; antes, las decisiones y
+      tareas de Osvaldo de sus puntos 7 y 8). El asistente de ayuda tiene hecha la fase 1 (v0.33.0); las
       fases 2 (hace cosas) y 3 (avisa solo) están en `docs/plan-asistente.md`.
 - [ ] **Ayuda · probarla** (v0.33.0): abrir «Ayuda» en el menú y hacerle
       unas preguntas reales de la dueña; leer el centro de ayuda
@@ -369,6 +372,41 @@ editar, paquetes y pagos.
 ---
 
 ## Historial
+
+### 27 dic 2026 · Plan de cobros y registro de funciones para los videos
+
+**Plan de cobros (`docs/plan-pagos.md`).** Es el paso 5, contado por fases:
+- **5a** conectar Stripe en Ajustes → Pagos;
+- **5b** «Pedir un pago» desde la tarjeta, con enlace `/pagar/<código>` por
+  WhatsApp o correo, y «Apuntar un pago» de fuera (efectivo, Zelle);
+- **5c** depósito en el formulario, con el hueco retenido 30 min;
+- **5d** pagar en la galería las fotos extra y la galería completa;
+- **5e** plazos, devoluciones e ingresos del mes.
+
+Comprobado en la documentación de Stripe:
+- la página de pago de Stripe dura como mínimo 30 min y como máximo 24 h,
+  así que los 30 min del hueco retenido son su mínimo;
+- el alta incrustada en Uphotox para cuentas v2 está en vista previa
+  privada, así que se empieza con la página de alta de Stripe
+  (Account Links v2);
+- para cobrar con tarjeta, la cuenta necesita `defaults.profile.business_url`.
+
+Faltan las decisiones de Osvaldo y sus tareas: activar Connect, el perfil de
+plataforma, el sandbox y los permisos de la clave (punto 7 del plan). No hay
+código todavía.
+
+**Registro de funciones para los videos (`docs/funciones-para-videos.md`).**
+Lo pidió Osvaldo para que la sesión de videos sepa qué enseñar. Recoge todas
+las funciones publicadas, con:
+- qué hace;
+- el dolor que quita;
+- cómo grabarla;
+- su estado: ✅ se promete, 🟡 existe pero no se promete, 🔜 próximamente.
+
+También dice lo que no sale nunca y lleva una tabla «Últimas altas». La regla
+está en `CLAUDE.md`: cada versión que cambie algo visible actualiza su
+entrada. `D:/reels/uphotox/CLAUDE.md` apunta a este archivo en «Antes de
+nada, lee».
 
 ### 27 dic 2026 · Embajadores: estudios latinos en TikTok
 

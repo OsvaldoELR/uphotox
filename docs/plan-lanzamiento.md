@@ -131,6 +131,8 @@ estudio, como los demás.
 
 ### Bloque C · Cobrar al cliente (depósitos con tarjeta)
 
+Detallado por fases en **`docs/plan-pagos.md`** (27 dic 2026).
+
 Con **Stripe Connect**, cada estudio conecta **su propia cuenta de Stripe**
 desde Uphotox. El dinero va **directo al estudio** (él es quien vende; sus
 clientes ven su nombre en el cargo); Uphotox no toca ese dinero ni responde
