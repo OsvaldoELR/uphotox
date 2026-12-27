@@ -16,6 +16,7 @@ Documentos relacionados:
 - `docs/plan-superadmin.md`: panel de superadmin (fases, cómo dar acceso).
 - `docs/plan-turnos.md`: plan del módulo Turnos y pagos (sin código todavía).
 - `docs/plan-formularios.md`: plan de formularios de reserva propios (fase 2 en marcha).
+- `docs/plan-marketing.md`: Instagram, contenido y anuncios de Uphotox.
 - `docs/plan-asistente.md`: asistente de ayuda con IA (fase 1 hecha en v0.33.0).
 - `.interface-design/system.md`: estilo visual y patrones de pantalla.
 
@@ -152,6 +153,15 @@ Del CRM (`docs/plan-crm.md`):
 - [ ] Campañas, lo que falta: aperturas y clics (webhook de Resend),
       programar a una hora, segmentos guardados, reservas atribuidas a la
       campaña.
+
+De marketing (`docs/plan-marketing.md`):
+- [ ] Crear la cuenta `@uphotox.app` (Osvaldo) y publicar las tres primeras
+      piezas.
+- [ ] Guardar el origen de cada registro (`utm_source`) y verlo en el
+      superadmin, antes de pagar anuncios.
+- [ ] Decidir: Eliza en la cuenta, Osvaldo a cámara, «Estudios fundadores» y
+      presupuesto de anuncios.
+- [ ] Conseguir 10–15 fotos reales con permiso (las de ejemplo son de IA).
 
 Del usuario:
 - [ ] **Google · verificación para Calendar** (tarda días o semanas; pedirla
@@ -352,6 +362,22 @@ editar, paquetes y pagos.
 ---
 
 ## Historial
+
+### 27 dic 2026 · Plan de marketing y kit de Instagram
+
+- **Encargo**: Osvaldo quiere abrir Instagram y preparar la publicidad de
+  Uphotox para fotógrafos latinos.
+- **Plan** en `docs/plan-marketing.md`: público, tono, calendario de cuatro
+  semanas (desde el 4 de enero), «Estudios fundadores», prueba de anuncios y
+  qué medir.
+- **Nombre**: `@uphotox` está ocupado en Instagram y en TikTok por personas
+  ajenas; se propone `@uphotox.app` en los dos (el 27 dic no mostraba cuenta).
+- **Kit** en `Descargas/uphotox-instagram/`: foto de perfil, cinco portadas de
+  destacadas, portada del reel, dos carruseles de 7 imágenes y `textos.md`.
+  Se genera con `D:/reels/uphotox/ig/build.mjs`. Revisado a ojo, imagen por
+  imagen; nada publicado.
+- **Detectado**: no se guarda de dónde viene cada estudio que se registra;
+  hace falta antes de pagar anuncios. Sin cambios en el código.
 
 ### 17 dic 2026 · v0.37.0 · Las pantallas ya no se quedan congeladas al cargar
 
