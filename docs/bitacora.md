@@ -18,6 +18,7 @@ Documentos relacionados:
 - `docs/plan-formularios.md`: plan de formularios de reserva propios (fase 2 en marcha).
 - `docs/plan-marketing.md`: Instagram, contenido y anuncios de Uphotox.
 - `docs/plan-asistente.md`: asistente de ayuda con IA (fase 1 hecha en v0.33.0).
+- `docs/plan-entrega.md`: entrega de las fotos finales (módulo Entregas, fase 1 hecha).
 - `docs/plan-pagos.md`: cobros del estudio a sus clientes con Stripe Connect (paso 5).
 - `docs/funciones-para-videos.md`: qué se puede enseñar en los videos y cómo.
 - `.interface-design/system.md`: estilo visual y patrones de pantalla.
@@ -72,6 +73,15 @@ Configuración:
 ## Pendientes
 
 De desarrollo:
+- [ ] **Entregas** (`docs/plan-entrega.md`): fase 2 (página del cliente,
+      correos, descarga una a una, caducidad y borrado), fase 3 (ZIP y «Guardar
+      en mis fotos»), fase 4 (espacio extra con Stripe). No encender el módulo a
+      ningún estudio real antes de la 3. **Lo que te toca:** decir cuánto pesan
+      2 o 3 entregas reales de Lente Libre.
+- [ ] **`galeria-borrado` llama al trabajo diario**, que también manda los
+      avisos de fin de prueba de los estudios reales. Con el Resend falso se
+      darían por enviados sin salir. `entregas` ya lo evita; falta ponerle la
+      misma protección (y mirar `suscripcion`).
 - [ ] **Acompañamiento · lo que te toca** (v0.38.0): (1) leer los 10
       consejos en `/admin/acompanamiento` con Eliza y cambiar lo que no
       suene a ella (los números de Lente Libre son reales, del 27 dic; los
@@ -393,6 +403,33 @@ editar, paquetes y pagos.
 ---
 
 ## Historial
+
+### 27 dic 2026 · Entregas, fase 1: subir las fotos finales (sin publicar)
+
+Qué se hizo (pedido: «un módulo donde los estudios puedan entregar las fotos
+aquí mismo», con almacenamiento que crezca según haga falta):
+- **Decidido:** seguir con Cloudflare R2 (se paga por lo guardado y las
+  descargas son gratis), solo fotos, 90 días por defecto (30, 90 o 365), 100 GB
+  incluidos, +100 GB por $5 al mes y 5 GB en la prueba. Comparativa, costes y
+  fases en `docs/plan-entrega.md`.
+- **Módulo `deliveries` («Entregas»), apagado para todos**, también para los
+  estudios nuevos, hasta que el cliente pueda descargar (fases 2 y 3).
+- **Bloque «Entrega» en la tarjeta** → «Preparar entrega» → `/entregas/<id>`:
+  se arrastran los JPG finales (hasta 80 MB) y se guardan **sin comprimir**.
+  La misma foto se salta; una corregida con el mismo nombre sustituye a la
+  anterior cuando ha llegado completa.
+- **Tope de espacio** que manda el servidor (`register_delivery_photos`, un
+  bloqueo por estudio): los miembros no pueden escribir el tamaño de las fotos
+  ni darse gigas. Barra de espacio en `/entregas`, en la entrega y en
+  Ajustes → Entregas, donde también se eligen los días.
+- **Trabajo diario:** borra las subidas de entregas que no terminaron.
+- **Base de datos:** `20261227165720_deliveries.sql`, ya aplicada; solo añade.
+  Quien tenía permisos de galerías tiene ahora los de entregas.
+- **Comprobado:** la migración entera en una transacción deshecha antes de
+  aplicarla (permisos, tope, otro estudio, borrados), pruebas unitarias y
+  `pruebas/entregas.mjs` con archivos reales en R2.
+- **Falta:** guía de primera vez y tema del manual (van con la fase 2: el
+  manual es público y todavía no se puede prometer).
 
 ### 27 dic 2026 · v0.39.0 · Carteles en el Panel para pedir ideas
 

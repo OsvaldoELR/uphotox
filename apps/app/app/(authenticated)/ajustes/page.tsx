@@ -84,7 +84,7 @@ const SettingsPage = async () => {
     supabase
       .from("studios")
       .select(
-        "extra_photo_price, brand_color, brand_logo_path, email_campaigns_enabled, calendar_hours, calendar_session_minutes"
+        "extra_photo_price, brand_color, brand_logo_path, email_campaigns_enabled, calendar_hours, calendar_session_minutes, delivery_days"
       )
       .eq("id", context.studio.id)
       .maybeSingle(),
@@ -106,6 +106,7 @@ const SettingsPage = async () => {
       studio?.calendar_session_minutes ?? 60
     ),
     "/ajustes/galerias": `Foto extra a ${formatMoney(Number(studio?.extra_photo_price ?? 20))}`,
+    "/ajustes/entregas": `${studio?.delivery_days ?? 90} días para descargar`,
   };
 
   return (

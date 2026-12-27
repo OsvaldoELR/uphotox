@@ -117,6 +117,7 @@ describe("subscription in the platform panel", () => {
             "booking",
             "calendar",
             "assistant",
+            "deliveries",
           ],
           suspended_at: null,
           billing_status,

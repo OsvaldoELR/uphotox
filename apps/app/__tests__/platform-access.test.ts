@@ -47,7 +47,7 @@ describe("modules", () => {
     expect(kept).not.toContain("campaigns.manage");
     expect(kept).not.toContain("tasks.manage");
     expect(withModules(ALL_PERMISSIONS, [])).toHaveLength(
-      ALL_PERMISSIONS.length - 7
+      ALL_PERMISSIONS.length - 9
     );
   });
 
@@ -181,6 +181,7 @@ describe("accessNotes", () => {
           "booking",
           "calendar",
           "assistant",
+          "deliveries",
         ],
         suspended_at: null,
       })
@@ -203,6 +204,7 @@ describe("accessNotes", () => {
       "Sin Reservas",
       "Sin Agenda",
       "Sin Ayuda",
+      "Sin Entregas",
       "Tope IA $15.00",
     ]);
   });

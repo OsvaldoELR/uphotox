@@ -84,6 +84,27 @@ export const preparePhoto = async (file: File): Promise<PreparedPhoto> => {
   }
 };
 
+/** The copies for the screen of a photo whose original is kept untouched. */
+export const screenCopies = async (file: File) => {
+  const bitmap = await createImageBitmap(file, {
+    imageOrientation: "from-image",
+  });
+
+  try {
+    const thumbnail = await toJpeg(bitmap, THUMBNAIL_SIDE, THUMBNAIL_QUALITY);
+    const preview = await toJpeg(bitmap, PREVIEW_SIDE, PREVIEW_QUALITY);
+
+    return {
+      height: bitmap.height,
+      preview: preview.blob,
+      thumbnail: thumbnail.blob,
+      width: bitmap.width,
+    };
+  } finally {
+    bitmap.close();
+  }
+};
+
 /** Runs `task` over `items` with at most `limit` running at once. */
 export const mapLimit = async <T, R>(
   items: readonly T[],

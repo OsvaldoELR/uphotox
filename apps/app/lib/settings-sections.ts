@@ -60,6 +60,12 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
     module: "galleries",
   },
   {
+    href: "/ajustes/entregas",
+    title: "Entregas",
+    description: "Tiempo para descargar y espacio usado.",
+    module: "deliveries",
+  },
+  {
     href: "/ajustes/editor",
     title: "Editor",
     description: "Cómo edita la IA las fotos que elige cada cliente.",

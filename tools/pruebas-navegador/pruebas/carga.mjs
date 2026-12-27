@@ -50,6 +50,10 @@ try {
   const { data: client } = await admin.from("clients").insert({ studio_id: studio.id, full_name: `Ana Carga ${stamp}` }).select("id").single();
   const { data: cards } = await admin.from("cards").insert([1, 2, 3, 4].map((n) => ({ studio_id: studio.id, board_id: board.id, stage_id: stages[n % 3].id, client_id: client.id, title: `Sesión ${n}`, position: 1024 * n }))).select("id");
   const { data: gallery } = await admin.from("galleries").insert({ studio_id: studio.id, card_id: cards[0].id, token: `carga${stamp}`.padEnd(40, "x"), extra_price: 20 }).select("id").single();
+  // Entregas is off for new studios.
+  const { data: on } = await admin.from("studios").select("modules").eq("id", studio.id).single();
+  await admin.from("studios").update({ modules: [...on.modules, "deliveries"] }).eq("id", studio.id);
+  const { data: delivery } = await admin.from("deliveries").insert({ studio_id: studio.id, card_id: cards[0].id, token: `entrega${stamp}`.padEnd(40, "x") }).select("id").single();
 
   S = await browser("carga", { width: 1280 });
   await signInAs(S, owner.email);
@@ -62,6 +66,8 @@ try {
     ["cliente", "/clientes", `a[href="/clientes/${client.id}"]`, `ANA CARGA ${stamp}`],
     ["galerias", "/", '[data-sidebar="menu-button"][href="/galerias"]', "SESIÓN 1"],
     ["galeria", "/galerias", `a[href="/galerias/${gallery.id}"]`, "SESIÓN 1"],
+    ["entregas", "/", '[data-sidebar="menu-button"][href="/entregas"]', "SESIÓN 1"],
+    ["entrega", "/entregas", `a[href="/entregas/${delivery.id}"]`, "SESIÓN 1"],
     ["agenda", "/", '[data-sidebar="menu-button"][href="/agenda"]', "HOY"],
     ["marketing", "/", '[data-sidebar="menu-button"][href="/campanas"]', "AUTOMATIZACIONES"],
     ["ajustes", "/", '[data-sidebar="menu-button"][href="/ajustes"]', "AJUSTES"],
@@ -70,7 +76,7 @@ try {
   // Compile every screen first (next dev), so the timings below are the
   // page's, not the compiler's.
   for (const [, start] of screens) await S.go(`${APP}${start}`, 4000);
-  for (const path of ["/tableros", `/tableros/${board.id}`, "/clientes", `/clientes/${client.id}`, "/galerias", `/galerias/${gallery.id}`, "/agenda", "/campanas", "/ajustes", "/"]) await S.go(`${APP}${path}`, 4000);
+  for (const path of ["/tableros", `/tableros/${board.id}`, "/clientes", `/clientes/${client.id}`, "/galerias", `/galerias/${gallery.id}`, "/entregas", `/entregas/${delivery.id}`, "/agenda", "/campanas", "/ajustes", "/"]) await S.go(`${APP}${path}`, 4000);
 
   // next dev shows its indicator and does not prefetch: there the parent
   // folder's skeleton comes first (a folder's loading.tsx wraps its children).

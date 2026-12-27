@@ -65,6 +65,7 @@ export const APP_LINKS: readonly AppLink[] = [
     module: "campaigns",
   },
   { href: "/galerias", label: "Galerías", module: "galleries" },
+  { href: "/entregas", label: "Entregas", module: "deliveries" },
   { href: "/editor", label: "Editor", module: "editor" },
   { href: "/equipo", label: "Equipo" },
   { href: "/plan", label: "Mi plan" },
@@ -120,6 +121,7 @@ const ID_SCREENS: readonly {
     label: "la revisión del Editor de una galería",
   },
   { pattern: /^\/galerias\/[^/]+$/, label: "una galería" },
+  { pattern: /^\/entregas\/[^/]+$/, label: "una entrega" },
   {
     pattern: /^\/campanas\/nueva$/,
     label: "crear una automatización o un envío de Marketing",

@@ -257,5 +257,8 @@ Por orden del plan (`docs/plan-lanzamiento.md`, `docs/plan-pagos.md`):
 
    No hace falta aprender Stripe: el alta es de 5 minutos y una sola vez.
 2. Google Calendar de ida y vuelta.
-3. Contrato con firma, galería de entrega en alta, informes.
+3. Contrato con firma, informes.
+4. **Entregas**: subir las fotos finales en alta y que el cliente las descargue
+   sin Google Fotos. En construcción (la subida ya existe, apagada; el cliente
+   aún no puede descargar).
 4. Mensajes por WhatsApp, Instagram y Messenger; SMS.

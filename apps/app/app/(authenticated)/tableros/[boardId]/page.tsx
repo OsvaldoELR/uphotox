@@ -107,6 +107,9 @@ const BoardPage = async ({ params, searchParams }: BoardPageProperties) => {
           canViewGalleries:
             context.can("galleries.view") || context.can("galleries.manage"),
           canManageGalleries: context.can("galleries.manage"),
+          canViewDeliveries:
+            context.can("deliveries.view") || context.can("deliveries.manage"),
+          canManageDeliveries: context.can("deliveries.manage"),
           galleriesReady: isStorageConfigured(),
           onlyAssigned: context.member.onlyAssigned,
         }}
