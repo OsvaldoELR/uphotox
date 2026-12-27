@@ -158,11 +158,14 @@ Del CRM (`docs/plan-crm.md`):
       campaña.
 
 De marketing (`docs/plan-marketing.md`):
-- [ ] Pedir permiso a Lente Libre y a Memories by Lisi para nombrarlos, e
-      invitarlos a ser los primeros embajadores.
+- [ ] Invitar a Lente Libre y a Memories by Lisi a ser los primeros
+      embajadores (el permiso para nombrarlos ya está, 27 dic).
+- [ ] Osvaldo: ver los reels `v2`, `v3` y `v4` y dar el visto bueno para
+      publicarlos (11, 15 y 22 ene).
+- [ ] «Crear con IA» en el teléfono: el botón «Añadir 2 tipos de sesión…» se
+      sale del diálogo y queda cortado (`ajustes/ofertas/catalog-ai.tsx`).
 - [ ] Osvaldo: aprobar los correos a estudios (y dar la dirección postal para
-      el pie), aprobar los tres guiones y conectar TikTok a HeyGen para
-      programar videos.
+      el pie) y conectar TikTok a HeyGen para programar videos.
 - [ ] Pedir a Lente Libre un video testimonio (30–45 s) sobre cómo la
       organización, con todo en un solo lugar, ha ayudado a su estudio. El
       mensaje con las preguntas está en su ficha de la lista de embajadores.
@@ -375,6 +378,26 @@ editar, paquetes y pagos.
 ---
 
 ## Historial
+
+### 27 dic 2026 · Marketing: tres reels nuevos (v2, v3 y v4)
+
+Qué se hizo (pedido: «apruebo los tres guiones con el mismo estilo del reel
+anterior»):
+- **v2 · Pega tu lista de precios** (31,6 s), **v3 · Tipos de clientes**
+  (30,8 s) y **v4 · Así elige sus fotos tu cliente** (32,4 s): voz del clon,
+  capturas reales de estudios de demostración (ya borrados) y fotos de bebé
+  hechas con IA, siempre dentro del teléfono.
+- **Dónde están:** `Downloads/uphotox-videos/uphotox-v2|v3|v4-reel.mp4`, cada
+  uno con su `.txt` para publicar. Proyectos en `D:/reels/uphotox/v/`, con un
+  constructor común en `v/_r/`.
+- **Decisiones:** Lente Libre Photography y Memories by Lisi aceptaron que se
+  use su nombre; sale al final de v2 y v4, no en v3 (es de humor sobre
+  clientes). No se compran seguidores.
+- **Comprobado:** control técnico sin errores, revisión independiente antes y
+  después de generar los videos, y volumen a −14 LUFS. La voz no se ha
+  escuchado de principio a fin: lo hace Osvaldo al verlos. Nada publicado.
+- **Fallo de la app encontrado, sin arreglar:** el botón «Añadir…» de «Crear
+  con IA» se corta en el teléfono (en «Pendientes»).
 
 ### 27 dic 2026 · v0.37.1 · Burbuja de ayuda («si necesitas ayuda, aquí estoy»)
 

@@ -81,12 +81,12 @@ Tres publicaciones por semana e historias los días que haya algo que contar.
 | Lun 4 ene | Reel | Tus clientes viven en WhatsApp. Y tu estudio también. | Listo |
 | Mié 6 ene | Carrusel | Si tu WhatsApp se ve así, desliza. | Listo |
 | Vie 8 ene | Carrusel | Mini sesiones de San Valentín: tu plan en 5 pasos | Listo |
-| Lun 11 ene | Reel | Pega tu lista de precios y mira lo que pasa (Ofertas con IA) | Guion `v2` por aprobar |
+| Lun 11 ene | Reel | Pega tu lista de precios y mira lo que pasa (Ofertas con IA) | Hecho (`v/v2`), falta el visto bueno de Osvaldo |
 | Mié 13 ene | Carrusel | El bebé que fotografiaste en julio cumple 6 meses. ¿Le escribiste? | Listo |
-| Vie 15 ene | Reel | Tipos de clientes cuando mandas la galería | Guion `v3` por aprobar |
+| Vie 15 ene | Reel | Tipos de clientes cuando mandas la galería | Hecho (`v/v3`), falta el visto bueno de Osvaldo |
 | Lun 18 ene | Reel | Por qué un programador hizo una app para fotógrafos (Osvaldo a cámara) | Por grabar |
 | Mié 20 ene | Carrusel | Encuentra en Lightroom las fotos que eligió tu cliente, sin buscarlas de una en una | Por hacer |
-| Vie 22 ene | Reel | Así elige sus fotos tu cliente, desde su sofá | Guion `v4` por aprobar |
+| Vie 22 ene | Reel | Así elige sus fotos tu cliente, desde su sofá | Hecho (`v/v4`), falta el visto bueno de Osvaldo |
 | Lun 25 ene | Reel | Un día en un estudio real | Depende de Eliza |
 | Mié 27 ene | Carrusel | 7 preguntas que hacer antes de una sesión de recién nacido | Listo |
 | Vie 29 ene | Carrusel | Lo que preguntan antes de probar Uphotox | Por hacer |
@@ -112,9 +112,9 @@ son la propuesta con la que se empieza.
   fin de prueba.
 - **Reglas:** dicen en el video que es una colaboración (obligatorio en EE. UU.),
   opinan sin guion nuestro y no enseñan datos ni fotos de clientes sin permiso.
-- **Quiénes ya lo usan:** Lente Libre Photography y Memories by Lisi. Antes de
-  nombrarlos en mensajes o videos hay que pedirles permiso. También se les
-  invita a ser los primeros embajadores.
+- **Quiénes ya lo usan:** Lente Libre Photography y Memories by Lisi. Los dos
+  aceptaron que se use su nombre (27 dic 2026): solo «Ya lo usan…», sin citas
+  ni resultados. Falta invitarlos a ser los primeros embajadores.
 
 **Lista de trabajo:** [Embajadores Uphotox](https://claude.ai/artifact/RcE9KwFe95KFV5TN6j65T4)
 (privada, de Osvaldo). Tiene 21 cuentas de TikTok con su enlace, un mensaje
