@@ -93,4 +93,35 @@ describe("content security policy", () => {
     expect(first).toMatch(NONCE);
     expect(createNonce()).not.toBe(first);
   });
+
+  test("Stripe's embedded components only on the Pagos pages", () => {
+    const plain = directives(
+      contentSecurityPolicy({
+        dev: false,
+        framable: false,
+        nonce: "abc123==",
+        supabaseUrl,
+      })
+    );
+    expect(plain.get("frame-src")).not.toContain(
+      "https://connect-js.stripe.com"
+    );
+    expect(plain.get("img-src")).not.toContain("https://*.stripe.com");
+
+    const connect = directives(
+      contentSecurityPolicy({
+        dev: false,
+        framable: false,
+        nonce: "abc123==",
+        stripeConnect: true,
+        supabaseUrl,
+      })
+    );
+    for (const name of ["script-src", "frame-src", "connect-src"]) {
+      expect(connect.get(name)).toContain("https://connect-js.stripe.com");
+      expect(connect.get(name)).toContain("https://js.stripe.com");
+    }
+    expect(connect.get("img-src")).toContain("https://*.stripe.com");
+    expect(connect.get("frame-ancestors")).toEqual(["'self'"]);
+  });
 });

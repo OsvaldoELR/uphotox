@@ -6,6 +6,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { agendaStatus, toWeekHours } from "@/lib/calendar";
 import { formatMoney } from "@/lib/gallery";
+import { PAYMENTS_STATUS_TEXT, toPaymentsStatus } from "@/lib/payments";
 import { settingsSections } from "@/lib/settings-sections";
 import { requirePermission } from "@/lib/studio";
 import { Header } from "../components/header";
@@ -84,7 +85,7 @@ const SettingsPage = async () => {
     supabase
       .from("studios")
       .select(
-        "extra_photo_price, brand_color, brand_logo_path, email_campaigns_enabled, calendar_hours, calendar_session_minutes, delivery_days"
+        "extra_photo_price, brand_color, brand_logo_path, email_campaigns_enabled, calendar_hours, calendar_session_minutes, delivery_days, payments_status"
       )
       .eq("id", context.studio.id)
       .maybeSingle(),
@@ -107,6 +108,8 @@ const SettingsPage = async () => {
     ),
     "/ajustes/galerias": `Foto extra a ${formatMoney(Number(studio?.extra_photo_price ?? 20))}`,
     "/ajustes/entregas": `${studio?.delivery_days ?? 90} días para descargar`,
+    "/ajustes/pagos":
+      PAYMENTS_STATUS_TEXT[toPaymentsStatus(studio?.payments_status)].title,
   };
 
   return (

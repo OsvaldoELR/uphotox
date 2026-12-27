@@ -93,6 +93,14 @@ const websiteResponse = (request: NextRequest) => {
 const isBookingPage = (pathname: string) =>
   pathname === "/reservar" || pathname.startsWith("/reservar/");
 
+// Pagos shows Stripe's embedded Connect components: iframes from Stripe
+// ("require-corp" would block them) whose sign-in to Stripe opens a popup
+// that needs the opener ("same-origin" breaks it). Only these pages.
+const isStripeConnectPage = (pathname: string) =>
+  pathname === "/pagos" ||
+  pathname.startsWith("/pagos/") ||
+  pathname === "/ajustes/pagos";
+
 // Browser features no page uses, switched off for the page and anything it
 // embeds.
 const PERMISSIONS_POLICY =
@@ -102,10 +110,12 @@ const PERMISSIONS_POLICY =
 // to whatever response auth decided on.
 const proxy: NextProxy = async (request: NextRequest) => {
   const booking = isBookingPage(request.nextUrl.pathname);
+  const stripeConnect = isStripeConnectPage(request.nextUrl.pathname);
   const csp = contentSecurityPolicy({
     dev: process.env.NODE_ENV === "development",
     framable: booking,
     nonce: createNonce(),
+    stripeConnect,
     supabaseUrl: env.NEXT_PUBLIC_SUPABASE_URL,
   });
   // On the request too: Next takes the nonce from there for its scripts
@@ -122,6 +132,11 @@ const proxy: NextProxy = async (request: NextRequest) => {
   if (booking) {
     skip.add("cross-origin-embedder-policy");
     skip.add("x-frame-options");
+  }
+
+  if (stripeConnect) {
+    skip.add("cross-origin-embedder-policy");
+    skip.add("cross-origin-opener-policy");
   }
 
   for (const [key, value] of headers) {

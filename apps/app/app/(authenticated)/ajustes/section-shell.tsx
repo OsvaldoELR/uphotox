@@ -1,5 +1,6 @@
 import { HudLabel } from "@repo/design-system/components/hud/hud-label";
 import type { ReactNode } from "react";
+import type { TourId } from "@/lib/tours";
 import { Header } from "../components/header";
 
 /** Frame of every Ajustes section page: breadcrumb, title and intro. */
@@ -7,14 +8,18 @@ export const SectionShell = ({
   children,
   intro,
   title,
+  tour,
 }: {
   readonly children: ReactNode;
   readonly intro: string;
   readonly title: string;
+  /** The section's first-visit guide, if it has one. */
+  readonly tour?: TourId;
 }) => (
   <>
     <Header
       page={title}
+      tour={tour}
       trail={[
         { label: "Panel", href: "/" },
         { label: "Ajustes", href: "/ajustes" },

@@ -24,6 +24,7 @@ pantallas y textos exactos están en el manual
 
 | Versión | Fecha | Función | Estado |
 | --- | --- | --- | --- |
+| 0.40.0 | 27 dic 2026 | Pagos: activar los cobros con Stripe dentro de Uphotox (saldo, transferencias, cobros) | 🟡 apagado; aún no cobra a clientes |
 | 0.39.0 | 27 dic 2026 | Carteles de Uphotox en el Panel (encuesta «¿qué te gustaría?», ideas) | interna, no es tema de video |
 | 0.38.0 | 27 dic 2026 | Acompañamiento al empezar: consejos por correo, llamada de 15 minutos con Osvaldo, «Tu opinión» | ✅ |
 | 0.37.1 | 27 dic 2026 | Burbuja de ayuda: «si necesitas ayuda, aquí estoy» | ✅ |
@@ -235,6 +236,7 @@ pantallas y textos exactos están en el manual
 | Función | Por qué |
 | --- | --- |
 | 🟡 Editor con IA (limpieza de fondos) | Apagado por defecto; sale cuando se ofrezca a todos |
+| 🟡 Pagos: activar los cobros, saldo y transferencias (v0.40.0) | Apagado por defecto y todavía no cobra a los clientes. Sale en un video cuando estén «Pedir un pago» y el depósito (5b–5c). Ya se puede grabar: «Ten a mano» + las cuatro tarjetas + el alta de Stripe dentro de Uphotox (`/ajustes/pagos`), y el saldo en `/pagos` |
 | Panel de superadmin, anuncios de la plataforma, módulos | Internos de Upgradix |
 | Carga de pantallas, aviso de versión, borrado de fotos, seguridad | No son algo que el estudio «use» (como mucho, una frase: «tus fotos se borran solas a los 60 días») |
 | Entrada por webhook (Make, Zapier) | Técnico; solo para un video para estudios avanzados |

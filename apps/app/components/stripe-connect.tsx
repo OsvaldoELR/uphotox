@@ -19,6 +19,10 @@ import { CONNECT_LOCALE } from "@/lib/payments";
 const APPEARANCE = {
   overlays: "dialog" as const,
   variables: {
+    // Stripe's iframes can't use the app's Geist: the system sans instead
+    // of the browser's default serif.
+    fontFamily:
+      'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
     colorPrimary: "#006f8c",
     colorText: "#101b2b",
     colorDanger: "#c2410c",
@@ -39,7 +43,11 @@ const fetchClientSecret = async () => {
   return result.secret;
 };
 
-export const StripeConnect = ({ children }: { readonly children: ReactNode }) => {
+export const StripeConnect = ({
+  children,
+}: {
+  readonly children: ReactNode;
+}) => {
   // Created after mounting: the server renders nothing here, so there is no
   // hydration mismatch, and Stripe's script only loads in the browser.
   const [instance, setInstance] = useState<StripeConnectInstance | null>(null);

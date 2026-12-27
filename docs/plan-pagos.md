@@ -127,7 +127,7 @@ Cada tarjeta se marca hecha según el estado de la cuenta.
 
 | Fase | Qué | Por qué en este orden |
 | --- | --- | --- |
-| **5a** | Antes de nada, las 3 comprobaciones del sandbox (punto 6). Después: módulo `payments`, **Ajustes → Pagos** con el alta incrustada, y la pantalla **Pagos** (saldo, transferencias, pagos, devoluciones, disputas, documentos) | Sin cuenta conectada no hay nada que cobrar |
+| **5a** ✅ v0.40.0 (27 dic, módulo apagado por defecto) | Comprobaciones del sandbox hechas (punto 6). módulo `payments`, **Ajustes → Pagos** con el alta incrustada, y la pantalla **Pagos** (saldo, transferencias, pagos, devoluciones, disputas, documentos) | Sin cuenta conectada no hay nada que cobrar |
 | **5b** | **«Pedir un pago»** desde la tarjeta (enlace por WhatsApp o correo), **«Apuntar un pago»** de fuera, estado en tarjeta, tablero y ficha | Sirve desde el primer día, sin tocar el formulario; es lo que el estudio hace hoy a mano |
 | **5c** | **Depósito en el formulario** con el hueco retenido 30 min; reserva sin pagar → disparador | Necesita 5b (pagos y webhook) |
 | **5d** | **Pagar en la galería** las fotos extra y la galería completa | Reutiliza el enlace de pago |

@@ -42,7 +42,11 @@ interface PaymentsSettingsProperties {
 }
 
 const Checklist = () => (
-  <Panel className="grid gap-4 p-5" data-testid="payments-checklist">
+  <Panel
+    className="grid gap-4 p-5"
+    data-testid="payments-checklist"
+    data-tour="payments-checklist"
+  >
     <div className="flex items-center gap-3">
       <span className="flex size-9 items-center justify-center rounded-full border bg-secondary">
         <ClipboardListIcon className="size-4 text-signal-ink" />
@@ -80,7 +84,11 @@ const Steps = ({
 }: {
   readonly progress: PaymentsSettingsProperties["progress"];
 }) => (
-  <ol className="grid gap-3 md:grid-cols-4" data-testid="payments-steps">
+  <ol
+    className="grid gap-3 md:grid-cols-4"
+    data-testid="payments-steps"
+    data-tour="payments-steps"
+  >
     {ONBOARDING_STEPS.map((step, index) => {
       const done = progress[step.id];
       const Icon = done ? CheckCircle2Icon : CircleIcon;
@@ -196,7 +204,12 @@ export const PaymentsSettings = ({
 
       {hasAccount ? null : (
         <div className="flex flex-wrap items-center gap-3">
-          <Button disabled={pending} onClick={activate} type="button">
+          <Button
+            data-tour="payments-activate"
+            disabled={pending}
+            onClick={activate}
+            type="button"
+          >
             {pending ? (
               <LoaderCircleIcon className="size-4 animate-spin motion-reduce:animate-none" />
             ) : (
@@ -243,7 +256,10 @@ export const PaymentsSettings = ({
                   <ConnectAccountManagement />
                 </Panel>
                 {status === "active" ? (
-                  <Link className="text-signal-ink text-sm underline" href="/pagos">
+                  <Link
+                    className="text-signal-ink text-sm underline"
+                    href="/pagos"
+                  >
                     Ver el saldo y los cobros en Pagos
                   </Link>
                 ) : null}

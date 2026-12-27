@@ -67,6 +67,7 @@ export const APP_LINKS: readonly AppLink[] = [
   { href: "/galerias", label: "Galerías", module: "galleries" },
   { href: "/entregas", label: "Entregas", module: "deliveries" },
   { href: "/editor", label: "Editor", module: "editor" },
+  { href: "/pagos", label: "Pagos", module: "payments" },
   { href: "/equipo", label: "Equipo" },
   { href: "/plan", label: "Mi plan" },
   { href: "/llamada", label: "Llamada con Osvaldo (15 minutos)" },
@@ -189,6 +190,14 @@ const SUGGESTIONS: readonly {
     ],
   },
   {
+    prefix: "/ajustes/pagos",
+    module: "payments",
+    questions: [
+      "¿Qué necesito para activar los cobros?",
+      "¿Uphotox ve mi SSN o mi banco?",
+    ],
+  },
+  {
     prefix: "/ajustes",
     questions: [
       "¿Por qué es importante poner mi WhatsApp?",
@@ -235,6 +244,14 @@ const SUGGESTIONS: readonly {
       "¿Cuánto dura el enlace de la galería?",
       "¿Cómo paso a Lightroom las fotos que eligió el cliente?",
       "¿Cómo cobro las fotos extra?",
+    ],
+  },
+  {
+    prefix: "/pagos",
+    module: "payments",
+    questions: [
+      "¿Cuándo llega el dinero a mi banco?",
+      "¿Cómo devuelvo un cobro?",
     ],
   },
   {

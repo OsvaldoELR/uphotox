@@ -47,12 +47,12 @@ describe("modules", () => {
     expect(kept).not.toContain("campaigns.manage");
     expect(kept).not.toContain("tasks.manage");
     expect(withModules(ALL_PERMISSIONS, [])).toHaveLength(
-      ALL_PERMISSIONS.length - 9
+      ALL_PERMISSIONS.length - 11
     );
   });
 
   test("stored modules are cleaned and kept in catalog order", () => {
-    expect(toModules(["editor", "galleries", "payments"])).toEqual([
+    expect(toModules(["editor", "galleries", "unknown"])).toEqual([
       "galleries",
       "editor",
     ]);
@@ -182,6 +182,7 @@ describe("accessNotes", () => {
           "calendar",
           "assistant",
           "deliveries",
+          "payments",
         ],
         suspended_at: null,
       })
@@ -205,6 +206,7 @@ describe("accessNotes", () => {
       "Sin Agenda",
       "Sin Ayuda",
       "Sin Entregas",
+      "Sin Pagos",
       "Tope IA $15.00",
     ]);
   });

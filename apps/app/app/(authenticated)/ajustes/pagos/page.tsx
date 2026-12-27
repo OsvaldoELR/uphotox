@@ -45,6 +45,7 @@ const PaymentsSettingsPage = async () => {
     <SectionShell
       intro="Cobra a tus clientes con tarjeta, Apple Pay o Google Pay. El dinero va directo a tu banco, Uphotox no se queda nada y no tienes que entrar en Stripe: todo se ve aquí."
       title="Pagos"
+      tour="ajustes-pagos"
     >
       <PaymentsSettings
         hasAccount={Boolean(accountId)}

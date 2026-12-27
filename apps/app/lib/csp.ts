@@ -15,6 +15,11 @@ const TURNSTILE = "https://challenges.cloudflare.com";
 // Plan checkout and portal: a server action redirects there; listed so a
 // form posted before the page's JavaScript loads isn't stopped either.
 const STRIPE = ["https://checkout.stripe.com", "https://billing.stripe.com"];
+// Stripe's embedded Connect components (Pagos and Ajustes → Pagos only):
+// their loader script, their iframes and Stripe's images.
+const CONNECT_JS = "https://connect-js.stripe.com";
+const STRIPE_JS = "https://js.stripe.com";
+const STRIPE_IMAGES = "https://*.stripe.com";
 
 export interface CspOptions {
   /** Next's dev server needs eval (hot reload) and its websocket. */
@@ -23,6 +28,8 @@ export interface CspOptions {
   readonly framable: boolean;
   /** Fresh for every response: letters, digits, + / = only. */
   readonly nonce: string;
+  /** The page shows Stripe's embedded Connect components (Pagos). */
+  readonly stripeConnect?: boolean;
   /** NEXT_PUBLIC_SUPABASE_URL. */
   readonly supabaseUrl: string;
 }
@@ -31,9 +38,11 @@ export const contentSecurityPolicy = ({
   dev,
   framable,
   nonce,
+  stripeConnect = false,
   supabaseUrl,
 }: CspOptions) => {
   const supabase = new URL(supabaseUrl).host;
+  const connect = stripeConnect ? [CONNECT_JS, STRIPE_JS] : [];
   const directives: [string, string[]][] = [
     ["default-src", ["'self'"]],
     [
@@ -43,11 +52,22 @@ export const contentSecurityPolicy = ({
         `'nonce-${nonce}'`,
         "'strict-dynamic'",
         TURNSTILE,
+        ...connect,
         ...(dev ? ["'unsafe-eval'"] : []),
       ],
     ],
     ["style-src", ["'self'", "'unsafe-inline'"]],
-    ["img-src", ["'self'", "blob:", "data:", `https://${supabase}`, R2]],
+    [
+      "img-src",
+      [
+        "'self'",
+        "blob:",
+        "data:",
+        `https://${supabase}`,
+        R2,
+        ...(stripeConnect ? [STRIPE_IMAGES] : []),
+      ],
+    ],
     ["media-src", ["'self'", "blob:", R2]],
     ["font-src", ["'self'", "data:"]],
     [
@@ -58,10 +78,11 @@ export const contentSecurityPolicy = ({
         `wss://${supabase}`,
         R2,
         TURNSTILE,
+        ...connect,
         ...(dev ? ["ws:"] : []),
       ],
     ],
-    ["frame-src", ["'self'", TURNSTILE]],
+    ["frame-src", ["'self'", TURNSTILE, ...connect]],
     ["worker-src", ["'self'", "blob:"]],
     ["manifest-src", ["'self'"]],
     ["object-src", ["'none'"]],

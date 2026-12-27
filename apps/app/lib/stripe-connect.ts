@@ -27,7 +27,9 @@ const INCLUDE: Stripe.V2.Core.AccountRetrieveParams.Include[] = [
 ];
 
 /** The fields our rules read (lib/payments.ts). */
-export const snapshotOf = (account: Stripe.V2.Core.Account): AccountSnapshot => ({
+export const snapshotOf = (
+  account: Stripe.V2.Core.Account
+): AccountSnapshot => ({
   cardPayments:
     account.configuration?.merchant?.capabilities?.card_payments?.status ??
     null,
@@ -160,10 +162,10 @@ export const syncPaymentsStatus = async (
 
 /** What a member may do inside the embedded components. */
 export interface SessionScope {
-  /** Balance, payouts, bank, business details, documents: the owner. */
-  readonly owner: boolean;
   /** Refunds and disputes (payments.manage). */
   readonly manage: boolean;
+  /** Balance, payouts, bank, business details, documents: the owner. */
+  readonly owner: boolean;
 }
 
 /** A short-lived secret for the embedded components of this member. */

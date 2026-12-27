@@ -66,6 +66,13 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
     module: "deliveries",
   },
   {
+    href: "/ajustes/pagos",
+    title: "Pagos",
+    description:
+      "Cobros con tarjeta: tu cuenta de Stripe, sin salir de Uphotox.",
+    module: "payments",
+  },
+  {
     href: "/ajustes/editor",
     title: "Editor",
     description: "Cómo edita la IA las fotos que elige cada cliente.",

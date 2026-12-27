@@ -185,6 +185,9 @@ export const PAYMENTS_STATUS_TEXT: Record<
 /** Stripe's codes for Spanish; «es» alone is not one of them. */
 export const CONNECT_LOCALE = "es-419";
 
+const TRAILING_SLASH = /\/$/;
+const PHONE_DIGITS = /^\d{8,15}$/;
+
 /** What the studio gives Stripe up front, so it asks less. */
 export const accountPrefill = ({
   appUrl,
@@ -206,9 +209,9 @@ export const accountPrefill = ({
   // A website or social profile; the booking form is one the studio always
   // has with Uphotox, otherwise the app's own page.
   businessUrl: slug
-    ? `${appUrl.replace(/\/$/, "")}/reservar/${slug}`
+    ? `${appUrl.replace(TRAILING_SLASH, "")}/reservar/${slug}`
     : "https://uphotox.com",
-  phone: whatsapp && /^\d{8,15}$/.test(whatsapp) ? `+${whatsapp}` : null,
+  phone: whatsapp && PHONE_DIGITS.test(whatsapp) ? `+${whatsapp}` : null,
   // Photographic studios, portrait.
   mcc: "7221",
   productDescription: "Sesiones de fotografía y fotos impresas",

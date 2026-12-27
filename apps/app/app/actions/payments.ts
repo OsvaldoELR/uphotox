@@ -86,10 +86,10 @@ export const activatePayments = async (): Promise<
         slug: form?.slug ?? null,
         whatsapp: context.studio.whatsapp,
       },
-      env.NEXT_PUBLIC_APP_URL
+      env.NEXT_PUBLIC_APP_URL ?? "https://app.uphotox.com"
     );
 
-    if ("error" in result) {
+    if (result.error) {
       return { error: result.error };
     }
   } catch (error) {
