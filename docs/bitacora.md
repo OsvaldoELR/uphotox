@@ -174,12 +174,12 @@ Del CRM (`docs/plan-crm.md`):
 De marketing (`docs/plan-marketing.md`):
 - [ ] Invitar a Lente Libre y a Memories by Lisi a ser los primeros
       embajadores (el permiso para nombrarlos ya está, 27 dic).
-- [ ] Osvaldo: ver los reels `v2`, `v3` y `v4` y dar el visto bueno para
-      publicarlos (11, 15 y 22 ene).
+- [ ] TikTok: fijar arriba el reel `v4` cuando salga (mar 29 dic, 7 p. m.) y
+      comprobar que salen `v2` (11 ene) y `v3` (15 ene).
 - [ ] «Crear con IA» en el teléfono: el botón «Añadir 2 tipos de sesión…» se
       sale del diálogo y queda cortado (`ajustes/ofertas/catalog-ai.tsx`).
 - [ ] Osvaldo: aprobar los correos a estudios (y dar la dirección postal para
-      el pie) y conectar TikTok a HeyGen para programar videos.
+      el pie).
 - [ ] Pedir a Lente Libre un video testimonio (30–45 s) sobre cómo la
       organización, con todo en un solo lugar, ha ayudado a su estudio. El
       mensaje con las preguntas está en su ficha de la lista de embajadores.
@@ -409,7 +409,12 @@ anterior»):
   clientes). No se compran seguidores.
 - **Comprobado:** control técnico sin errores, revisión independiente antes y
   después de generar los videos, y volumen a −14 LUFS. La voz no se ha
-  escuchado de principio a fin: lo hace Osvaldo al verlos. Nada publicado.
+  escuchado de principio a fin: Osvaldo los vio y los aprobó.
+- **Programados en TikTok** (@uphotox.app, conectado a HeyGen), 7 p. m. de
+  Miami: v4 el 29 dic, v2 el 11 ene y v3 el 15 ene. Públicos, con
+  comentarios, duetos y Stitch, marcados como «Tu marca» y contenido con IA.
+  Se ven y se cancelan desde HeyGen. Descripciones nuevas para TikTok, con las
+  palabras que busca un fotógrafo en la primera línea y 5 hashtags.
 - **Fallo de la app encontrado, sin arreglar:** el botón «Añadir…» de «Crear
   con IA» se corta en el teléfono (en «Pendientes»).
 
