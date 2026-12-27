@@ -160,6 +160,9 @@ Del CRM (`docs/plan-crm.md`):
 De marketing (`docs/plan-marketing.md`):
 - [ ] Pedir permiso a Lente Libre y a Memories by Lisi para nombrarlos, e
       invitarlos a ser los primeros embajadores.
+- [ ] Osvaldo: aprobar los correos a estudios (y dar la dirección postal para
+      el pie), aprobar los tres guiones y conectar TikTok a HeyGen para
+      programar videos.
 - [ ] Pedir a Lente Libre un video testimonio (30–45 s) sobre cómo la
       organización, con todo en un solo lugar, ha ayudado a su estudio. El
       mensaje con las preguntas está en su ficha de la lista de embajadores.
@@ -437,6 +440,29 @@ También dice lo que no sale nunca y lleva una tabla «Últimas altas». La regl
 está en `CLAUDE.md`: cada versión que cambie algo visible actualiza su
 entrada. `D:/reels/uphotox/CLAUDE.md` apunta a este archivo en «Antes de
 nada, lee».
+
+### 27 dic 2026 · Marketing con agentes: contenido, estudios e informe diario
+
+- **Encargo de Osvaldo**: llevar el marketing como orquestador, con agentes y
+  tareas programadas, y reportarle resultados.
+- **TikTok, a mano**: se volvió a probar a seguir una cuenta desde el navegador
+  y TikTok lo borró al recargar. No se insiste, por el riesgo de bloqueo. La
+  lista de embajadores se abre en «Para hoy»: a quién seguir (hasta 10 al día),
+  con comentario preparado; a quién escribir a los 2 días, y un recordatorio a
+  los 5.
+- **25 estudios nuevos** con contacto publicado en su web (17 con correo, 8 con
+  formulario), cada uno con su mensaje preparado y **sin enviar**. Los correos
+  se comprobaron en la web de 14; faltan Arianna's, Sandy Cruz y Studio7.
+- **Informe diario**: tarea en la nube «Uphotox · informe diario de
+  embajadores», de lunes a viernes a las 8:12 (Nueva York),
+  https://claude.ai/code/routines/trig_01Lndqf6MHTrYtfE28fDoBM9. Lee la lista y
+  escribe el informe en la misma página; no envía ni publica nada. Una primera
+  versión corrió bien; la actual, solo informe, se estrena el 28 dic.
+- **Contenido**: carruseles «6 meses» (13 ene) y «7 preguntas» (27 ene) en
+  `Descargas/uphotox-instagram/6-…` y `7-…`, textos en `textos-enero.md`,
+  generados con `D:/reels/uphotox/ig/build-enero.mjs`. Guiones de tres reels
+  revisados en `D:/reels/uphotox/v/v2`, `v3` y `v4` (`GUION.md`, `script.txt`),
+  pendientes del visto bueno de Osvaldo.
 
 ### 27 dic 2026 · Embajadores: estudios latinos en TikTok
 

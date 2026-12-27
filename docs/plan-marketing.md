@@ -81,14 +81,14 @@ Tres publicaciones por semana e historias los días que haya algo que contar.
 | Lun 4 ene | Reel | Tus clientes viven en WhatsApp. Y tu estudio también. | Listo |
 | Mié 6 ene | Carrusel | Si tu WhatsApp se ve así, desliza. | Listo |
 | Vie 8 ene | Carrusel | Mini sesiones de San Valentín: tu plan en 5 pasos | Listo |
-| Lun 11 ene | Reel | Pega tu lista de precios y mira lo que pasa (Ofertas con IA) | Por hacer |
-| Mié 13 ene | Carrusel | El bebé que fotografiaste en julio cumple 6 meses. ¿Le escribiste? | Por hacer |
-| Vie 15 ene | Reel | Tipos de clientes cuando mandas la galería | Por hacer |
+| Lun 11 ene | Reel | Pega tu lista de precios y mira lo que pasa (Ofertas con IA) | Guion `v2` por aprobar |
+| Mié 13 ene | Carrusel | El bebé que fotografiaste en julio cumple 6 meses. ¿Le escribiste? | Listo |
+| Vie 15 ene | Reel | Tipos de clientes cuando mandas la galería | Guion `v3` por aprobar |
 | Lun 18 ene | Reel | Por qué un programador hizo una app para fotógrafos (Osvaldo a cámara) | Por grabar |
 | Mié 20 ene | Carrusel | Encuentra en Lightroom las fotos que eligió tu cliente, sin buscarlas de una en una | Por hacer |
-| Vie 22 ene | Reel | Así elige tus fotos tu clienta, desde su sofá | Por hacer |
+| Vie 22 ene | Reel | Así elige sus fotos tu cliente, desde su sofá | Guion `v4` por aprobar |
 | Lun 25 ene | Reel | Un día en un estudio real | Depende de Eliza |
-| Mié 27 ene | Carrusel | 7 preguntas que hacer antes de una sesión de recién nacido | Por hacer |
+| Mié 27 ene | Carrusel | 7 preguntas que hacer antes de una sesión de recién nacido | Listo |
 | Vie 29 ene | Carrusel | Lo que preguntan antes de probar Uphotox | Por hacer |
 
 Fechas para preparar con 4–6 semanas: primeras comuniones y graduaciones
