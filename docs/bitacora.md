@@ -477,6 +477,15 @@ Stripe.
   Uphotox no ve ni guarda el SSN ni el banco. Queda por comprobar en el
   sandbox si Stripe acepta ITIN.
 - `CLAUDE.md` y `docs/funciones-para-videos.md` (🔜 cobros), al día.
+- **Sandbox «Uphotox desarrollo»** (`acct_1UrKivDD74pOkwEb`), creado el
+  27 dic desde el panel, copiando la configuración de la cuenta real. En la
+  cuenta UPHOTOX, **Connect ya estaba activado**; queda «confirmar la
+  integración» (tipo de cuenta y quién responde por las pérdidas), que se
+  hace después de las comprobaciones. Falta que Osvaldo ponga la clave
+  secreta del sandbox (`sk_test_…`) en `apps/app/.env.local`.
+- Decidido también: apuntar pagos de fuera **si el estudio quiere**
+  (interruptor y formas de pago propias) y el **depósito configurable**
+  (fijo o porcentaje, por estudio y por tipo de sesión).
 
 ### 27 dic 2026 · v0.38.0 · Acompañamiento de los estudios que empiezan
 
