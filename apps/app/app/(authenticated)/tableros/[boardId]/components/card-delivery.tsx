@@ -10,8 +10,30 @@ import {
   createDelivery,
   getCardDelivery,
 } from "@/app/actions/deliveries";
+import { DeliveryStateChip } from "@/components/delivery-state-chip";
 import { startNavigationProgress } from "@/components/navigation-progress";
+import { useTimeZone } from "@/components/time-zone";
+import { deadlineLabel } from "@/lib/delivery";
 import type { BoardAccess } from "./types";
+
+/** «24 fotos finales · hasta el 3 dic · la abrió». */
+const summaryLine = (summary: CardDeliverySummary, timeZone: string) => {
+  const parts = [
+    `${summary.photos} ${summary.photos === 1 ? "foto final" : "fotos finales"}`,
+  ];
+
+  if (summary.state === "open" && summary.expiresAt) {
+    parts.push(
+      `hasta el ${deadlineLabel(summary.expiresAt, timeZone, "short")}`
+    );
+  }
+
+  if (summary.state !== "draft" && !summary.downloaded) {
+    parts.push(summary.viewed ? "abierta, sin descargar" : "sin abrir");
+  }
+
+  return parts.join(" · ");
+};
 
 const DeliveryBlock = ({
   canManage,
@@ -24,6 +46,7 @@ const DeliveryBlock = ({
   readonly storageReady: boolean;
 }) => {
   const router = useRouter();
+  const timeZone = useTimeZone();
   const [pending, startTransition] = useTransition();
   // undefined = loading, null = the card has no delivery.
   const [summary, setSummary] = useState<CardDeliverySummary | null>();
@@ -65,9 +88,14 @@ const DeliveryBlock = ({
       )}
       {summary && (
         <div className="flex flex-wrap items-center justify-between gap-3 border p-3">
-          <span className="font-mono text-[10px] text-muted-foreground uppercase tabular-nums tracking-[0.12em]">
-            {summary.photos}{" "}
-            {summary.photos === 1 ? "foto final" : "fotos finales"}
+          <span className="flex flex-wrap items-center gap-2">
+            <DeliveryStateChip
+              downloaded={summary.downloaded}
+              state={summary.state}
+            />
+            <span className="font-mono text-[10px] text-muted-foreground uppercase tabular-nums tracking-[0.12em]">
+              {summaryLine(summary, timeZone)}
+            </span>
           </span>
           <Button asChild size="sm" variant="outline">
             <Link href={`/entregas/${summary.id}`}>Abrir entrega</Link>

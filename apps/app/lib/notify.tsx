@@ -6,6 +6,7 @@ import { StageUpdateTemplate } from "@repo/email/templates/stage-update";
 import { env } from "@/env";
 import { defaultStageMessage } from "./board-templates";
 import { brandAssetUrl } from "./brand-assets";
+import { openDeliveryUrlForCard } from "./delivery-link";
 import { isEmailEnabled, type SendEmailResult, sendEmail } from "./email";
 import { openGalleryUrlForCard } from "./gallery-notify";
 import type { StudioContext } from "./studio";
@@ -117,7 +118,11 @@ export const notifyStageEntry = async ({
         )
       : null;
     // While the client can still pick, every stage email links the gallery.
-    const selectionUrl = await openGalleryUrlForCard(cardId);
+    // Once the final photos were sent, their link replaces the pasted album.
+    const [selectionUrl, deliveryUrl] = await Promise.all([
+      openGalleryUrlForCard(cardId),
+      openDeliveryUrlForCard(cardId),
+    ]);
     const result = await sendEmail({
       fromName: studioName,
       to: client.email,
@@ -129,7 +134,7 @@ export const notifyStageEntry = async ({
       react: (
         <StageUpdateTemplate
           clientName={client.full_name}
-          galleryUrl={card.gallery_url}
+          galleryUrl={deliveryUrl ?? card.gallery_url}
           logoUrl={brandAssetUrl(ownerResult.data?.brand_logo_path)}
           message={
             toStage.client_message?.trim() ||

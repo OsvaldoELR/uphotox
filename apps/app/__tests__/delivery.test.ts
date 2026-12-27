@@ -1,11 +1,18 @@
 // @vitest-environment node
 import { randomBytes } from "node:crypto";
 import { crc32 as zlibCrc32 } from "node:zlib";
+import { attachmentDisposition } from "@repo/storage/delivery";
 import { describe, expect, test } from "vitest";
 import {
   crc32,
+  deadlineLabel,
+  deliveryDeleteDate,
+  deliveryExpiry,
+  deliveryState,
   formatBytes,
   GB,
+  isReminderDue,
+  matchesDeliveryFilter,
   storageLevel,
   storageLimit,
 } from "@/lib/delivery";
@@ -50,5 +57,98 @@ describe("crc32", () => {
       const bytes = randomBytes(size);
       expect(crc32(bytes)).toBe(zlibCrc32(bytes));
     }
+  });
+});
+
+describe("the client's link", () => {
+  const now = new Date("2026-12-27T12:00:00Z");
+  const sent = (expiresAt: string, purgedAt: string | null = null) => ({
+    status: "sent",
+    expiresAt,
+    purgedAt,
+  });
+
+  test("draft, open, expired and purged", () => {
+    const state = (delivery: Parameters<typeof deliveryState>[0]) =>
+      deliveryState(delivery, now);
+
+    expect(state({ status: "draft", expiresAt: null, purgedAt: null })).toBe(
+      "draft"
+    );
+    expect(state(sent("2026-12-27T12:00:01Z"))).toBe("open");
+    expect(state(sent("2026-12-27T12:00:00Z"))).toBe("expired");
+    expect(state(sent("2026-12-01T00:00:00Z", "2026-12-09T00:00:00Z"))).toBe(
+      "purged"
+    );
+  });
+
+  test("closes after the studio's days, and the files go a week later", () => {
+    const expiry = deliveryExpiry(90, now);
+
+    expect(expiry).toBe("2027-03-27T12:00:00.000Z");
+    expect(deliveryDeleteDate(expiry)?.toISOString()).toBe(
+      "2027-04-03T12:00:00.000Z"
+    );
+    expect(deliveryDeleteDate(null)).toBeNull();
+  });
+
+  test("one reminder in the last week, only if nothing was downloaded", () => {
+    const due = (
+      expiresAt: string,
+      marks: { downloadedAt?: string; remindedAt?: string } = {}
+    ) =>
+      isReminderDue(
+        { ...sent(expiresAt), downloadedAt: null, remindedAt: null, ...marks },
+        now
+      );
+    const soon = "2027-01-03T11:00:00Z";
+
+    expect(due(soon)).toBe(true);
+    expect(due("2027-01-04T12:00:00Z")).toBe(false);
+    expect(due("2026-12-27T11:00:00Z")).toBe(false);
+    expect(due(soon, { downloadedAt: "2026-12-20T00:00:00Z" })).toBe(false);
+    expect(due(soon, { remindedAt: "2026-12-27T00:00:00Z" })).toBe(false);
+  });
+
+  test("filters of the list", () => {
+    const item = {
+      state: "open",
+      downloaded: false,
+      expiringSoon: false,
+      searchText: "",
+    } as const;
+
+    expect(matchesDeliveryFilter(item, "waiting")).toBe(true);
+    expect(
+      matchesDeliveryFilter({ ...item, downloaded: true }, "waiting")
+    ).toBe(false);
+    expect(matchesDeliveryFilter(item, "expiring")).toBe(false);
+    expect(matchesDeliveryFilter({ ...item, state: "purged" }, "expired")).toBe(
+      true
+    );
+  });
+});
+
+test("a deadline a year away says the year", () => {
+  const now = new Date("2026-12-27T15:00:00Z");
+  const label = (days: number, month?: "short") =>
+    deadlineLabel(deliveryExpiry(days, now), "America/New_York", month, now);
+
+  expect(label(90)).toBe("27 de marzo");
+  expect(label(365)).toBe("27 de diciembre de 2027");
+  expect(label(365, "short")).toBe("27 dic 2027");
+});
+
+const LINE_BREAK = /[\r\n]/;
+
+describe("the downloaded file's name", () => {
+  test("keeps accents, and nothing can break out of the header", () => {
+    expect(attachmentDisposition("Ñandú (1).jpg")).toBe(
+      "attachment; filename=\"Nandu (1).jpg\"; filename*=UTF-8''%C3%91and%C3%BA%20%281%29.jpg"
+    );
+    const nasty = attachmentDisposition('a"\r\nb: c%.jpg');
+    expect(nasty).toContain('filename="a___b: c_.jpg"');
+    expect(nasty).not.toMatch(LINE_BREAK);
+    expect(() => attachmentDisposition("a\ud83d.jpg")).not.toThrow();
   });
 });

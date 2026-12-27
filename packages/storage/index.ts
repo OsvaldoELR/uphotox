@@ -2,6 +2,7 @@ import "server-only";
 
 import { createHash } from "node:crypto";
 import { AwsClient } from "aws4fetch";
+import { attachmentDisposition } from "./delivery";
 import { keys } from "./keys";
 
 /**
@@ -89,6 +90,29 @@ export const signedGetUrls = async (objectKeys: string[]) => {
       return signed.url;
     })
   );
+};
+
+/**
+ * Presigned URL that downloads one object as a file named `fileName`,
+ * instead of opening it. Long enough for a big photo on a slow connection
+ * to start; a download already running is not cut.
+ */
+export const signedDownloadUrl = async (
+  key: string,
+  fileName: string,
+  expiresInSeconds = 900
+) => {
+  const { client, url } = requireBucket();
+  const target = new URL(`${url}/${key}`);
+  target.searchParams.set("X-Amz-Expires", String(expiresInSeconds));
+  target.searchParams.set(
+    "response-content-disposition",
+    attachmentDisposition(fileName)
+  );
+  const signed = await client.sign(target.toString(), {
+    aws: { signQuery: true },
+  });
+  return signed.url;
 };
 
 /** Presigned upload URL for one object (the browser PUTs the file to it). */

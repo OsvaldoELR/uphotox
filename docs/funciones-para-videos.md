@@ -259,6 +259,7 @@ Por orden del plan (`docs/plan-lanzamiento.md`, `docs/plan-pagos.md`):
 2. Google Calendar de ida y vuelta.
 3. Contrato con firma, informes.
 4. **Entregas**: subir las fotos finales en alta y que el cliente las descargue
-   sin Google Fotos. En construcción (la subida ya existe, apagada; el cliente
-   aún no puede descargar).
+   sin Google Fotos. En construcción, apagado para todos: ya se
+   sube, se envía y se descarga foto a foto; falta descargarlas todas a la
+   vez.
 4. Mensajes por WhatsApp, Instagram y Messenger; SMS.

@@ -2,7 +2,7 @@ import "server-only";
 
 import { createAdminClient } from "@repo/database/admin";
 import { log } from "@repo/observability/log";
-import { storageLimit } from "./delivery";
+import { DELIVERY_GRACE_DAYS, storageLimit } from "./delivery";
 
 type Admin = ReturnType<typeof createAdminClient>;
 
@@ -92,4 +92,48 @@ export const dropUnfinishedDeliveryUploads = async (
       return dropped;
     }
   }
+};
+
+/** Deliveries per run, so one run stays well inside the function's time. */
+const MAX_DELIVERIES = 100;
+
+/**
+ * Daily (/api/cron/purge): removes the files of deliveries whose link closed
+ * DELIVERY_GRACE_DAYS ago. `purge_delivery_photos` marks each one and queues
+ * its files in one transaction, checking the date again, so a delivery sent
+ * or extended meanwhile is left alone. The rows stay as history.
+ */
+export const purgeDeliveries = async (admin: Admin, now = new Date()) => {
+  const cutoff = new Date(now.getTime() - DELIVERY_GRACE_DAYS * DAY_MS);
+  const { data, error } = await admin
+    .from("deliveries")
+    .select("id")
+    .eq("status", "sent")
+    .is("purged_at", null)
+    .lte("expires_at", cutoff.toISOString())
+    .order("id")
+    .limit(MAX_DELIVERIES);
+
+  if (error) {
+    throw new Error(`Could not read deliveries to purge: ${error.message}`);
+  }
+
+  let purged = 0;
+
+  for (const delivery of data) {
+    const { data: queued, error: purgeError } = await admin.rpc(
+      "purge_delivery_photos",
+      { target: delivery.id, keep_days: DELIVERY_GRACE_DAYS }
+    );
+
+    if (purgeError) {
+      throw new Error(`Could not purge delivery: ${purgeError.message}`);
+    }
+
+    if (queued !== null) {
+      purged += 1;
+    }
+  }
+
+  return purged;
 };

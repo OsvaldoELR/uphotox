@@ -1,6 +1,8 @@
 // Entregas (docs/plan-entrega.md): the final photos of a card. Pure rules,
 // shared by the server, the pages and the tests.
 
+import { formatInZone } from "./dates";
+
 /** Decimal gigabytes, as Cloudflare bills them. */
 export const GB = 1_000_000_000;
 
@@ -12,6 +14,141 @@ export const MAX_DELIVERY_PHOTOS = 1000;
 export const MAX_DELIVERY_PHOTO_BYTES = 80 * 1024 * 1024;
 
 export const DELIVERY_DAYS = [30, 90, 365] as const;
+
+/**
+ * Days the files stay after the link expires, so the studio can still extend
+ * it for a client who forgot. Then the daily job removes them.
+ */
+export const DELIVERY_GRACE_DAYS = 7;
+
+/** The client is reminded when this many days are left, if they have not downloaded. */
+export const DELIVERY_REMINDER_DAYS = 7;
+
+const DAY_MS = 86_400_000;
+
+/** draft: not sent. open: the client can download. expired: link closed. purged: files gone. */
+export type DeliveryState = "draft" | "open" | "expired" | "purged";
+
+export const DELIVERY_STATE_LABELS: Record<DeliveryState, string> = {
+  draft: "Sin enviar",
+  open: "Enviada",
+  expired: "Enlace caducado",
+  purged: "Fotos borradas",
+};
+
+export interface DeliveryDates {
+  readonly expiresAt: string | null;
+  readonly purgedAt: string | null;
+  readonly status: string;
+}
+
+export const deliveryState = (
+  delivery: DeliveryDates,
+  now: Date = new Date()
+): DeliveryState => {
+  if (delivery.purgedAt) {
+    return "purged";
+  }
+
+  if (delivery.status !== "sent") {
+    return "draft";
+  }
+
+  return delivery.expiresAt && new Date(delivery.expiresAt) > now
+    ? "open"
+    : "expired";
+};
+
+/** When a link sent or extended now stops working. */
+export const deliveryExpiry = (days: number, now: Date = new Date()) =>
+  new Date(now.getTime() + days * DAY_MS).toISOString();
+
+/** From this far, «27 dic» alone could be taken for today: the year is said. */
+const FAR_DAYS = 300;
+
+/** «27 de marzo», or «27 de diciembre de 2027» when it is a year away. */
+export const deadlineLabel = (
+  value: string | Date,
+  timeZone: string,
+  month: "long" | "short" = "long",
+  now: Date = new Date()
+) =>
+  formatInZone(value, timeZone, {
+    day: "numeric",
+    month,
+    ...(new Date(value).getTime() - now.getTime() > FAR_DAYS * DAY_MS
+      ? { year: "numeric" }
+      : {}),
+  });
+
+/** When the files of a sent delivery leave the storage. */
+export const deliveryDeleteDate = (expiresAt: string | null) =>
+  expiresAt
+    ? new Date(new Date(expiresAt).getTime() + DELIVERY_GRACE_DAYS * DAY_MS)
+    : null;
+
+/** Open, and the link closes within DELIVERY_REMINDER_DAYS. */
+export const isDeliveryExpiringSoon = (
+  delivery: DeliveryDates,
+  now: Date = new Date()
+) =>
+  deliveryState(delivery, now) === "open" &&
+  new Date(delivery.expiresAt as string).getTime() - now.getTime() <=
+    DELIVERY_REMINDER_DAYS * DAY_MS;
+
+/** True when the client should be told that the link is about to close. */
+export const isReminderDue = (
+  delivery: DeliveryDates & {
+    readonly downloadedAt: string | null;
+    readonly remindedAt: string | null;
+  },
+  now: Date = new Date()
+) =>
+  isDeliveryExpiringSoon(delivery, now) &&
+  !(delivery.downloadedAt || delivery.remindedAt);
+
+// --- Filters of the Entregas list ----------------------------------------------
+
+export interface DeliveryListItem {
+  readonly downloaded: boolean;
+  /** Open, and the link closes within DELIVERY_REMINDER_DAYS. */
+  readonly expiringSoon: boolean;
+  /** Client and session, lowercase and without accents (searchKey). */
+  readonly searchText: string;
+  readonly state: DeliveryState;
+}
+
+export const DELIVERY_FILTERS = [
+  { key: "all", label: "Todas" },
+  { key: "draft", label: "Sin enviar" },
+  { key: "open", label: "Enviadas" },
+  { key: "waiting", label: "Sin descargar" },
+  { key: "expiring", label: "Caducan pronto" },
+  { key: "expired", label: "Caducadas" },
+] as const;
+
+export type DeliveryFilter = (typeof DELIVERY_FILTERS)[number]["key"];
+
+export const isDeliveryFilter = (value: unknown): value is DeliveryFilter =>
+  DELIVERY_FILTERS.some((filter) => filter.key === value);
+
+export const matchesDeliveryFilter = (
+  item: DeliveryListItem,
+  filter: DeliveryFilter
+) => {
+  switch (filter) {
+    case "all":
+      return true;
+    case "waiting":
+      return item.state === "open" && !item.downloaded;
+    case "expiring":
+      return item.expiringSoon;
+    case "expired":
+      return item.state === "expired" || item.state === "purged";
+    default:
+      return item.state === filter;
+  }
+};
 
 /** From this share of the limit the studio is warned. */
 const WARN_SHARE = 0.8;

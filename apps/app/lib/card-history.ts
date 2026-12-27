@@ -14,7 +14,10 @@ export interface CardHistoryEntry {
     | "gallery_submitted"
     | "gallery_reopened"
     | "full_gallery_requested"
-    | "full_gallery_delivered";
+    | "full_gallery_delivered"
+    | "delivery_sent"
+    | "delivery_extended"
+    | "delivery_downloaded";
   readonly to: string | null;
 }
 
@@ -45,6 +48,13 @@ export const describeCardEvent = (event: CardHistoryEntry) => {
         : "El cliente pidió la galería completa sin editar";
     case "full_gallery_delivered":
       return `${who} entregó la galería completa`;
+    case "delivery_sent":
+      return `${who} envió las fotos finales al cliente`;
+    case "delivery_extended":
+      return `${who} alargó el plazo para descargar las fotos finales`;
+    case "delivery_downloaded":
+      // No actor: the client, from the delivery page.
+      return "El cliente empezó a descargar sus fotos finales";
     default:
       return `${who} reabrió la selección`;
   }

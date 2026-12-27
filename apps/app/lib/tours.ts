@@ -315,6 +315,39 @@ export const TOURS = [
       text: "Todas las subidas; el corazón marca las que eligió el cliente.",
     },
   ]),
+  tour("entregas", "Entregas", [
+    {
+      title: "Las fotos finales",
+      text: "Aquí entregas las fotos ya editadas, en alta y sin comprimir. Una entrega se crea desde la tarjeta de la sesión, con «Preparar entrega».",
+    },
+    {
+      target: "delivery-search",
+      title: "Buscar y filtrar",
+      text: "Encuentra las que faltan por enviar, las que el cliente no ha descargado y las que caducan pronto.",
+    },
+    {
+      target: "delivery-list",
+      title: "Cada entrega",
+      text: "Tócala para subir fotos, enviarla y ver si el cliente ya la descargó.",
+    },
+  ]),
+  tour("entrega", "Entrega", [
+    {
+      target: "delivery-upload",
+      title: "Subir las fotos finales",
+      text: "Arrastra los JPG ya editados. Se guardan tal cual, sin comprimir. Si subes otra versión con el mismo nombre, sustituye a la anterior.",
+    },
+    {
+      target: "delivery-share",
+      title: "Enviar al cliente",
+      text: "Le llega un correo con su enlace para verlas y descargarlas, sin cuenta. Aquí ves si ya lo abrió y puedes alargar el plazo.",
+    },
+    {
+      target: "delivery-photos",
+      title: "Las fotos",
+      text: "Lo que recibirá el cliente. Puedes quitar o añadir fotos también después de enviarla.",
+    },
+  ]),
   tour("agenda", "Agenda", [
     {
       title: "Tu agenda",

@@ -1,6 +1,9 @@
 export interface StageTemplate {
-  /** The card moves here when its gallery is sent / the client confirms. */
-  readonly galleryRole?: "sent" | "submitted";
+  /**
+   * The card moves here when its gallery is sent, when the client confirms,
+   * or when its delivery (final photos) is sent.
+   */
+  readonly galleryRole?: "sent" | "submitted" | "delivered";
   readonly message: string | null;
   readonly name: string;
   readonly notifyClient: boolean;
@@ -57,6 +60,7 @@ export const BOARD_TEMPLATES = {
       {
         name: "Entregadas",
         notifyClient: true,
+        galleryRole: "delivered",
         message:
           "¡Tus fotos están listas! Puedes verlas y descargarlas desde tu álbum.",
       },

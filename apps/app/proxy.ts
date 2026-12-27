@@ -20,6 +20,8 @@ const auth = authMiddleware({
     "/auth",
     "/.well-known",
     "/g",
+    // The client's final photos (/e/<token>), to see and download.
+    "/e",
     "/reservar",
     // Clicks on the platform announcements in those pages (counted, then
     // redirected to the announcement's own link).

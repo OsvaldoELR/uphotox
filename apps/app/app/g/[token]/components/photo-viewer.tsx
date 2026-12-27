@@ -8,18 +8,25 @@ import {
   XIcon,
 } from "lucide-react";
 import Image from "next/image";
-import { type TouchEvent, useEffect, useRef } from "react";
+import { type ReactNode, type TouchEvent, useEffect, useRef } from "react";
 import type { ClientPhoto } from "../data";
 
 const SWIPE_DISTANCE = 50;
 
+type ViewerPhoto = Pick<
+  ClientPhoto,
+  "id" | "name" | "previewUrl" | "thumbnailUrl"
+>;
+
 interface PhotoViewerProperties {
+  /** What to do with the photo, in place of the favourite button. */
+  readonly footer?: (photo: ViewerPhoto) => ReactNode;
   readonly index: number;
   readonly onClose: () => void;
   readonly onIndexChange: (index: number) => void;
   /** Without it the viewer is read-only (selection already sent). */
   readonly onToggle?: (photoId: number) => void;
-  readonly photos: readonly ClientPhoto[];
+  readonly photos: readonly ViewerPhoto[];
   readonly picked: ReadonlySet<number>;
 }
 
@@ -28,6 +35,7 @@ const arrow =
 
 /** Full-screen photo with swipe, arrows and the favourite button. */
 export const PhotoViewer = ({
+  footer,
   index,
   onClose,
   onIndexChange,
@@ -82,6 +90,28 @@ export const PhotoViewer = ({
   }
 
   const isPicked = picked.has(photo.id);
+  const favourite = onToggle ? (
+    <button
+      aria-pressed={isPicked}
+      className={cn(
+        "flex h-12 items-center gap-2 rounded-full px-6 font-bold font-mono text-xs uppercase tracking-[0.14em] transition-colors",
+        isPicked
+          ? "bg-signal text-primary-foreground"
+          : "bg-white/12 text-white hover:bg-white/20"
+      )}
+      onClick={() => onToggle(photo.id)}
+      type="button"
+    >
+      <HeartIcon className={cn("size-5", isPicked && "fill-current")} />
+      {isPicked ? "En mis favoritas" : "Elegir esta foto"}
+    </button>
+  ) : (
+    isPicked && (
+      <span className="flex items-center gap-2 font-mono text-[11px] text-signal uppercase tracking-[0.16em]">
+        <HeartIcon className="size-4 fill-current" /> Elegida
+      </span>
+    )
+  );
 
   const onTouchStart = (event: TouchEvent) => {
     touchStart.current = event.touches[0]?.clientX ?? null;
@@ -177,28 +207,7 @@ export const PhotoViewer = ({
       </div>
 
       <div className="flex items-center justify-center px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
-        {onToggle ? (
-          <button
-            aria-pressed={isPicked}
-            className={cn(
-              "flex h-12 items-center gap-2 rounded-full px-6 font-bold font-mono text-xs uppercase tracking-[0.14em] transition-colors",
-              isPicked
-                ? "bg-signal text-primary-foreground"
-                : "bg-white/12 text-white hover:bg-white/20"
-            )}
-            onClick={() => onToggle(photo.id)}
-            type="button"
-          >
-            <HeartIcon className={cn("size-5", isPicked && "fill-current")} />
-            {isPicked ? "En mis favoritas" : "Elegir esta foto"}
-          </button>
-        ) : (
-          isPicked && (
-            <span className="flex items-center gap-2 font-mono text-[11px] text-signal uppercase tracking-[0.16em]">
-              <HeartIcon className="size-4 fill-current" /> Elegida
-            </span>
-          )
-        )}
+        {footer ? footer(photo) : favourite}
       </div>
     </div>
   );

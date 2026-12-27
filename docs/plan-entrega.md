@@ -2,8 +2,8 @@
 
 Paso 7 de `docs/plan-lanzamiento.md` (Bloque D, «Galería de entrega»),
 detallado el 27 dic 2026. Módulo nuevo **`deliveries`** («Entregas»), con su
-interruptor en el superadmin. **Fase 1 hecha el 27 dic 2026; módulo apagado
-para todos.**
+interruptor en el superadmin. **Fases 1 y 2 hechas el 27 dic 2026; módulo
+apagado para todos.**
 
 ## 1. Qué queremos
 
@@ -33,8 +33,8 @@ y el cliente las ve y las descarga en alta, con la marca del estudio.
 | Cliente | `/e/<código>`, sin cuenta | Las fotos, «Descargar todas», descargar una y «Disponibles hasta el…» |
 | Superadmin | Ficha del estudio | Módulo, gigas usados y gigas extra puestos a mano (cortesía) |
 
-**Correos al cliente:** «Tus fotos están listas» al enviar y «Tus fotos se
-borran en 7 días» si aún no las descargó.
+**Correos al cliente:** «Tus fotos están listas» al enviar y «Tienes hasta el…
+para descargar tus fotos» cuando quedan 7 días y aún no descargó ninguna.
 
 El campo «Álbum de entrega» se queda para quien siga con Google Fotos. Si la
 tarjeta tiene una entrega enviada, los correos llevan esa en su lugar.
@@ -130,10 +130,11 @@ la 1, la 2 y la 3.
 
 1. **Base y subida** (hecha): tablas, módulo, permisos, contador y tope, bloque en la
    tarjeta y pantalla de subida.
-2. **Cliente**: `/e/<código>`, enviar, correos, descargar una a una,
-   caducidad y borrado diario. Con ella, la guía de primera vez y el tema del
-   manual.
+2. **Cliente** (hecha): `/e/<código>`, enviar, correos, descargar una a una,
+   caducidad y borrado diario, y las guías de primera vez.
 3. **Descargar todas**: Worker del ZIP y «Guardar en mis fotos» en el móvil.
+   Con ella, el tema del manual: es público, y hasta entonces no se puede
+   encender el módulo.
 4. **Espacio extra**: avisos de 80 % / 100 % y compra con Stripe.
 5. **Después**: video, y mandar a la entrega las fotos aprobadas en el Editor.
 
@@ -144,7 +145,7 @@ carga, prueba del navegador y registro para videos, como pide `CLAUDE.md`.
 
 - Fase 1: peso real de las fotos finales de Lente Libre.
 - Fase 2: que R2 respete el nombre del archivo en la descarga firmada
-  (`response-content-disposition`).
+  (`response-content-disposition`). **Comprobado**: sí, con tildes y ñ.
 - Fase 3: el menú de compartir con 30–40 fotos grandes en un iPhone real, y un
   ZIP de 2 GB de principio a fin.
 

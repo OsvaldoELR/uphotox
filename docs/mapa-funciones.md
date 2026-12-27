@@ -206,7 +206,7 @@ Tareas). Antes de v0.26.0 eran «Campañas» y «Seguimientos» por separado;
 | Ajustes: precio por foto extra, formatos de libro, oferta de galería completa | `/ajustes/galerias` | `settings.manage` | `ajustes/gallery-settings.tsx`, `app/actions/gallery-settings.ts` | ⚠️ sin prueba |
 | **Borrado automático de fotos a los 60 días** (v0.36.0): 60 días después de confirmar o de caducar el enlace se borran de R2 y la galería queda `purged_at` (filas, selección, libro/canvas y lista de Lightroom se quedan); también las subidas sin terminar de más de un día. La fecha se ve en la galería («Las fotos se borran del almacenamiento el…») y el cliente «Podrás verlas aquí hasta el…»; después, «ya se borraron» y el enlace «ya no está disponible» | tarea diaria 3:30 UTC; `/galerias/<id>`, `/g/<token>` | — | `lib/gallery-purge.ts`, `lib/gallery.ts` (`photosDeleteDate`, `isPurgeDue`), RPC `purge_gallery_photos` (marca y encola en una transacción, revisa las fechas), `app/api/cron/purge/route.ts`, `client-share.tsx`, `client-gallery.tsx` | `galeria-borrado` · 🧪 `gallery.test.ts` |
 
-## Entregas (módulo `deliveries`, apagado: fase 1 de `docs/plan-entrega.md`)
+## Entregas (módulo `deliveries`, apagado: fases 1 y 2 de `docs/plan-entrega.md`)
 
 | Función | Dónde | Quién | Archivos | Prueba |
 | --- | --- | --- | --- | --- |
@@ -214,7 +214,13 @@ Tareas). Antes de v0.26.0 eran «Campañas» y «Seguimientos» por separado;
 | Subir las fotos finales sin comprimir (directo a R2), saltar repetidas, sustituir corregidas | `/entregas/<id>` | `deliveries.manage` | `entregas/[deliveryId]/components/delivery-uploader.tsx`, `app/actions/deliveries.ts`, RPC `register_delivery_photos` y `confirm_delivery_photos`, `packages/storage/delivery.ts` | `entregas` · 🧪 `delivery.test.ts` |
 | Tope de espacio (100 GB, 5 GB en la prueba, más el extra) y barra | `/entregas`, `/entregas/<id>`, `/ajustes/entregas` | `deliveries.manage` | `lib/delivery.ts`, `lib/delivery-data.ts`, `components/storage-meter.tsx` | `entregas` · 🧪 `delivery.test.ts` |
 | Quitar una foto o la entrega (vacía R2) | `/entregas/<id>` | `deliveries.manage` | `app/actions/deliveries.ts`, trigger `delivery_photos_queue_deletion` | `entregas` |
-| Lista de entregas | `/entregas` | `deliveries.view` | `app/(authenticated)/entregas/page.tsx` | `entregas`, `carga` |
+| Lista de entregas con buscador y filtros (sin enviar, enviadas, sin descargar, caducan pronto, caducadas) | `/entregas` | `deliveries.view` | `app/(authenticated)/entregas/page.tsx`, `entregas/components/delivery-list.tsx` | `entregas`, `entrega-cliente`, `carga` · 🧪 `delivery.test.ts` |
+| Enviar al cliente (correo, tarjeta a «Entregadas», días de Ajustes), enviar de nuevo y alargar el plazo | `/entregas/<id>` | `deliveries.manage` | `entregas/[deliveryId]/components/delivery-share.tsx`, `app/actions/deliveries.ts` (`sendDelivery`, `extendDelivery`), `lib/card-stage.ts` | `entrega-cliente` |
+| Página del cliente: ver las fotos y descargar cada original con su nombre | `/e/<código>` | cliente sin cuenta | `app/e/[token]/`, `lib/delivery-link.ts`, `signedDownloadUrl` (`packages/storage`) | `entrega-cliente` · 🧪 `delivery.test.ts` |
+| Saber si el cliente la abrió y si descargó (las visitas del estudio no cuentan) | `/entregas/<id>`, ficha, historial | `deliveries.view` | `app/actions/client-delivery.ts`, `app/e/[token]/foto/[photoId]/route.ts` | `entrega-cliente` |
+| Recordatorio cuando quedan 7 días y no ha descargado | `GET /api/cron/campaigns` | `CRON_SECRET` | `lib/delivery-notify.tsx` (`sendDeliveryReminders`) | 🧪 `delivery-reminders.test.ts`, `delivery-emails.test.tsx` |
+| Los correos de etapa llevan el enlace de la entrega abierta | — | — | `lib/notify.tsx`, `openDeliveryUrlForCard` | `entrega-cliente` |
+| Borrar las fotos 7 días después de caducar | `GET /api/cron/purge` | `CRON_SECRET` | `purgeDeliveries` (`lib/delivery-data.ts`), RPC `purge_delivery_photos` | `entrega-cliente` |
 | Días para descargar (30, 90 o 365) | `/ajustes/entregas` | `settings.manage` | `ajustes/entregas/` | `entregas` |
 | Borrado diario de subidas sin terminar | `GET /api/cron/purge` | `CRON_SECRET` | `lib/delivery-data.ts` | `entregas` |
 
@@ -312,6 +318,7 @@ Todos en `packages/email/templates/`, enviados con `lib/email.ts` (Resend).
 | `stage-update` | cliente | la tarjeta entra en una etapa con aviso | `lib/notify.tsx`, `lib/gallery-notify.tsx` |
 | `stage-moved` | dueña | alguien del equipo mueve o añade una tarjeta | `lib/notify.tsx` |
 | `gallery-ready` | cliente | se envía la galería | `lib/gallery-notify.tsx` |
+| `delivery-ready` | cliente | se envía la entrega, y una vez más si quedan 7 días y no ha descargado | `lib/delivery-notify.tsx` |
 | `selection-received` | equipo (y cliente si la etapa avisa) | el cliente confirma | `lib/gallery-notify.tsx` |
 | `full-gallery-requested` | equipo | el cliente pide la galería completa | `lib/gallery-notify.tsx` |
 | `booking-received` | dueña | llega una reserva del formulario | `lib/booking-notify.tsx` |

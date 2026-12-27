@@ -5,7 +5,10 @@ import { flushStorageDeletions } from "@repo/storage/cleanup";
 import { env } from "@/env";
 import { hasBearer } from "@/lib/bearer";
 import { sendTrialNotices } from "@/lib/billing-notify";
-import { dropUnfinishedDeliveryUploads } from "@/lib/delivery-data";
+import {
+  dropUnfinishedDeliveryUploads,
+  purgeDeliveries,
+} from "@/lib/delivery-data";
 import { isExpiredEditPhoto } from "@/lib/editor";
 import { purgeGalleries } from "@/lib/gallery-purge";
 
@@ -13,7 +16,8 @@ import { purgeGalleries } from "@/lib/gallery-purge";
  * Daily (vercel.json): sends the trial emails of Uphotox's subscription
  * (lib/billing-notify.tsx), removes the photos of galleries whose 60 days
  * are over and abandoned gallery uploads (lib/gallery-purge.ts), the
- * abandoned uploads of deliveries (lib/delivery-data.ts), then
+ * photos of deliveries whose link closed a week ago and their abandoned
+ * uploads (lib/delivery-data.ts), then
  * deletes the Editor photos whose keep days are over (Ajustes → Editor) or
  * whose upload was abandoned. All of them queue their R2 files in
  * storage_deletions, which is emptied here too. Public route (proxy.ts): Vercel sends CRON_SECRET as a Bearer
@@ -42,6 +46,10 @@ export const GET = async (request: Request) => {
     return null;
   });
 
+  const deliveries = await purgeDeliveries(admin, now).catch((error) => {
+    log.error("Purge: expired deliveries failed", { error: String(error) });
+    return null;
+  });
   const deliveryUploads = await dropUnfinishedDeliveryUploads(admin, now).catch(
     (error) => {
       log.error("Purge: deliveries failed", { error: String(error) });
@@ -109,6 +117,7 @@ export const GET = async (request: Request) => {
   return Response.json({
     trialEmails,
     galleries,
+    deliveries,
     deliveryUploads,
     editPhotos: expired.length,
     objects: flushed,

@@ -16,6 +16,7 @@ const Loading = () => (
       <Bone className="h-8 w-72 max-w-full" />
       <Bone className="h-10 w-full max-w-md" />
     </section>
+    <Bone className="h-28 w-full" />
     <section className="grid gap-3">
       <LabelBone className="max-w-xs" />
       <Bone className="h-36 w-full" />

@@ -18,7 +18,7 @@ Documentos relacionados:
 - `docs/plan-formularios.md`: plan de formularios de reserva propios (fase 2 en marcha).
 - `docs/plan-marketing.md`: Instagram, contenido y anuncios de Uphotox.
 - `docs/plan-asistente.md`: asistente de ayuda con IA (fase 1 hecha en v0.33.0).
-- `docs/plan-entrega.md`: entrega de las fotos finales (módulo Entregas, fase 1 hecha).
+- `docs/plan-entrega.md`: entrega de las fotos finales (módulo Entregas, fases 1 y 2 hechas).
 - `docs/plan-pagos.md`: cobros del estudio a sus clientes con Stripe Connect (paso 5).
 - `docs/funciones-para-videos.md`: qué se puede enseñar en los videos y cómo.
 - `.interface-design/system.md`: estilo visual y patrones de pantalla.
@@ -73,9 +73,8 @@ Configuración:
 ## Pendientes
 
 De desarrollo:
-- [ ] **Entregas** (`docs/plan-entrega.md`): fase 2 (página del cliente,
-      correos, descarga una a una, caducidad y borrado), fase 3 (ZIP y «Guardar
-      en mis fotos»), fase 4 (espacio extra con Stripe). No encender el módulo a
+- [ ] **Entregas** (`docs/plan-entrega.md`): fase 3 (descargar todas en un
+      ZIP, «Guardar en mis fotos» y tema del manual), fase 4 (espacio extra con Stripe). No encender el módulo a
       ningún estudio real antes de la 3. **Lo que te toca:** decir cuánto pesan
       2 o 3 entregas reales de Lente Libre.
 - [ ] **`galeria-borrado` llama al trabajo diario**, que también manda los
@@ -404,6 +403,37 @@ editar, paquetes y pagos.
 
 ## Historial
 
+### 27 dic 2026 · Entregas, fase 2: el cliente ve y descarga sus fotos
+
+Qué se hizo (módulo todavía apagado para todos):
+- **Página del cliente `/e/<código>`**, sin cuenta y con la marca del estudio:
+  las fotos, cada una con su botón de descarga, la foto en grande y
+  «Disponibles hasta el…». Se baja el original intacto y con su nombre.
+- **«Enviar al cliente»** en `/entregas/<id>`: abre el enlace los días de
+  Ajustes → Entregas, manda «Tus fotos están listas» y pasa la tarjeta a
+  «Entregadas». También copiar enlace, WhatsApp, enviar de nuevo y «Alargar el
+  plazo» (sin correo).
+- **El estudio ve** si el cliente la abrió y si empezó a descargar (sus propias
+  visitas no cuentan), en la entrega, en la tarjeta y en su historial. La lista
+  tiene buscador y filtros: sin enviar, enviadas, sin descargar, caducan
+  pronto y caducadas.
+- **Recordatorio** cuando quedan 7 días y no ha descargado nada: una vez, en el
+  trabajo diario de las 14:00 UTC.
+- **Caducidad:** al llegar la fecha se cierra el enlace; 7 días después el
+  trabajo diario borra las fotos de R2 y dejan de contar como espacio.
+- **Los correos de etapa** llevan el enlace de la entrega en vez del «Álbum de
+  entrega» mientras esté abierta.
+- **Guías de primera vez** de Entregas y de cada entrega.
+- **Base de datos:** `20261227210000_delivery_client.sql`, ya aplicada; solo
+  añade. La etapa «Entregadas» de cada tablero queda marcada como destino.
+- **Plazos de un año** se escriben con su año («27 dic 2027»), para que no
+  parezcan de hoy.
+- **Decidido:** el tema del manual va con la fase 3, porque el manual es
+  público y el módulo no se enciende antes.
+- **Trabajo en paralelo:** hecho en su propia carpeta (`wt-entregas`, rama
+  `feat/entregas-fase-2`) mientras otra sesión hacía Pagos en la suya.
+- **Arreglado de la fase 1:** `pruebas/entregas.mjs` usaba una función que solo
+  existía en un cambio sin guardar de otra sesión.
 ### 27 dic 2026 · v0.39.0 · Carteles en el Panel para pedir ideas
 
 **Pedido:** carteles que salgan de vez en cuando en el Panel de los estudios
@@ -443,7 +473,7 @@ para no cansar; también le sale a Lente Libre y al equipo de cada estudio.
 «Ahora no», el siguiente cartel, resultados, apagar y borrar) y de nuevo
 `guias`, `acompanamiento`, `anuncios` y `modulos`, en local.
 
-### 27 dic 2026 · Entregas, fase 1: subir las fotos finales (sin publicar)
+### 27 dic 2026 · Entregas, fase 1: subir las fotos finales (en la v0.39.0, módulo apagado)
 
 Qué se hizo (pedido: «un módulo donde los estudios puedan entregar las fotos
 aquí mismo», con almacenamiento que crezca según haga falta):

@@ -6,7 +6,7 @@
 //
 // The Resend SDK sends to RESEND_BASE_URL when it is set: here that is a
 // small local server that answers like Resend (an id per email) and writes
-// each email to capturas/correos.jsonl (to, subject, from), so the app works
+// each email to capturas/correos.jsonl (to, subject, from, its links), so the app works
 // exactly as with real email (sends marked «sent», notices recorded…) but
 // nothing leaves the machine. Supabase's own emails (password reset) still
 // go through Supabase. While it runs, capturas/.servidor-pruebas exists:
@@ -42,7 +42,7 @@ mkdirSync(out, { recursive: true });
 const record = (email) =>
   appendFileSync(
     mailbox,
-    `${JSON.stringify({ at: new Date().toISOString(), from: email.from, to: email.to, subject: email.subject, cc: email.cc, replyTo: email.reply_to, attachments: email.attachments?.map((file) => file.filename) })}\n`
+    `${JSON.stringify({ at: new Date().toISOString(), from: email.from, to: email.to, subject: email.subject, cc: email.cc, replyTo: email.reply_to, attachments: email.attachments?.map((file) => file.filename), links: [...(email.html ?? "").matchAll(/href="([^"]+)"/g)].map((match) => match[1].replaceAll("&amp;", "&")) })}\n`
   );
 
 // The assistant's answer, in pieces like Gemini's server-sent events.

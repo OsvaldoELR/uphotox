@@ -7,10 +7,11 @@
 // all, a member without the permission gets a 404 and another studio's
 // delivery cannot be opened. Temporary studio with real objects in R2.
 import { createHash } from "node:crypto";
-import { writeFileSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { crc32 } from "node:zlib";
-import { APP, admin, browser, check, env, fail, finish, logs, require, sharp, signInAs, sleep, tempDir, waitFor } from "../lib/entorno.mjs";
+import { APP, admin, browser, check, env, fail, finish, logs, require, sharp, signInAs, sleep, waitFor } from "../lib/entorno.mjs";
 
 const { AwsClient } = require("aws4fetch");
 const r2 = new AwsClient({ accessKeyId: env.R2_ACCESS_KEY_ID, secretAccessKey: env.R2_SECRET_ACCESS_KEY, service: "s3", region: "auto" });
@@ -23,7 +24,7 @@ const stamp = Date.now();
 const users = [];
 const studios = [];
 const keys = new Set();
-const dir = tempDir("fotos");
+const dir = mkdtempSync(join(tmpdir(), "uphotox-fotos-"));
 let S;
 let M;
 
@@ -193,6 +194,7 @@ try {
   console.log(`--- browser errors:\n${logs.join("\n") || "(none)"}`);
   for (const id of studios) await admin.from("studios").delete().eq("id", id);
   for (const id of users) await admin.auth.admin.deleteUser(id).catch(() => {});
+  rmSync(dir, { recursive: true, force: true });
   await Promise.all([...keys].map((key) => r2.fetch(`${bucket}/${key}`, { method: "DELETE" }).catch(() => {})));
   for (const id of studios) await admin.from("storage_deletions").delete().like("object_key", `entregas/${id}/%`);
   finish();

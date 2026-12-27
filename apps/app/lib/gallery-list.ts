@@ -91,7 +91,11 @@ const SPACES = /\s+/;
 export const searchKey = (value: string) =>
   value.normalize("NFD").replace(DIACRITICS, "").toLowerCase().trim();
 
-export const matchesSearch = (item: GalleryListItem, query: string) => {
+/** Every word of the query is somewhere in the text (already a searchKey). */
+export const matchesWords = (searchText: string, query: string) => {
   const words = searchKey(query).split(SPACES).filter(Boolean);
-  return words.every((word) => item.searchText.includes(word));
+  return words.every((word) => searchText.includes(word));
 };
+
+export const matchesSearch = (item: GalleryListItem, query: string) =>
+  matchesWords(item.searchText, query);

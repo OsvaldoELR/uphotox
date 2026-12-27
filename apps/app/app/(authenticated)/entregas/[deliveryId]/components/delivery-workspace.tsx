@@ -20,9 +20,11 @@ import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { toast } from "sonner";
 import { deleteDelivery, deleteDeliveryPhotos } from "@/app/actions/deliveries";
+import { DeliveryStateChip } from "@/components/delivery-state-chip";
 import { startNavigationProgress } from "@/components/navigation-progress";
 import { StorageMeter } from "@/components/storage-meter";
-import { formatBytes } from "@/lib/delivery";
+import { type DeliveryState, formatBytes } from "@/lib/delivery";
+import { DeliveryShare, type DeliveryShareProperties } from "./delivery-share";
 import { DeliveryUploader } from "./delivery-uploader";
 
 interface DeliveryPhoto {
@@ -43,7 +45,12 @@ interface DeliveryWorkspaceProperties {
   };
   readonly deliveryId: number;
   readonly photos: readonly DeliveryPhoto[];
-  readonly purged: boolean;
+  /** Sending, sharing and what the client did. */
+  readonly share: Omit<
+    DeliveryShareProperties,
+    "canManage" | "deliveryId" | "hasPhotos" | "state"
+  >;
+  readonly state: DeliveryState;
   /** Null for members who cannot upload. */
   readonly storage: { readonly limit: number; readonly used: number } | null;
   readonly storageReady: boolean;
@@ -155,7 +162,8 @@ const DangerZone = ({
   return (
     <section className="flex flex-wrap items-center justify-between gap-3 border-t pt-6">
       <p className="max-w-prose text-muted-foreground text-sm">
-        Las fotos ocupan espacio hasta que las quites o elimines la entrega.
+        Las fotos ocupan espacio hasta que las quites, elimines la entrega o se
+        borren solas al terminar el plazo del cliente.
       </p>
       <AlertDialog>
         <AlertDialogTrigger asChild>
@@ -169,7 +177,8 @@ const DangerZone = ({
               ¿Eliminar la entrega de «{title}»?
             </AlertDialogTitle>
             <AlertDialogDescription>
-              Se borran sus fotos del almacenamiento. La tarjeta se conserva.
+              Se borran sus fotos del almacenamiento y el enlace del cliente
+              deja de funcionar. La tarjeta se conserva.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -187,10 +196,12 @@ export const DeliveryWorkspace = ({
   card,
   deliveryId,
   photos,
-  purged,
+  share,
+  state,
   storage,
   storageReady,
 }: DeliveryWorkspaceProperties) => {
+  const purged = state === "purged";
   const editable = canManage && !purged;
   const total = photos.reduce((sum, photo) => sum + photo.bytes, 0);
 
@@ -211,17 +222,33 @@ export const DeliveryWorkspace = ({
               {photos.length > 0 ? ` · ${formatBytes(total)}` : ""}
             </p>
           </div>
-          <Button asChild size="sm" variant="outline">
-            <Link href={`/tableros/${card.boardId}?tarjeta=${card.id}`}>
-              Ver tarjeta
-            </Link>
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <DeliveryStateChip
+              downloaded={Boolean(share.downloadedAt)}
+              state={state}
+            />
+            <Button asChild size="sm" variant="outline">
+              <Link href={`/tableros/${card.boardId}?tarjeta=${card.id}`}>
+                Ver tarjeta
+              </Link>
+            </Button>
+          </div>
         </div>
         {storage ? <StorageMeter className="max-w-md" {...storage} /> : null}
       </section>
 
+      {purged ? null : (
+        <DeliveryShare
+          {...share}
+          canManage={canManage}
+          deliveryId={deliveryId}
+          hasPhotos={photos.length > 0}
+          state={state}
+        />
+      )}
+
       {editable && (
-        <section className="grid gap-3">
+        <section className="grid gap-3" data-tour="delivery-upload">
           <h2 className={sectionLabel}>
             <span className="text-signal-ink">01</span> Subir fotos
           </h2>
@@ -242,7 +269,7 @@ export const DeliveryWorkspace = ({
         </p>
       )}
 
-      <section className="grid gap-3">
+      <section className="grid gap-3" data-tour="delivery-photos">
         <h2 className={sectionLabel}>
           <span className="text-signal-ink">{editable ? "02" : "01"}</span>{" "}
           Fotos

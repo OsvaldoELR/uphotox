@@ -7,14 +7,21 @@ import { log } from "@repo/observability/log";
 import { isStorageConfigured, objectSize, signedPutUrl } from "@repo/storage";
 import { deliveryPhotoKeys } from "@repo/storage/delivery";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { z } from "zod";
+import { moveCardToGalleryStage } from "@/lib/card-stage";
 import {
   DELIVERY_DAYS,
+  type DeliveryState,
+  deliveryExpiry,
+  deliveryState,
   formatBytes,
   MAX_DELIVERY_PHOTO_BYTES,
   MAX_DELIVERY_PHOTOS,
 } from "@/lib/delivery";
 import { loadStudioStorage } from "@/lib/delivery-data";
+import { emailDeliveryReady } from "@/lib/delivery-notify";
+import { isEmailEnabled } from "@/lib/email";
 import { isJpegName, MAX_PREVIEW_BYTES } from "@/lib/gallery";
 import { scheduleStorageCleanup } from "@/lib/storage-cleanup";
 import { requireStudio } from "@/lib/studio";
@@ -68,8 +75,12 @@ const readDelivery = async (deliveryId: number) => {
 // --- Card summary --------------------------------------------------------------
 
 export interface CardDeliverySummary {
+  readonly downloaded: boolean;
+  readonly expiresAt: string | null;
   readonly id: number;
   readonly photos: number;
+  readonly state: DeliveryState;
+  readonly viewed: boolean;
 }
 
 /** The card's delivery for the card panel, or null (none, or no access). */
@@ -85,12 +96,27 @@ export const getCardDelivery = async (
   const supabase = await createClient();
   const { data } = await supabase
     .from("deliveries")
-    .select("id, photos:delivery_photos(count)")
+    .select(
+      "id, status, expires_at, purged_at, first_viewed_at, downloaded_at, photos:delivery_photos(count)"
+    )
     .eq("card_id", cardId)
     .not("photos.uploaded_at", "is", null)
     .maybeSingle();
 
-  return data ? { id: data.id, photos: data.photos[0]?.count ?? 0 } : null;
+  return data
+    ? {
+        id: data.id,
+        photos: data.photos[0]?.count ?? 0,
+        state: deliveryState({
+          status: data.status,
+          expiresAt: data.expires_at,
+          purgedAt: data.purged_at,
+        }),
+        expiresAt: data.expires_at,
+        viewed: Boolean(data.first_viewed_at),
+        downloaded: Boolean(data.downloaded_at),
+      }
+    : null;
 };
 
 export const createDelivery = async (
@@ -393,6 +419,172 @@ export const confirmDeliveryUploads = async (
   }
 
   return { failed: ids.data.filter((photoId) => !confirmed.includes(photoId)) };
+};
+
+// --- Send and extend -----------------------------------------------------------
+
+/**
+ * Opens the link (or renews it) for the studio's days. The dates are written
+ * with the service role: members have no update grant on deliveries. The
+ * caller already read the delivery through RLS.
+ */
+const openLink = async (
+  studioId: number,
+  deliveryId: number,
+  now: Date,
+  sentAt: string
+) => {
+  const admin = createAdminClient();
+  const { data: studio } = await admin
+    .from("studios")
+    .select("delivery_days")
+    .eq("id", studioId)
+    .single();
+
+  if (!studio) {
+    return false;
+  }
+
+  const { data } = await admin
+    .from("deliveries")
+    .update({
+      status: "sent",
+      sent_at: sentAt,
+      expires_at: deliveryExpiry(studio.delivery_days, now),
+      reminded_at: null,
+    })
+    .eq("id", deliveryId)
+    .eq("studio_id", studioId)
+    .is("purged_at", null)
+    .select("id");
+
+  return Boolean(data?.length);
+};
+
+/**
+ * Sends the final photos to the client (or sends them again, renewing the
+ * link): the card moves to the «delivered» stage and the client gets an
+ * email with the link. Returns whether that email goes out.
+ */
+export const sendDelivery = async (
+  deliveryId: number
+): Promise<{ readonly emailed: boolean } | { readonly error: string }> => {
+  const context = await requireManager();
+
+  if (!context) {
+    return { error: NO_ACCESS };
+  }
+
+  if (!id.safeParse(deliveryId).success) {
+    return { error: NOT_FOUND };
+  }
+
+  const supabase = await createClient();
+  const { data: delivery } = await supabase
+    .from("deliveries")
+    .select(
+      "id, card_id, sent_at, purged_at, photos:delivery_photos(count), card:cards!deliveries_card_id_studio_id_fkey(client:clients(email))"
+    )
+    .eq("id", deliveryId)
+    .not("photos.uploaded_at", "is", null)
+    .maybeSingle();
+
+  if (!delivery) {
+    return { error: NOT_FOUND };
+  }
+
+  if (delivery.purged_at) {
+    return { error: PURGED };
+  }
+
+  if (!delivery.photos[0]?.count) {
+    return { error: "Sube al menos una foto antes de enviarla." };
+  }
+
+  const now = new Date();
+  const opened = await openLink(
+    context.studio.id,
+    delivery.id,
+    now,
+    delivery.sent_at ?? now.toISOString()
+  );
+
+  if (!opened) {
+    return { error: "No se pudo enviar la entrega." };
+  }
+
+  const moved = await moveCardToGalleryStage(
+    supabase,
+    context,
+    delivery.card_id,
+    "delivered"
+  );
+  await supabase.from("card_events").insert({
+    studio_id: context.studio.id,
+    card_id: delivery.card_id,
+    kind: "delivery_sent",
+  });
+
+  const emailed = isEmailEnabled() && Boolean(delivery.card?.client?.email);
+
+  if (emailed) {
+    after(() => emailDeliveryReady(delivery.id, now.toISOString()));
+  }
+
+  revalidateDelivery(delivery.id);
+  revalidatePath("/");
+
+  if (moved) {
+    revalidatePath(`/tableros/${moved.boardId}`);
+  }
+
+  return { emailed };
+};
+
+/** Same link, more days from today. The client gets no email. */
+export const extendDelivery = async (
+  deliveryId: number
+): Promise<ActionResult> => {
+  const context = await requireManager();
+
+  if (!context) {
+    return { error: NO_ACCESS };
+  }
+
+  if (!id.safeParse(deliveryId).success) {
+    return { error: NOT_FOUND };
+  }
+
+  const supabase = await createClient();
+  const { data: delivery } = await supabase
+    .from("deliveries")
+    .select("id, card_id, sent_at, purged_at")
+    .eq("id", deliveryId)
+    .maybeSingle();
+
+  if (!delivery?.sent_at) {
+    return { error: NOT_FOUND };
+  }
+
+  if (
+    delivery.purged_at ||
+    !(await openLink(
+      context.studio.id,
+      delivery.id,
+      new Date(),
+      delivery.sent_at
+    ))
+  ) {
+    return { error: PURGED };
+  }
+
+  await supabase.from("card_events").insert({
+    studio_id: context.studio.id,
+    card_id: delivery.card_id,
+    kind: "delivery_extended",
+  });
+  revalidateDelivery(delivery.id);
+  return { ok: true };
 };
 
 // --- Delete --------------------------------------------------------------------

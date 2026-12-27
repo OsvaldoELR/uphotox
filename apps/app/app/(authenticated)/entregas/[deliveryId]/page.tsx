@@ -3,10 +3,13 @@ import { isStorageConfigured, signedGetUrls } from "@repo/storage";
 import { deliveryPhotoKeys } from "@repo/storage/delivery";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { MAX_DELIVERY_PHOTOS } from "@/lib/delivery";
+import { deliveryState, MAX_DELIVERY_PHOTOS } from "@/lib/delivery";
 import { loadStudioStorage } from "@/lib/delivery-data";
+import { clientDeliveryUrl } from "@/lib/delivery-link";
+import { isEmailEnabled } from "@/lib/email";
 import { compareFileNames } from "@/lib/gallery";
 import { requireStudio } from "@/lib/studio";
+import { clientWhatsappDigits, whatsappUrl } from "@/lib/whatsapp";
 import { Header } from "../../components/header";
 import { DeliveryWorkspace } from "./components/delivery-workspace";
 
@@ -38,7 +41,7 @@ const DeliveryPage = async ({ params }: DeliveryPageProperties) => {
     supabase
       .from("deliveries")
       .select(
-        "id, studio_id, purged_at, card:cards!deliveries_card_id_studio_id_fkey(id, title, board_id, client:clients(full_name))"
+        "id, studio_id, token, status, expires_at, first_viewed_at, downloaded_at, purged_at, studio:studios(delivery_days), card:cards!deliveries_card_id_studio_id_fkey(id, title, board_id, client:clients(full_name, email, phone))"
       )
       .eq("id", deliveryId)
       .maybeSingle(),
@@ -74,10 +77,22 @@ const DeliveryPage = async ({ params }: DeliveryPageProperties) => {
         )
       : [];
 
+  const { card } = delivery;
+  const { data: stage } = await supabase
+    .from("board_stages")
+    .select("name")
+    .eq("board_id", card.board_id)
+    .eq("gallery_role", "delivered")
+    .maybeSingle();
+  const firstName = card.client?.full_name.trim().split(" ")[0] ?? "";
+  const clientUrl = clientDeliveryUrl(delivery.token);
+  const clientDigits = clientWhatsappDigits(card.client?.phone);
+
   return (
     <>
       <Header
-        page={delivery.card.title}
+        page={card.title}
+        tour="entrega"
         trail={[
           { label: "Panel", href: "/" },
           { label: "Entregas", href: "/entregas" },
@@ -86,10 +101,10 @@ const DeliveryPage = async ({ params }: DeliveryPageProperties) => {
       <DeliveryWorkspace
         canManage={canManage}
         card={{
-          id: delivery.card.id,
-          boardId: delivery.card.board_id,
-          title: delivery.card.title,
-          clientName: delivery.card.client?.full_name ?? null,
+          id: card.id,
+          boardId: card.board_id,
+          title: card.title,
+          clientName: card.client?.full_name ?? null,
         }}
         deliveryId={delivery.id}
         photos={photos.map((photo, index) => ({
@@ -98,7 +113,30 @@ const DeliveryPage = async ({ params }: DeliveryPageProperties) => {
           bytes: photo.bytes,
           thumbnailUrl: thumbnails[index] ?? null,
         }))}
-        purged={Boolean(delivery.purged_at)}
+        share={{
+          client: {
+            email: card.client?.email ?? null,
+            firstName,
+            whatsappUrl: clientDigits
+              ? whatsappUrl(
+                  clientDigits,
+                  `Hola${firstName ? ` ${firstName}` : ""}, tus fotos de «${card.title}» están listas. Puedes verlas y descargarlas aquí: ${clientUrl}`
+                )
+              : null,
+          },
+          clientUrl,
+          days: delivery.studio?.delivery_days ?? 90,
+          downloadedAt: delivery.downloaded_at,
+          emailEnabled: isEmailEnabled(),
+          expiresAt: delivery.expires_at,
+          stageName: context.can("cards.move") ? (stage?.name ?? null) : null,
+          viewedAt: delivery.first_viewed_at,
+        }}
+        state={deliveryState({
+          status: delivery.status,
+          expiresAt: delivery.expires_at,
+          purgedAt: delivery.purged_at,
+        })}
         storage={storage}
         storageReady={storageReady}
       />

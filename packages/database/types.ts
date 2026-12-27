@@ -1004,6 +1004,7 @@ export type Database = {
           first_viewed_at: string | null
           id: number
           purged_at: string | null
+          reminded_at: string | null
           sent_at: string | null
           status: string
           studio_id: number
@@ -1020,6 +1021,7 @@ export type Database = {
           first_viewed_at?: string | null
           id?: never
           purged_at?: string | null
+          reminded_at?: string | null
           sent_at?: string | null
           status?: string
           studio_id: number
@@ -1035,6 +1037,7 @@ export type Database = {
           first_viewed_at?: string | null
           id?: never
           purged_at?: string | null
+          reminded_at?: string | null
           sent_at?: string | null
           status?: string
           studio_id?: number
@@ -2579,8 +2582,11 @@ export type Database = {
           modules: string[]
           name: string
           owner_id: string
+          payments_checked_at: string | null
+          payments_status: string
           postal_address: string | null
           storage_extra_gb: number
+          stripe_account_id: string | null
           stripe_customer_id: string | null
           stripe_subscription_id: string | null
           suspended_at: string | null
@@ -2628,8 +2634,11 @@ export type Database = {
           modules?: string[]
           name: string
           owner_id: string
+          payments_checked_at?: string | null
+          payments_status?: string
           postal_address?: string | null
           storage_extra_gb?: number
+          stripe_account_id?: string | null
           stripe_customer_id?: string | null
           stripe_subscription_id?: string | null
           suspended_at?: string | null
@@ -2676,8 +2685,11 @@ export type Database = {
           modules?: string[]
           name?: string
           owner_id?: string
+          payments_checked_at?: string | null
+          payments_status?: string
           postal_address?: string | null
           storage_extra_gb?: number
+          stripe_account_id?: string | null
           stripe_customer_id?: string | null
           stripe_subscription_id?: string | null
           suspended_at?: string | null
@@ -2919,6 +2931,10 @@ export type Database = {
           photos: number
           runs: number
         }[]
+      }
+      purge_delivery_photos: {
+        Args: { keep_days: number; target: number }
+        Returns: number
       }
       purge_gallery_photos: {
         Args: { keep_days: number; target: number }
