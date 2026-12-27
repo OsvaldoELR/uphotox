@@ -277,8 +277,22 @@ Cada tarjeta se marca hecha según el estado de la cuenta.
 
 ## 8. Por decidir (Osvaldo)
 
-- **Apuntar pagos de fuera** (efectivo, Zelle): recomendado **sí** desde 5b.
-- **Depósito**: ¿fijo, porcentaje o los dos?, ¿por tipo de sesión?
+- **Apuntar pagos de fuera** (efectivo, Zelle): **decidido (27 dic): sí,
+  si el estudio quiere**. En 5b, en Ajustes → Pagos:
+  - un interruptor «Apuntar pagos fuera de Uphotox» (encendido por
+    defecto; apagado, no sale «Apuntar un pago»);
+  - la lista de formas de pago del estudio (efectivo, Zelle, Venmo,
+    Cash App, cheque, más las que añada).
+- **Depósito**: **decidido (27 dic): lo configura el estudio**. En Ajustes
+  → Pagos:
+  - **apagado, cantidad fija o porcentaje** del paquete, para todo el
+    estudio;
+  - y, si quiere, **otro por tipo de sesión**: fijo, porcentaje, el del
+    estudio o sin depósito (`session_types.deposit_mode` y
+    `deposit_amount`, en lugar de solo `deposit_amount`).
+
+  Reglas en `lib/payments.ts`: el porcentaje se calcula sobre el paquete y
+  sus extras, redondeado a dólares, y nunca supera el total.
 - **Sin pagar en 30 min**: recomendado liberar el hueco y dejar la tarjeta
   como «Reserva sin pagar» con su disparador de seguimiento.
 - **Devoluciones**: ya no hace falta decidirlo. Con la versión ligera se
