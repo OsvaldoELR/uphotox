@@ -22,8 +22,23 @@ viven fuera del sistema»).
 
 ## 2. Cómo funciona (decidido)
 
-- **Stripe Connect**: cada estudio conecta **su propia cuenta de Stripe**
-  desde Uphotox. Es suya, con su panel de Stripe completo.
+- **Stripe Connect, versión ligera, todo dentro de Uphotox** (decidido el
+  27 dic): el estudio **no entra nunca en Stripe**. La ley de EE. UU. obliga
+  a verificar a quien cobra con tarjeta, así que cada estudio tiene su cuenta
+  de Stripe. Pero lo único que hace es un alta de ~5 min desde Uphotox,
+  **una sola vez**:
+  - tipo de negocio y fecha de nacimiento;
+  - los 4 últimos dígitos del SSN, o el EIN si tiene empresa;
+  - el banco;
+  - un código por SMS.
+
+  Nombre, correo, teléfono y web van ya rellenos desde Uphotox, y no crea
+  contraseña de Stripe. Saldo, pagos, devoluciones, disputas,
+  transferencias al banco y documentos de impuestos se ven **en Uphotox**,
+  con las piezas de Stripe incrustadas.
+- **El dinero llega solo al banco**: Stripe lo transfiere cada día y tarda
+  1–2 días hábiles. El estudio puede pedir un **pago instantáneo** (~30 min)
+  con la pequeña comisión de Stripe.
 - **El dinero va directo al estudio** (cobros directos en su cuenta). En el
   extracto del cliente sale el nombre del estudio, no Uphotox.
 - **Uphotox se queda 0 %** (decidido el 14 dic). Más adelante se puede poner
@@ -32,20 +47,67 @@ viven fuera del sistema»).
   30 ¢ por cobro con tarjeta) y **responde por sus devoluciones y disputas**.
   Uphotox no responde por pérdidas.
 - **Stripe le manda el recibo** al cliente con el nombre del estudio.
-- Si el estudio ya tiene cuenta de Stripe, la conecta; si no, la crea en el
-  mismo paso (5–10 minutos: datos del negocio, banco e identidad).
+- Si el estudio ya tiene una cuenta de Stripe por su cuenta, hace el mismo
+  alta igualmente: con la versión nueva de cuentas de Stripe no se puede
+  conectar una que ya existe.
 
 ## 3. Lo que verá el estudio
 
 | Dónde | Qué |
 | --- | --- |
-| **Ajustes → Pagos** (solo la dueña) | «Conectar Stripe» → alta en Stripe → vuelve con «Listo para cobrar» (o lo que Stripe pide aún). Depósito: apagado, cantidad fija o porcentaje; por tipo de sesión si quiere. Texto de la política de cancelación. «Abrir mi panel de Stripe». |
+| **Ajustes → Pagos** (solo la dueña) | «Activar cobros» → alta de Stripe **dentro de la página** → «Listo para cobrar», o el aviso de lo que Stripe pida aún. Datos del negocio y del banco, editables ahí mismo. Depósito: apagado, cantidad fija o porcentaje, por tipo de sesión si quiere. Texto de la política de cancelación. |
+| **Pagos** (menú, `payments.view`; saldo y banco solo la dueña) | **Saldo** (disponible y por llegar), **transferencias al banco** y «Pago instantáneo», **lista de pagos** con su detalle, **Devolver**, **disputas** (subir pruebas), **documentos** (1099). Son piezas de Stripe incrustadas con los colores de Uphotox. |
 | **Tarjeta** (bloque «Pagos») | Total del paquete, pagado, falta. «Pedir un pago» (depósito, el resto, otra cantidad) → enlace para mandar por **WhatsApp** (botón) o por correo. «Apuntar un pago» (efectivo, Zelle…). Cada pago con su estado: pendiente, pagado, caducado, devuelto. |
 | **Tablero** | En la tarjeta, una marca: «Depósito pagado», «Falta $245» o «Sin pagar». |
 | **Ficha del cliente** | Los pagos de todas sus sesiones y el total pagado (el «valor» deja de ser estimado). |
 | **Panel** | «Cobrado este mes» y «Pendiente de cobro» (base de los informes del paso 7). |
 | **Avisos** | Correo «Pago recibido» al equipo; la tarjeta puede moverse sola a una etapa (como la galería). |
 | **Marketing** | Disparadores nuevos: «Reserva sin pagar» (tarea o correo «¿Te ayudo a terminar tu reserva?») y «Pago pendiente N días antes de la sesión». |
+
+### «Activar cobros» paso a paso (pedido por Osvaldo, 27 dic)
+
+Al pulsar «Activar cobros», el formulario de Stripe no sale de golpe.
+Primero hay una pantalla de **tarjetas**, una por paso, con lo que hay que
+**tener a mano**, para que nadie se quede a medias buscando un papel.
+
+**Tarjeta 0 · «Antes de empezar»** (lista para marcar, ~5 min):
+
+| Tenlo a mano | Para qué | Nota |
+| --- | --- | --- |
+| **Cómo está registrado tu negocio**: a tu nombre (*sole proprietor*) o empresa (LLC, corporación) | Stripe pregunta el tipo | Si no tienes empresa, es «a tu nombre» |
+| **SSN** (número de Seguro Social), o **EIN** si tienes empresa | Verificar quién cobra (ley de EE. UU.) | Suele pedir los 4 últimos del SSN; si no lo verifica, el número completo. **ITIN en lugar de SSN: comprobarlo en el sandbox** (muchos estudios lo usan) |
+| **Fecha de nacimiento y dirección de casa** del dueño | Verificación | Con empresa, también la de quien tenga el 25 % o más |
+| **Cuenta del banco** (*routing* y número) o entrar con tu banco | Donde llega el dinero cada día | También vale una tarjeta de débito |
+| **Tu móvil** | Código por SMS | |
+| **Tu web o tu Instagram** | Stripe pide dónde vendes | Si no tienes web, vale tu formulario de Uphotox (lo ponemos nosotros) |
+| **Una foto de tu licencia o pasaporte** | Solo si Stripe no puede verificarte con los datos | Mejor desde el móvil |
+
+**Tarjetas 1 a 4**, con lo que pedirá Stripe en cada parte:
+1. **Tu negocio**: tipo, nombre legal, EIN.
+2. **Tú**: nombre, fecha de nacimiento, dirección, SSN.
+3. **Tu banco**: dónde llega el dinero.
+4. **Revisar y aceptar**.
+
+Cada tarjeta se marca hecha según el estado de la cuenta.
+
+**Cómo se hace:**
+- Las tarjetas son nuestras. El formulario de cada paso es la pieza
+  incrustada de Stripe (`account_onboarding`), que ya va paso a paso y
+  guarda lo hecho: se puede dejar y seguir otro día.
+- **Uphotox no ve ni guarda el SSN, el banco ni el documento**: los
+  escribe el estudio directamente en Stripe. Es lo más seguro, y Uphotox
+  no tiene que custodiar datos de identidad.
+- Lo que ya sabemos va relleno antes de abrir el formulario: nombre del
+  estudio, correo, teléfono, web o formulario, «fotografía» como actividad
+  (MCC 7221) y la descripción del producto.
+- **Después del alta**, una tarjeta de estado:
+  - «Listo para cobrar» ✅;
+  - «Stripe está revisando tus datos» (minutos u horas);
+  - «Falta algo: [lo que pida]», con el botón para terminarlo
+    (`notification_banner`), que también sale arriba de la app hasta que
+    se resuelva.
+- El manual (tema nuevo «Cobros») y la guía de primera vez de la pantalla
+  llevan la misma lista de «ten a mano».
 
 ## 4. Lo que verá el cliente del estudio
 
@@ -65,17 +127,51 @@ viven fuera del sistema»).
 
 | Fase | Qué | Por qué en este orden |
 | --- | --- | --- |
-| **5a** | Módulo `payments`, **Ajustes → Pagos**, conectar Stripe y ver su estado | Sin cuenta conectada no hay nada que cobrar |
+| **5a** | Antes de nada, las 3 comprobaciones del sandbox (punto 6). Después: módulo `payments`, **Ajustes → Pagos** con el alta incrustada, y la pantalla **Pagos** (saldo, transferencias, pagos, devoluciones, disputas, documentos) | Sin cuenta conectada no hay nada que cobrar |
 | **5b** | **«Pedir un pago»** desde la tarjeta (enlace por WhatsApp o correo), **«Apuntar un pago»** de fuera, estado en tarjeta, tablero y ficha | Sirve desde el primer día, sin tocar el formulario; es lo que el estudio hace hoy a mano |
 | **5c** | **Depósito en el formulario** con el hueco retenido 30 min; reserva sin pagar → disparador | Necesita 5b (pagos y webhook) |
 | **5d** | **Pagar en la galería** las fotos extra y la galería completa | Reutiliza el enlace de pago |
-| **5e** | **Plazos** (calendario de pagos con recordatorio automático), devolver desde Uphotox, «Cobrado este mes» | Lo pide un estudio con paquetes caros; informes del paso 7 |
+| **5e** | **Plazos** (calendario de pagos con recordatorio automático), «Cobrado este mes» | Lo pide un estudio con paquetes caros; informes del paso 7 |
 
 ## 6. Notas técnicas
 
 **Stripe (verificado en la documentación el 27 dic 2026):**
 
-- **Cuentas v2** (`POST /v2/core/accounts`): `dashboard: "full"`,
+- **Versión ligera** (decidido el 27 dic): cuenta con panel **Express**, o
+  sin panel de Stripe, y todo con **componentes incrustados de Connect**
+  (Account Sessions + `@stripe/connect-js`), en GA según la documentación:
+  - `account_onboarding`, `account_management` y `notification_banner`
+    (obligatorios si el estudio no tiene panel de Stripe; no hay Account
+    Links de `account_update`);
+  - `balances`, `payouts`, `payouts_list` y `payout_details`;
+  - `payments`, `payment_details`, `disputes_list` y
+    `disputes_for_a_payment`;
+  - `documents`.
+
+  Algunos (alta, cuenta, aviso, saldo, transferencias) abren a veces una
+  ventana de verificación de Stripe. **Stripe responde por las pérdidas**
+  (Managed Risk) con el panel completo o el Express, **siempre que sean
+  cobros directos**, como aquí. Transferencias diarias automáticas.
+- **Tres comprobaciones en el sandbox antes de escribir código** (la
+  documentación no las confirma):
+  1. Si las Account Sessions y los componentes funcionan con cuentas **v2**
+     (el ejemplo v2 usa `Stripe-Version: 2026-12-16.preview`). Si no, se
+     usan **cuentas v1 con `controller`**: `stripe_dashboard.type`
+     `express` o `none`, `losses.payments: stripe`, `fees.payer: account`,
+     `requirement_collection: stripe`.
+  2. Si Stripe cobra a Uphotox por cuenta activa con esta configuración. Las
+     Express de antes costaban ~$2 al mes por cuenta activa más un poco por
+     transferencia cuando la plataforma pagaba las comisiones. Con
+     `fees_collector`/`fees.payer` del lado del estudio no debería, pero hay
+     que verlo en la tarifa y en el sandbox.
+  3. Si `dashboard: "none"` es válido en v2 con cobros directos y pérdidas
+     de Stripe, o hay que usar `express`. El tipo de panel **no se puede
+     cambiar** después de crear la cuenta: decidirlo bien en el sandbox.
+- La CSP (`lib/csp.ts`) tiene que permitir los scripts y marcos de Connect
+  (`connect-js.stripe.com`, `js.stripe.com` y los que pida la documentación),
+  solo en las pantallas de Pagos y Ajustes → Pagos si se puede.
+- **Cuentas v2** (`POST /v2/core/accounts`), si pasa la comprobación 1:
+  `dashboard` según la comprobación 3 (no `"full"`),
   `identity.country: "us"`, `defaults.currency: "usd"`,
   `defaults.responsibilities.fees_collector: "stripe"` y
   `losses_collector: "stripe"`,
@@ -83,12 +179,10 @@ viven fuera del sistema»).
   `contact_email`, `display_name`. Al pedir `card_payments` hace falta
   `defaults.profile.business_url` (la web del estudio o su formulario
   `app.uphotox.com/reservar/<slug>`) o `product_description`.
-- **Alta**: el componente incrustado en Uphotox para cuentas v2 está en
-  **vista previa privada**, así que se empieza con **Account Links v2**
-  (`POST /v2/core/account_links`, `use_case.type: "account_onboarding"`,
-  `return_url` y `refresh_url` en Ajustes → Pagos). El enlace es de un solo
-  uso y caduca en minutos: se crea al pulsar el botón. Se pasará a la versión
-  incrustada cuando Stripe la abra.
+- **Alta**: incrustada (`account_onboarding`). Las Account Sessions v2
+  (`POST /v2/core/account_sessions`) están en vista previa privada, así que
+  según la comprobación 1 se usan las de v1 con la cuenta v2 o cuentas v1.
+  **Account Links** (página de Stripe) queda solo como plan B para el alta.
 - **¿Puede cobrar?**: leer la cuenta con
   `include: ["configuration.merchant", "requirements"]`. Solo cobra con la
   capacidad `card_payments` en `active`. Se guarda en `studios` y se
@@ -115,7 +209,7 @@ viven fuera del sistema»).
   encuentra por el id de la Checkout Session guardado, nunca solo por
   `metadata`.
 - **Clave restringida**: la `rk_live` «uphotox-app» necesita además permisos
-  de Connect (cuentas v2, account links) y de Checkout Sessions en cuentas
+  de Connect (cuentas, Account Sessions) y de Checkout Sessions en cuentas
   conectadas. Se amplía en Stripe antes de 5a.
 - **El formulario metido en la web del estudio** (iframe): la página de pago
   de Stripe no se puede abrir dentro de un iframe, así que se abre en una
@@ -187,6 +281,7 @@ viven fuera del sistema»).
 - **Depósito**: ¿fijo, porcentaje o los dos?, ¿por tipo de sesión?
 - **Sin pagar en 30 min**: recomendado liberar el hueco y dejar la tarjeta
   como «Reserva sin pagar» con su disparador de seguimiento.
-- **Devoluciones**: al principio desde el panel de Stripe del estudio; el
-  botón en Uphotox, en 5e.
+- **Devoluciones**: ya no hace falta decidirlo. Con la versión ligera se
+  devuelve desde Uphotox (pieza de pagos de Stripe) desde 5a.
+- **Versión ligera, todo dentro de Uphotox**: **decidido** (27 dic).
 - **Comisión**: 0 % (decidido). ¿Revisarlo con 50 estudios?
