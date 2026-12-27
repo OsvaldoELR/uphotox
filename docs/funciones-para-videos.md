@@ -24,6 +24,7 @@ pantallas y textos exactos están en el manual
 
 | Versión | Fecha | Función | Estado |
 | --- | --- | --- | --- |
+| 0.37.1 | 27 dic 2026 | Burbuja de ayuda: «si necesitas ayuda, aquí estoy» | ✅ |
 | 0.37.0 | 17 dic 2026 | La app enseña que está cargando (barra y esqueletos) | interna, no es tema de video |
 | 0.36.0 | 16 dic 2026 | Aviso «Hay una versión nueva»; fotos borradas a los 60 días | interna |
 | 0.35.0 | 15 dic 2026 | Importar tu Google Calendar a la Agenda | ✅ |
@@ -198,6 +199,10 @@ pantallas y textos exactos están en el manual
 ### Ayuda con IA ✅ (v0.33.0)
 - **Qué hace:** preguntas «¿cómo mando una galería?» y te contesta con los
   pasos y un botón «Llévame ahí». No lee datos de tus clientes.
+- **Burbuja de ayuda (v0.37.1):** un bocadillo cian siempre abajo a la
+  derecha; de vez en cuando un globito dice «¿Dudas con tu formulario de
+  reserva? Pregúntame». **Cómo enseñarlo:** la pantalla tranquila, aparece
+  el globito, clic en «Preguntar» y se abre el chat.
 
 ### Primeros pasos ✅ (v0.29.0)
 - **Qué hace:** en el Panel, la lista para dejar el estudio listo, con lo que

@@ -40,6 +40,7 @@ import { usePathname } from "next/navigation";
 import { type ReactNode, useState } from "react";
 import { AssistantSheet } from "@/components/assistant-sheet";
 import { BrandLogo } from "@/components/brand-logo";
+import { HelpBubble, OPENED_KEY } from "@/components/help-bubble";
 import { LinkStatusIcon } from "@/components/navigation-progress";
 import type { Permission } from "@/lib/permissions";
 import { settingsSections } from "@/lib/settings-sections";
@@ -254,9 +255,10 @@ const NavGroup = ({
 /** «Ayuda»: the assistant's chat, or the help center when it is off. */
 const HelpButton = ({
   assistant,
-  modules,
-}: Pick<GlobalSidebarProperties, "assistant" | "modules">) => {
-  const [open, setOpen] = useState(false);
+  onOpen,
+}: Pick<GlobalSidebarProperties, "assistant"> & {
+  readonly onOpen: () => void;
+}) => {
   const { setOpenMobile } = useSidebar();
 
   if (!assistant) {
@@ -279,23 +281,42 @@ const HelpButton = ({
         data-tour="help"
         onClick={() => {
           setOpenMobile(false);
-          setOpen(true);
+          onOpen();
         }}
         tooltip="Ayuda"
       >
         <CircleHelpIcon />
         <span>Ayuda</span>
       </SidebarMenuButton>
-      <AssistantSheet
-        modules={modules}
-        onOpenChange={setOpen}
-        open={open}
-        storageKey={assistant.storageKey}
-        supportEmail={assistant.supportEmail}
-      />
     </SidebarMenuItem>
   );
 };
+
+/**
+ * The assistant's chat, opened from «Ayuda» in the menu or from the
+ * floating help bubble (which also reminds, now and then, that it is there).
+ */
+const Assistant = ({
+  assistant,
+  modules,
+  onOpenChange,
+  open,
+}: Pick<GlobalSidebarProperties, "modules"> & {
+  readonly assistant: NonNullable<GlobalSidebarProperties["assistant"]>;
+  readonly onOpenChange: (open: boolean) => void;
+  readonly open: boolean;
+}) => (
+  <>
+    <HelpBubble hidden={open} onOpen={() => onOpenChange(true)} />
+    <AssistantSheet
+      modules={modules}
+      onOpenChange={onOpenChange}
+      open={open}
+      storageKey={assistant.storageKey}
+      supportEmail={assistant.supportEmail}
+    />
+  </>
+);
 
 export const GlobalSidebar = ({
   assistant,
@@ -307,6 +328,15 @@ export const GlobalSidebar = ({
   user,
 }: GlobalSidebarProperties) => {
   const pathname = usePathname();
+  const [helpOpen, setHelpOpen] = useState(false);
+  const openHelp = (open: boolean) => {
+    if (open) {
+      // No reminder bubble for a while after using it.
+      window.localStorage.setItem(OPENED_KEY, String(Date.now()));
+    }
+
+    setHelpOpen(open);
+  };
   const allowed = ({ module, permission }: NavItem) => {
     if (module && !modules.includes(module)) {
       return false;
@@ -376,7 +406,7 @@ export const GlobalSidebar = ({
         </SidebarContent>
         <SidebarFooter>
           <SidebarMenu>
-            <HelpButton assistant={assistant} modules={modules} />
+            <HelpButton assistant={assistant} onOpen={() => openHelp(true)} />
             <SidebarMenuItem className="flex items-center gap-2">
               <UserButton
                 avatarUrl={user.avatarUrl}
@@ -397,6 +427,14 @@ export const GlobalSidebar = ({
         <CropMarks className="inset-3 hidden md:block" />
         {children}
       </SidebarInset>
+      {assistant && (
+        <Assistant
+          assistant={assistant}
+          modules={modules}
+          onOpenChange={openHelp}
+          open={helpOpen}
+        />
+      )}
     </>
   );
 };

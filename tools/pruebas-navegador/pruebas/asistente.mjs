@@ -1,6 +1,8 @@
 // «Ayuda», the help assistant (docs/plan-asistente.md, phase 1). Against
 // servidor.mjs, whose fake Gemini streams a fixed answer and logs what it was
 // asked (capturas/gemini.jsonl), so no AI is spent:
+// - the floating bubble: a reminder for the screen, «Preguntar» opens the
+//   chat, and opening it postpones the next reminder;
 // - the owner opens «Ayuda» in the menu: suggestions for the screen, the
 //   questions left; a question streams an answer whose app links work and
 //   whose outside link is plain text, with «Llévame ahí» buttons;
@@ -63,6 +65,23 @@ try {
   check("menu: «Ayuda» button", (await S.click("[data-assistant-open]")) === "ok");
   await sleep(1500);
   check("the panel opens", (await S.evaluate(`Boolean(document.querySelector("[data-assistant]"))`)) === true);
+
+  // The floating bubble: a reminder now and then (forced here), «Preguntar»
+  // opens the same chat, and it hides while the chat is open.
+  if (!REAL) {
+    await S.evaluate(`document.querySelector('[data-assistant] button[data-slot="sheet-close"], [data-assistant] button.absolute')?.click()`);
+    await sleep(800);
+    check("a floating help bubble on the screen", (await S.evaluate(`Boolean(document.querySelector("[data-help-bubble-open]"))`)) === true);
+    await S.evaluate(`localStorage.setItem("uphotox:ayuda-globito", "ahora"); localStorage.removeItem("uphotox:ayuda-abierta")`);
+    await S.go(`${APP}/ajustes/formulario`, 8000);
+    const nudge = await waitFor(async () => (await S.evaluate(`document.querySelector("[data-help-nudge]")?.textContent`)) || null, 8000);
+    check("the reminder appears, about this screen", Boolean(nudge?.includes("formulario")), nudge);
+    await S.shot("asistente-00-burbuja.png");
+    await S.evaluate(`[...document.querySelectorAll("[data-help-nudge] button")].find((b) => b.textContent.includes("Preguntar")).click()`);
+    await sleep(1200);
+    check("«Preguntar» opens the chat and the bubble steps aside", (await S.evaluate(`Boolean(document.querySelector("[data-assistant]")) && !document.querySelector("[data-help-bubble]")`)) === true);
+    check("using it postpones the next reminder", Number(await S.evaluate(`localStorage.getItem("uphotox:ayuda-abierta")`)) > Date.now() - 60_000);
+  }
 
   if (REAL) {
     await ask(S, "¿Cómo hago que mis clientes elijan día y hora al reservar?");

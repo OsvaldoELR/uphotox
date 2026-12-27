@@ -21,10 +21,9 @@ export interface ReleaseNews {
  * the notice then says only that there is a new version.
  */
 export const LATEST_NEWS: ReleaseNews = {
-  release: "0.37.0",
+  release: "0.37.1",
   items: [
-    "Al pulsar un enlace ahora ves al momento que la app está cargando: una barra arriba y la forma de la pantalla en gris mientras llegan los datos.",
-    "En el móvil, el menú se cierra en cuanto tocas una opción.",
+    "La ayuda ahora está siempre a mano: pulsa la burbuja de abajo a la derecha y pregunta cómo se hace cualquier cosa.",
   ],
 };
 

@@ -147,6 +147,8 @@ Al abrirlo desde el icono se ve a pantalla completa, sin la barra del navegador.
 
 Abajo del menú lateral, encima de tu nombre, está **«Ayuda»**. Abre un panel a la derecha donde escribes tu pregunta con tus palabras («¿cómo hago que los clientes elijan hora?») y te responde con los pasos y un botón «Llévame ahí» que te lleva a la pantalla donde se hace.
 
+También la tienes siempre a mano en la **burbuja redonda de abajo a la derecha** (un bocadillo cian), en todas las pantallas. De vez en cuando, como mucho una vez cada tres días, te recuerda con un globito que estás a un clic de preguntar («¿Dudas con tu formulario de reserva? Pregúntame»): pulsa «Preguntar» para abrir el chat o la × para cerrarlo. Si acabas de usar la ayuda, no te lo recuerda.
+
 - Te responde según lo que tienes en tu estudio: si te falta algo por configurar, o si una parte no está activa, te lo dice.
 - Solo explica cómo se usa Uphotox. No ve tus clientes, tarjetas ni galerías, y no cambia nada por ti.
 - Al abrirlo te propone preguntas según la pantalla en la que estés. Pulsa una para preguntarla.
@@ -154,7 +156,7 @@ Abajo del menú lateral, encima de tu nombre, está **«Ayuda»**. Abre un panel
 - Cada estudio tiene un número de preguntas al mes (lo ves debajo del cuadro: «Quedan … preguntas este mes»). Si se acaban, puedes seguir leyendo el centro de ayuda.
 - Si no te sirve la respuesta o algo no funciona, pulsa «Hablar con soporte» para escribirnos un correo. «Centro de ayuda» abre este manual completo.
 
-Si no ves «Ayuda» en el menú, el asistente no está activo para tu estudio: verás «Centro de ayuda», que abre este manual. Lo mismo encuentras en tu menú de usuario, en «Centro de ayuda».
+Si no ves «Ayuda» en el menú, el asistente no está activo para tu estudio: no sale la burbuja y verás «Centro de ayuda», que abre este manual. Lo mismo encuentras en tu menú de usuario, en «Centro de ayuda».
 
 ## Olvidé mi contraseña
 

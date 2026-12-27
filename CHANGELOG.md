@@ -7,6 +7,14 @@ en `docs/bitacora.md`.
 Numeración: el primer número cambia con cambios grandes que rompen la forma de
 trabajar, el segundo con funciones nuevas y el tercero con arreglos.
 
+## [0.37.1] · 27 dic 2026 · Burbuja de ayuda
+
+**Nuevo**
+- **La ayuda, siempre a mano**: una burbuja redonda abajo a la derecha abre
+  «Ayuda» desde cualquier pantalla. De vez en cuando te recuerda con un
+  globito que estás a un clic de preguntar («¿Dudas con tu formulario de
+  reserva? Pregúntame»), como mucho una vez cada tres días.
+
 ## [0.37.0] · 17 dic 2026 · Las pantallas ya no se quedan congeladas al cargar
 
 **Mejorado**

@@ -24,9 +24,9 @@ Documentos relacionados:
 
 ---
 
-## Estado actual (17 dic 2026 · versión 0.37.0)
+## Estado actual (27 dic 2026 · versión 0.37.1)
 
-Versión publicada: **v0.37.0** (historial de versiones en `CHANGELOG.md`).
+Versión publicada: **v0.37.1** (historial de versiones en `CHANGELOG.md`).
 
 | Módulo | Estado | Dónde |
 | --- | --- | --- |
@@ -40,7 +40,7 @@ Versión publicada: **v0.37.0** (historial de versiones en `CHANGELOG.md`).
 | Marketing (módulo `campaigns`) | v0.26.0: un solo menú con Automatizaciones (correo y/o tarea: meses y cumpleaños, fecha de parto, días tras una etapa), Envíos (con filtros) y Tareas (antes «Seguimientos»; también en el Panel). Canal de correo en Ajustes → Canales; cron diario; baja de un clic. WhatsApp, Instagram y Messenger: próximamente | `/campanas`, `/campanas/envios`, `/campanas/tareas`, `/ajustes/canales` |
 | Agenda (módulo `calendar`) | v0.30.0: mes, semana, día y lista con las sesiones de los tableros; bloqueos y eventos; «Buscar hueco»; horario del estudio y duración por tipo de sesión; enlace privado para Google Calendar (iCal, de ida); recordatorio «N días antes de la sesión» en Marketing. v0.35.0: «Importar» el .zip/.ics de Google Calendar como bloqueos (sin duplicar al repetir) | `/agenda`, `/ajustes/agenda` |
 | Formulario con fecha y hora | v0.32.0: «Fecha y hora» en el formulario de reserva (reserva directa o solicitud que el estudio confirma), mini sesiones con fechas concretas, «Confirmar fecha» en la tarjeta | `/ajustes/formulario`, `/reservar/<dirección>`, `/ajustes/agenda` |
-| Ayuda (módulo `assistant`) | v0.33.0: manual de usuario (13 temas) y centro de ayuda público; «Ayuda» en el menú responde con IA (Gemini Flash) cómo se hace cada cosa, según lo que tiene el estudio, y lleva a la pantalla; 100 preguntas al mes por estudio; uso y tope en el superadmin. Fase 1: no lee clientes ni cambia nada (`docs/plan-asistente.md`) | `/ayuda`, menú «Ayuda», `apps/app/content/manual` |
+| Ayuda (módulo `assistant`) | v0.37.1: burbuja de ayuda flotante con un globito de recuerdo por pantalla (sin IA). v0.33.0: manual de usuario (13 temas) y centro de ayuda público; «Ayuda» en el menú responde con IA (Gemini Flash) cómo se hace cada cosa, según lo que tiene el estudio, y lleva a la pantalla; 100 preguntas al mes por estudio; uso y tope en el superadmin. Fase 1: no lee clientes ni cambia nada (`docs/plan-asistente.md`) | `/ayuda`, menú «Ayuda», `apps/app/content/manual` |
 | Web pública | v0.29.0: `uphotox.com` = página de inicio (precio, preguntas, «Probar gratis»); v0.29.1: video «Uphotox en un minuto», términos y privacidad; «Primeros pasos» en el Panel | `uphotox.com`, `/inicio`, `/terminos`, `/privacidad` |
 | Suscripción de Uphotox | v0.28.0: 7 días gratis sin tarjeta, luego $19/mes o $190/año con Stripe (cuenta de Upgradix); al terminar se cierra sin borrar nada; correos de la prueba; superadmin alarga pruebas y da cortesía. **Cobra en real desde el 16 dic** (cuenta de Stripe «UPHOTOX», claves solo en Vercel producción); falta el sandbox de esa cuenta para las pruebas locales | `/plan`, `/admin/estudios/<id>`, `docs/plan-lanzamiento.md` |
 | Equipo | Hecho: usuarios con rol y permisos tipo GoHighLevel | `/equipo` |
@@ -375,6 +375,37 @@ editar, paquetes y pagos.
 ---
 
 ## Historial
+
+### 27 dic 2026 · v0.37.1 · Burbuja de ayuda («si necesitas ayuda, aquí estoy»)
+
+Qué se hizo (pedido: «algo como recuerda que si necesitas ayuda aquí estoy,
+con un iconito bonito»):
+- **Burbuja flotante** abajo a la derecha en todas las pantallas de la app
+  (`components/help-bubble.tsx`): un bocadillo cian con un destello que abre
+  el mismo chat de «Ayuda» (el del menú lateral sigue). Se esconde mientras
+  el chat está abierto.
+- **Globito de recuerdo**, sin IA (0 tokens): a los 25 segundos en una
+  pantalla, como mucho una vez cada 3 días y nunca en los 3 días después de
+  usar «Ayuda», ni durante una guía, ni en un navegador automático. El texto
+  depende de la pantalla («¿Dudas con tu formulario de reserva?
+  Pregúntame», «¿Quieres que tus clientes elijan hora solos?…») y en el
+  resto rota entre frases generales («Recuerda: si necesitas ayuda, aquí
+  estoy»). Botón «Preguntar» y ×; se esconde solo a los 15 segundos. Reglas
+  en `lib/help-nudge.ts` (probadas); fechas en localStorage
+  `uphotox:ayuda-globito` y `uphotox:ayuda-abierta`.
+- Propuesta de la fase 2 del asistente (avisos por reglas sin IA, preguntas
+  más baratas mandando solo los temas del manual que tocan, leer datos y
+  hacer cosas con confirmación) en `docs/plan-asistente.md`, con las
+  decisiones que faltan del usuario.
+
+Versión 0.37.1 (no 0.38.0) porque la sesión del superadmin tiene preparada
+la 0.38.0 (acompañamiento) sin publicar; este commit lleva solo lo de la
+burbuja.
+
+Cómo se comprobó: pruebas unitarias `help-nudge.test.ts`, `assistant.test.ts`
+y `tours.test.ts`; tipos y Biome; prueba del navegador `asistente` (39
+comprobaciones, 4 nuevas: la burbuja, el globito de la pantalla, «Preguntar»
+abre el chat y lo aplaza) contra el servidor de pruebas.
 
 ### 27 dic 2026 · Cobros: versión ligera, todo dentro de Uphotox
 

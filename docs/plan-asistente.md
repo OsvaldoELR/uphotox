@@ -100,6 +100,37 @@ algo más de lo estimado) y cabe entero en el prompt; un tema desconocido en
 `/ayuda/<tema>` lleva al índice; «Hablar con soporte» abre un correo a
 `SITE.email`.
 
+## Burbuja de ayuda (v0.37.1, 27 dic 2026)
+
+Pedido del usuario: «recuerda que si necesitas ayuda aquí estoy, con un
+iconito bonito». Burbuja flotante abajo a la derecha que abre «Ayuda» y, de
+vez en cuando, un globito con una frase según la pantalla. Sin IA (0
+tokens). Detalle en `CLAUDE.md` y en la bitácora.
+
+## Fase 2 propuesta (27 dic 2026, por decidir)
+
+Medido: 5 preguntas reales desde la v0.33.0, ninguna leída de caché, 2,8
+centavos cada una (el manual entero en cada pregunta). Propuesta, en este
+orden:
+
+1. **Avisos por reglas, sin IA** en la burbuja (con numerito): fechas por
+   confirmar, galerías que caducan, selecciones recibidas, reservas nuevas
+   sin mover, tareas atrasadas, cumpleaños próximos, formulario apagado,
+   pago fallido. Cada uno con «Llévame ahí»; vistos o pospuestos. Opcional:
+   correo diario de resumen.
+2. **Preguntas más baratas**: un índice corto del manual + los 1–2 temas que
+   tocan (por pantalla y palabras de la pregunta) en vez del manual entero:
+   de ~36.000 a ~6.000–8.000 tokens, medio centavo por pregunta.
+3. **Leer datos del estudio** con funciones (buscar cliente, próximas
+   sesiones, galerías abiertas…) que leen con los permisos de quien pregunta.
+4. **Hacer cosas con confirmación** (crear tarea, confirmar fecha, mover
+   tarjeta, encender el formulario) con las acciones que ya existen; borrar,
+   nunca.
+
+Decisiones pendientes del usuario: (1) ¿puede la IA leer datos de clientes?
+(2) ¿qué acciones? (3) ¿avisos solo en la app o también por correo? (4) ¿se
+quita «Ayuda» del menú ahora que está la burbuja? (por ahora están los dos).
+
 ## Fases siguientes (no ahora)
 
 | Fase | Qué hace | Notas |
