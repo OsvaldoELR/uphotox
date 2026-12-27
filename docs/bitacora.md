@@ -483,6 +483,24 @@ Stripe.
   integración» (tipo de cuenta y quién responde por las pérdidas), que se
   hace después de las comprobaciones. Falta que Osvaldo ponga la clave
   secreta del sandbox (`sk_test_…`) en `apps/app/.env.local`.
+- **Comprobaciones hechas en el sandbox** (27 dic, por encargo de Osvaldo):
+  - la clave `sk_test` del sandbox está en `apps/app/.env.local`; se
+    copió del portapapeles sin imprimirla;
+  - cuentas v2 con `dashboard: "none"` y Stripe responsable de comisiones
+    y pérdidas → funciona;
+  - con `express`, esa combinación no se admite;
+  - las Account Sessions v1 con la cuenta v2 funcionan con todos los
+    componentes;
+  - Checkout en la cuenta del estudio, bien;
+  - Uphotox no puede escribir el SSN o el ITIN (lo hace solo Stripe);
+  - Uphotox no paga nada a Stripe por estudio ni por transferencia;
+  - el ITIN vale.
+
+  Detalle en `docs/plan-pagos.md` §6. Queda una cuenta de prueba en el
+  sandbox (`acct_1UrKkpDD74XlwPMw`). «Confirmar la integración» en la cuenta
+  real se hace al publicar 5a, cuando la app cree la primera cuenta de
+  verdad. Allí no se ha pulsado nada: el botón crea una cuenta conectada
+  real.
 - Decidido también: apuntar pagos de fuera **si el estudio quiere**
   (interruptor y formas de pago propias) y el **depósito configurable**
   (fijo o porcentaje, por estudio y por tipo de sesión).

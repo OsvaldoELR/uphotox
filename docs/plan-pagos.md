@@ -75,7 +75,7 @@ Primero hay una pantalla de **tarjetas**, una por paso, con lo que hay que
 | Tenlo a mano | Para qué | Nota |
 | --- | --- | --- |
 | **Cómo está registrado tu negocio**: a tu nombre (*sole proprietor*) o empresa (LLC, corporación) | Stripe pregunta el tipo | Si no tienes empresa, es «a tu nombre» |
-| **SSN** (número de Seguro Social), o **EIN** si tienes empresa | Verificar quién cobra (ley de EE. UU.) | Suele pedir los 4 últimos del SSN; si no lo verifica, el número completo. **ITIN en lugar de SSN: comprobarlo en el sandbox** (muchos estudios lo usan) |
+| **SSN** (número de Seguro Social), o **EIN** si tienes empresa | Verificar quién cobra (ley de EE. UU.) | Suele pedir los 4 últimos del SSN; si no lo verifica, el número completo. **Si no tienes SSN, vale el ITIN** (comprobado el 27 dic) |
 | **Fecha de nacimiento y dirección de casa** del dueño | Verificación | Con empresa, también la de quien tenga el 25 % o más |
 | **Cuenta del banco** (*routing* y número) o entrar con tu banco | Donde llega el dinero cada día | También vale una tarjeta de débito |
 | **Tu móvil** | Código por SMS | |
@@ -152,8 +152,41 @@ Cada tarjeta se marca hecha según el estado de la cuenta.
   ventana de verificación de Stripe. **Stripe responde por las pérdidas**
   (Managed Risk) con el panel completo o el Express, **siempre que sean
   cobros directos**, como aquí. Transferencias diarias automáticas.
-- **Tres comprobaciones en el sandbox antes de escribir código** (la
-  documentación no las confirma):
+- **Comprobado en el sandbox «Uphotox desarrollo» el 27 dic 2026**
+  (`acct_1UrKivDD74pOkwEb`, script en el historial de la bitácora). Queda
+  decidido:
+  - **Cuentas v2** con `dashboard: "none"` y
+    `defaults.responsibilities` = `fees_collector: "stripe"` y
+    `losses_collector: "stripe"` (Stripe pone `requirements_collector:
+    "stripe"`) → **200**. Stripe responde por las pérdidas y el estudio no
+    tiene panel de Stripe: todo en Uphotox.
+  - `dashboard: "express"` con las comisiones y las pérdidas de Stripe
+    → **400** `account_controller_unsupported_configuration`. Express
+    queda descartado.
+  - **Account Sessions v1** (`POST /v1/account_sessions`) **con la cuenta
+    v2** y los componentes `account_onboarding`, `account_management`,
+    `notification_banner`, `balances`, `payouts`, `payments`, `documents`
+    y `disputes_list` → **200**, todos activos. No hacen falta cuentas v1
+    ni la vista previa v2.
+  - **Checkout en la cuenta del estudio** (cabecera `Stripe-Account`) →
+    200. Cobra cuando `card_payments` pase de `restricted` a `active` tras
+    el alta.
+  - **Uphotox no puede escribir el SSN ni el ITIN** de la cuenta (403
+    `forbidden` en `identity.individual.id_numbers`): solo los pide Stripe
+    en su formulario.
+  - **Precio** ([tarifa de Connect](https://stripe.com/connect/pricing)):
+    si Stripe cobra las comisiones directamente al estudio, la plataforma
+    no paga «additional account, payout volume, tax reporting, or
+    per-payout fees». Uphotox: **$0**. El pago instantáneo cuesta al
+    estudio el 1 % de lo que transfiere.
+  - **ITIN: sí.** Stripe acepta el ITIN donde pide el número fiscal
+    personal, en cuentas a nombre propio o *sole proprietor* con
+    representante en EE. UU.
+    ([soporte de Stripe](https://support.stripe.com/questions/business-rep-owner-tax-id-requirements-for-us-companies-sole-proprietorship-accounts)).
+    Al darse de alta se dan los 4 últimos dígitos y más adelante puede
+    pedir el número completo.
+
+  Las tres preguntas que siguen quedan contestadas por lo de arriba:
   1. Si las Account Sessions y los componentes funcionan con cuentas **v2**
      (el ejemplo v2 usa `Stripe-Version: 2026-12-16.preview`). Si no, se
      usan **cuentas v1 con `controller`**: `stripe_dashboard.type`
