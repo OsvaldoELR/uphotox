@@ -116,7 +116,7 @@ export const CallBooking = ({
 
   return (
     <div className="grid max-w-3xl gap-6">
-      <section className="grid gap-5" data-call-slots>
+      <Panel className="grid gap-5 p-6" data-call-slots>
         <p className="font-mono text-[10px] text-muted-foreground uppercase tracking-[0.2em]">
           {zoneNote}
         </p>
@@ -125,7 +125,7 @@ export const CallBooking = ({
             <button
               aria-pressed={item.day === day}
               className={cn(
-                "grid min-w-16 gap-0.5 border px-3 py-2 text-center transition-colors hover:border-primary",
+                "grid min-w-16 gap-0.5 border bg-background px-3 py-2 text-center transition-colors hover:border-primary",
                 item.day === day &&
                   "border-primary bg-primary text-primary-foreground"
               )}
@@ -167,7 +167,7 @@ export const CallBooking = ({
                       <button
                         aria-pressed={start === time.start}
                         className={cn(
-                          "min-w-24 border px-3 py-2 text-sm tabular-nums transition-colors hover:border-primary",
+                          "min-w-24 border bg-background px-3 py-2 text-sm tabular-nums transition-colors hover:border-primary",
                           start === time.start &&
                             "border-primary bg-primary text-primary-foreground"
                         )}
@@ -185,7 +185,7 @@ export const CallBooking = ({
             })}
           </div>
         )}
-      </section>
+      </Panel>
 
       <Panel className="grid gap-4 p-6">
         <div className="grid gap-2">

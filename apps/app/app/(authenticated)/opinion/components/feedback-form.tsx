@@ -69,7 +69,7 @@ export const FeedbackForm = ({
             <button
               aria-pressed={score === item.score}
               className={cn(
-                "grid min-w-20 gap-0.5 border px-3 py-2 text-center transition-colors hover:border-primary",
+                "grid min-w-20 gap-0.5 border bg-background px-3 py-2 text-center transition-colors hover:border-primary",
                 score === item.score &&
                   "border-primary bg-primary text-primary-foreground"
               )}

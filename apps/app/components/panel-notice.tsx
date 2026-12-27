@@ -104,7 +104,7 @@ export const PanelNotice = ({
                 <button
                   aria-pressed={choices.includes(option)}
                   className={cn(
-                    "border px-3 py-1.5 text-left text-sm transition-colors hover:border-primary",
+                    "border bg-background px-3 py-1.5 text-left text-sm transition-colors hover:border-primary",
                     choices.includes(option) &&
                       "border-primary bg-primary text-primary-foreground"
                   )}
