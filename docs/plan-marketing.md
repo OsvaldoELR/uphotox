@@ -84,7 +84,7 @@ Tres publicaciones por semana e historias los días que haya algo que contar.
 | Vie 8 ene | Carrusel | Mini sesiones de San Valentín: tu plan en 5 pasos | Listo |
 | Lun 11 ene | Reel | Pega tu lista de precios y mira lo que pasa (Ofertas con IA) | Programado en TikTok, 7 p. m. |
 | Mié 13 ene | Carrusel | El bebé que fotografiaste en julio cumple 6 meses. ¿Le escribiste? | Listo |
-| Vie 15 ene | Reel | Encuentra en Lightroom las fotos que eligió tu cliente | Guion `v5` por aprobar |
+| Vie 15 ene | Reel | Encuentra en Lightroom las fotos que eligió tu cliente | `v5` hecho, falta el sí de Osvaldo para programarlo |
 | Lun 18 ene | Reel | Por qué un programador hizo una app para fotógrafos (Osvaldo a cámara) | Por grabar |
 | Mié 20 ene | Carrusel | Encuentra en Lightroom las fotos que eligió tu cliente, sin buscarlas de una en una | Por hacer (el reel `v5` sale el 15) |
 | Vie 22 ene | Reel | Así elige sus fotos tu cliente, desde su sofá | Adelantado: programado en TikTok el mar 29 dic, 7 p. m.; este día queda libre |

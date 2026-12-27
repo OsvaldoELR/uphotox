@@ -4,7 +4,10 @@ import {
   type CallSettings,
   callBusy,
   callSlots,
+  callWhen,
   isFreeSlot,
+  slotDays,
+  zoneLabel,
 } from "../lib/setup-call";
 import {
   dueTip,
@@ -22,6 +25,8 @@ import {
   whatsappOpener,
 } from "../lib/tips";
 
+const NINE_AM = /^9:00\sa\.\sm\.$/u;
+const HALF_PAST_TWO = /2:30\sp\.\sm\./u;
 const NOW = Date.parse("2026-12-27T15:00:00Z");
 const DAY = 86_400_000;
 const ZONE = "America/New_York";
@@ -300,5 +305,20 @@ describe("set-up call", () => {
     );
     expect(busy).toHaveLength(1);
     expect(isFreeSlot(settings, busy, NOW, start + 1_800_000)).toBe(false);
+  });
+
+  test("times read as the studios read them: by day, 12-hour clock", () => {
+    const starts = callSlots(settings, [], NOW).flatMap(
+      (group) => group.starts
+    );
+    const days = slotDays(starts, ZONE, 2);
+    expect(days).toHaveLength(2);
+    expect(days[0]?.short).toBe("lun 28");
+    expect(days[0]?.times[0]?.label).toMatch(NINE_AM);
+    expect(days[0]?.times[0]?.afternoon).toBe(false);
+    expect(days[0]?.times.at(-1)?.afternoon).toBe(true);
+    expect(callWhen("2026-12-28T19:30:00Z", ZONE)).toMatch(HALF_PAST_TWO);
+    expect(zoneLabel(ZONE)).toBe("Miami / Nueva York (hora del Este)");
+    expect(zoneLabel("Asia/Tokyo")).toBe("Asia/Tokyo");
   });
 });

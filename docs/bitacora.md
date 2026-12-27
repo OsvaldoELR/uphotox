@@ -187,7 +187,8 @@ De marketing (`docs/plan-marketing.md`):
       embajadores (el permiso para nombrarlos ya está, 27 dic).
 - [ ] TikTok: fijar arriba el reel `v4` cuando salga (mar 29 dic, 7 p. m.) y
       comprobar que salen `v3` (4 ene) y `v2` (11 ene).
-- [ ] Osvaldo: aprobar el guion `v5` (Lightroom), para el 15 ene.
+- [ ] Osvaldo: ver el reel `v5` (Lightroom) y dar el sí para programarlo el
+      vie 15 ene, 7 p. m. El primer comentario de cada reel se pone a mano.
 - [ ] «Crear con IA» en el teléfono: el botón «Añadir 2 tipos de sesión…» se
       sale del diálogo y queda cortado (`ajustes/ofertas/catalog-ai.tsx`).
 - [ ] Osvaldo: aprobar los correos a estudios (y dar la dirección postal para
@@ -487,6 +488,43 @@ tocaba los mismos archivos. Se acordó con ella que Pagos publica antes
 2. Dar a la clave restringida `rk_live` los permisos de Connect (cuentas,
    Account Sessions) y de Checkout en cuentas conectadas.
 3. Hacer «confirmar la integración» de Connect en el panel de Stripe.
+### 27 dic 2026 · v0.39.1 · Horas de la llamada más claras
+
+**Pedido:** «en el panel para agendar la llamada salen las horas muy raro».
+En producción `/llamada` enseñaba 10 días × 14 horas seguidas, en formato
+de 24 horas («16:30») y la zona como «AMERICA/NEW YORK».
+
+**Hecho:** primero los días (botones «lun 28», «mar 29»…, hasta 10 con
+horas libres), después las horas de ese día en «Mañana» y «Tarde» con reloj
+de 12 horas («4:30 p. m.»); la zona con el nombre de Ajustes; el botón dice
+«Agendar · lun 28 · 10:30 a. m.». `callWhen` (correos y página) también en
+12 horas. Reglas en `apps/app/lib/setup-call.ts` (`slotDays`, `callClock`,
+`zoneLabel`, probadas en `__tests__/tips.test.ts`); pantalla en
+`app/(authenticated)/llamada/`.
+
+**Comprobado:** pruebas unitarias; prueba del navegador `acompanamiento` en
+local (reserva y cancela con el selector nuevo) y captura revisada; la
+página real se miró antes en producción con un estudio temporal.
+
+### 27 dic 2026 · Marketing: reel de Lightroom (v5) y nombres de los videos
+
+Qué se hizo (pedido: «haz el video de Lightroom y empieza a ponerles nombres a
+los videos y a ponerle metadatos con la descripción y el primer comentario»):
+- **v5 · Encuentra en Lightroom las fotos que eligió tu cliente** (30,4 s):
+  copiar la lista en Uphotox, Biblioteca, tecla `\`, Texto · Nombre de
+  archivo · Contiene, pegar. La ventana de Lightroom es un dibujo nuestro. De
+  la captura de Uphotox se quitaron la fecha y los botones que no hacen falta.
+- **Nombres:** los reels se entregan en `Downloads/uphotox-videos/` como
+  `<fecha de publicación> <nombre>.mp4`, con título, descripción, palabras
+  clave y primer comentario dentro del archivo, y un `.txt` igual. Lo hace
+  `D:/reels/uphotox/v/_r/publicar.py`. Se quitaron las copias con el nombre
+  viejo (los originales siguen en `D:/reels/uphotox/v/`).
+- **Ojo:** TikTok no lee esos metadatos ni deja programar el primer
+  comentario: se pone a mano al salir cada video.
+- **Comprobado:** control técnico sin errores, revisión independiente (apto;
+  sus cuatro mejoras se aplicaron después, sin otra revisión), volumen a −14
+  LUFS y metadatos leídos de vuelta. Los pasos coinciden con el manual de
+  Uphotox, pero no se probaron dentro de Lightroom. Sin programar.
 
 ### 27 dic 2026 · v0.39.0 · Carteles en el Panel para pedir ideas
 
