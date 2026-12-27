@@ -155,11 +155,15 @@ Del CRM (`docs/plan-crm.md`):
       campaña.
 
 De marketing (`docs/plan-marketing.md`):
-- [ ] Crear la cuenta `@uphotox.app` (Osvaldo) y publicar las tres primeras
-      piezas.
+- [ ] Pedir permiso a Lente Libre y a Memories by Lisi para nombrarlos, e
+      invitarlos a ser los primeros embajadores.
+- [ ] Seguir y escribir a los estudios de la lista de embajadores (a mano,
+      10–15 al día).
+- [ ] Instagram `@uphotox.app`: esperar la aprobación y publicar las tres
+      primeras piezas (TikTok ya está abierto, con un video).
 - [ ] Guardar el origen de cada registro (`utm_source`) y verlo en el
       superadmin, antes de pagar anuncios.
-- [ ] Decidir: Eliza en la cuenta, Osvaldo a cámara, «Estudios fundadores» y
+- [ ] Decidir: Eliza en la cuenta, Osvaldo a cámara y
       presupuesto de anuncios.
 - [ ] Conseguir 10–15 fotos reales con permiso (las de ejemplo son de IA).
 
@@ -362,6 +366,22 @@ editar, paquetes y pagos.
 ---
 
 ## Historial
+
+### 27 dic 2026 · Embajadores: estudios latinos en TikTok
+
+- **Decisión de Osvaldo**: un año gratis a cambio de videos usando la app.
+  Se empieza por TikTok (`@uphotox.app`), porque Instagram sigue en revisión.
+- **Lista de trabajo** privada con 21 cuentas de TikTok (enlace, mensaje
+  personalizado y estado que se guarda):
+  https://claude.ai/artifact/RcE9KwFe95KFV5TN6j65T4. Los perfiles se abrieron
+  uno a uno; falta confirmar la ciudad de Rocfort Photo.
+- **Plan** actualizado en `docs/plan-marketing.md`, apartado 5: qué recibe y
+  qué graba cada estudio, reglas y ritmo.
+- **Sin hacer**: no se siguió ni se escribió a nadie. TikTok no guardó el
+  seguimiento hecho desde el navegador, así que se sigue a mano.
+- **Comprobado** en el navegador: la lista carga, «Copiar mensaje» avisa de que
+  copió y el estado se guarda. A ancho de móvil (375 px) se vio con datos de
+  prueba. «Añadir un estudio» no se probó.
 
 ### 27 dic 2026 · Plan de marketing y kit de Instagram
 

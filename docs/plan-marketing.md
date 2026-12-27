@@ -35,6 +35,11 @@ con IA. Tampoco cifras de ahorro de tiempo: no las hemos medido.
 - **Usuario: `@uphotox.app`** en Instagram y TikTok. `@uphotox` está ocupado
   en los dos por personas ajenas; `uphotox.app` no mostraba ninguna cuenta el
   27 dic 2026 (se confirma al registrarlo).
+- **Se empieza por TikTok:** la cuenta está abierta desde el 27 dic 2026.
+  Instagram sigue en revisión; cuando lo aprueben se repite allí lo mismo.
+- **No se compran seguidores.** Son cuentas falsas que no reaccionan, bajan el
+  alcance de los videos y van contra las normas de TikTok. Ese dinero rinde más
+  promocionando un video que ya haya funcionado.
 - Cuenta profesional de tipo **Empresa**, unida a una página de Facebook
   «Uphotox» (hace falta para los anuncios y para la bandeja de mensajes que
   está en el plan del CRM).
@@ -90,22 +95,39 @@ Fechas para preparar con 4–6 semanas: primeras comuniones y graduaciones
 (abril–mayo), Día de las Madres (9 de mayo en EE. UU., 10 de mayo en
 México), regreso a clases, Navidad.
 
-## 5. Los primeros clientes: «Estudios fundadores» (propuesta)
+## 5. Los primeros clientes: embajadores
 
-Una cuenta nueva no vende sola. Los primeros 20 estudios se consiguen uno a
-uno:
+Decidido por Osvaldo el 27 dic 2026: **un año gratis a cambio de videos usando
+la app**. Sustituye a la idea de «Estudios fundadores». Los detalles de abajo
+son la propuesta con la que se empieza.
 
-- **Qué reciben:** 30 días gratis en lugar de 7 y una videollamada para
-  dejarles el estudio montado. El superadmin ya puede alargar la prueba.
-- **Qué dan:** su opinión y, si les gusta, permiso para contar su caso.
-- **Dónde:** contactos de Eliza, grupos de Facebook de fotógrafos latinos
-  por ciudad (Miami, Orlando, Houston, Dallas, Los Ángeles) y mensajes
-  directos escritos a mano a estudios concretos. Nada de envíos masivos.
+- **Plazas:** 10 estudios.
+- **Qué reciben:** un año gratis (vale $190), una videollamada para montar su
+  estudio y su video compartido en las cuentas de Uphotox.
+- **Qué graban:** tres videos en su cuenta. Montando su estudio (primeros 14
+  días), con una reserva o galería real (al mes) y su opinión sincera (a los
+  dos meses).
+- **Cómo se activa:** 30 días al empezar; con el primer video publicado se
+  completa el año. Se hace en el superadmin, estudio → «Suscripción» → fecha de
+  fin de prueba.
+- **Reglas:** dicen en el video que es una colaboración (obligatorio en EE. UU.),
+  opinan sin guion nuestro y no enseñan datos ni fotos de clientes sin permiso.
+- **Quiénes ya lo usan:** Lente Libre Photography y Memories by Lisi. Antes de
+  nombrarlos en mensajes o videos hay que pedirles permiso. También se les
+  invita a ser los primeros embajadores.
 
-**Eliza** es el mejor canal: es del gremio y ya lo recomienda. Conviene
-darle un código propio para saber cuántos llegan por ella. Si recibe algo a
-cambio (cuenta gratis o comisión), lo tiene que decir en la publicación: en
-EE. UU. es obligatorio.
+**Lista de trabajo:** [Embajadores Uphotox](https://claude.ai/artifact/RcE9KwFe95KFV5TN6j65T4)
+(privada, de Osvaldo). Tiene 21 cuentas de TikTok con su enlace, un mensaje
+listo para copiar y un estado que se guarda. Se le pueden añadir estudios. El
+código está en `D:/reels/uphotox/ig/embajadores/index.html`.
+
+**Ritmo:** seguir a 10–15 cuentas al día, a mano desde el móvil, y comentar con
+sinceridad en uno o dos videos. A los dos días, el mensaje. Un solo recordatorio
+a los cinco días. TikTok limita los mensajes a quien no te sigue y frena los
+seguimientos automáticos, así que no se automatiza.
+
+**Eliza** sigue siendo el mejor canal: es del gremio y ya lo recomienda.
+Conviene darle un código propio para saber cuántos llegan por ella.
 
 ## 6. Anuncios: a partir de la semana 3
 
@@ -149,5 +171,5 @@ no se registran, el mensaje o el público.
 
 - Si Eliza sale en la cuenta y con qué acuerdo.
 - Si Osvaldo sale a cámara de verdad, además del clon.
-- La oferta de «Estudios fundadores» (30 días, 20 plazas).
+- Confirmar los detalles de los embajadores: 10 plazas y tres videos.
 - El presupuesto de la prueba de anuncios.
