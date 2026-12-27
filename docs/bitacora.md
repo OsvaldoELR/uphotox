@@ -157,6 +157,9 @@ Del CRM (`docs/plan-crm.md`):
 De marketing (`docs/plan-marketing.md`):
 - [ ] Pedir permiso a Lente Libre y a Memories by Lisi para nombrarlos, e
       invitarlos a ser los primeros embajadores.
+- [ ] Pedir a Lente Libre un video testimonio (30–45 s) sobre cómo la
+      organización, con todo en un solo lugar, ha ayudado a su estudio. El
+      mensaje con las preguntas está en su ficha de la lista de embajadores.
 - [ ] Seguir y escribir a los estudios de la lista de embajadores (a mano,
       10–15 al día).
 - [ ] Instagram `@uphotox.app`: esperar la aprobación y publicar las tres
