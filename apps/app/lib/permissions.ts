@@ -69,6 +69,17 @@ export const PERMISSION_GROUPS = [
     ],
   },
   {
+    id: "payments",
+    label: "Pagos",
+    permissions: [
+      { key: "payments.view", label: "Ver los cobros a los clientes" },
+      {
+        key: "payments.manage",
+        label: "Devolver cobros y responder disputas",
+      },
+    ],
+  },
+  {
     id: "editor",
     label: "Editor de imágenes",
     permissions: [{ key: "editor.access", label: "Usar el editor" }],
@@ -161,6 +172,13 @@ export const MODULES = [
     short: "Ayuda",
     description:
       "Responde con IA cómo se usa Uphotox y lleva a cada pantalla (gasta en IA, con tope de preguntas al mes).",
+  },
+  {
+    key: "payments",
+    label: "Pagos",
+    short: "Pagos",
+    description:
+      "El estudio conecta su cuenta de Stripe y ve saldo, cobros y transferencias dentro de Uphotox. En construcción: todavía no cobra a sus clientes.",
   },
 ] as const satisfies readonly {
   readonly description: string;

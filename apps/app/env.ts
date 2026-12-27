@@ -52,6 +52,13 @@ export const env = createEnv({
   },
   client: {
     NEXT_PUBLIC_TURNSTILE_SITE_KEY: z.string().min(1).optional(),
+    // Stripe's embedded components (Pagos, docs/plan-pagos.md): the
+    // publishable key of the same account or sandbox as STRIPE_SECRET_KEY.
+    // Without it Pagos says payments are not ready.
+    NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: z
+      .string()
+      .regex(/^pk_(test|live)_/, "Clave publicable de Stripe no válida")
+      .optional(),
   },
   runtimeEnv: {
     EDITOR_URL: process.env.EDITOR_URL,
@@ -64,5 +71,7 @@ export const env = createEnv({
     STRIPE_WEBHOOK_SECRET: process.env.STRIPE_WEBHOOK_SECRET,
     PLATFORM_CALENDAR_ICS_URL: process.env.PLATFORM_CALENDAR_ICS_URL,
     NEXT_PUBLIC_TURNSTILE_SITE_KEY: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY,
+    NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY:
+      process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY,
   },
 });
