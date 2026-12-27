@@ -7,6 +7,14 @@ en `docs/bitacora.md`.
 Numeración: el primer número cambia con cambios grandes que rompen la forma de
 trabajar, el segundo con funciones nuevas y el tercero con arreglos.
 
+## [0.40.1] · 27 dic 2026 · Las horas de la llamada se leen bien
+
+**Arreglado**
+- En **Agendar la llamada con Osvaldo** los días y las horas quedaban sobre
+  la cuadrícula del fondo y costaba distinguirlos: ahora van sobre un panel
+  blanco y cada botón tiene su fondo. Lo mismo en las opciones de los
+  carteles del Panel y en las notas de «Tu opinión».
+
 ## [0.40.0] · 27 dic 2026 · Pagos: activar los cobros con tarjeta (apagado)
 
 **Nuevo**

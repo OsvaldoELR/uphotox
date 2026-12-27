@@ -25,9 +25,9 @@ Documentos relacionados:
 
 ---
 
-## Estado actual (27 dic 2026 · versión 0.40.0)
+## Estado actual (27 dic 2026 · versión 0.40.1)
 
-Versión publicada: **v0.40.0** (historial de versiones en `CHANGELOG.md`).
+Versión publicada: **v0.40.1** (historial de versiones en `CHANGELOG.md`).
 
 | Módulo | Estado | Dónde |
 | --- | --- | --- |
@@ -405,6 +405,15 @@ editar, paquetes y pagos.
 ---
 
 ## Historial
+
+### 27 dic 2026 · v0.40.1 · Fondo blanco en el selector de horas de la llamada
+
+**Pedido:** en `/llamada` los botones de días y horas no tenían fondo y se
+perdían sobre la cuadrícula de la página. **Hecho:** el selector va dentro
+de un panel blanco y los botones tienen fondo propio (`bg-background`);
+igual en las opciones de los carteles (`components/panel-notice.tsx`) y en
+las notas de `/opinion`. **Comprobado:** prueba del navegador
+`acompanamiento` en local y captura revisada.
 
 ### 27 dic 2026 · v0.40.0 · Pagos, fase 5a: activar los cobros dentro de Uphotox
 
