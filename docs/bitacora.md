@@ -175,7 +175,8 @@ De marketing (`docs/plan-marketing.md`):
 - [ ] Invitar a Lente Libre y a Memories by Lisi a ser los primeros
       embajadores (el permiso para nombrarlos ya está, 27 dic).
 - [ ] TikTok: fijar arriba el reel `v4` cuando salga (mar 29 dic, 7 p. m.) y
-      comprobar que salen `v2` (11 ene) y `v3` (15 ene).
+      comprobar que salen `v3` (4 ene) y `v2` (11 ene).
+- [ ] Osvaldo: aprobar el guion `v5` (Lightroom), para el 15 ene.
 - [ ] «Crear con IA» en el teléfono: el botón «Añadir 2 tipos de sesión…» se
       sale del diálogo y queda cortado (`ajustes/ofertas/catalog-ai.tsx`).
 - [ ] Osvaldo: aprobar los correos a estudios (y dar la dirección postal para
@@ -411,7 +412,7 @@ anterior»):
   después de generar los videos, y volumen a −14 LUFS. La voz no se ha
   escuchado de principio a fin: Osvaldo los vio y los aprobó.
 - **Programados en TikTok** (@uphotox.app, conectado a HeyGen), 7 p. m. de
-  Miami: v4 el 29 dic, v2 el 11 ene y v3 el 15 ene. Públicos, con
+  Miami: v4 el 29 dic, v3 el 4 ene y v2 el 11 ene. Públicos, con
   comentarios, duetos y Stitch, marcados como «Tu marca» y contenido con IA.
   Se ven y se cancelan desde HeyGen. Descripciones nuevas para TikTok, con las
   palabras que busca un fotógrafo en la primera línea y 5 hashtags.
