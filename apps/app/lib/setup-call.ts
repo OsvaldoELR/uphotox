@@ -10,7 +10,7 @@ import {
   toWeekHours,
   type WeekHours,
 } from "./calendar";
-import { addDays, dayKey, formatInZone } from "./dates";
+import { addDays, dayKey, formatInZone, TIME_ZONES } from "./dates";
 import { buildCalendar } from "./ical";
 import type { ImportedEvent } from "./ics-import";
 
@@ -106,13 +106,89 @@ export const isFreeSlot = (
 ) =>
   callSlots(settings, busy, now).some((group) => group.starts.includes(start));
 
+// 12-hour clock («4:30 p. m.»): how the studios (in the US) read times.
 const LONG: Intl.DateTimeFormatOptions = {
   weekday: "long",
   day: "numeric",
   month: "long",
   hour: "numeric",
   minute: "2-digit",
+  hour12: true,
 };
+
+const CLOCK: Intl.DateTimeFormatOptions = {
+  hour: "numeric",
+  minute: "2-digit",
+  hour12: true,
+};
+
+/** «4:30 p. m.» in that zone. */
+export const callClock = (start: number, timeZone: string) =>
+  formatInZone(start, timeZone, CLOCK);
+
+export interface SlotDay {
+  readonly day: string;
+  /** «martes, 29 de diciembre». */
+  readonly label: string;
+  /** «mar 29». */
+  readonly short: string;
+  readonly times: readonly {
+    readonly afternoon: boolean;
+    readonly label: string;
+    readonly start: number;
+  }[];
+}
+
+/**
+ * The free starts grouped by day in the studio's zone (the first `days`
+ * days that have any), each time marked morning or afternoon.
+ */
+export const slotDays = (
+  starts: readonly number[],
+  timeZone: string,
+  days: number
+): SlotDay[] => {
+  const groups = new Map<string, number[]>();
+
+  for (const start of [...starts].sort((a, b) => a - b)) {
+    const day = dayKey(start, timeZone);
+
+    if (!groups.has(day) && groups.size >= days) {
+      break;
+    }
+
+    groups.set(day, [...(groups.get(day) ?? []), start]);
+  }
+
+  return [...groups].map(([day, list]) => {
+    const first = list[0] ?? 0;
+    return {
+      day,
+      label: formatInZone(first, timeZone, {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+      }),
+      short: formatInZone(first, timeZone, {
+        weekday: "short",
+        day: "numeric",
+      }).replace(".", ""),
+      times: list.map((start) => ({
+        start,
+        label: callClock(start, timeZone),
+        afternoon:
+          Number(
+            formatInZone(start, timeZone, { hour: "numeric", hourCycle: "h23" })
+          ) >= 12,
+      })),
+    };
+  });
+};
+
+/** «Miami / Nueva York (hora del Este)», or the zone's name. */
+export const zoneLabel = (timeZone: string) =>
+  TIME_ZONES.find((zone) => zone.id === timeZone)?.label ??
+  timeZone.replaceAll("_", " ");
 
 /** «martes, 30 de diciembre, 10:00» in that zone. */
 export const callWhen = (start: number | string, timeZone: string) =>

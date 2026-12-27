@@ -25,9 +25,9 @@ Documentos relacionados:
 
 ---
 
-## Estado actual (27 dic 2026 · versión 0.39.0)
+## Estado actual (27 dic 2026 · versión 0.39.1)
 
-Versión publicada: **v0.39.0** (historial de versiones en `CHANGELOG.md`).
+Versión publicada: **v0.39.1** (historial de versiones en `CHANGELOG.md`).
 
 | Módulo | Estado | Dónde |
 | --- | --- | --- |
@@ -404,6 +404,24 @@ editar, paquetes y pagos.
 ---
 
 ## Historial
+
+### 27 dic 2026 · v0.39.1 · Horas de la llamada más claras
+
+**Pedido:** «en el panel para agendar la llamada salen las horas muy raro».
+En producción `/llamada` enseñaba 10 días × 14 horas seguidas, en formato
+de 24 horas («16:30») y la zona como «AMERICA/NEW YORK».
+
+**Hecho:** primero los días (botones «lun 28», «mar 29»…, hasta 10 con
+horas libres), después las horas de ese día en «Mañana» y «Tarde» con reloj
+de 12 horas («4:30 p. m.»); la zona con el nombre de Ajustes; el botón dice
+«Agendar · lun 28 · 10:30 a. m.». `callWhen` (correos y página) también en
+12 horas. Reglas en `apps/app/lib/setup-call.ts` (`slotDays`, `callClock`,
+`zoneLabel`, probadas en `__tests__/tips.test.ts`); pantalla en
+`app/(authenticated)/llamada/`.
+
+**Comprobado:** pruebas unitarias; prueba del navegador `acompanamiento` en
+local (reserva y cancela con el selector nuevo) y captura revisada; la
+página real se miró antes en producción con un estudio temporal.
 
 ### 27 dic 2026 · Marketing: reel de Lightroom (v5) y nombres de los videos
 

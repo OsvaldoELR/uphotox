@@ -1,8 +1,14 @@
 import { createAdminClient } from "@repo/database/admin";
 import { HudLabel } from "@repo/design-system/components/hud/hud-label";
 import type { Metadata } from "next";
-import { dayKey } from "@/lib/dates";
-import { callHow, callSlots, callWhen } from "@/lib/setup-call";
+import {
+  callHow,
+  callSlots,
+  callWhen,
+  type SlotDay,
+  slotDays,
+  zoneLabel,
+} from "@/lib/setup-call";
 import { loadCallBusy, loadCallSettings } from "@/lib/setup-call-data";
 import { requireStudio } from "@/lib/studio";
 import { Header } from "../components/header";
@@ -14,7 +20,7 @@ export const metadata: Metadata = {
 };
 
 /** Days shown (the first ones with free times). */
-const DAYS_SHOWN = 5;
+const DAYS_SHOWN = 10;
 
 /**
  * The set-up call (lib/setup-call.ts): free times from the platform's hours
@@ -39,44 +45,16 @@ const CallPage = async () => {
       .maybeSingle(),
   ]);
   const canBook = context.can("settings.manage");
-  const groups = new Map<string, { start: number; label: string }[]>();
+  let days: SlotDay[] = [];
 
   if (settings.enabled && canBook && !call) {
     const busy = await loadCallBusy(admin, settings, now);
-
-    for (const start of callSlots(settings, busy, now).flatMap(
-      (group) => group.starts
-    )) {
-      const day = dayKey(start, timeZone);
-
-      if (!groups.has(day) && groups.size >= DAYS_SHOWN) {
-        break;
-      }
-
-      groups.set(day, [
-        ...(groups.get(day) ?? []),
-        {
-          start,
-          label: new Intl.DateTimeFormat("es", {
-            timeZone,
-            hour: "numeric",
-            minute: "2-digit",
-          }).format(start),
-        },
-      ]);
-    }
-  }
-
-  const days = [...groups].map(([day, times]) => ({
-    day,
-    label: new Intl.DateTimeFormat("es", {
+    days = slotDays(
+      callSlots(settings, busy, now).flatMap((group) => group.starts),
       timeZone,
-      weekday: "long",
-      day: "numeric",
-      month: "long",
-    }).format(times[0]?.start ?? now),
-    times,
-  }));
+      DAYS_SHOWN
+    );
+  }
 
   return (
     <>
@@ -112,7 +90,7 @@ const CallPage = async () => {
           enabled={settings.enabled}
           minutes={settings.minutes}
           whatsapp={context.studio.whatsapp}
-          zoneNote={`Horas de tu estudio (${timeZone.replaceAll("_", " ")})`}
+          zoneNote={`Hora de tu estudio · ${zoneLabel(timeZone)}`}
         />
       </div>
     </>

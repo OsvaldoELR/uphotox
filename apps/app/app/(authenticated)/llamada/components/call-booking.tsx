@@ -10,6 +10,7 @@ import { CalendarCheckIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { bookSetupCall, cancelSetupCall } from "@/app/actions/setup-call";
+import type { SlotDay } from "@/lib/setup-call";
 
 interface CallBookingProperties {
   readonly booked: {
@@ -18,14 +19,7 @@ interface CallBookingProperties {
     readonly when: string;
   } | null;
   readonly canBook: boolean;
-  readonly days: readonly {
-    readonly day: string;
-    readonly label: string;
-    readonly times: readonly {
-      readonly label: string;
-      readonly start: number;
-    }[];
-  }[];
+  readonly days: readonly SlotDay[];
   readonly enabled: boolean;
   readonly minutes: number;
   readonly whatsapp: string | null;
@@ -43,10 +37,18 @@ export const CallBooking = ({
 }: CallBookingProperties) => {
   const router = useRouter();
   const [start, setStart] = useState<number | null>(null);
+  const [day, setDay] = useState(days[0]?.day ?? "");
   const [phone, setPhone] = useState(whatsapp ? `+${whatsapp}` : "");
   const [note, setNote] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+
+  const selected = days.find((item) => item.day === day) ?? days[0];
+  const chosenTime = selected?.times.find((time) => time.start === start);
+  const chosen =
+    selected && chosenTime
+      ? { day: selected.short, time: chosenTime.label }
+      : null;
 
   const run = (action: () => Promise<{ ok: true } | { error: string }>) => {
     setError(null);
@@ -114,35 +116,75 @@ export const CallBooking = ({
 
   return (
     <div className="grid max-w-3xl gap-6">
-      <section className="grid gap-4" data-call-slots>
+      <section className="grid gap-5" data-call-slots>
         <p className="font-mono text-[10px] text-muted-foreground uppercase tracking-[0.2em]">
           {zoneNote}
         </p>
-        {days.map((group) => (
-          <div className="grid gap-2" key={group.day}>
+        <div className="flex flex-wrap gap-2">
+          {days.map((item) => (
+            <button
+              aria-pressed={item.day === day}
+              className={cn(
+                "grid min-w-16 gap-0.5 border px-3 py-2 text-center transition-colors hover:border-primary",
+                item.day === day &&
+                  "border-primary bg-primary text-primary-foreground"
+              )}
+              data-call-day={item.day}
+              key={item.day}
+              onClick={() => {
+                setDay(item.day);
+                setStart(null);
+              }}
+              title={item.label}
+              type="button"
+            >
+              <span className="font-medium text-sm capitalize">
+                {item.short}
+              </span>
+            </button>
+          ))}
+        </div>
+        {selected && (
+          <div className="grid gap-4">
             <p className="font-medium text-sm first-letter:uppercase">
-              {group.label}
+              {selected.label}
             </p>
-            <div className="flex flex-wrap gap-2">
-              {group.times.map((time) => (
-                <button
-                  aria-pressed={start === time.start}
-                  className={cn(
-                    "border px-3 py-1.5 font-mono text-xs tabular-nums transition-colors hover:border-signal",
-                    start === time.start &&
-                      "border-primary bg-primary text-primary-foreground"
-                  )}
-                  data-call-start={time.start}
-                  key={time.start}
-                  onClick={() => setStart(time.start)}
-                  type="button"
-                >
-                  {time.label}
-                </button>
-              ))}
-            </div>
+            {[
+              { title: "Mañana", afternoon: false },
+              { title: "Tarde", afternoon: true },
+            ].map((part) => {
+              const times = selected.times.filter(
+                (time) => time.afternoon === part.afternoon
+              );
+
+              return times.length > 0 ? (
+                <div className="grid gap-2" key={part.title}>
+                  <p className="font-mono text-[10px] text-muted-foreground uppercase tracking-[0.2em]">
+                    {part.title}
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {times.map((time) => (
+                      <button
+                        aria-pressed={start === time.start}
+                        className={cn(
+                          "min-w-24 border px-3 py-2 text-sm tabular-nums transition-colors hover:border-primary",
+                          start === time.start &&
+                            "border-primary bg-primary text-primary-foreground"
+                        )}
+                        data-call-start={time.start}
+                        key={time.start}
+                        onClick={() => setStart(time.start)}
+                        type="button"
+                      >
+                        {time.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ) : null;
+            })}
           </div>
-        ))}
+        )}
       </section>
 
       <Panel className="grid gap-4 p-6">
@@ -180,7 +222,9 @@ export const CallBooking = ({
               start !== null && run(() => bookSetupCall({ start, phone, note }))
             }
           >
-            {start === null ? "Elige una hora" : `Agendar ${minutes} minutos`}
+            {chosen
+              ? `Agendar · ${chosen.day} · ${chosen.time}`
+              : `Elige una hora (${minutes} minutos)`}
           </Button>
         </div>
       </Panel>
