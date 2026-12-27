@@ -373,6 +373,36 @@ editar, paquetes y pagos.
 
 ## Historial
 
+### 27 dic 2026 · Cobros: versión ligera, todo dentro de Uphotox
+
+**Decisión de Osvaldo.** Que el estudio haga lo mínimo y no entre nunca en
+Stripe.
+- Cada estudio sigue necesitando su cuenta de Stripe, porque la ley de
+  EE. UU. obliga a verificar a quien cobra con tarjeta. Pero solo hace un
+  alta de ~5 min dentro de Uphotox, una vez, y no crea contraseña de Stripe.
+- Saldo, transferencias al banco (automáticas cada día, o pago instantáneo),
+  pagos, devoluciones, disputas y documentos de impuestos se ven en una
+  pantalla «Pagos» de Uphotox, con las piezas incrustadas de Stripe Connect.
+- Stripe sigue respondiendo por las pérdidas porque cobramos directo en la
+  cuenta del estudio.
+
+**Cambios en la documentación:**
+- `docs/plan-pagos.md` ya no lleva el panel completo de Stripe del plan
+  anterior. Ahora tiene la lista de componentes incrustados y las **tres
+  comprobaciones del sandbox** antes de programar:
+  1. si los componentes funcionan con cuentas v2 (si no, cuentas v1 con
+     `controller`);
+  2. si Stripe le cobra a Uphotox por cuenta activa;
+  3. qué tipo de panel usar, que no se puede cambiar después.
+- **«Activar cobros» paso a paso**, pedido por Osvaldo. Antes del
+  formulario de Stripe, unas tarjetas: la 0, «Ten a mano», con SSN o EIN,
+  fecha de nacimiento, dirección, banco, móvil, web o Instagram, y la
+  licencia por si acaso. Luego una por cada parte (negocio, tú, banco,
+  revisar), que se marcan solas, y una tarjeta de estado al terminar.
+  Uphotox no ve ni guarda el SSN ni el banco. Queda por comprobar en el
+  sandbox si Stripe acepta ITIN.
+- `CLAUDE.md` y `docs/funciones-para-videos.md` (🔜 cobros), al día.
+
 ### 27 dic 2026 · Plan de cobros y registro de funciones para los videos
 
 **Plan de cobros (`docs/plan-pagos.md`).** Es el paso 5, contado por fases:

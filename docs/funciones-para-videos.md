@@ -235,7 +235,12 @@ Por orden del plan (`docs/plan-lanzamiento.md`, `docs/plan-pagos.md`):
    - pagar las extras en la galería;
    - plazos.
 
-   Uphotox no se queda nada de tus cobros.
+   Uphotox no se queda nada de tus cobros. Todo se ve dentro de Uphotox:
+   - el saldo;
+   - los pagos y las devoluciones;
+   - el dinero que llega solo a tu banco cada día.
+
+   No hace falta aprender Stripe: el alta es de 5 minutos y una sola vez.
 2. Google Calendar de ida y vuelta.
 3. Contrato con firma, galería de entrega en alta, informes.
 4. Mensajes por WhatsApp, Instagram y Messenger; SMS.
