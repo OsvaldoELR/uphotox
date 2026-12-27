@@ -7,6 +7,19 @@ en `docs/bitacora.md`.
 Numeración: el primer número cambia con cambios grandes que rompen la forma de
 trabajar, el segundo con funciones nuevas y el tercero con arreglos.
 
+## [0.41.0] · 27 dic 2026 · Entregas: el cliente ve y descarga sus fotos (apagado)
+
+**Nuevo**
+- Módulo **Entregas** (apagado para todos hasta que se puedan descargar
+  todas las fotos a la vez):
+  - «Enviar al cliente»: le llega el correo con su enlace y la tarjeta pasa a
+    «Entregadas»;
+  - la página del cliente, sin cuenta y con la marca del estudio, donde ve
+    sus fotos y descarga cada original con su nombre;
+  - el estudio ve si la abrió y si descargó, y puede alargar el plazo;
+  - un recordatorio cuando quedan 7 días y no ha descargado nada;
+  - las fotos se borran solas 7 días después de caducar el enlace.
+
 ## [0.40.1] · 27 dic 2026 · Las horas de la llamada se leen bien
 
 **Arreglado**

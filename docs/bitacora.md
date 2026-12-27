@@ -25,9 +25,9 @@ Documentos relacionados:
 
 ---
 
-## Estado actual (27 dic 2026 · versión 0.40.1)
+## Estado actual (27 dic 2026 · versión 0.41.0)
 
-Versión publicada: **v0.40.1** (historial de versiones en `CHANGELOG.md`).
+Versión publicada: **v0.41.0** (historial de versiones en `CHANGELOG.md`).
 
 | Módulo | Estado | Dónde |
 | --- | --- | --- |
@@ -405,7 +405,7 @@ editar, paquetes y pagos.
 
 ## Historial
 
-### 27 dic 2026 · Entregas, fase 2: el cliente ve y descarga sus fotos
+### 27 dic 2026 · v0.41.0 · Entregas, fase 2: el cliente ve y descarga sus fotos
 
 Qué se hizo (módulo todavía apagado para todos):
 - **Página del cliente `/e/<código>`**, sin cuenta y con la marca del estudio:
