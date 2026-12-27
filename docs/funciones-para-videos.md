@@ -24,6 +24,7 @@ pantallas y textos exactos están en el manual
 
 | Versión | Fecha | Función | Estado |
 | --- | --- | --- | --- |
+| 0.39.0 | 27 dic 2026 | Carteles de Uphotox en el Panel (encuesta «¿qué te gustaría?», ideas) | interna, no es tema de video |
 | 0.38.0 | 27 dic 2026 | Acompañamiento al empezar: consejos por correo, llamada de 15 minutos con Osvaldo, «Tu opinión» | ✅ |
 | 0.37.1 | 27 dic 2026 | Burbuja de ayuda: «si necesitas ayuda, aquí estoy» | ✅ |
 | 0.37.0 | 17 dic 2026 | La app enseña que está cargando (barra y esqueletos) | interna, no es tema de video |
@@ -256,5 +257,8 @@ Por orden del plan (`docs/plan-lanzamiento.md`, `docs/plan-pagos.md`):
 
    No hace falta aprender Stripe: el alta es de 5 minutos y una sola vez.
 2. Google Calendar de ida y vuelta.
-3. Contrato con firma, galería de entrega en alta, informes.
+3. Contrato con firma, informes.
+4. **Entregas**: subir las fotos finales en alta y que el cliente las descargue
+   sin Google Fotos. En construcción (la subida ya existe, apagada; el cliente
+   aún no puede descargar).
 4. Mensajes por WhatsApp, Instagram y Messenger; SMS.

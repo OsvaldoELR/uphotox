@@ -18,15 +18,16 @@ Documentos relacionados:
 - `docs/plan-formularios.md`: plan de formularios de reserva propios (fase 2 en marcha).
 - `docs/plan-marketing.md`: Instagram, contenido y anuncios de Uphotox.
 - `docs/plan-asistente.md`: asistente de ayuda con IA (fase 1 hecha en v0.33.0).
+- `docs/plan-entrega.md`: entrega de las fotos finales (módulo Entregas, fase 1 hecha).
 - `docs/plan-pagos.md`: cobros del estudio a sus clientes con Stripe Connect (paso 5).
 - `docs/funciones-para-videos.md`: qué se puede enseñar en los videos y cómo.
 - `.interface-design/system.md`: estilo visual y patrones de pantalla.
 
 ---
 
-## Estado actual (27 dic 2026 · versión 0.38.0)
+## Estado actual (27 dic 2026 · versión 0.39.0)
 
-Versión publicada: **v0.38.0** (historial de versiones en `CHANGELOG.md`).
+Versión publicada: **v0.39.0** (historial de versiones en `CHANGELOG.md`).
 
 | Módulo | Estado | Dónde |
 | --- | --- | --- |
@@ -50,7 +51,7 @@ Versión publicada: **v0.38.0** (historial de versiones en `CHANGELOG.md`).
 | Entrada de clientes (Make/Typeform) | Hecho y publicado | `apps/api` |
 | Galerías (selección, sustituye a Pixieset) | Publicado (v0.4.0): subir fotos a Cloudflare R2, enviar al cliente, página del cliente con guía de primera visita, confirmar, lista para Lightroom, reabrir. v0.10.0: el cliente elige portada y contraportada del libro y la foto del canvas. v0.12.0: quién pidió la galería completa y filtros en la lista. Falta el borrado automático diario. v0.36.0: las fotos se borran solas 60 días después de confirmar o caducar (se quedan nombres y selección; la fecha se ve en la galería y el cliente «Podrás verlas aquí hasta el…») | `/galerias`, `/g/<código>` |
 | Editor de imágenes | Publicado (v0.7.0): limpieza de fondos o edición completa (todo menos las caras) en Cloudflare, exigencia 1–3 y elección de modelo, subida, revisión, visor, descarga, correo, ajustes y consumo | `/editor`, `/galerias/<id>/limpieza`, `services/editor` |
-| Superadmin (plataforma) | Publicado (v0.9.0): ver todos los estudios; tope de IA y pausar cada estudio, con registro de cambios. Módulos que enciende por estudio (v0.26.0): Galerías, Editor, CRM, Marketing (necesita el CRM), Ofertas y Formulario de reserva (necesita Ofertas). v0.27.0: **Anuncios** (barra que pasa arriba de las galerías y formularios de todos los estudios, con clics contados). v0.38.0: **Acompañamiento** (consejos por correo a los estudios nuevos, llamada de 15 minutos con Osvaldo en `/llamada`, opiniones en `/opinion`, aviso de días de cortesía) | `/admin`, `/admin/anuncios`, `/admin/acompanamiento`, `docs/plan-superadmin.md` |
+| Superadmin (plataforma) | Publicado (v0.9.0): ver todos los estudios; tope de IA y pausar cada estudio, con registro de cambios. Módulos que enciende por estudio (v0.26.0): Galerías, Editor, CRM, Marketing (necesita el CRM), Ofertas y Formulario de reserva (necesita Ofertas). v0.27.0: **Anuncios** (barra que pasa arriba de las galerías y formularios de todos los estudios, con clics contados). v0.38.0: **Acompañamiento** (consejos por correo a los estudios nuevos, llamada de 15 minutos con Osvaldo en `/llamada`, opiniones en `/opinion`, aviso de días de cortesía). v0.39.0: **Carteles** en el Panel de los estudios (encuesta «¿qué te gustaría?», ideas) | `/admin`, `/admin/anuncios`, `/admin/acompanamiento`, `docs/plan-superadmin.md` |
 
 Publicado en Vercel (equipo «Upgradix's projects», plan Hobby):
 - **App**: https://app.uphotox.com (proyecto `uphotox-app`, carpeta `apps/app`).
@@ -72,6 +73,15 @@ Configuración:
 ## Pendientes
 
 De desarrollo:
+- [ ] **Entregas** (`docs/plan-entrega.md`): fase 2 (página del cliente,
+      correos, descarga una a una, caducidad y borrado), fase 3 (ZIP y «Guardar
+      en mis fotos»), fase 4 (espacio extra con Stripe). No encender el módulo a
+      ningún estudio real antes de la 3. **Lo que te toca:** decir cuánto pesan
+      2 o 3 entregas reales de Lente Libre.
+- [ ] **`galeria-borrado` llama al trabajo diario**, que también manda los
+      avisos de fin de prueba de los estudios reales. Con el Resend falso se
+      darían por enviados sin salir. `entregas` ya lo evita; falta ponerle la
+      misma protección (y mirar `suscripcion`).
 - [ ] **Acompañamiento · lo que te toca** (v0.38.0): (1) leer los 10
       consejos en `/admin/acompanamiento` con Eliza y cambiar lo que no
       suene a ella (los números de Lente Libre son reales, del 27 dic; los
@@ -393,6 +403,72 @@ editar, paquetes y pagos.
 ---
 
 ## Historial
+
+### 27 dic 2026 · v0.39.0 · Carteles en el Panel para pedir ideas
+
+**Pedido:** carteles que salgan de vez en cuando en el Panel de los estudios
+para recoger feedback: «¿echas de menos alguna función?», que la escriban,
+la marquen o la pongan ahí.
+
+**Hecho:**
+- **Superadmin → Carteles** (`/admin/carteles`): tres tipos, encuesta
+  (opciones para marcar, una o varias, y «Otra» para escribir), idea libre
+  (un cuadro) y enlace (botón a una pantalla de Uphotox). A quién le sale
+  (todos, los que prueban, los que pagan; solo la dueña o todo el equipo;
+  todos los estudios o algunos), fechas opcionales y «vuelve a salir a los
+  N días». Vista previa tal cual sale en el Panel; en cada cartel, recuento
+  por opción con barras y lo que escribieron; encender/apagar desde la
+  lista; borrar.
+- **En el Panel** sale uno a la vez, el más nuevo que le toque a cada
+  persona, debajo de «Primeros pasos». «Ahora no» lo esconde esos días; una
+  encuesta contestada ya no vuelve; una idea libre vuelve pasado ese tiempo,
+  por si tienen otra. Las respuestas con texto te llegan por correo (con
+  copia, las mismas direcciones que las llamadas) y si contestas, le llega a
+  quien la escribió.
+- Dos carteles encendidos de inicio: «¿Qué te gustaría que Uphotox hiciera
+  por ti?» (cobrar depósitos, WhatsApp automático, contratos con firma,
+  galería de entrega, Google Calendar en los dos sentidos, edición con IA, y
+  «Otra») y «¿Echas de menos algo en Uphotox?».
+
+**Decisiones:** dentro del Panel (no en todas las pantallas) y uno a la vez
+para no cansar; también le sale a Lente Libre y al equipo de cada estudio.
+
+**Dónde:** migración `20261227170059_platform_notices.sql`;
+`apps/app/lib/notices.ts` (reglas, probadas en `__tests__/notices.test.ts`),
+`lib/notices-data.tsx`, `app/actions/notices.ts`,
+`components/panel-notice.tsx`, `app/admin/carteles/`.
+
+**Comprobado:** pruebas unitarias; prueba del navegador nueva `carteles`
+(crear limitada a un estudio temporal, contestar en el Panel, correo,
+«Ahora no», el siguiente cartel, resultados, apagar y borrar) y de nuevo
+`guias`, `acompanamiento`, `anuncios` y `modulos`, en local.
+
+### 27 dic 2026 · Entregas, fase 1: subir las fotos finales (sin publicar)
+
+Qué se hizo (pedido: «un módulo donde los estudios puedan entregar las fotos
+aquí mismo», con almacenamiento que crezca según haga falta):
+- **Decidido:** seguir con Cloudflare R2 (se paga por lo guardado y las
+  descargas son gratis), solo fotos, 90 días por defecto (30, 90 o 365), 100 GB
+  incluidos, +100 GB por $5 al mes y 5 GB en la prueba. Comparativa, costes y
+  fases en `docs/plan-entrega.md`.
+- **Módulo `deliveries` («Entregas»), apagado para todos**, también para los
+  estudios nuevos, hasta que el cliente pueda descargar (fases 2 y 3).
+- **Bloque «Entrega» en la tarjeta** → «Preparar entrega» → `/entregas/<id>`:
+  se arrastran los JPG finales (hasta 80 MB) y se guardan **sin comprimir**.
+  La misma foto se salta; una corregida con el mismo nombre sustituye a la
+  anterior cuando ha llegado completa.
+- **Tope de espacio** que manda el servidor (`register_delivery_photos`, un
+  bloqueo por estudio): los miembros no pueden escribir el tamaño de las fotos
+  ni darse gigas. Barra de espacio en `/entregas`, en la entrega y en
+  Ajustes → Entregas, donde también se eligen los días.
+- **Trabajo diario:** borra las subidas de entregas que no terminaron.
+- **Base de datos:** `20261227165720_deliveries.sql`, ya aplicada; solo añade.
+  Quien tenía permisos de galerías tiene ahora los de entregas.
+- **Comprobado:** la migración entera en una transacción deshecha antes de
+  aplicarla (permisos, tope, otro estudio, borrados), pruebas unitarias y
+  `pruebas/entregas.mjs` con archivos reales en R2.
+- **Falta:** guía de primera vez y tema del manual (van con la fase 2: el
+  manual es público y todavía no se puede prometer).
 
 ### 27 dic 2026 · Marketing: tres reels nuevos (v2, v3 y v4)
 

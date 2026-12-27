@@ -31,6 +31,7 @@ import {
   LayoutDashboardIcon,
   type LucideIcon,
   MegaphoneIcon,
+  PackageOpenIcon,
   Settings2Icon,
   ShieldCheckIcon,
   UsersIcon,
@@ -120,6 +121,12 @@ const studio: NavItem[] = [
     url: "/galerias",
     icon: ImagesIcon,
     permission: ["galleries.view", "galleries.manage"],
+  },
+  {
+    title: "Entregas",
+    url: "/entregas",
+    icon: PackageOpenIcon,
+    permission: ["deliveries.view", "deliveries.manage"],
   },
   {
     title: "Editor",

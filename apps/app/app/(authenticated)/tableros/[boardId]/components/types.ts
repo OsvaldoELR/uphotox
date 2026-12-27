@@ -52,8 +52,10 @@ export interface BoardAccess {
   readonly canManage: boolean;
   /** May change the catalog (Ajustes → Catálogo). */
   readonly canManageCatalog: boolean;
+  readonly canManageDeliveries: boolean;
   readonly canManageGalleries: boolean;
   readonly canMove: boolean;
+  readonly canViewDeliveries: boolean;
   readonly canViewGalleries: boolean;
   /** The photo storage (R2) is configured, so galleries can be created. */
   readonly galleriesReady: boolean;

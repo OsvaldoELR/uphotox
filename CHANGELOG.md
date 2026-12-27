@@ -7,6 +7,18 @@ en `docs/bitacora.md`.
 Numeración: el primer número cambia con cambios grandes que rompen la forma de
 trabajar, el segundo con funciones nuevas y el tercero con arreglos.
 
+## [0.39.0] · 27 dic 2026 · Carteles en el Panel para pedir ideas
+
+**Nuevo**
+- **Una tarjeta de Uphotox en el Panel** pregunta de vez en cuando qué te
+  gustaría que construyamos: marcas lo que más te ayudaría (o escribes la
+  tuya) o cuentas qué echas de menos. Sale una a la vez y «Ahora no» la
+  esconde unos días.
+- **Superadmin → Carteles**: encuestas, ideas libres o un botón a una
+  pantalla, a quién le salen y cuándo, con vista previa; el recuento de
+  cada opción y lo que escribieron. Las respuestas con texto llegan por
+  correo.
+
 ## [0.38.0] · 27 dic 2026 · Acompañamiento de los estudios que empiezan
 
 **Nuevo**

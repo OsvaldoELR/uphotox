@@ -44,6 +44,7 @@ import { TourButton } from "@/components/tour/tour-button";
 import { type CardHistoryEntry, describeCardEvent } from "@/lib/card-history";
 import type { Catalog } from "@/lib/catalog";
 import { ROLES } from "@/lib/permissions";
+import { CardDelivery } from "./card-delivery";
 import { CardGallery } from "./card-gallery";
 import { CardPackage, readCatalogFields } from "./card-package";
 import { CoverField } from "./cover-field";
@@ -262,6 +263,7 @@ export const CardSheet = ({
                   />
                 </div>
               )}
+              <CardDelivery access={access} cardId={card.id} />
             </section>
 
             <form className="grid gap-5 p-4" key={card.id} onSubmit={save}>

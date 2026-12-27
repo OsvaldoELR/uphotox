@@ -69,6 +69,17 @@ export const PERMISSION_GROUPS = [
     ],
   },
   {
+    id: "deliveries",
+    label: "Entregas",
+    permissions: [
+      { key: "deliveries.view", label: "Ver las entregas de fotos finales" },
+      {
+        key: "deliveries.manage",
+        label: "Crear entregas y subir las fotos finales",
+      },
+    ],
+  },
+  {
     id: "payments",
     label: "Pagos",
     permissions: [
@@ -172,6 +183,13 @@ export const MODULES = [
     short: "Ayuda",
     description:
       "Responde con IA cómo se usa Uphotox y lleva a cada pantalla (gasta en IA, con tope de preguntas al mes).",
+  },
+  {
+    key: "deliveries",
+    label: "Entregas",
+    short: "Entregas",
+    description:
+      "Fotos finales en alta, con tope de espacio. En construcción: todavía no se pueden enviar al cliente.",
   },
   {
     key: "payments",
@@ -303,12 +321,16 @@ export const ROLE_DEFAULTS: Record<MemberRole, Permission[]> = {
     "calendar.view",
     "galleries.view",
     "galleries.manage",
+    "deliveries.view",
+    "deliveries.manage",
   ],
   editor: [
     "boards.view",
     "cards.move",
     "galleries.view",
     "galleries.manage",
+    "deliveries.view",
+    "deliveries.manage",
     "editor.access",
   ],
   assistant: [
