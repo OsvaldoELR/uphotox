@@ -404,33 +404,6 @@ editar, paquetes y pagos.
 
 ## Historial
 
-### 27 dic 2026 · Entregas, fase 1: subir las fotos finales (sin publicar)
-
-Qué se hizo (pedido: «un módulo donde los estudios puedan entregar las fotos
-aquí mismo», con almacenamiento que crezca según haga falta):
-- **Decidido:** seguir con Cloudflare R2 (se paga por lo guardado y las
-  descargas son gratis), solo fotos, 90 días por defecto (30, 90 o 365), 100 GB
-  incluidos, +100 GB por $5 al mes y 5 GB en la prueba. Comparativa, costes y
-  fases en `docs/plan-entrega.md`.
-- **Módulo `deliveries` («Entregas»), apagado para todos**, también para los
-  estudios nuevos, hasta que el cliente pueda descargar (fases 2 y 3).
-- **Bloque «Entrega» en la tarjeta** → «Preparar entrega» → `/entregas/<id>`:
-  se arrastran los JPG finales (hasta 80 MB) y se guardan **sin comprimir**.
-  La misma foto se salta; una corregida con el mismo nombre sustituye a la
-  anterior cuando ha llegado completa.
-- **Tope de espacio** que manda el servidor (`register_delivery_photos`, un
-  bloqueo por estudio): los miembros no pueden escribir el tamaño de las fotos
-  ni darse gigas. Barra de espacio en `/entregas`, en la entrega y en
-  Ajustes → Entregas, donde también se eligen los días.
-- **Trabajo diario:** borra las subidas de entregas que no terminaron.
-- **Base de datos:** `20261227165720_deliveries.sql`, ya aplicada; solo añade.
-  Quien tenía permisos de galerías tiene ahora los de entregas.
-- **Comprobado:** la migración entera en una transacción deshecha antes de
-  aplicarla (permisos, tope, otro estudio, borrados), pruebas unitarias y
-  `pruebas/entregas.mjs` con archivos reales en R2.
-- **Falta:** guía de primera vez y tema del manual (van con la fase 2: el
-  manual es público y todavía no se puede prometer).
-
 ### 27 dic 2026 · v0.39.0 · Carteles en el Panel para pedir ideas
 
 **Pedido:** carteles que salgan de vez en cuando en el Panel de los estudios
@@ -469,6 +442,33 @@ para no cansar; también le sale a Lente Libre y al equipo de cada estudio.
 (crear limitada a un estudio temporal, contestar en el Panel, correo,
 «Ahora no», el siguiente cartel, resultados, apagar y borrar) y de nuevo
 `guias`, `acompanamiento`, `anuncios` y `modulos`, en local.
+
+### 27 dic 2026 · Entregas, fase 1: subir las fotos finales (sin publicar)
+
+Qué se hizo (pedido: «un módulo donde los estudios puedan entregar las fotos
+aquí mismo», con almacenamiento que crezca según haga falta):
+- **Decidido:** seguir con Cloudflare R2 (se paga por lo guardado y las
+  descargas son gratis), solo fotos, 90 días por defecto (30, 90 o 365), 100 GB
+  incluidos, +100 GB por $5 al mes y 5 GB en la prueba. Comparativa, costes y
+  fases en `docs/plan-entrega.md`.
+- **Módulo `deliveries` («Entregas»), apagado para todos**, también para los
+  estudios nuevos, hasta que el cliente pueda descargar (fases 2 y 3).
+- **Bloque «Entrega» en la tarjeta** → «Preparar entrega» → `/entregas/<id>`:
+  se arrastran los JPG finales (hasta 80 MB) y se guardan **sin comprimir**.
+  La misma foto se salta; una corregida con el mismo nombre sustituye a la
+  anterior cuando ha llegado completa.
+- **Tope de espacio** que manda el servidor (`register_delivery_photos`, un
+  bloqueo por estudio): los miembros no pueden escribir el tamaño de las fotos
+  ni darse gigas. Barra de espacio en `/entregas`, en la entrega y en
+  Ajustes → Entregas, donde también se eligen los días.
+- **Trabajo diario:** borra las subidas de entregas que no terminaron.
+- **Base de datos:** `20261227165720_deliveries.sql`, ya aplicada; solo añade.
+  Quien tenía permisos de galerías tiene ahora los de entregas.
+- **Comprobado:** la migración entera en una transacción deshecha antes de
+  aplicarla (permisos, tope, otro estudio, borrados), pruebas unitarias y
+  `pruebas/entregas.mjs` con archivos reales en R2.
+- **Falta:** guía de primera vez y tema del manual (van con la fase 2: el
+  manual es público y todavía no se puede prometer).
 
 ### 27 dic 2026 · Marketing: tres reels nuevos (v2, v3 y v4)
 

@@ -2069,6 +2069,171 @@ export type Database = {
           },
         ]
       }
+      platform_notice_answers: {
+        Row: {
+          choices: string[]
+          created_at: string
+          id: number
+          notice_id: number
+          studio_id: number
+          text: string | null
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          choices?: string[]
+          created_at?: string
+          id?: never
+          notice_id: number
+          studio_id: number
+          text?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          choices?: string[]
+          created_at?: string
+          id?: never
+          notice_id?: number
+          studio_id?: number
+          text?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "platform_notice_answers_notice_id_fkey"
+            columns: ["notice_id"]
+            isOneToOne: false
+            referencedRelation: "platform_notices"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "platform_notice_answers_studio_id_fkey"
+            columns: ["studio_id"]
+            isOneToOne: false
+            referencedRelation: "studios"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "platform_notice_answers_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      platform_notice_dismissals: {
+        Row: {
+          dismissed_at: string
+          notice_id: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          dismissed_at?: string
+          notice_id: number
+          user_id: string
+        }
+        Update: {
+          dismissed_at?: string
+          notice_id?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "platform_notice_dismissals_notice_id_fkey"
+            columns: ["notice_id"]
+            isOneToOne: false
+            referencedRelation: "platform_notices"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "platform_notice_dismissals_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      platform_notices: {
+        Row: {
+          allow_other: boolean
+          audience: string
+          body: string | null
+          button_label: string | null
+          button_path: string | null
+          created_at: string
+          created_by: string | null
+          enabled: boolean
+          ends_at: string | null
+          id: number
+          kind: string
+          multiple: boolean
+          options: string[]
+          owners_only: boolean
+          repeat_days: number
+          starts_at: string | null
+          studio_ids: number[] | null
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          allow_other?: boolean
+          audience?: string
+          body?: string | null
+          button_label?: string | null
+          button_path?: string | null
+          created_at?: string
+          created_by?: string | null
+          enabled?: boolean
+          ends_at?: string | null
+          id?: never
+          kind: string
+          multiple?: boolean
+          options?: string[]
+          owners_only?: boolean
+          repeat_days?: number
+          starts_at?: string | null
+          studio_ids?: number[] | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          allow_other?: boolean
+          audience?: string
+          body?: string | null
+          button_label?: string | null
+          button_path?: string | null
+          created_at?: string
+          created_by?: string | null
+          enabled?: boolean
+          ends_at?: string | null
+          id?: never
+          kind?: string
+          multiple?: boolean
+          options?: string[]
+          owners_only?: boolean
+          repeat_days?: number
+          starts_at?: string | null
+          studio_ids?: number[] | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "platform_notices_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       platform_tip_sends: {
         Row: {
           clicked_at: string | null
