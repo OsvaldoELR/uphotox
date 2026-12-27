@@ -436,6 +436,12 @@ Qué se hizo (módulo todavía apagado para todos):
   `feat/entregas-fase-2`) mientras otra sesión hacía Pagos en la suya.
 - **Arreglado de la fase 1:** `pruebas/entregas.mjs` usaba una función que solo
   existía en un cambio sin guardar de otra sesión.
+- **Comprobado:** prueba nueva `entrega-cliente` (35 comprobaciones: enviar,
+  ver y descargar en el móvil el original byte a byte, filtros, plazo, enlace
+  caducado, módulo apagado y borrado en R2), más `entregas`, `guias`,
+  `galeria`, `tableros`, `modulos` y `carga`; pruebas de código, `tsc` y build.
+  El recordatorio de los 7 días se prueba en el código y no con el trabajo
+  diario, que también actúa sobre los estudios reales.
 
 ### 27 dic 2026 · v0.40.0 · Pagos, fase 5a: activar los cobros dentro de Uphotox
 
