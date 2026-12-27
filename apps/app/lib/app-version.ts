@@ -21,9 +21,11 @@ export interface ReleaseNews {
  * the notice then says only that there is a new version.
  */
 export const LATEST_NEWS: ReleaseNews = {
-  release: "0.37.1",
+  release: "0.38.0",
   items: [
     "La ayuda ahora está siempre a mano: pulsa la burbuja de abajo a la derecha y pregunta cómo se hace cualquier cosa.",
+    "¿Prefieres que lo dejemos listo juntos? Agenda 15 minutos con Osvaldo desde «Primeros pasos» en el Panel.",
+    "Cuéntanos cómo te va con Uphotox en «Tu opinión»: lo leemos todo.",
   ],
 };
 

@@ -158,6 +158,14 @@ También la tienes siempre a mano en la **burbuja redonda de abajo a la derecha*
 
 Si no ves «Ayuda» en el menú, el asistente no está activo para tu estudio: no sale la burbuja y verás «Centro de ayuda», que abre este manual. Lo mismo encuentras en tu menú de usuario, en «Centro de ayuda».
 
+## Te acompañamos al empezar
+
+Los primeros días te llega un correo corto al día de Osvaldo, de Uphotox, con un consejo para montar tu estudio: tus ofertas, tu tablero, tu primera galería, tu formulario de reserva. Salen de lo que hace un estudio de verdad que ya trabaja con Uphotox. Si contestas el correo, le llega a él.
+
+- **Llamada de 15 minutos.** Si prefieres que lo dejemos configurado juntos, agenda una llamada en [Llamada con Osvaldo](/llamada): eliges el día y la hora (en la hora de tu estudio), dejas tu WhatsApp y lo que quieres dejar listo, y te llega un correo con la llamada para tu calendario. Desde la misma pantalla puedes cancelarla y agendar otra. También está debajo de «Primeros pasos» en el Panel.
+- **Tu opinión.** En [Tu opinión](/opinion) pones una nota del 1 al 5 y nos cuentas qué te gusta y qué le falta. La leemos toda.
+- **Dejar de recibirlos.** Cada consejo lleva al final «No quiero más consejos». Los avisos de tu cuenta te siguen llegando.
+
 ## Olvidé mi contraseña
 
 1. En la pantalla de entrar («Bienvenido de nuevo»), pulsa «¿Olvidaste tu contraseña?».

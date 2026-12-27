@@ -26,6 +26,9 @@ const auth = authMiddleware({
     "/a",
     "/baja",
     "/api/baja",
+    // Uphotox's onboarding tips: the button (counted, then to the app) and
+    // «No quiero más consejos» (the token in the link is the key).
+    "/consejos",
     "/api/editor/callback",
     "/api/cron",
     "/api/stripe/webhook",

@@ -42,7 +42,7 @@ mkdirSync(out, { recursive: true });
 const record = (email) =>
   appendFileSync(
     mailbox,
-    `${JSON.stringify({ at: new Date().toISOString(), from: email.from, to: email.to, subject: email.subject })}\n`
+    `${JSON.stringify({ at: new Date().toISOString(), from: email.from, to: email.to, subject: email.subject, cc: email.cc, replyTo: email.reply_to, attachments: email.attachments?.map((file) => file.filename) })}\n`
   );
 
 // The assistant's answer, in pieces like Gemini's server-sent events.

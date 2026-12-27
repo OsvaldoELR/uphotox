@@ -8,6 +8,14 @@ import { env } from "@/env";
 export const isEmailEnabled = () => Boolean(resend && env.RESEND_FROM);
 
 type SendEmailInput = {
+  /** Files (e.g. the .ics of a set-up call). */
+  readonly attachments?: readonly {
+    readonly content: string;
+    readonly contentType?: string;
+    readonly filename: string;
+  }[];
+  /** Copies (platform emails to the Uphotox team). */
+  readonly cc?: readonly string[];
   /** Display name, e.g. the studio's name. The address is RESEND_FROM. */
   readonly fromName: string;
   /** `<event-type>/<entity-id>`: Resend drops repeats for 24h. */
@@ -30,7 +38,8 @@ export type SendEmailResult =
 export const sendEmail = async (
   input: SendEmailInput
 ): Promise<SendEmailResult> => {
-  const { fromName, idempotencyKey, replyTo, subject, to } = input;
+  const { attachments, cc, fromName, idempotencyKey, replyTo, subject, to } =
+    input;
   if (!(resend && env.RESEND_FROM)) {
     return { status: "disabled" };
   }
@@ -45,6 +54,15 @@ export const sendEmail = async (
         ? { react: input.react }
         : { html: input.html, text: input.text }),
       replyTo: replyTo ?? undefined,
+      ...(cc && cc.length > 0 && { cc: [...cc] }),
+      ...(attachments &&
+        attachments.length > 0 && {
+          attachments: attachments.map((file) => ({
+            filename: file.filename,
+            content: Buffer.from(file.content).toString("base64"),
+            contentType: file.contentType,
+          })),
+        }),
     },
     { idempotencyKey }
   );

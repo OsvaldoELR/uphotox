@@ -17,7 +17,12 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@repo/design-system/components/ui/sidebar";
-import { Building2Icon, type LucideIcon, MegaphoneIcon } from "lucide-react";
+import {
+  Building2Icon,
+  HeartHandshakeIcon,
+  type LucideIcon,
+  MegaphoneIcon,
+} from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
@@ -51,6 +56,12 @@ const items: {
     url: "/admin/anuncios",
     icon: MegaphoneIcon,
     match: (pathname) => pathname.startsWith("/admin/anuncios"),
+  },
+  {
+    title: "Acompañamiento",
+    url: "/admin/acompanamiento",
+    icon: HeartHandshakeIcon,
+    match: (pathname) => pathname.startsWith("/admin/acompanamiento"),
   },
 ];
 

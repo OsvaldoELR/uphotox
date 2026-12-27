@@ -24,6 +24,7 @@ pantallas y textos exactos están en el manual
 
 | Versión | Fecha | Función | Estado |
 | --- | --- | --- | --- |
+| 0.38.0 | 27 dic 2026 | Acompañamiento al empezar: consejos por correo, llamada de 15 minutos con Osvaldo, «Tu opinión» | ✅ |
 | 0.37.1 | 27 dic 2026 | Burbuja de ayuda: «si necesitas ayuda, aquí estoy» | ✅ |
 | 0.37.0 | 17 dic 2026 | La app enseña que está cargando (barra y esqueletos) | interna, no es tema de video |
 | 0.36.0 | 16 dic 2026 | Aviso «Hay una versión nueva»; fotos borradas a los 60 días | interna |
@@ -207,6 +208,14 @@ pantallas y textos exactos están en el manual
 ### Primeros pasos ✅ (v0.29.0)
 - **Qué hace:** en el Panel, la lista para dejar el estudio listo, con lo que
   ya está hecho marcado solo.
+
+### No empiezas solo: llamada de 15 minutos ✅ (v0.38.0)
+- **Qué hace:** los primeros días llega un consejo corto al día de Osvaldo
+  (con lo que hace Lente Libre); si te atascas, agendas 15 minutos con él y
+  te deja el estudio configurado. También desde «Primeros pasos».
+- **Dolor que quita:** «no tengo tiempo de aprender otro programa».
+- **CTA:** «Pruébalo 7 días gratis: si te atoras, te lo dejamos listo en
+  una llamada».
 
 ## 8. El plan de Uphotox
 

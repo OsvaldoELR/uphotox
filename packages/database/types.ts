@@ -1800,6 +1800,250 @@ export type Database = {
           },
         ]
       }
+      platform_call_settings: {
+        Row: {
+          enabled: boolean
+          hours: NonNullable<Json>
+          id: boolean
+          max_days: number
+          meeting_url: string | null
+          min_notice_hours: number
+          minutes: number
+          notify_emails: string[]
+          time_zone: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          enabled?: boolean
+          hours?: NonNullable<Json>
+          id?: boolean
+          max_days?: number
+          meeting_url?: string | null
+          min_notice_hours?: number
+          minutes?: number
+          notify_emails?: string[]
+          time_zone?: string
+          updated_at?: string
+        }
+        Update: {
+          enabled?: boolean
+          hours?: NonNullable<Json>
+          id?: boolean
+          max_days?: number
+          meeting_url?: string | null
+          min_notice_hours?: number
+          minutes?: number
+          notify_emails?: string[]
+          time_zone?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      platform_calls: {
+        Row: {
+          booked_by: string | null
+          canceled_at: string | null
+          created_at: string
+          ends_at: string
+          id: number
+          note: string | null
+          phone: string | null
+          starts_at: string
+          status: string
+          studio_id: number
+        }
+        ComputedFields: never
+        Insert: {
+          booked_by?: string | null
+          canceled_at?: string | null
+          created_at?: string
+          ends_at: string
+          id?: never
+          note?: string | null
+          phone?: string | null
+          starts_at: string
+          status?: string
+          studio_id: number
+        }
+        Update: {
+          booked_by?: string | null
+          canceled_at?: string | null
+          created_at?: string
+          ends_at?: string
+          id?: never
+          note?: string | null
+          phone?: string | null
+          starts_at?: string
+          status?: string
+          studio_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "platform_calls_booked_by_fkey"
+            columns: ["booked_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "platform_calls_studio_id_fkey"
+            columns: ["studio_id"]
+            isOneToOne: false
+            referencedRelation: "studios"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      platform_feedback: {
+        Row: {
+          created_at: string
+          id: number
+          liked: string | null
+          missing: string | null
+          score: number
+          source: string | null
+          studio_id: number
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: never
+          liked?: string | null
+          missing?: string | null
+          score: number
+          source?: string | null
+          studio_id: number
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: never
+          liked?: string | null
+          missing?: string | null
+          score?: number
+          source?: string | null
+          studio_id?: number
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "platform_feedback_studio_id_fkey"
+            columns: ["studio_id"]
+            isOneToOne: false
+            referencedRelation: "studios"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "platform_feedback_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      platform_tip_sends: {
+        Row: {
+          clicked_at: string | null
+          id: number
+          sent_at: string
+          status: string
+          studio_id: number
+          tip_id: number
+          token: string
+        }
+        ComputedFields: never
+        Insert: {
+          clicked_at?: string | null
+          id?: never
+          sent_at?: string
+          status?: string
+          studio_id: number
+          tip_id: number
+          token?: string
+        }
+        Update: {
+          clicked_at?: string | null
+          id?: never
+          sent_at?: string
+          status?: string
+          studio_id?: number
+          tip_id?: number
+          token?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "platform_tip_sends_studio_id_fkey"
+            columns: ["studio_id"]
+            isOneToOne: false
+            referencedRelation: "studios"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "platform_tip_sends_tip_id_fkey"
+            columns: ["tip_id"]
+            isOneToOne: false
+            referencedRelation: "platform_tips"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      platform_tips: {
+        Row: {
+          body: string
+          button_label: string | null
+          button_path: string | null
+          condition: string
+          created_at: string
+          created_by: string | null
+          day: number
+          enabled: boolean
+          heading: string | null
+          id: number
+          subject: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          button_label?: string | null
+          button_path?: string | null
+          condition?: string
+          created_at?: string
+          created_by?: string | null
+          day: number
+          enabled?: boolean
+          heading?: string | null
+          id?: never
+          subject: string
+          updated_at?: string
+        }
+        Update: {
+          body?: string
+          button_label?: string | null
+          button_path?: string | null
+          condition?: string
+          created_at?: string
+          created_by?: string | null
+          day?: number
+          enabled?: boolean
+          heading?: string | null
+          id?: never
+          subject?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "platform_tips_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -2050,6 +2294,8 @@ export type Database = {
           suspended_at: string | null
           suspended_reason: string | null
           timezone: string
+          tips_stopped_at: string | null
+          tips_token: string
           trial_ends_at: string | null
           updated_at: string
           whatsapp: string | null
@@ -2095,6 +2341,8 @@ export type Database = {
           suspended_at?: string | null
           suspended_reason?: string | null
           timezone?: string
+          tips_stopped_at?: string | null
+          tips_token?: string
           trial_ends_at?: string | null
           updated_at?: string
           whatsapp?: string | null
@@ -2139,6 +2387,8 @@ export type Database = {
           suspended_at?: string | null
           suspended_reason?: string | null
           timezone?: string
+          tips_stopped_at?: string | null
+          tips_token?: string
           trial_ends_at?: string | null
           updated_at?: string
           whatsapp?: string | null

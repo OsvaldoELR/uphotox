@@ -92,6 +92,17 @@ export const FirstSteps = ({
           </li>
         ))}
       </ol>
+      <p className="text-muted-foreground text-sm">
+        ¿Prefieres que lo dejemos listo juntos?{" "}
+        <Link
+          className="text-signal-ink underline underline-offset-4"
+          data-first-steps-call
+          href="/llamada"
+        >
+          Agenda 15 minutos con Osvaldo
+        </Link>
+        .
+      </p>
     </section>
   );
 };

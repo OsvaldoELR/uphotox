@@ -68,6 +68,8 @@ export const APP_LINKS: readonly AppLink[] = [
   { href: "/editor", label: "Editor", module: "editor" },
   { href: "/equipo", label: "Equipo" },
   { href: "/plan", label: "Mi plan" },
+  { href: "/llamada", label: "Llamada con Osvaldo (15 minutos)" },
+  { href: "/opinion", label: "Tu opinión sobre Uphotox" },
   { href: "/ajustes", label: "Ajustes" },
   ...SETTINGS_SECTIONS.map((section) => ({
     href: section.href,

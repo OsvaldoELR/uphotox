@@ -1,13 +1,17 @@
 "use server";
 
 import { auth } from "@repo/auth/server";
+import { createAdminClient } from "@repo/database/admin";
 import { createClient } from "@repo/database/server";
+import { log } from "@repo/observability/log";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { z } from "zod";
 import { createBoardFromTemplate } from "@/lib/boards";
 import { isTimeZone } from "@/lib/dates";
 import { requireStudio } from "@/lib/studio";
+import { sendDueTips } from "@/lib/tips-data";
 import { whatsappField } from "@/lib/whatsapp";
 
 export interface StudioFormState {
@@ -99,6 +103,13 @@ export const createStudio = async (
     studioId,
     "Sesiones",
     "session"
+  );
+
+  // Uphotox's welcome (the day-0 onboarding tip), after the response.
+  after(() =>
+    sendDueTips(createAdminClient(), { studioId }).catch((tipError) => {
+      log.error("Tips: welcome failed", { studioId, error: String(tipError) });
+    })
   );
 
   redirect(board.boardId ? `/tableros/${board.boardId}` : "/tableros");

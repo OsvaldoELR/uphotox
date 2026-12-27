@@ -45,6 +45,10 @@ export const env = createEnv({
       .regex(/^(rk|sk)_(test|live)_/, "Clave de Stripe no válida")
       .optional(),
     STRIPE_WEBHOOK_SECRET: z.string().startsWith("whsec_").optional(),
+    // Osvaldo's Google Calendar «secret address in iCal format»: his busy
+    // times are left out of the set-up calls new studios book (/llamada).
+    // Unset = only the hours of the platform panel and the calls booked.
+    PLATFORM_CALENDAR_ICS_URL: z.url().optional(),
   },
   client: {
     NEXT_PUBLIC_TURNSTILE_SITE_KEY: z.string().min(1).optional(),
@@ -58,6 +62,7 @@ export const env = createEnv({
     GEMINI_ASSISTANT_URL: process.env.GEMINI_ASSISTANT_URL,
     STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY,
     STRIPE_WEBHOOK_SECRET: process.env.STRIPE_WEBHOOK_SECRET,
+    PLATFORM_CALENDAR_ICS_URL: process.env.PLATFORM_CALENDAR_ICS_URL,
     NEXT_PUBLIC_TURNSTILE_SITE_KEY: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY,
   },
 });

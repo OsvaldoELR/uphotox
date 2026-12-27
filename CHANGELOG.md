@@ -7,6 +7,29 @@ en `docs/bitacora.md`.
 Numeración: el primer número cambia con cambios grandes que rompen la forma de
 trabajar, el segundo con funciones nuevas y el tercero con arreglos.
 
+## [0.38.0] · 27 dic 2026 · Acompañamiento de los estudios que empiezan
+
+**Nuevo**
+- **Consejos para empezar**: los estudios nuevos reciben, como mucho, un
+  correo corto al día de Osvaldo con un consejo para montar su estudio
+  (ofertas, tablero, galerías, formulario…), escrito con lo que hace Lente
+  Libre. Solo los que les sirven según lo que ya hicieron. Si contestan, le
+  llega a Osvaldo. Se pueden dar de baja con un clic.
+- **Llamada de 15 minutos con Osvaldo** (`/llamada`): si un estudio lleva
+  2 días sin entrar o sin terminar «Primeros pasos», le llega la oferta de
+  una llamada para dejarlo configurado juntos. Elige el día y la hora, y le
+  llega el correo con la cita para su calendario. También está debajo de
+  «Primeros pasos» en el Panel.
+- **Tu opinión** (`/opinion`): una nota del 1 al 5 y qué le gusta o le
+  falta.
+- **Superadmin → Acompañamiento**: los estudios nuevos con lo que ya tienen
+  hecho, su último consejo y el siguiente, botón de WhatsApp con un primer
+  mensaje, «El de hoy», editor de los consejos con vista previa y prueba,
+  las llamadas agendadas con el horario de Osvaldo, y las opiniones.
+- **Días de cortesía avisados**: al alargar la prueba de un estudio desde
+  el superadmin, le llega «Te regalamos N días más», que pide su opinión y
+  ofrece la llamada.
+
 ## [0.37.1] · 27 dic 2026 · Burbuja de ayuda
 
 **Nuevo**

@@ -119,6 +119,12 @@ Estos correos salen con el remitente «Uphotox».
 
 **Cuándo:** «Tu prueba gratis de Uphotox está por terminar» cuando quedan 2 días o menos, y «Tu prueba gratis de Uphotox terminó» cuando ya terminó. Uno de cada, y solo si aún no elegiste plan. Llevan «Elegir mi plan». Más detalle en [Mi plan](/plan).
 
+### Consejos para empezar
+
+**A quién:** la dueña del estudio, durante su primer mes.
+
+**Cuándo:** como mucho uno al día, de «Osvaldo de Uphotox»: la bienvenida al crear el estudio y después consejos para montar ofertas, tablero, galerías y formulario, solo los que te sirven según lo que ya hiciste. Si pasan dos días sin entrar o sin terminar «Primeros pasos», te ofrece una [llamada de 15 minutos](/llamada). Si te alargamos la prueba, te llega «Te regalamos … días más». Al contestar, le llega a Osvaldo. Al final de cada uno está «No quiero más consejos».
+
 ## Correos de tu cuenta
 
 Los manda Uphotox a la persona que entra en la app:

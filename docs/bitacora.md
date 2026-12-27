@@ -24,9 +24,9 @@ Documentos relacionados:
 
 ---
 
-## Estado actual (27 dic 2026 · versión 0.37.1)
+## Estado actual (27 dic 2026 · versión 0.38.0)
 
-Versión publicada: **v0.37.1** (historial de versiones en `CHANGELOG.md`).
+Versión publicada: **v0.38.0** (historial de versiones en `CHANGELOG.md`).
 
 | Módulo | Estado | Dónde |
 | --- | --- | --- |
@@ -50,7 +50,7 @@ Versión publicada: **v0.37.1** (historial de versiones en `CHANGELOG.md`).
 | Entrada de clientes (Make/Typeform) | Hecho y publicado | `apps/api` |
 | Galerías (selección, sustituye a Pixieset) | Publicado (v0.4.0): subir fotos a Cloudflare R2, enviar al cliente, página del cliente con guía de primera visita, confirmar, lista para Lightroom, reabrir. v0.10.0: el cliente elige portada y contraportada del libro y la foto del canvas. v0.12.0: quién pidió la galería completa y filtros en la lista. Falta el borrado automático diario. v0.36.0: las fotos se borran solas 60 días después de confirmar o caducar (se quedan nombres y selección; la fecha se ve en la galería y el cliente «Podrás verlas aquí hasta el…») | `/galerias`, `/g/<código>` |
 | Editor de imágenes | Publicado (v0.7.0): limpieza de fondos o edición completa (todo menos las caras) en Cloudflare, exigencia 1–3 y elección de modelo, subida, revisión, visor, descarga, correo, ajustes y consumo | `/editor`, `/galerias/<id>/limpieza`, `services/editor` |
-| Superadmin (plataforma) | Publicado (v0.9.0): ver todos los estudios; tope de IA y pausar cada estudio, con registro de cambios. Módulos que enciende por estudio (v0.26.0): Galerías, Editor, CRM, Marketing (necesita el CRM), Ofertas y Formulario de reserva (necesita Ofertas). v0.27.0: **Anuncios** (barra que pasa arriba de las galerías y formularios de todos los estudios, con clics contados) | `/admin`, `/admin/anuncios`, `docs/plan-superadmin.md` |
+| Superadmin (plataforma) | Publicado (v0.9.0): ver todos los estudios; tope de IA y pausar cada estudio, con registro de cambios. Módulos que enciende por estudio (v0.26.0): Galerías, Editor, CRM, Marketing (necesita el CRM), Ofertas y Formulario de reserva (necesita Ofertas). v0.27.0: **Anuncios** (barra que pasa arriba de las galerías y formularios de todos los estudios, con clics contados). v0.38.0: **Acompañamiento** (consejos por correo a los estudios nuevos, llamada de 15 minutos con Osvaldo en `/llamada`, opiniones en `/opinion`, aviso de días de cortesía) | `/admin`, `/admin/anuncios`, `/admin/acompanamiento`, `docs/plan-superadmin.md` |
 
 Publicado en Vercel (equipo «Upgradix's projects», plan Hobby):
 - **App**: https://app.uphotox.com (proyecto `uphotox-app`, carpeta `apps/app`).
@@ -72,6 +72,24 @@ Configuración:
 ## Pendientes
 
 De desarrollo:
+- [ ] **Acompañamiento · lo que te toca** (v0.38.0): (1) leer los 10
+      consejos en `/admin/acompanamiento` con Eliza y cambiar lo que no
+      suene a ella (los números de Lente Libre son reales, del 27 dic; los
+      consejos de fotos de la sesión son generales) y confirmar que le
+      parece bien que salga el nombre de su estudio; (2) en Google Calendar →
+      Configuración → tu calendario → «Dirección secreta en formato iCal»,
+      copiarla en Vercel (`uphotox-app`, producción) como
+      `PLATFORM_CALENDAR_ICS_URL` y volver a publicar, para que no se
+      ofrezcan tus horas ocupadas; (3) revisar tu horario de llamadas
+      (lunes a viernes 10:00–17:00, hora del Este, por defecto) y, si
+      quieres, un enlace fijo de Google Meet; (4) Clau y Estudio Manolito
+      (prueba alargada al 3 ene) recibirán mañana a las 9:00 «¿lo dejamos
+      listo juntos?»; si quieres que también les llegue «Te regalamos N días
+      más», vuelve a guardar su prueba con «avisarle por correo».
+- [ ] **Estudios de prueba que quedaron** («Estudio CRM 1797289965405»,
+      «Estudio Catálogo 1797291819829», 14 dic): pruebas del navegador que
+      no se borraron; salen en el superadmin como pruebas vencidas. Borrarlos
+      cuando se revise.
 - [ ] **Siguiente: el paso 5 del lanzamiento** (cobros con Stripe
       Connect, por fases en `docs/plan-pagos.md`; antes, las decisiones y
       tareas de Osvaldo de sus puntos 7 y 8). El asistente de ayuda tiene hecha la fase 1 (v0.33.0); las
@@ -459,6 +477,66 @@ Stripe.
   Uphotox no ve ni guarda el SSN ni el banco. Queda por comprobar en el
   sandbox si Stripe acepta ITIN.
 - `CLAUDE.md` y `docs/funciones-para-videos.md` (🔜 cobros), al día.
+
+### 27 dic 2026 · v0.38.0 · Acompañamiento de los estudios que empiezan
+
+**Pedido:** hacerles marketing a los que prueban Uphotox esos 7 días para
+que se sientan acompañados, con consejos según lo que ha hecho Lente
+Libre; al estilo GoHighLevel, si alguien pasa 2 días sin actividad o sin
+terminar los primeros pasos, que le llegue algo para tener una llamada de
+15 minutos con Osvaldo (aviso a osvaldo@upgradixagency.com con copia a su
+Gmail) y un calendario para agendarla («sé lo confuso que puede ser»); y
+pedir opinión y avisar de los días de cortesía al alargar una prueba.
+
+**Hecho:**
+- **Superadmin → Acompañamiento** (`/admin/acompanamiento`): estudios
+  nuevos (día, días que quedan, última entrada, qué tienen hecho, último
+  consejo y si abrió el botón, el siguiente; botón de WhatsApp con un
+  primer mensaje según lo que le falta, «El de hoy», interruptor de sus
+  consejos), consejos (lista con enviados y clics; editor con vista previa,
+  «Enviarme una prueba», borrar), llamadas agendadas (con «Hecha» y
+  «Cancelar») y tu horario, y opiniones.
+- **Consejos por correo** de «Osvaldo de Uphotox» (si contestan te llega
+  a ti): uno al día como mucho, cada uno una vez, el primer mes. El del día
+  0 sale al crear el estudio; el resto con el cron de las 14:00 UTC (9:00
+  en Miami). Diez escritos con los números reales de Lente Libre (147
+  galerías enviadas, la mitad elige en 3 días, 42 de 103 con extras a $20,
+  27 pidieron la galería completa de $100, 200 clientes importados, sus 10
+  etapas). Cada uno con condición (sin ofertas, sin galería…; nunca de un
+  módulo apagado). «¿Lo dejamos listo juntos?» sale cuando lleva 2 días sin
+  entrar o con «Primeros pasos» pendiente (y sin llamada), cualquier día
+  del mes, antes que los demás. Baja con un clic al pie.
+- **Llamada de 15 minutos** (`/llamada`): horas libres de tu horario menos
+  las ya agendadas (y tus citas de Google Calendar si pones
+  `PLATFORM_CALENDAR_ICS_URL`), en la hora del estudio; dejan WhatsApp y
+  qué quieren; correo a ti (con copia) y a la dueña, los dos con la cita
+  para el calendario (.ics). También debajo de «Primeros pasos» en el
+  Panel.
+- **Tu opinión** (`/opinion`): nota 1–5 y dos preguntas; te llega por
+  correo y la ves en el panel.
+- **Días de cortesía**: al cambiar la prueba en la ficha del estudio, la
+  casilla «avisarle por correo» (marcada) manda «Te regalamos N días más»
+  con la petición de opinión y la llamada.
+- Manual de usuario (`primeros-pasos.md`, `correos.md`), mapa de funciones,
+  `docs/plan-superadmin.md`, `docs/funciones-para-videos.md`, CLAUDE.md.
+
+**Decisiones:** dentro de Uphotox y no con Calendly (sabe de qué estudio
+es, no hay otra plataforma); los estudios de cortesía no reciben nada; los
+correos de prueba `@resend.dev` no los manda el cron; el nombre y los
+números de Lente Libre salen en los consejos (confirmarlo con Eliza).
+
+**Dónde:** migraciones `20261227151318_platform_tips.sql` y
+`20261227151536_platform_calls.sql`; `apps/app/lib/tips.ts`,
+`lib/setup-call.ts` (reglas, probadas en `__tests__/tips.test.ts`),
+`lib/tips-data.tsx`, `lib/setup-call-data.tsx`, `lib/feedback-notify.tsx`,
+`lib/courtesy-notify.tsx`, `app/admin/acompanamiento/`,
+`app/(authenticated)/llamada/`, `app/(authenticated)/opinion/`,
+`app/consejos/`, plantilla `packages/email/templates/platform-note.tsx`;
+`lib/email.ts` admite copia y adjuntos.
+
+**Comprobado:** 432 pruebas unitarias; prueba del navegador nueva
+`acompanamiento` en local (todo, con Resend falso, que ahora guarda copia,
+responder-a y adjuntos); pasada completa del navegador en local (ver abajo).
 
 ### 27 dic 2026 · Plan de cobros y registro de funciones para los videos
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@repo/design-system/components/ui/button";
+import { Checkbox } from "@repo/design-system/components/ui/checkbox";
 import { Input } from "@repo/design-system/components/ui/input";
 import { Label } from "@repo/design-system/components/ui/label";
 import { useState, useTransition } from "react";
@@ -33,6 +34,7 @@ const inDays = (days: number) =>
 export const BillingForm = ({ billing, studioId }: BillingFormProperties) => {
   const [pending, startTransition] = useTransition();
   const [until, setUntil] = useState(inDays(7));
+  const [notify, setNotify] = useState(true);
   const paying = billing.status === "active" || billing.status === "past_due";
   const row = {
     billing_status: billing.status,
@@ -47,6 +49,7 @@ export const BillingForm = ({ billing, studioId }: BillingFormProperties) => {
         studioId,
         status,
         trialEndsOn: status === "trialing" ? until : null,
+        notify: status === "trialing" && notify,
       });
 
       if ("error" in result) {
@@ -147,6 +150,17 @@ export const BillingForm = ({ billing, studioId }: BillingFormProperties) => {
               ? "Cambiar la prueba"
               : "Poner en prueba"}
           </Button>
+          <label
+            className="flex items-center gap-2 pb-2 text-sm"
+            htmlFor="trial-notify"
+          >
+            <Checkbox
+              checked={notify}
+              id="trial-notify"
+              onCheckedChange={(value) => setNotify(value === true)}
+            />
+            Si le doy más días, avisarle por correo (y pedirle su opinión)
+          </label>
           {billing.status !== "comp" && (
             <Button
               disabled={pending}

@@ -9,6 +9,7 @@ import {
 } from "@/lib/campaign-send";
 import { dayKey, safeTimeZone } from "@/lib/dates";
 import { moduleAvailable } from "@/lib/permissions";
+import { sendDueTips } from "@/lib/tips-data";
 
 export const maxDuration = 300;
 
@@ -16,7 +17,9 @@ export const maxDuration = 300;
  * Daily (vercel.json): for each studio with Marketing on, queues what its
  * automations pick today (birthdays, due dates, days after a stage): emails
  * while its email channel is on, and tasks. Then sends everything queued,
- * including one-off emails that hit the Resend limit yesterday. Public route
+ * including one-off emails that hit the Resend limit yesterday. Last, Uphotox's
+ * own onboarding tip of the day to each new studio (lib/tips-data.tsx; at
+ * 14:00 UTC they arrive in the morning in the Americas). Public route
  * (proxy.ts): Vercel sends CRON_SECRET as a Bearer token.
  */
 export const GET = async (request: Request) => {
@@ -78,6 +81,12 @@ export const GET = async (request: Request) => {
   const result = canSend
     ? await processPending(admin, { limit: 5000 })
     : { skipped: "email not configured" };
-  log.info("Campaigns: daily run", { emails, tasks, ...result });
-  return Response.json({ emails, tasks, ...result });
+  const tips = await sendDueTips(admin, { now: now.getTime() }).catch(
+    (tipsError) => {
+      log.error("Tips: daily run failed", { error: String(tipsError) });
+      return "failed";
+    }
+  );
+  log.info("Campaigns: daily run", { emails, tasks, tips, ...result });
+  return Response.json({ emails, tasks, tips, ...result });
 };

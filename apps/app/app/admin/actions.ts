@@ -2,7 +2,9 @@
 
 import { log } from "@repo/observability/log";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { z } from "zod";
+import { notifyCourtesyDays } from "@/lib/courtesy-notify";
 import { toModules, withRequirements } from "@/lib/permissions";
 import { requirePlatformAdmin } from "@/lib/platform";
 import type { ActionResult } from "../actions/boards";
@@ -75,6 +77,9 @@ const billingSchema = z.object({
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/)
     .nullable(),
+  // A longer trial: email the owner «Te regalamos N días más» (asks for its
+  // opinion and offers the set-up call, lib/courtesy-notify.tsx).
+  notify: z.boolean().optional(),
 });
 
 /**
@@ -92,11 +97,17 @@ export const updateStudioBilling = async (
     return { error: "Revisa los datos." };
   }
 
-  const { studioId, status, trialEndsOn } = parsed.data;
+  const { notify, studioId, status, trialEndsOn } = parsed.data;
 
   if (status === "trialing" && !trialEndsOn) {
     return { error: "Elige hasta qué día dura la prueba." };
   }
+
+  const { data: before } = await admin
+    .from("studios")
+    .select("billing_status, trial_ends_at")
+    .eq("id", studioId)
+    .maybeSingle();
 
   const { data, error } = await admin.rpc("platform_set_studio_billing", {
     target_studio: studioId,
@@ -121,6 +132,23 @@ export const updateStudioBilling = async (
 
   if (!data) {
     return { error: "No se encontró el estudio." };
+  }
+
+  if (notify && status === "trialing" && trialEndsOn) {
+    const newEnd = `${trialEndsOn}T23:59:59Z`;
+    const previousEnd =
+      before?.billing_status === "trialing" ? before.trial_ends_at : null;
+
+    after(() =>
+      notifyCourtesyDays(admin, { studioId, previousEnd, newEnd }).catch(
+        (notifyError) => {
+          log.error("Courtesy days: email failed", {
+            studioId,
+            error: String(notifyError),
+          });
+        }
+      )
+    );
   }
 
   revalidatePath("/admin");
