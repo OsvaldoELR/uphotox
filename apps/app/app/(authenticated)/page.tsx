@@ -5,12 +5,15 @@ import { Button } from "@repo/design-system/components/ui/button";
 import { KanbanIcon, MailWarningIcon, MessageCircleIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PanelNotice } from "@/components/panel-notice";
 import { getBoardSummaries } from "@/lib/board-summary";
 import { compareTasks, taskBucket } from "@/lib/crm";
 import { loadTasks, loadTeam } from "@/lib/crm-data";
 import { isEmailEnabled } from "@/lib/email";
 import { firstStepsPending } from "@/lib/first-steps";
 import { loadFirstSteps } from "@/lib/first-steps-data";
+import { toPanelNotice } from "@/lib/notices";
+import { loadPanelNotice } from "@/lib/notices-data";
 import { ROLES } from "@/lib/permissions";
 import { requireStudio } from "@/lib/studio";
 import { BoardPipeline } from "./components/board-pipeline";
@@ -30,7 +33,7 @@ const Dashboard = async () => {
   // Marketing: the member's open tasks due today or earlier.
   const withTasks = context.studio.modules.includes("campaigns");
   // Everything at once (one wait instead of three in a row).
-  const [boards, steps, [myTasks, team]] = await Promise.all([
+  const [boards, steps, [myTasks, team], notice] = await Promise.all([
     canViewBoards ? getBoardSummaries(supabase) : [],
     // The owner's set-up list (it also asks for the WhatsApp).
     context.member.role === "owner" ? loadFirstSteps(supabase, context) : [],
@@ -40,6 +43,8 @@ const Dashboard = async () => {
           loadTeam(supabase),
         ])
       : ([[], []] as const),
+    // A card from Uphotox (platform panel → Carteles), if one is due.
+    loadPanelNotice(context),
   ]);
   const firstName = context.member.fullName?.split(" ")[0];
   const showEmailNotice = context.can("settings.manage") && !isEmailEnabled();
@@ -78,6 +83,10 @@ const Dashboard = async () => {
         </section>
 
         {showSteps && <FirstSteps steps={steps} />}
+
+        {notice && (
+          <PanelNotice notice={toPanelNotice(notice, context.studio.modules)} />
+        )}
 
         {showEmailNotice && (
           <Panel className="flex items-start gap-3 border-flare/30 p-4">

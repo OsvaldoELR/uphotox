@@ -994,6 +994,131 @@ export type Database = {
           },
         ]
       }
+      deliveries: {
+        Row: {
+          card_id: number
+          created_at: string
+          created_by: string | null
+          downloaded_at: string | null
+          expires_at: string | null
+          first_viewed_at: string | null
+          id: number
+          purged_at: string | null
+          sent_at: string | null
+          status: string
+          studio_id: number
+          token: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          card_id: number
+          created_at?: string
+          created_by?: string | null
+          downloaded_at?: string | null
+          expires_at?: string | null
+          first_viewed_at?: string | null
+          id?: never
+          purged_at?: string | null
+          sent_at?: string | null
+          status?: string
+          studio_id: number
+          token: string
+          updated_at?: string
+        }
+        Update: {
+          card_id?: number
+          created_at?: string
+          created_by?: string | null
+          downloaded_at?: string | null
+          expires_at?: string | null
+          first_viewed_at?: string | null
+          id?: never
+          purged_at?: string | null
+          sent_at?: string | null
+          status?: string
+          studio_id?: number
+          token?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "deliveries_card_id_studio_id_fkey"
+            columns: ["card_id", "studio_id"]
+            isOneToOne: false
+            referencedRelation: "cards"
+            referencedColumns: ["id", "studio_id"]
+          },
+          {
+            foreignKeyName: "deliveries_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "deliveries_studio_id_fkey"
+            columns: ["studio_id"]
+            isOneToOne: false
+            referencedRelation: "studios"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      delivery_photos: {
+        Row: {
+          bytes: number
+          crc32: number
+          created_at: string
+          delivery_id: number
+          file_name: string
+          height: number
+          id: number
+          preview_bytes: number
+          studio_id: number
+          thumbnail_bytes: number
+          uploaded_at: string | null
+          width: number
+        }
+        ComputedFields: never
+        Insert: {
+          bytes: number
+          crc32: number
+          created_at?: string
+          delivery_id: number
+          file_name: string
+          height: number
+          id?: never
+          preview_bytes: number
+          studio_id: number
+          thumbnail_bytes: number
+          uploaded_at?: string | null
+          width: number
+        }
+        Update: {
+          bytes?: number
+          crc32?: number
+          created_at?: string
+          delivery_id?: number
+          file_name?: string
+          height?: number
+          id?: never
+          preview_bytes?: number
+          studio_id?: number
+          thumbnail_bytes?: number
+          uploaded_at?: string | null
+          width?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "delivery_photos_delivery_id_studio_id_fkey"
+            columns: ["delivery_id", "studio_id"]
+            isOneToOne: false
+            referencedRelation: "deliveries"
+            referencedColumns: ["id", "studio_id"]
+          },
+        ]
+      }
       edit_photos: {
         Row: {
           bytes: number
@@ -1944,6 +2069,171 @@ export type Database = {
           },
         ]
       }
+      platform_notice_answers: {
+        Row: {
+          choices: string[]
+          created_at: string
+          id: number
+          notice_id: number
+          studio_id: number
+          text: string | null
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          choices?: string[]
+          created_at?: string
+          id?: never
+          notice_id: number
+          studio_id: number
+          text?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          choices?: string[]
+          created_at?: string
+          id?: never
+          notice_id?: number
+          studio_id?: number
+          text?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "platform_notice_answers_notice_id_fkey"
+            columns: ["notice_id"]
+            isOneToOne: false
+            referencedRelation: "platform_notices"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "platform_notice_answers_studio_id_fkey"
+            columns: ["studio_id"]
+            isOneToOne: false
+            referencedRelation: "studios"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "platform_notice_answers_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      platform_notice_dismissals: {
+        Row: {
+          dismissed_at: string
+          notice_id: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          dismissed_at?: string
+          notice_id: number
+          user_id: string
+        }
+        Update: {
+          dismissed_at?: string
+          notice_id?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "platform_notice_dismissals_notice_id_fkey"
+            columns: ["notice_id"]
+            isOneToOne: false
+            referencedRelation: "platform_notices"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "platform_notice_dismissals_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      platform_notices: {
+        Row: {
+          allow_other: boolean
+          audience: string
+          body: string | null
+          button_label: string | null
+          button_path: string | null
+          created_at: string
+          created_by: string | null
+          enabled: boolean
+          ends_at: string | null
+          id: number
+          kind: string
+          multiple: boolean
+          options: string[]
+          owners_only: boolean
+          repeat_days: number
+          starts_at: string | null
+          studio_ids: number[] | null
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          allow_other?: boolean
+          audience?: string
+          body?: string | null
+          button_label?: string | null
+          button_path?: string | null
+          created_at?: string
+          created_by?: string | null
+          enabled?: boolean
+          ends_at?: string | null
+          id?: never
+          kind: string
+          multiple?: boolean
+          options?: string[]
+          owners_only?: boolean
+          repeat_days?: number
+          starts_at?: string | null
+          studio_ids?: number[] | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          allow_other?: boolean
+          audience?: string
+          body?: string | null
+          button_label?: string | null
+          button_path?: string | null
+          created_at?: string
+          created_by?: string | null
+          enabled?: boolean
+          ends_at?: string | null
+          id?: never
+          kind?: string
+          multiple?: boolean
+          options?: string[]
+          owners_only?: boolean
+          repeat_days?: number
+          starts_at?: string | null
+          studio_ids?: number[] | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "platform_notices_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       platform_tip_sends: {
         Row: {
           clicked_at: string | null
@@ -2272,6 +2562,7 @@ export type Database = {
           cancel_at_period_end: boolean
           created_at: string
           current_period_end: string | null
+          delivery_days: number
           editor_framing: boolean
           editor_helpers: boolean
           editor_keep_days: number
@@ -2289,6 +2580,7 @@ export type Database = {
           name: string
           owner_id: string
           postal_address: string | null
+          storage_extra_gb: number
           stripe_customer_id: string | null
           stripe_subscription_id: string | null
           suspended_at: string | null
@@ -2319,6 +2611,7 @@ export type Database = {
           cancel_at_period_end?: boolean
           created_at?: string
           current_period_end?: string | null
+          delivery_days?: number
           editor_framing?: boolean
           editor_helpers?: boolean
           editor_keep_days?: number
@@ -2336,6 +2629,7 @@ export type Database = {
           name: string
           owner_id: string
           postal_address?: string | null
+          storage_extra_gb?: number
           stripe_customer_id?: string | null
           stripe_subscription_id?: string | null
           suspended_at?: string | null
@@ -2365,6 +2659,7 @@ export type Database = {
           cancel_at_period_end?: boolean
           created_at?: string
           current_period_end?: string | null
+          delivery_days?: number
           editor_framing?: boolean
           editor_helpers?: boolean
           editor_keep_days?: number
@@ -2382,6 +2677,7 @@ export type Database = {
           name?: string
           owner_id?: string
           postal_address?: string | null
+          storage_extra_gb?: number
           stripe_customer_id?: string | null
           stripe_subscription_id?: string | null
           suspended_at?: string | null
@@ -2532,7 +2828,19 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      confirm_delivery_photos: {
+        Args: {
+          photo_ids: number[]
+          target_delivery: number
+          target_studio: number
+        }
+        Returns: number
+      }
       create_studio: { Args: { studio_name: string }; Returns: number }
+      delivery_storage_used: {
+        Args: { target_studio: number }
+        Returns: number
+      }
       import_cards: {
         Args: {
           entries: Json
@@ -2615,6 +2923,19 @@ export type Database = {
       purge_gallery_photos: {
         Args: { keep_days: number; target: number }
         Returns: number
+      }
+      register_delivery_photos: {
+        Args: {
+          files: Json
+          limit_bytes: number
+          max_photos: number
+          target_delivery: number
+          target_studio: number
+        }
+        Returns: {
+          photo_id: number
+          photo_name: string
+        }[]
       }
       submit_booking: {
         Args: { entry: Json; target_form_id: number }

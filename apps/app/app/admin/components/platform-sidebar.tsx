@@ -22,6 +22,7 @@ import {
   HeartHandshakeIcon,
   type LucideIcon,
   MegaphoneIcon,
+  MessageSquareHeartIcon,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -62,6 +63,12 @@ const items: {
     url: "/admin/acompanamiento",
     icon: HeartHandshakeIcon,
     match: (pathname) => pathname.startsWith("/admin/acompanamiento"),
+  },
+  {
+    title: "Carteles",
+    url: "/admin/carteles",
+    icon: MessageSquareHeartIcon,
+    match: (pathname) => pathname.startsWith("/admin/carteles"),
   },
 ];
 

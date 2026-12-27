@@ -164,6 +164,7 @@ Los primeros días te llega un correo corto al día de Osvaldo, de Uphotox, con 
 
 - **Llamada de 15 minutos.** Si prefieres que lo dejemos configurado juntos, agenda una llamada en [Llamada con Osvaldo](/llamada): eliges el día y la hora (en la hora de tu estudio), dejas tu WhatsApp y lo que quieres dejar listo, y te llega un correo con la llamada para tu calendario. Desde la misma pantalla puedes cancelarla y agendar otra. También está debajo de «Primeros pasos» en el Panel.
 - **Tu opinión.** En [Tu opinión](/opinion) pones una nota del 1 al 5 y nos cuentas qué te gusta y qué le falta. La leemos toda.
+- **Cartel en el Panel.** De vez en cuando sale en el Panel una tarjeta «De Uphotox» que pregunta qué te gustaría que Uphotox hiciera o qué echas de menos. Marca lo que te ayudaría o escribe tu idea y pulsa «Enviar»; «Ahora no» la esconde unos días.
 - **Dejar de recibirlos.** Cada consejo lleva al final «No quiero más consejos». Los avisos de tu cuenta te siguen llegando.
 
 ## Olvidé mi contraseña

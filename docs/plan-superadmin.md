@@ -170,6 +170,23 @@ prueba Uphotox se sienta acompañado, al estilo de GoHighLevel. Pedido el
   cuando Uphotox sea Tech Provider de Meta, y medir qué consejo acerca más
   al pago.
 
+## Carteles en el Panel (hecho, v0.39.0)
+
+En `/admin/carteles`: una tarjeta de Uphotox en el Panel de los estudios
+para recoger ideas. Tipos: encuesta (opciones, una o varias, y «Otra»),
+idea libre y enlace (botón a una pantalla de `APP_LINKS`). A quién: todos,
+los que prueban o los que pagan; solo dueñas o todo el equipo; todos los
+estudios o algunos; fechas opcionales. En el Panel sale una a la vez (la
+más nueva que le toque a cada persona). «Ahora no» la esconde `repeat_days`
+(0 = para siempre); una encuesta contestada no vuelve y una idea libre
+vuelve pasado ese tiempo. Las respuestas con texto llegan por correo a las
+direcciones de las llamadas. Por dentro: `platform_notices`,
+`platform_notice_answers` (una por persona), `platform_notice_dismissals`
+(solo clave de servicio); reglas en `apps/app/lib/notices.ts` (probadas),
+carga en `lib/notices-data.tsx`, tarjeta en `components/panel-notice.tsx`.
+Prueba del navegador `carteles`. Ideas: votar las ideas de otros estudios
+y avisar a quien la pidió cuando la función salga.
+
 ## Fase 3 · Si hace falta
 
 - Verificación en dos pasos (TOTP de Supabase) obligatoria para la cuenta
