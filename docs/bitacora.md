@@ -25,9 +25,9 @@ Documentos relacionados:
 
 ---
 
-## Estado actual (27 dic 2026 · versión 0.42.0)
+## Estado actual (27 dic 2026 · versión 0.44.0)
 
-Versión publicada: **v0.43.0** (historial de versiones en `CHANGELOG.md`).
+Versión publicada: **v0.44.0** (historial de versiones en `CHANGELOG.md`).
 
 | Módulo | Estado | Dónde |
 | --- | --- | --- |
@@ -74,9 +74,8 @@ Configuración:
 ## Pendientes
 
 De desarrollo:
-- [ ] **Entregas, temas y portada**: hecho y probado en local (rama
-      `feat/entregas-temas`); falta publicarlo. Después, si gusta, los mismos
-      temas en la galería de selección (`/g`).
+- [ ] **Entregas, temas**: publicados en v0.44.0; si gustan, los mismos en la
+      galería de selección (`/g`).
 - [ ] **Entregas** (`docs/plan-entrega.md`): probar «Guardar
       en mis fotos» en un iPhone y un Android reales, con 30 o 40 fotos grandes; encender el
       módulo a Lente Libre y medir 2 o 3 entregas reales. Después, fase 4
@@ -414,7 +413,7 @@ editar, paquetes y pagos.
 
 ## Historial
 
-### 28 dic 2026 · Entregas: cinco temas y portada en la página del cliente (sin publicar)
+### 28 dic 2026 · v0.44.0 · Entregas: cinco temas y portada en la página del cliente
 
 **Qué hace.**
 - La página `/e/<código>` se abre con una **portada** (foto grande, nombre de

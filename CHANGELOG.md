@@ -7,6 +7,18 @@ en `docs/bitacora.md`.
 Numeración: el primer número cambia con cambios grandes que rompen la forma de
 trabajar, el segundo con funciones nuevas y el tercero con arreglos.
 
+## [0.44.0] · 28 dic 2026 · Entregas: temas y portada (apagado)
+
+**Nuevo**
+- Módulo **Entregas** (sigue apagado hasta probarlo en teléfonos reales):
+  - la página del cliente se abre con una portada (foto, nombre de la sesión,
+    fecha) y tiene cinco temas de colores fijos: Marfil, Rosa empolvado,
+    Salvia, Cielo y Noche, con el logo del estudio;
+  - Ajustes → Entregas: el tema de todas las entregas;
+  - en cada entrega, «Tema y portada»: la foto, la parte que siempre se ve y
+    otro tema si se quiere, con vista previa de ordenador y móvil.
+- Manual y guía de **Entregas** al día.
+
 ## [0.43.0] · 28 dic 2026 · Entregas: descargar todas las fotos (apagado)
 
 **Nuevo**
