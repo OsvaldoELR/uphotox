@@ -449,7 +449,9 @@ tipos, Biome y build. En el navegador, en local: `entrega-temas` (nueva, 63
 comprobaciones: cada tema en móvil y ordenador, nombre larguísimo, logo,
 portada corregida y quitada), `entrega-cliente` 35, `entrega-descargas` 19,
 `entregas` 27, `carga` 67, `modulos` 22, `guias` 32, `ajustes` 23, `marca` 68
-y `galeria` 12. Falta la pasada en producción al publicar.
+y `galeria` 12. **En producción**: `entrega-temas` 63 y `entregas` 27, y la
+entrega de prueba (las 36 fotos en el ZIP, idénticas, y en 4 grupos en un
+iPhone simulado). `entrega-cliente` no se pasó allí porque manda correos.
 
 **De paso.** Las pruebas del navegador elegían al azar el puerto de Chrome y,
 corriendo varias a la vez, una podía acabar manejando el Chrome de otra (dio
