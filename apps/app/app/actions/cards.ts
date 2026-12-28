@@ -43,11 +43,9 @@ const revalidateBoard = (boardId: number) => {
 const createCardSchema = z.object({
   boardId: z.number().int().positive(),
   stageId: z.number().int().positive(),
-  clientName: z
-    .string()
-    .trim()
-    .min(1, "Escribe el nombre del cliente.")
-    .max(120, "Máximo 120 caracteres."),
+  /** A client the studio already has; without it, a new one is created. */
+  clientId: z.number().int().positive().nullable().optional(),
+  clientName: z.string().trim().max(120, "Máximo 120 caracteres."),
   clientPhone: optional(
     z.string().trim().max(40, "El teléfono admite hasta 40 caracteres.")
   ),
@@ -59,6 +57,48 @@ const createCardSchema = z.object({
   sessionAt: z.iso.datetime({ offset: true }).nullable().optional(),
   assignedTo: z.uuid().nullable().optional(),
 });
+
+type CreateCardData = z.output<typeof createCardSchema>;
+
+/** The card's client: the chosen one (RLS says if it is theirs) or a new row. */
+const clientForCard = async (
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  studioId: number,
+  data: CreateCardData
+): Promise<
+  { id: number; name: string; created: boolean } | { error: string }
+> => {
+  if (data.clientId) {
+    const { data: existing } = await supabase
+      .from("clients")
+      .select("id, full_name")
+      .eq("id", data.clientId)
+      .maybeSingle();
+
+    return existing
+      ? { id: existing.id, name: existing.full_name, created: false }
+      : { error: "Ese cliente ya no existe. Elige otro." };
+  }
+
+  if (!data.clientName) {
+    return { error: "Escribe el nombre del cliente." };
+  }
+
+  const { data: created, error } = await supabase
+    .from("clients")
+    .insert({
+      studio_id: studioId,
+      full_name: data.clientName,
+      phone: data.clientPhone,
+      email: data.clientEmail,
+    })
+    .select("id")
+    .single();
+
+  return error
+    ? { error: "No se pudo guardar el cliente." }
+    : { id: created.id, name: data.clientName, created: true };
+};
 
 export const createCard = async (
   input: z.input<typeof createCardSchema>
@@ -75,22 +115,12 @@ export const createCard = async (
     return { error: firstIssue(parsed.error) };
   }
 
-  const { boardId, stageId, clientName, title } = parsed.data;
+  const { boardId, stageId, title } = parsed.data;
   const supabase = await createClient();
+  const client = await clientForCard(supabase, context.studio.id, parsed.data);
 
-  const { data: client, error: clientError } = await supabase
-    .from("clients")
-    .insert({
-      studio_id: context.studio.id,
-      full_name: clientName,
-      phone: parsed.data.clientPhone,
-      email: parsed.data.clientEmail,
-    })
-    .select("id")
-    .single();
-
-  if (clientError) {
-    return { error: "No se pudo guardar el cliente." };
+  if ("error" in client) {
+    return client;
   }
 
   const atStart = parsed.data.placement === "start";
@@ -114,7 +144,7 @@ export const createCard = async (
       board_id: boardId,
       stage_id: stageId,
       client_id: client.id,
-      title: title ?? clientName,
+      title: title ?? client.name,
       position,
       session_at: parsed.data.sessionAt ?? null,
       // Restricted members only see their own cards, so they own new ones.
@@ -126,7 +156,11 @@ export const createCard = async (
     .single();
 
   if (error) {
-    await supabase.from("clients").delete().eq("id", client.id);
+    // Only the row made for this card; never a client they already had.
+    if (client.created) {
+      await supabase.from("clients").delete().eq("id", client.id);
+    }
+
     return { error: "No se pudo crear la tarjeta." };
   }
 

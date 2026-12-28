@@ -4,6 +4,14 @@ import { createClient } from "@repo/database/server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { MAX_IMPORT_ROWS } from "@/lib/client-import";
+import {
+  type ClientMatch,
+  loosePattern,
+  MIN_CLIENT_QUERY,
+  phonePattern,
+  phoneQuery,
+  rankClients,
+} from "@/lib/client-search";
 import { scheduleStorageCleanup } from "@/lib/storage-cleanup";
 import { requireStudio } from "@/lib/studio";
 import type { ActionResult } from "./boards";
@@ -23,6 +31,43 @@ const revalidateClients = () => {
   // The list and every client page (/clientes/<id>).
   revalidatePath("/clientes", "layout");
   revalidatePath("/");
+};
+
+// --- Search --------------------------------------------------------------------
+
+/**
+ * Clients like what is being typed, for a new session. RLS decides whom the
+ * member sees («Solo datos asignados»: only the clients of their cards).
+ */
+export const searchClients = async (query: string): Promise<ClientMatch[]> => {
+  const context = await requireStudio();
+  const text = typeof query === "string" ? query.trim().slice(0, 120) : "";
+
+  if (!context.can("cards.create") || text.length < MIN_CLIENT_QUERY) {
+    return [];
+  }
+
+  const supabase = await createClient();
+  const find = async (column: "email" | "full_name" | "phone", like: string) =>
+    (
+      await supabase
+        .from("clients")
+        .select("id, name:full_name, email, phone")
+        .ilike(column, like)
+        .order("full_name")
+        .limit(50)
+    ).data ?? [];
+  const digits = phoneQuery(text);
+  const found = digits
+    ? await find("phone", phonePattern(digits))
+    : (
+        await Promise.all([
+          find("full_name", loosePattern(text)),
+          find("email", loosePattern(text)),
+        ])
+      ).flat();
+
+  return rankClients(found, text);
 };
 
 // --- Import ------------------------------------------------------------------

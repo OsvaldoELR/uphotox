@@ -25,9 +25,9 @@ Documentos relacionados:
 
 ---
 
-## Estado actual (27 dic 2026 · versión 0.44.0)
+## Estado actual (27 dic 2026 · versión 0.44.1)
 
-Versión publicada: **v0.44.0** (historial de versiones en `CHANGELOG.md`).
+Versión publicada: **v0.44.1** (historial de versiones en `CHANGELOG.md`).
 
 | Módulo | Estado | Dónde |
 | --- | --- | --- |
@@ -409,6 +409,26 @@ editar, paquetes y pagos.
 ---
 
 ## Historial
+
+### 28 dic 2026 · v0.44.1 · Elegir un cliente que ya existe en la Agenda y en los tableros
+
+**Qué pasaba** (lo vio Osvaldo). «Nueva» en la Agenda y «Añadir cliente» en
+los tableros pedían siempre los datos y creaban otro cliente, aunque ya
+estuviera en Clientes: lo duplicaban.
+
+**Qué hace ahora.** El campo del cliente (`components/client-field.tsx`)
+busca mientras se escribe, por nombre (sin importar tildes), teléfono (como
+esté escrito) o correo: se elige uno o se sigue escribiendo para crearlo.
+`createCard` acepta `clientId` (lo comprueba RLS) y, si la tarjeta falla,
+solo borra el cliente que acababa de crear. Reglas en `lib/client-search.ts`.
+
+**De paso.** Osvaldo preguntó si la fecha elegida en el formulario sale en la
+Agenda: sí. `reserva-fecha` lo comprueba ahora de punta a punta (la reserva a
+su hora; la propuesta, con borde discontinuo).
+
+**Cómo se probó.** `agenda`, `reserva-fecha`, `tableros` y
+`telefono-cliente` en el navegador, y `client-search.test.ts`.
+
 
 ### 28 dic 2026 · Las pruebas ya no marcan correos de estudios reales
 

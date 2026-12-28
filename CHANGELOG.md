@@ -7,6 +7,14 @@ en `docs/bitacora.md`.
 Numeración: el primer número cambia con cambios grandes que rompen la forma de
 trabajar, el segundo con funciones nuevas y el tercero con arreglos.
 
+## [0.44.1] · 28 dic 2026 · Elegir un cliente que ya tienes
+
+**Arreglado**
+- Al crear una sesión en la **Agenda**, o con «Añadir cliente» en un
+  tablero, ahora puedes **elegir un cliente que ya tienes**: escribe su
+  nombre, teléfono o correo y sale en la lista. Antes siempre pedía los datos
+  y creaba el cliente otra vez.
+
 ## [0.44.0] · 28 dic 2026 · Entregas: temas y portada (apagado)
 
 **Nuevo**

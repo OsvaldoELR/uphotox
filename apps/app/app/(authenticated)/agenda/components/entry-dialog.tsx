@@ -27,6 +27,7 @@ import { type FormEvent, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { deleteCalendarEvent, saveCalendarEvent } from "@/app/actions/calendar";
 import { confirmCardSession, createCard } from "@/app/actions/cards";
+import { ClientField } from "@/components/client-field";
 import { useTimeZone } from "@/components/time-zone";
 import {
   type AgendaBoard,
@@ -38,6 +39,7 @@ import {
   minutesOf,
   timeText,
 } from "@/lib/calendar";
+import type { ClientMatch } from "@/lib/client-search";
 import { addDays, dayKey, zonedTimeToIso } from "@/lib/dates";
 import type { AgendaAccess, TeamMember } from "./types";
 
@@ -361,6 +363,7 @@ const SessionForm = ({
 }) => {
   const timeZone = useTimeZone();
   const [client, setClient] = useState({ name: "", phone: "", email: "" });
+  const [existing, setExisting] = useState<ClientMatch | null>(null);
   const [title, setTitle] = useState("");
   const [when, setWhen] = useState({ day, time });
   const [boardId, setBoardId] = useState(boards[0]?.id ?? 0);
@@ -376,6 +379,7 @@ const SessionForm = ({
         createCard({
           boardId,
           stageId,
+          clientId: existing?.id ?? null,
           clientName: client.name,
           clientPhone: client.phone,
           clientEmail: client.email,
@@ -391,40 +395,41 @@ const SessionForm = ({
     <form className="grid gap-4" onSubmit={submit}>
       <div className="grid gap-2">
         <Label htmlFor="agenda-client">Cliente</Label>
-        <Input
-          autoComplete="off"
+        <ClientField
           id="agenda-client"
-          onChange={(event) =>
-            setClient({ ...client, name: event.target.value })
-          }
-          required
-          value={client.name}
+          name={client.name}
+          onChange={setExisting}
+          onNameChange={(name) => setClient({ ...client, name })}
+          placeholder="Busca un cliente o escribe uno nuevo"
+          selected={existing}
         />
       </div>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <div className="grid gap-2">
-          <Label htmlFor="agenda-phone">Teléfono</Label>
-          <Input
-            id="agenda-phone"
-            inputMode="tel"
-            onChange={(event) =>
-              setClient({ ...client, phone: event.target.value })
-            }
-            value={client.phone}
-          />
+      {existing ? null : (
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-2">
+            <Label htmlFor="agenda-phone">Teléfono</Label>
+            <Input
+              id="agenda-phone"
+              inputMode="tel"
+              onChange={(event) =>
+                setClient({ ...client, phone: event.target.value })
+              }
+              value={client.phone}
+            />
+          </div>
+          <div className="grid gap-2">
+            <Label htmlFor="agenda-email">Correo</Label>
+            <Input
+              id="agenda-email"
+              onChange={(event) =>
+                setClient({ ...client, email: event.target.value })
+              }
+              type="email"
+              value={client.email}
+            />
+          </div>
         </div>
-        <div className="grid gap-2">
-          <Label htmlFor="agenda-email">Correo</Label>
-          <Input
-            id="agenda-email"
-            onChange={(event) =>
-              setClient({ ...client, email: event.target.value })
-            }
-            type="email"
-            value={client.email}
-          />
-        </div>
-      </div>
+      )}
       <div className="grid gap-2">
         <Label htmlFor="agenda-title">Título de la tarjeta</Label>
         <Input

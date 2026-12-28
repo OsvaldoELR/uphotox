@@ -21,10 +21,9 @@ export interface ReleaseNews {
  * the notice then says only that there is a new version.
  */
 export const LATEST_NEWS: ReleaseNews = {
-  release: "0.39.1",
+  release: "0.44.1",
   items: [
-    "Agendar la llamada con Osvaldo es más claro: eliges el día y luego la hora (mañana o tarde).",
-    "¿Echas de menos algo? En el Panel puedes decirnos qué te gustaría que Uphotox hiciera por ti: con eso decidimos qué construimos primero.",
+    "Al crear una sesión en la Agenda o en un tablero, escribe el nombre, el teléfono o el correo y elige un cliente que ya tienes, sin volver a poner sus datos.",
   ],
 };
 

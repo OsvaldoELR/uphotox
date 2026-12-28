@@ -73,8 +73,8 @@ En «Configurar etapa», pulsa «Eliminar etapa». Solo se puede si la etapa est
 Necesitas el permiso «Añadir clientes a un tablero».
 
 1. Al final de una columna, pulsa «Añadir cliente». Si la columna es larga, usa el «+» de su cabecera («Añadir cliente arriba») y la tarjeta queda la primera.
-2. Escribe el **Nombre del cliente** (lo único obligatorio).
-3. Si quieres, añade el **Teléfono / WhatsApp (con código de país)**, el **Correo (opcional, para los avisos)** y un **Título** («Boda», «Newborn»…). Sin título, la tarjeta lleva el nombre del cliente.
+2. Escribe el **Nombre del cliente** (lo único obligatorio). Si ya es cliente tuyo, sale debajo: elígelo y la tarjeta usa sus datos, sin duplicarlo. También puedes buscarlo por su teléfono o su correo.
+3. Si es nuevo, puedes añadir el **Teléfono / WhatsApp (con código de país)**, el **Correo (opcional, para los avisos)** y un **Título** («Boda», «Newborn»…). Sin título, la tarjeta lleva el nombre del cliente.
 4. Pulsa «Añadir».
 
 Ojo: si la etapa tiene «Avisar al cliente» y el cliente tiene correo, le llega el correo de esa etapa al añadirlo. Por ejemplo, en «Agendado» recibe «¡Tu sesión está confirmada!».

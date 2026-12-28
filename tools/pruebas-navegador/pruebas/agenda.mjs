@@ -108,6 +108,24 @@ try {
   await S.shot("agenda-semana.png");
   check("…and it is on the agenda", (await S.evaluate(`[...document.querySelectorAll('[data-entry="session"]')].some((e) => e.textContent.includes("Newborn de Leo"))`)) === true);
 
+  // 3b. The same client again: chosen from the ones the studio has, not
+  // created twice (typed without the accent; by phone too).
+  await S.click(`[data-add-day="${wednesday}"]`); await sleep(1000);
+  if (!(await S.evaluate(`Boolean(document.querySelector("#agenda-client"))`))) { await S.press("Nueva"); await sleep(1000); }
+  await S.type("#agenda-client", "786 555 0199"); await sleep(2500);
+  check("typing their phone finds the client", (await S.evaluate(`document.querySelector("[data-client-matches]")?.textContent ?? ""`)).includes("Laura Gómez"));
+  await S.type("#agenda-client", "gomez"); await sleep(2500);
+  await S.shot("agenda-cliente.png");
+  check("…and so does the name without its accent", (await S.press("Laura Gómez", `document.querySelector("[data-client-matches]")`)) === "ok");
+  await sleep(500);
+  check("the chosen client: no phone or email to fill in", (await S.evaluate(`Boolean(document.querySelector("[data-client-selected]")) && !document.querySelector("#agenda-phone")`)) === true);
+  await S.type("#agenda-title", "Segunda de Laura");
+  await S.type("#agenda-day", addDays(wednesday, 21));
+  await S.type("#agenda-time", "16:00");
+  await S.exact("Crear sesión"); await sleep(4000);
+  const { data: lauras } = await admin.from("clients").select("id, cards(title)").eq("studio_id", studio.id).eq("full_name", "Laura Gómez");
+  check("one Laura with both sessions, not two", lauras?.length === 1 && lauras[0].cards.length === 2, JSON.stringify(lauras));
+
   // 4. A session opens its card.
   await S.click(`[data-entry-id="${mateo.id}"]`); await sleep(1200);
   const open = await S.evaluate(`[...document.querySelectorAll("[data-entry-dialog] a")].find((a) => a.textContent.includes("Abrir la tarjeta"))?.getAttribute("href")`);

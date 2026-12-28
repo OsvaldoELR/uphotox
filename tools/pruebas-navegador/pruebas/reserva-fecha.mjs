@@ -87,6 +87,11 @@ try {
   const { data: ana } = await admin.from("cards").select("id, session_at, session_pending, session_type_id").eq("studio_id", studio.id).eq("source", "form").order("id").limit(1).maybeSingle();
   check("card with that session date, confirmed", ana && new Date(ana.session_at).toISOString() === at(wednesday, "10:00") && ana.session_pending === false && ana.session_type_id === portrait.id, JSON.stringify(ana));
 
+  // 2b. …and it is on the studio's agenda, at its time.
+  await S.go(`${APP}/agenda?vista=semana&dia=${wednesday}`, 7000);
+  const onAgenda = await S.evaluate(`document.querySelector('[data-entry-id="${ana.id}"]')?.textContent ?? ""`);
+  check("agenda: the booking from the form is there at 10:00", onAgenda.includes("10:00"), onAgenda);
+
   // 3. The next client no longer sees it (60 min + 15 min buffer).
   await C.go(`${APP}/reservar/${slug}`, 7000);
   await C.press("Retrato"); await C.exact("Continuar"); await sleep(3500);
@@ -125,6 +130,8 @@ try {
   check("thanks: the studio will confirm it", text.includes("Te confirmaremos") && text.includes("(por confirmar)"), text.slice(0, 300));
   const { data: dani } = await admin.from("cards").select("id, session_at, session_pending").eq("studio_id", studio.id).eq("session_at", at(friday, "15:00")).maybeSingle();
   check("card with the proposed date, pending", dani?.session_pending === true, JSON.stringify(dani));
+  await S.go(`${APP}/agenda?vista=semana&dia=${friday}`, 7000);
+  check("agenda: a proposed date is there too, dashed", (await S.evaluate(`document.querySelector('[data-entry-id="${dani.id}"]')?.className ?? ""`)).includes("border-dashed"), await S.evaluate(`document.querySelector('[data-entry-id="${dani.id}"]')?.className ?? "missing"`));
   await S.go(`${APP}/tableros/${board.id}?tarjeta=${dani.id}`, 9000);
   check("board: «por confirmar» on the card and in its sheet", (await S.evaluate(`!!document.querySelector("[data-session-pending]")`)) === true && (await S.text()).includes("El cliente propuso esta fecha"));
   await S.exact("Confirmar fecha"); await sleep(3000);

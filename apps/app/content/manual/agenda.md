@@ -30,7 +30,7 @@ Necesitas los permisos «Añadir clientes a un tablero» y «Ver tableros y tarj
 
 1. Pulsa «Nueva», o pulsa una hora libre en la vista de semana o de día (en la vista de mes, pulsa el día).
 2. Elige «Sesión».
-3. Escribe el **Cliente** y, si los tienes, el **Teléfono** y el **Correo**.
+3. En **Cliente**, escribe el nombre, el teléfono o el correo. Si ya es cliente tuyo, sale en la lista: elígelo y no hace falta escribir nada más. Si es nuevo, sigue escribiendo y añade su **Teléfono** y su **Correo** si los tienes.
 4. Si quieres, escribe el **Título de la tarjeta**. Si lo dejas vacío, se usa el nombre del cliente.
 5. Elige el **Tablero** y la **Etapa** donde entra la tarjeta.
 6. Revisa el **Día** y la **Hora**, y elige el **Responsable** (o «Sin asignar»).

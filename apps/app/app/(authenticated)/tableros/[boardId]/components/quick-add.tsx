@@ -12,6 +12,8 @@ import {
 } from "react";
 import { toast } from "sonner";
 import { createCard } from "@/app/actions/cards";
+import { ClientField } from "@/components/client-field";
+import type { ClientMatch } from "@/lib/client-search";
 
 interface QuickAddFormProperties {
   readonly boardId: number;
@@ -21,7 +23,7 @@ interface QuickAddFormProperties {
   readonly stageId: number;
 }
 
-/** Client name, email and title; stays open to add several in a row. */
+/** A client (one they have, or new) and title; stays open to add several. */
 export const QuickAddForm = ({
   boardId,
   onClose,
@@ -30,6 +32,8 @@ export const QuickAddForm = ({
 }: QuickAddFormProperties) => {
   const [pending, startTransition] = useTransition();
   const nameRef = useRef<HTMLInputElement>(null);
+  const [name, setName] = useState("");
+  const [existing, setExisting] = useState<ClientMatch | null>(null);
 
   const closeOnEscape = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key === "Escape") {
@@ -47,7 +51,8 @@ export const QuickAddForm = ({
         boardId,
         stageId,
         placement,
-        clientName: String(data.get("clientName") ?? ""),
+        clientId: existing?.id ?? null,
+        clientName: name,
         clientPhone: String(data.get("clientPhone") ?? ""),
         clientEmail: String(data.get("clientEmail") ?? ""),
         title: String(data.get("title") ?? ""),
@@ -59,6 +64,8 @@ export const QuickAddForm = ({
       }
 
       form.reset();
+      setName("");
+      setExisting(null);
       nameRef.current?.focus();
     });
   };
@@ -68,34 +75,38 @@ export const QuickAddForm = ({
       className="grid gap-2 border border-signal-ink/30 bg-popover p-2"
       onSubmit={submit}
     >
-      <Input
-        aria-label="Nombre del cliente"
+      <ClientField
         autoFocus
-        maxLength={120}
-        name="clientName"
+        inputRef={nameRef}
+        name={name}
+        onChange={setExisting}
         onKeyDown={closeOnEscape}
+        onNameChange={setName}
         placeholder="Nombre del cliente"
-        ref={nameRef}
-        required
+        selected={existing}
       />
-      <Input
-        aria-label="Teléfono del cliente"
-        autoComplete="tel"
-        inputMode="tel"
-        maxLength={40}
-        name="clientPhone"
-        onKeyDown={closeOnEscape}
-        placeholder="Teléfono / WhatsApp (con código de país)"
-        type="tel"
-      />
-      <Input
-        aria-label="Correo del cliente"
-        maxLength={320}
-        name="clientEmail"
-        onKeyDown={closeOnEscape}
-        placeholder="Correo (opcional, para los avisos)"
-        type="email"
-      />
+      {existing ? null : (
+        <>
+          <Input
+            aria-label="Teléfono del cliente"
+            autoComplete="tel"
+            inputMode="tel"
+            maxLength={40}
+            name="clientPhone"
+            onKeyDown={closeOnEscape}
+            placeholder="Teléfono / WhatsApp (con código de país)"
+            type="tel"
+          />
+          <Input
+            aria-label="Correo del cliente"
+            maxLength={320}
+            name="clientEmail"
+            onKeyDown={closeOnEscape}
+            placeholder="Correo (opcional, para los avisos)"
+            type="email"
+          />
+        </>
+      )}
       <Input
         aria-label="Título de la tarjeta"
         maxLength={120}
