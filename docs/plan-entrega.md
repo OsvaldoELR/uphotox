@@ -3,7 +3,8 @@
 Paso 7 de `docs/plan-lanzamiento.md` (Bloque D, «Galería de entrega»),
 detallado el 27 dic 2026. Módulo nuevo **`deliveries`** («Entregas»), con su
 interruptor en el superadmin. **Fases 1, 2 y 3 hechas el 27 dic 2026.
-Módulo apagado para todos**: falta desplegar el servicio del ZIP (punto 8).
+Módulo apagado para todos**: el servicio del ZIP
+ya está desplegado y falta probar en teléfonos reales (punto 8).
 
 ## 1. Qué queremos
 
@@ -154,9 +155,8 @@ carga, prueba del navegador y registro para videos, como pide `CLAUDE.md`.
 
 ## 8. Lo que le toca a Osvaldo
 
-- **Fase 3**: crear en Cloudflare el despliegue del Worker nuevo (como el del
-  Editor), con los pasos de `services/entregas/README.md`, y probar «Guardar
-  en mis fotos» en un iPhone.
+- **Fase 3**: despliegue del Worker en Cloudflare y claves en Vercel, hechos el
+  28 dic. Falta probar «Guardar en mis fotos» en un iPhone y un Android.
 - **Fase 4**: nada en el panel de Stripe; el precio lo crea
   `tools/stripe/configurar.mjs`.
 - Poner un aviso de gasto en Cloudflare, para enterarse si se dispara.

@@ -18,7 +18,7 @@ Documentos relacionados:
 - `docs/plan-formularios.md`: plan de formularios de reserva propios (fase 2 en marcha).
 - `docs/plan-marketing.md`: Instagram, contenido y anuncios de Uphotox.
 - `docs/plan-asistente.md`: asistente de ayuda con IA (fase 1 hecha en v0.33.0).
-- `docs/plan-entrega.md`: entrega de las fotos finales (módulo Entregas, fases 1 a 3 hechas; falta desplegar el ZIP).
+- `docs/plan-entrega.md`: entrega de las fotos finales (módulo Entregas, fases 1 a 3 hechas y el servicio del ZIP desplegado; módulo apagado).
 - `docs/plan-pagos.md`: cobros del estudio a sus clientes con Stripe Connect (paso 5).
 - `docs/funciones-para-videos.md`: qué se puede enseñar en los videos y cómo.
 - `.interface-design/system.md`: estilo visual y patrones de pantalla.
@@ -74,9 +74,8 @@ Configuración:
 ## Pendientes
 
 De desarrollo:
-- [ ] **Entregas** (`docs/plan-entrega.md`): desplegar el servicio del ZIP en
-      Cloudflare y poner sus dos claves en Vercel (`services/entregas/README.md`);
-      probar «Guardar en mis fotos» en un iPhone y un Android reales; encender el
+- [ ] **Entregas** (`docs/plan-entrega.md`): probar «Guardar
+      en mis fotos» en un iPhone y un Android reales, con 30 o 40 fotos grandes; encender el
       módulo a Lente Libre y medir 2 o 3 entregas reales. Después, fase 4
       (avisos de espacio y +100 GB con Stripe).
 - [ ] **`galeria-borrado` llama al trabajo diario**, que también manda los
@@ -450,8 +449,13 @@ Qué se hizo (módulo todavía apagado para todos):
   simulados), `npm test` del servicio y un ZIP de 2 GB verificado foto a foto.
 - La prueba `asistente` tenía el número de temas del manual escrito a mano y
   fallaba desde que entró «Cobros»; ahora cuenta los archivos.
-- **Falta antes de encenderlo:** desplegar el servicio en Cloudflare
-  (`services/entregas/README.md`) y probar en un iPhone y un Android de verdad.
+- **Servicio desplegado el 28 dic** en Cloudflare
+  (https://uphotox-entregas.osvaldo-ac2.workers.dev, conectado a `main`, solo
+  `services/entregas/*`) con su secreto, y `ENTREGAS_URL` / `ENTREGAS_TOKEN` en
+  Vercel (producción). Probado de verdad con un estudio temporal ya borrado:
+  8 fotos y 24 MB idénticas byte a byte, reanudar a mitad, y una entrega
+  caducada deja de bajarse al momento.
+- **Falta antes de encenderlo:** probar en un iPhone y un Android de verdad.
 
 ### 27 dic 2026 · v0.42.0 · Pagos, fase 5b: pedir y apuntar pagos desde la tarjeta
 
