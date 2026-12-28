@@ -1,6 +1,5 @@
 "use client";
 
-import { Button } from "@repo/design-system/components/ui/button";
 import { DownloadIcon } from "lucide-react";
 import { useCallback, useSyncExternalStore } from "react";
 import { formatBytes } from "@/lib/delivery";
@@ -38,27 +37,26 @@ export const DownloadAll = ({
   );
 
   return (
-    <div className="flex flex-wrap items-center gap-3 empty:hidden">
+    <>
       {method ? (
         <SavePhotos method={method} photos={photos} urlOf={urlOf} />
       ) : null}
       {zips.map((zip, index) => (
-        <Button
-          asChild
+        // A plain link: the answer is a file, the page stays.
+        <a
+          className="entrega-button"
+          data-solid={method ? undefined : true}
+          data-zip={index + 1}
+          href={`/e/${token}/zip/${index + 1}`}
           key={zip.firstPhotoId}
-          size={method ? "default" : "lg"}
-          variant={method ? "outline" : "default"}
         >
-          {/* A plain link: the answer is a file, the page stays. */}
-          <a data-zip={index + 1} href={`/e/${token}/zip/${index + 1}`}>
-            <DownloadIcon className="size-4" />
-            {zips.length === 1
-              ? "Descargar todas"
-              : `Descargar parte ${index + 1} de ${zips.length}`}{" "}
-            · {formatBytes(zip.bytes)}
-          </a>
-        </Button>
+          <DownloadIcon />
+          {zips.length === 1
+            ? "Descargar todas"
+            : `Descargar parte ${index + 1} de ${zips.length}`}{" "}
+          ({formatBytes(zip.bytes)})
+        </a>
       ))}
-    </div>
+    </>
   );
 };

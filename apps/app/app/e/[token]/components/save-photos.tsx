@@ -1,6 +1,5 @@
 "use client";
 
-import { Button } from "@repo/design-system/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -164,17 +163,26 @@ export const SavePhotos = ({
 
   return (
     <>
-      <Button data-save-photos onClick={reopen} size="lg">
-        <ImageDownIcon className="size-5" />
+      <button
+        className="entrega-button"
+        data-save-photos
+        data-solid
+        onClick={reopen}
+        type="button"
+      >
+        <ImageDownIcon />
         Guardar en mis fotos
-      </Button>
+      </button>
       <Dialog onOpenChange={setOpen} open={open}>
-        <DialogContent data-save-dialog>
+        <DialogContent
+          className="rounded-[min(var(--entrega-photo-radius),20px)]"
+          data-save-dialog
+        >
           <DialogHeader>
-            <DialogTitle>
+            <DialogTitle className="font-normal text-2xl">
               {current ? "Guardar en mis fotos" : "¡Listo!"}
             </DialogTitle>
-            <DialogDescription>
+            <DialogDescription className="text-base">
               {current
                 ? `${method === "share" ? "Toca «Guardar» y, en el menú que se abre, elige «Guardar imágenes»." : "Toca «Guardar» y las verás en tu galería. Si el teléfono pregunta, permite descargar varias."}${batches.length > 1 ? ` Van por grupos: ${batch + 1} de ${batches.length}.` : ""}`
                 : "Ya están todas. Búscalas en la galería de tu teléfono."}
@@ -187,7 +195,7 @@ export const SavePhotos = ({
                 aria-label="Preparando las fotos"
                 value={(status.loaded / current.length) * 100}
               />
-              <p className="text-muted-foreground text-xs">
+              <p className="text-muted-foreground text-sm">
                 Preparando {status.loaded} de {photosLabel(current.length)}…
               </p>
             </div>
@@ -200,7 +208,9 @@ export const SavePhotos = ({
 
           <DialogFooter>
             {current ? (
-              <Button
+              <button
+                className="entrega-button"
+                data-solid
                 disabled={status.step === "loading" || saving}
                 onClick={() => {
                   if (status.step === "ready") {
@@ -209,17 +219,22 @@ export const SavePhotos = ({
                     setAttempt((value) => value + 1);
                   }
                 }}
-                size="lg"
+                type="button"
               >
                 {status.step === "failed"
                   ? "Probar otra vez"
                   : `Guardar ${photosLabel(current.length)}`}
-              </Button>
+              </button>
             ) : (
-              <Button onClick={() => setOpen(false)} size="lg">
-                <CheckIcon className="size-5" />
+              <button
+                className="entrega-button"
+                data-solid
+                onClick={() => setOpen(false)}
+                type="button"
+              >
+                <CheckIcon />
                 Cerrar
-              </Button>
+              </button>
             )}
           </DialogFooter>
         </DialogContent>

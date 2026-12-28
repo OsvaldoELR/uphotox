@@ -81,6 +81,22 @@ export const deadlineLabel = (
       : {}),
   });
 
+/** «14 de noviembre de 2026» for the cover; a date to confirm is no date. */
+export const sessionDateLabel = (
+  card: {
+    readonly session_at: string | null;
+    readonly session_pending: boolean;
+  },
+  timeZone: string
+) =>
+  card.session_at && !card.session_pending
+    ? formatInZone(card.session_at, timeZone, {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      })
+    : null;
+
 /** When the files of a sent delivery leave the storage. */
 export const deliveryDeleteDate = (expiresAt: string | null) =>
   expiresAt

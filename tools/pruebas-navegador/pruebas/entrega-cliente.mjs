@@ -6,11 +6,10 @@
 // daily job removes the files; a photo of another delivery, an unknown link
 // and the module off show nothing. Temporary studio, real objects in R2.
 import { createHash } from "node:crypto";
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { crc32 } from "node:zlib";
-import { APP, admin, browser, check, env, fail, finish, logs, out, require, sharp, signInAs, sleep, waitFor } from "../lib/entorno.mjs";
+import { APP, admin, browser, check, env, fail, finish, logs, out, require, sharp, signInAs, sleep, tempDir, waitFor } from "../lib/entorno.mjs";
 
 const { AwsClient } = require("aws4fetch");
 const r2 = new AwsClient({ accessKeyId: env.R2_ACCESS_KEY_ID, secretAccessKey: env.R2_SECRET_ACCESS_KEY, service: "s3", region: "auto" });
@@ -22,7 +21,7 @@ const DAY = 86_400_000;
 const stamp = Date.now();
 const users = [];
 const keys = [];
-const downloads = mkdtempSync(join(tmpdir(), "uphotox-descargas-"));
+const downloads = tempDir("descargas");
 const clientEmail = `delivered+clienta-${stamp}@resend.dev`;
 let studio;
 let S;
@@ -112,16 +111,16 @@ try {
   const page = await C.text();
   check("the client sees their two photos and until when", (await C.evaluate(`document.querySelectorAll("[data-download]").length`)) === 2 && /DISPONIBLES HASTA EL/i.test(page) && page.toUpperCase().includes("RECIÉN NACIDO MATEO"), page.slice(0, 300));
   const shown = await C.images();
-  check("the photos load", shown.ok === 2, JSON.stringify(shown));
+  check("the cover and the photos load", shown.ok === 3 && shown.total === 3, JSON.stringify(shown));
   check("fits the phone", await C.evaluate("document.documentElement.scrollWidth <= 390"));
   check("opening it is noted", Boolean(await waitFor(async () => (await read()).first_viewed_at)));
   const widths = await C.evaluate(`[...document.querySelectorAll("[data-delivered-photos] > li:not([aria-hidden])")].map((li) => Math.round(li.getBoundingClientRect().right))`);
-  check("on the phone the photos fill the width", Math.max(...widths) >= 376, JSON.stringify(widths));
+  check("on the phone the photos fill the width", widths.filter((right) => right >= 366).length === 2 && Math.max(...widths) <= 390, JSON.stringify(widths));
   await C.shot("entrega-cliente-movil.png");
   await C.clickLabel("Ver Ñandú 1");
   await sleep(1200);
   const viewer = await C.evaluate(`document.querySelector('[role="dialog"]')?.textContent ?? ""`);
-  check("large view with its download button", viewer.includes("Ñandú 1") && /Descargar · \d+ (KB|MB)/.test(viewer) && !viewer.includes("favoritas"), viewer);
+  check("large view with its download button", viewer.includes("Ñandú 1") && /Descargar \(\d+ (KB|MB)\)/.test(viewer) && !viewer.includes("favoritas"), viewer);
   await C.shot("entrega-cliente-foto.png");
   await C.press("Descargar", `document.querySelector('[role="dialog"]')`);
   const file = await waitFor(() => readdirSync(downloads).find((name) => name.endsWith(".jpg")), 30_000);
@@ -209,7 +208,6 @@ try {
   console.log(`--- browser errors:\n${logs.join("\n") || "(none)"}`);
   if (studio) await admin.from("studios").delete().eq("id", studio.id);
   for (const id of users) await admin.auth.admin.deleteUser(id).catch(() => {});
-  rmSync(downloads, { recursive: true, force: true });
   await Promise.all(keys.map((key) => r2.fetch(`${bucket}/${key}`, { method: "DELETE" }).catch(() => {})));
   if (studio) await admin.from("storage_deletions").delete().like("object_key", `entregas/${studio.id}/%`);
   finish();

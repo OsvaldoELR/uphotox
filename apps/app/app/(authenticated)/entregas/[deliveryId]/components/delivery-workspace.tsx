@@ -24,15 +24,20 @@ import { DeliveryStateChip } from "@/components/delivery-state-chip";
 import { startNavigationProgress } from "@/components/navigation-progress";
 import { StorageMeter } from "@/components/storage-meter";
 import { type DeliveryState, formatBytes } from "@/lib/delivery";
+import { DeliveryLookForm, type DeliveryLookProperties } from "./delivery-look";
 import { DeliveryShare, type DeliveryShareProperties } from "./delivery-share";
 import { DeliveryUploader } from "./delivery-uploader";
 
-interface DeliveryPhoto {
+export interface DeliveryPhoto {
   /** Size of the original. */
   readonly bytes: number;
   readonly fileName: string;
+  readonly height: number;
   readonly id: number;
+  /** Screen copy, for the cover. */
+  readonly previewUrl: string | null;
   readonly thumbnailUrl: string | null;
+  readonly width: number;
 }
 
 interface DeliveryWorkspaceProperties {
@@ -44,6 +49,11 @@ interface DeliveryWorkspaceProperties {
     readonly title: string;
   };
   readonly deliveryId: number;
+  /** Theme and cover of the client's page. */
+  readonly look: Omit<
+    DeliveryLookProperties,
+    "deliveryId" | "photos" | "title"
+  >;
   readonly photos: readonly DeliveryPhoto[];
   /** Sending, sharing and what the client did. */
   readonly share: Omit<
@@ -195,6 +205,7 @@ export const DeliveryWorkspace = ({
   canManage,
   card,
   deliveryId,
+  look,
   photos,
   share,
   state,
@@ -280,6 +291,25 @@ export const DeliveryWorkspace = ({
           photos={photos}
         />
       </section>
+
+      {editable && (
+        <section className="grid gap-4" data-tour="delivery-look">
+          <div className="grid gap-1">
+            <h2 className={sectionLabel}>
+              <span className="text-signal-ink">03</span> Tema y portada
+            </h2>
+            <p className="max-w-prose text-muted-foreground text-sm">
+              Cómo se abre la entrega en la pantalla del cliente.
+            </p>
+          </div>
+          <DeliveryLookForm
+            {...look}
+            deliveryId={deliveryId}
+            photos={photos}
+            title={card.title}
+          />
+        </section>
+      )}
 
       {canManage && <DangerZone deliveryId={deliveryId} title={card.title} />}
     </div>

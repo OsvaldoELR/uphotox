@@ -29,6 +29,13 @@ const Loading = () => (
         ))}
       </div>
     </section>
+    <section className="grid gap-3">
+      <LabelBone className="max-w-xs" />
+      <div className="grid max-w-5xl gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,26%)]">
+        <Bone className="aspect-[1280/900] w-full" />
+        <Bone className="hidden aspect-[390/800] w-full sm:block" />
+      </div>
+    </section>
   </ScreenSkeleton>
 );
 

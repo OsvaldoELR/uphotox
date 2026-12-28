@@ -137,7 +137,7 @@ export const PhotoViewer = ({
     <div
       aria-label={`Foto ${index + 1} de ${photos.length}`}
       aria-modal="true"
-      className="fixed inset-0 z-50 flex flex-col bg-[#0b1220] text-white"
+      className="fixed inset-0 z-50 flex flex-col bg-[var(--entrega-viewer,#0b1220)] text-white"
       role="dialog"
     >
       <div className="flex items-center justify-between gap-3 px-4 py-3">

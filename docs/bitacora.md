@@ -74,6 +74,9 @@ Configuración:
 ## Pendientes
 
 De desarrollo:
+- [ ] **Entregas, temas y portada**: hecho y probado en local (rama
+      `feat/entregas-temas`); falta publicarlo. Después, si gusta, los mismos
+      temas en la galería de selección (`/g`).
 - [ ] **Entregas** (`docs/plan-entrega.md`): probar «Guardar
       en mis fotos» en un iPhone y un Android reales, con 30 o 40 fotos grandes; encender el
       módulo a Lente Libre y medir 2 o 3 entregas reales. Después, fase 4
@@ -411,6 +414,49 @@ editar, paquetes y pagos.
 
 ## Historial
 
+### 28 dic 2026 · Entregas: cinco temas y portada en la página del cliente (sin publicar)
+
+**Qué hace.**
+- La página `/e/<código>` se abre con una **portada** (foto grande, nombre de
+  la tarjeta, fecha de la sesión y «Ver mis fotos») y sigue con las fotos, en
+  uno de **cinco temas**: Marfil (el de partida), Rosa empolvado, Salvia,
+  Cielo y Noche. Cada uno tiene su portada, su letra y su cuadrícula; las
+  fotos nunca se recortan en la cuadrícula. También lo llevan «Guardar en mis
+  fotos», la foto en grande y la página de un enlace cerrado.
+- **Ajustes → Entregas**: el tema de todas, con un ejemplo de cada uno.
+- **En la entrega**, «Tema y portada»: la foto, la parte que siempre se ve y
+  un tema distinto si se quiere, con la vista previa de ordenador y móvil.
+
+**Decisiones.**
+- Colores fijos por tema (Osvaldo): el logo sale, el color de marca no.
+- Elegir en una entrega el tema del estudio la deja «sin tema propio»: si
+  después se cambia en Ajustes, lo sigue.
+- `deliveries.cover_photo_id` no tiene clave foránea a propósito: una segunda
+  relación entre las dos tablas haría ambiguas las consultas que ya usa la app
+  publicada. Lo comprueba el servidor; si la foto se quita, vale la primera, y
+  si se sube corregida con el mismo nombre sigue siendo la portada.
+- En «Noche» el logo va sobre una placa clara: casi todos son oscuros.
+- Los ejemplos de Ajustes (`public/entregas/`) son fotos hechas con IA, sin
+  clientes reales.
+
+**Dónde.** Migración `20261228180000_delivery_themes.sql` (ya aplicada, solo
+añade), `lib/delivery-themes.ts`, `components/delivery.css`,
+`delivery-cover.tsx`, `delivery-preview.tsx`, `delivery-theme-picker.tsx`,
+`delivery-fonts.ts` (las letras las sirve la app, nada de Google en la
+página), `entregas/[deliveryId]/components/delivery-look.tsx`.
+
+**Cómo se probó.** 522 tests unitarios (contraste de los cinco temas incluido),
+tipos, Biome y build. En el navegador, en local: `entrega-temas` (nueva, 63
+comprobaciones: cada tema en móvil y ordenador, nombre larguísimo, logo,
+portada corregida y quitada), `entrega-cliente` 35, `entrega-descargas` 19,
+`entregas` 27, `carga` 67, `modulos` 22, `guias` 32, `ajustes` 23, `marca` 68
+y `galeria` 12. Falta la pasada en producción al publicar.
+
+**De paso.** Las pruebas del navegador elegían al azar el puerto de Chrome y,
+corriendo varias a la vez, una podía acabar manejando el Chrome de otra (dio
+fallos falsos en `entrega-cliente`). Ahora Chrome toma un puerto libre
+(`lib/entorno.mjs`). Las tres pruebas de Entregas usan ya `tempDir`.
+
 ### 28 dic 2026 · Entrega de prueba para teléfonos reales en «Tu Estudio»
 
 - El módulo Entregas está encendido solo en el estudio demo «Tu Estudio»
@@ -421,11 +467,12 @@ editar, paquetes y pagos.
   grupos (10, 10, 9 y 7), a tamaño completo; el ZIP trae las 36 idénticas.
   Falta la prueba en teléfonos de verdad.
 - **Al terminar:** borrar la tarjeta y apagar el módulo en ese estudio.
-- **Idea de Osvaldo, sin decidir:** temas para la página del cliente (tonos
+- **Idea de Osvaldo:** temas para la página del cliente (tonos
   pastel, letras elegantes) y una portada que se elige.
   Muestra de cinco temas en ordenador y móvil (Marfil, Rosa empolvado, Salvia,
-  Cielo y Noche), sin programar nada:
-  https://claude.ai/artifact/RxCCifBo2oqx5r7iPAgFcU (privada). Falta que elija.
+  Cielo y Noche):
+  https://claude.ai/artifact/RxCCifBo2oqx5r7iPAgFcU (privada). Elegidos los
+  cinco, con colores fijos (entrada siguiente).
 
 ### 28 dic 2026 · Pruebas del navegador: ya no dejan perfiles de Chrome en la carpeta temporal
 

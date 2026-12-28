@@ -90,7 +90,7 @@ La portada no está en Marca: es de cada formulario. Se pone en [Ajustes → For
 
 ### Entregas
 
-[Ajustes → Entregas](/ajustes/entregas): cuántos días tiene el cliente para descargar sus fotos finales (30, 90 o 365) y cuánto espacio llevas usado.
+[Ajustes → Entregas](/ajustes/entregas): el tema de la página donde el cliente recibe sus fotos finales (Marfil, Rosa empolvado, Salvia, Cielo o Noche), cuántos días tiene el cliente para descargarlas (30, 90 o 365) y cuánto espacio llevas usado.
 
 ### Editor
 

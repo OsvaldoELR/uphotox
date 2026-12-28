@@ -7,11 +7,10 @@
 // all, a member without the permission gets a 404 and another studio's
 // delivery cannot be opened. Temporary studio with real objects in R2.
 import { createHash } from "node:crypto";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { crc32 } from "node:zlib";
-import { APP, admin, browser, check, env, fail, finish, logs, require, sharp, signInAs, sleep, waitFor } from "../lib/entorno.mjs";
+import { APP, admin, browser, check, env, fail, finish, logs, require, sharp, signInAs, sleep, tempDir, waitFor } from "../lib/entorno.mjs";
 
 const { AwsClient } = require("aws4fetch");
 const r2 = new AwsClient({ accessKeyId: env.R2_ACCESS_KEY_ID, secretAccessKey: env.R2_SECRET_ACCESS_KEY, service: "s3", region: "auto" });
@@ -24,7 +23,7 @@ const stamp = Date.now();
 const users = [];
 const studios = [];
 const keys = new Set();
-const dir = mkdtempSync(join(tmpdir(), "uphotox-fotos-"));
+const dir = tempDir("fotos");
 let S;
 let M;
 
@@ -104,7 +103,7 @@ try {
   check("with a 2048 px copy and a 600 px thumbnail", pMeta.width === 2048 && tMeta.width === 600, `${pMeta.width} ${tMeta.width}`);
   await waitFor(() => S.evaluate(`document.querySelectorAll("[data-delivery-photos] img").length === 2`));
   const shown = await S.images();
-  check("both show on the screen, in file order", shown.ok === 2 && (await S.evaluate(`[...document.querySelectorAll("[data-delivery-photos] img")].map((i) => i.alt).join()`)) === "DSC_0002.jpg,DSC_0010.jpg", JSON.stringify(shown));
+  check("both show on the screen, in file order", shown.ok === shown.total && (await S.evaluate(`[...document.querySelectorAll("[data-delivery-photos] img")].filter((i) => i.naturalWidth > 0).length`)) === 2 && (await S.evaluate(`[...document.querySelectorAll("[data-delivery-photos] img")].map((i) => i.alt).join()`)) === "DSC_0002.jpg,DSC_0010.jpg", JSON.stringify(shown));
   await S.shot("entregas-estudio.png");
 
   // The same file again, then a corrected version of it.
@@ -145,7 +144,7 @@ try {
 
   // Settings.
   await S.go(`${APP}/ajustes/entregas`, 5000);
-  check("Ajustes → Entregas: 90 days", (await S.evaluate(`document.querySelector('[aria-pressed="true"]')?.textContent`)) === "90 días");
+  check("Ajustes → Entregas: 90 days", (await S.evaluate(`document.querySelector('[aria-pressed="true"]:not([data-choose-theme])')?.textContent`)) === "90 días");
   await S.press("30 días");
   check("30 days is saved", Boolean(await waitFor(async () => (await admin.from("studios").select("delivery_days").eq("id", studio.id).single()).data.delivery_days === 30)));
 
@@ -194,7 +193,6 @@ try {
   console.log(`--- browser errors:\n${logs.join("\n") || "(none)"}`);
   for (const id of studios) await admin.from("studios").delete().eq("id", id);
   for (const id of users) await admin.auth.admin.deleteUser(id).catch(() => {});
-  rmSync(dir, { recursive: true, force: true });
   await Promise.all([...keys].map((key) => r2.fetch(`${bucket}/${key}`, { method: "DELETE" }).catch(() => {})));
   for (const id of studios) await admin.from("storage_deletions").delete().like("object_key", `entregas/${id}/%`);
   finish();

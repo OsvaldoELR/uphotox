@@ -180,15 +180,17 @@ export const browser = async (
     userAgent = null,
   } = {}
 ) => {
-  const port = 9300 + Math.floor(Math.random() * 600);
   const flags = isolation ? [] : ["--disable-site-isolation-trials", "--disable-features=IsolateOrigins,site-per-process"];
   const profile = tempDir(name);
-  const proc = spawn(CHROME, ["--headless=new", "--disable-gpu", ...flags, `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, "about:blank"]);
+  const proc = spawn(CHROME, ["--headless=new", "--disable-gpu", ...flags, "--remote-debugging-port=0", `--user-data-dir=${profile}`, "about:blank"]);
   temps.set(profile, proc);
   let target;
   for (let i = 0; i < 200 && !target; i++) {
     await sleep(200);
     try {
+      // Port 0: Chrome takes a free one and writes it in its profile. A
+      // random one could be another test's, and we would drive its browser.
+      const port = readFileSync(join(profile, "DevToolsActivePort"), "utf8").split("\n")[0];
       target = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find((t) => t.type === "page");
     } catch {}
   }

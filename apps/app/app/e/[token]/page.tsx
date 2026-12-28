@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { GalleryUnavailable } from "@/app/g/[token]/components/gallery-unavailable";
-import { BrandStyle } from "@/components/studio-brand";
+import { DeliveryStudio } from "@/components/delivery-cover";
+import { DELIVERY_THEME_FONTS } from "@/components/delivery-fonts";
 import { UpdateNotice } from "@/components/update-notice";
 import { deadlineLabel } from "@/lib/delivery";
+import { deliveryThemeStylesheet } from "@/lib/delivery-themes";
 import { ClientDeliveryView } from "./components/client-delivery";
 import { type ClientDelivery, loadClientDelivery } from "./data";
 
@@ -28,7 +29,7 @@ export const generateMetadata = async ({
   const description = delivery
     ? `Las fotos de ${delivery.cardTitle}, para ver y descargar.`
     : "Este enlace no existe.";
-  const cover = delivery?.photos[0]?.previewUrl;
+  const cover = delivery?.cover?.photo.previewUrl;
 
   return {
     title: { absolute: title },
@@ -91,14 +92,32 @@ const ClientDeliveryPage = async ({ params }: ClientDeliveryPageProperties) => {
 
   return (
     <>
-      <BrandStyle color={delivery.brand.color} />
+      {/* Built only from the theme's fixed values (lib/delivery-themes.ts). */}
+      <style>
+        {deliveryThemeStylesheet(
+          delivery.theme,
+          DELIVERY_THEME_FONTS[delivery.theme]
+        )}
+      </style>
       {closed ? (
-        <GalleryUnavailable
-          {...closed}
-          logoUrl={delivery.brand.logoUrl}
-          studioName={delivery.studioName}
-          whatsappUrl={delivery.whatsappUrl}
-        />
+        <main className="entrega entrega-closed" data-theme={delivery.theme}>
+          <DeliveryStudio
+            logoUrl={delivery.brand.logoUrl}
+            name={delivery.studioName}
+          />
+          <h1>{closed.title}</h1>
+          <p>{closed.message}</p>
+          {delivery.whatsappUrl ? (
+            <a
+              className="entrega-button"
+              href={delivery.whatsappUrl}
+              rel="noopener"
+              target="_blank"
+            >
+              Escribir por WhatsApp
+            </a>
+          ) : null}
+        </main>
       ) : (
         <>
           <ClientDeliveryView

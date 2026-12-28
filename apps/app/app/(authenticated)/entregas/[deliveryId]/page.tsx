@@ -3,9 +3,16 @@ import { isStorageConfigured, signedGetUrls } from "@repo/storage";
 import { deliveryPhotoKeys } from "@repo/storage/delivery";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { deliveryState, MAX_DELIVERY_PHOTOS } from "@/lib/delivery";
+import { DELIVERY_THEME_FONTS } from "@/components/delivery-fonts";
+import { studioBrand } from "@/lib/brand-assets";
+import {
+  deliveryState,
+  MAX_DELIVERY_PHOTOS,
+  sessionDateLabel,
+} from "@/lib/delivery";
 import { loadStudioStorage } from "@/lib/delivery-data";
 import { clientDeliveryUrl } from "@/lib/delivery-link";
+import { deliveryTheme, isDeliveryTheme } from "@/lib/delivery-themes";
 import { isEmailEnabled } from "@/lib/email";
 import { compareFileNames } from "@/lib/gallery";
 import { requireStudio } from "@/lib/studio";
@@ -41,13 +48,13 @@ const DeliveryPage = async ({ params }: DeliveryPageProperties) => {
     supabase
       .from("deliveries")
       .select(
-        "id, studio_id, token, status, expires_at, first_viewed_at, downloaded_at, purged_at, studio:studios(delivery_days), card:cards!deliveries_card_id_studio_id_fkey(id, title, board_id, client:clients(full_name, email, phone))"
+        "id, studio_id, token, status, expires_at, first_viewed_at, downloaded_at, purged_at, theme, cover_photo_id, cover_x, cover_y, studio:studios(name, delivery_days, delivery_theme, brand_logo_path), card:cards!deliveries_card_id_studio_id_fkey(id, title, board_id, session_at, session_pending, client:clients(full_name, email, phone))"
       )
       .eq("id", deliveryId)
       .maybeSingle(),
     supabase
       .from("delivery_photos")
-      .select("id, file_name, bytes")
+      .select("id, file_name, bytes, width, height")
       .eq("delivery_id", deliveryId)
       .not("uploaded_at", "is", null)
       .limit(MAX_DELIVERY_PHOTOS),
@@ -63,17 +70,18 @@ const DeliveryPage = async ({ params }: DeliveryPageProperties) => {
   const photos = [...(rows ?? [])].sort((a, b) =>
     compareFileNames(a.file_name, b.file_name)
   );
-  const thumbnails =
+  // Thumbnail and screen copy of each (the cover's preview needs the second).
+  const urls =
     storageReady && !delivery.purged_at && photos.length
       ? await signedGetUrls(
-          photos.map(
-            (photo) =>
-              deliveryPhotoKeys({
-                studioId: delivery.studio_id,
-                deliveryId,
-                id: photo.id,
-              }).thumbnail
-          )
+          photos.flatMap((photo) => {
+            const keys = deliveryPhotoKeys({
+              studioId: delivery.studio_id,
+              deliveryId,
+              id: photo.id,
+            });
+            return [keys.thumbnail, keys.preview];
+          })
         )
       : [];
 
@@ -107,11 +115,27 @@ const DeliveryPage = async ({ params }: DeliveryPageProperties) => {
           clientName: card.client?.full_name ?? null,
         }}
         deliveryId={delivery.id}
+        look={{
+          choice: {
+            photoId: delivery.cover_photo_id,
+            x: delivery.cover_x,
+            y: delivery.cover_y,
+          },
+          date: sessionDateLabel(card, context.studio.timeZone),
+          fonts: DELIVERY_THEME_FONTS,
+          logoUrl: studioBrand(delivery.studio).logoUrl,
+          studioName: delivery.studio?.name ?? "",
+          studioTheme: deliveryTheme(null, delivery.studio?.delivery_theme),
+          theme: isDeliveryTheme(delivery.theme) ? delivery.theme : null,
+        }}
         photos={photos.map((photo, index) => ({
           id: photo.id,
           fileName: photo.file_name,
           bytes: photo.bytes,
-          thumbnailUrl: thumbnails[index] ?? null,
+          width: photo.width,
+          height: photo.height,
+          thumbnailUrl: urls[index * 2] ?? null,
+          previewUrl: urls[index * 2 + 1] ?? null,
         }))}
         share={{
           client: {

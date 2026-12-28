@@ -7,11 +7,10 @@
 // Needs `npm install` in services/entregas and the app started with
 // servidor.mjs, on port 3000 (R2's CORS).
 import { createHash } from "node:crypto";
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { crc32 } from "node:zlib";
-import { APP, admin, browser, check, env, fail, finish, logs, require, sharp, signInAs, sleep, waitFor } from "../lib/entorno.mjs";
+import { APP, admin, browser, check, env, fail, finish, logs, require, sharp, signInAs, sleep, tempDir, waitFor } from "../lib/entorno.mjs";
 import { LOCAL_ZIP_PORT, LOCAL_ZIP_TOKEN } from "../lib/entregas-local.mjs";
 
 const SERVICE = new URL("../../../services/entregas/", import.meta.url);
@@ -27,12 +26,6 @@ const stamp = Date.now();
 const token = `todas${stamp}`.padEnd(43, "x");
 const page = `${APP}/e/${token}`;
 const keys = [];
-const folders = [];
-const folder = (name) => {
-  const dir = mkdtempSync(join(tmpdir(), `uphotox-${name}-`));
-  folders.push(dir);
-  return dir;
-};
 // Chrome's own component updates (a .crx it calls «downloads.htm») land in
 // the same folder now and then: not the page's.
 const saved = (dir) => readdirSync(dir).filter((name) => !(name.endsWith(".crdownload") || name.startsWith("downloads.htm")));
@@ -90,12 +83,12 @@ try {
   check("the studio's own ZIP does not count", !(await read()).downloaded_at);
 
   // A computer: one ZIP.
-  const zipDir = folder("zip");
+  const zipDir = tempDir("zip");
   const C = await browser("ordenador", { width: 1280, downloads: zipDir });
   open.push(C);
   await C.go(page, 6000);
   const buttons = await C.evaluate(`[...document.querySelectorAll("[data-zip], [data-save-photos]")].map((b) => b.textContent.trim())`);
-  check("a computer gets one button, with its size", buttons.length === 1 && /^Descargar todas · [\d,.]+ (KB|MB)$/.test(buttons[0]), JSON.stringify(buttons));
+  check("a computer gets one button, with its size", buttons.length === 1 && /^Descargar todas \([\d,.]+ (KB|MB)\)$/.test(buttons[0]), JSON.stringify(buttons));
   await C.shot("entrega-descargas-ordenador.png");
   await C.click("[data-zip]");
   const zip = await waitFor(() => saved(zipDir).find((name) => name.endsWith(".zip")), 30_000);
@@ -126,7 +119,7 @@ try {
       window.shared.push(files.map((f) => [f.name, f.size, f.type]));
     };` });
   await I.go(page, 6000);
-  check("the iPhone offers its gallery first, then the ZIP", JSON.stringify(await I.evaluate(`[...document.querySelectorAll("[data-zip], [data-save-photos]")].map((b) => b.textContent.trim().split(" · ")[0])`)) === '["Guardar en mis fotos","Descargar todas"]');
+  check("the iPhone offers its gallery first, then the ZIP", JSON.stringify(await I.evaluate(`[...document.querySelectorAll("[data-zip], [data-save-photos]")].map((b) => b.textContent.trim().split(" (")[0])`)) === '["Guardar en mis fotos","Descargar todas"]');
   check("fits the phone", await I.evaluate("document.documentElement.scrollWidth <= 390"));
   await I.shot("entrega-descargas-movil.png");
   const dialog = (B) => B.evaluate(`document.querySelector("[data-save-dialog]")?.innerText ?? ""`);
@@ -147,7 +140,7 @@ try {
   check("the originals reached the share sheet, each once", shared.length === 2 && new Set(shared.flat().map(([name]) => name)).size === COUNT && shared.flat().every(([name, size, type]) => size === originals[names.indexOf(name)].length && type === "image/jpeg"), JSON.stringify(shared.map((group) => group.length)));
 
   // Android: downloads, which its gallery shows.
-  const androidDir = folder("android");
+  const androidDir = tempDir("android");
   const D = await browser("android", { width: 390, height: 844, mobile: true, touch: true, userAgent: ANDROID, downloads: androidDir });
   open.push(D);
   await D.go(page, 6000);
@@ -176,6 +169,5 @@ try {
   await Promise.all(keys.map((key) => r2.fetch(`${bucket}/${key}`, { method: "DELETE" }).catch(() => {})));
   if (studio) await admin.from("storage_deletions").delete().like("object_key", `entregas/${studio.id}/%`);
   await sleep(500);
-  for (const dir of folders) rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
   finish();
 }

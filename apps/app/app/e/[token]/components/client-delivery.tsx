@@ -1,12 +1,11 @@
 "use client";
 
-import { Button } from "@repo/design-system/components/ui/button";
 import { DownloadIcon, MessageCircleIcon } from "lucide-react";
 import Image from "next/image";
-import { useCallback, useEffect, useState } from "react";
+import { type CSSProperties, useCallback, useEffect, useState } from "react";
 import { markDeliveryViewed } from "@/app/actions/client-delivery";
 import { PhotoViewer } from "@/app/g/[token]/components/photo-viewer";
-import { StudioMark } from "@/components/studio-brand";
+import { DeliveryCover, DeliveryStudio } from "@/components/delivery-cover";
 import { formatBytes } from "@/lib/delivery";
 import type { ClientDelivery, DeliveredPhoto } from "../data";
 import { DownloadAll } from "./download-all";
@@ -29,7 +28,7 @@ const PhotoTile = ({
 
   return (
     <li
-      className="relative overflow-hidden bg-secondary"
+      className="entrega-tile"
       // Grow well above 1 in all: below it, flex leaves part of the row empty.
       style={{
         flexGrow: ratio * 100,
@@ -38,7 +37,7 @@ const PhotoTile = ({
     >
       <button
         aria-label={`Ver ${photo.name}`}
-        className="block w-full focus-visible:outline-2 focus-visible:outline-signal-ink focus-visible:-outline-offset-2"
+        className="entrega-photo"
         onClick={onOpen}
         style={{ aspectRatio: ratio }}
         type="button"
@@ -58,11 +57,13 @@ const PhotoTile = ({
       {/* A plain link: the server answers with the file as an attachment. */}
       <a
         aria-label={`Descargar ${photo.name}`}
-        className="absolute right-2 bottom-2 flex size-11 items-center justify-center rounded-full bg-black/55 text-white transition-colors hover:bg-black/75"
+        className="entrega-chip"
         data-download={photo.id}
         href={downloadUrl(token, photo)}
       >
-        <DownloadIcon className="size-5" />
+        <span>
+          <DownloadIcon />
+        </span>
       </a>
     </li>
   );
@@ -77,7 +78,7 @@ export const ClientDeliveryView = ({
   readonly deadline: string | null;
   readonly delivery: ClientDelivery;
 }) => {
-  const { photos, token } = delivery;
+  const { brand, cover, photos, studioName, theme, token } = delivery;
   const [open, setOpen] = useState<number | null>(null);
   const close = useCallback(() => setOpen(null), []);
 
@@ -87,66 +88,92 @@ export const ClientDeliveryView = ({
     });
   }, [token]);
 
-  return (
-    <main className="mx-auto flex min-h-dvh max-w-7xl flex-col gap-6 px-3 pt-6 pb-16 sm:px-6 sm:pt-10">
-      <header className="grid gap-4 px-1">
-        <StudioMark
-          logoUrl={delivery.brand.logoUrl}
-          studioName={delivery.studioName}
-        />
-        <div className="grid gap-2">
-          <h1 className="font-black font-mono text-2xl uppercase tracking-[-0.02em] sm:text-4xl">
-            {delivery.cardTitle}
-          </h1>
-          <p className="max-w-prose text-muted-foreground text-sm">
-            {photos.length === 1
-              ? "Tu foto está lista"
-              : `Tus ${photos.length} fotos están listas`}
-            . Toca una para verla en grande, o descárgala en alta resolución con
-            su flecha.
-          </p>
-        </div>
-        <DownloadAll photos={photos} token={token} zips={delivery.zips} />
-        <div className="flex flex-wrap items-center gap-3">
-          {deadline ? (
-            <p
-              className="border border-signal-ink/30 px-3 py-1.5 font-mono text-[11px] text-signal-ink uppercase tracking-[0.12em]"
-              data-deadline
-            >
-              Disponibles hasta el {deadline}
-            </p>
-          ) : null}
-          {delivery.whatsappUrl ? (
-            <Button asChild size="sm" variant="outline">
-              <a href={delivery.whatsappUrl} rel="noopener" target="_blank">
-                <MessageCircleIcon className="size-4" />
-                Escribir al estudio
-              </a>
-            </Button>
-          ) : null}
-        </div>
-      </header>
-
-      {/* Rows aim at this height; each photo keeps its own proportions. */}
-      <ul
-        className="flex flex-wrap gap-1.5 [--row-height:150px] sm:gap-2 sm:[--row-height:200px]"
-        data-delivered-photos
+  const write = (className: string) =>
+    delivery.whatsappUrl ? (
+      <a
+        className={`entrega-button ${className}`}
+        href={delivery.whatsappUrl}
+        rel="noopener"
+        target="_blank"
       >
-        {photos.map((photo, index) => (
-          <PhotoTile
-            key={photo.id}
-            onOpen={() => setOpen(index)}
-            photo={photo}
-            token={token}
-          />
-        ))}
-        {/* Takes the rest of the last row, so its photos are not stretched
-            (on a phone they fill it). */}
-        <li
-          aria-hidden="true"
-          className="hidden h-0 grow-[99999] basis-0 sm:block"
+        <MessageCircleIcon />
+        Escribir al estudio
+      </a>
+    ) : null;
+
+  return (
+    <main
+      className="entrega min-h-dvh"
+      data-theme={theme}
+      style={{ "--cover-screen": "100svh" } as CSSProperties}
+    >
+      {cover ? (
+        <DeliveryCover
+          action={
+            <a className="entrega-button" data-solid href="#fotos">
+              {photos.length === 1 ? "Ver mi foto" : "Ver mis fotos"}
+            </a>
+          }
+          date={delivery.sessionDate}
+          logoUrl={brand.logoUrl}
+          photo={{
+            alt: `Portada de ${delivery.cardTitle}`,
+            height: cover.photo.height,
+            position: cover.position,
+            url: cover.photo.previewUrl,
+            width: cover.photo.width,
+          }}
+          studioName={studioName}
+          theme={theme}
+          title={delivery.cardTitle}
         />
-      </ul>
+      ) : null}
+
+      <div className="entrega-body">
+        <section className="entrega-bar" id="fotos">
+          <div>
+            <h2>
+              {photos.length === 1
+                ? "Tu foto está lista"
+                : `Tus ${photos.length} fotos están listas`}
+            </h2>
+            {deadline ? (
+              <p data-deadline>
+                {photos.length === 1 ? "Disponible" : "Disponibles"} hasta el{" "}
+                {deadline}
+              </p>
+            ) : null}
+          </div>
+          <div className="entrega-actions">
+            {write("entrega-only-wide")}
+            <DownloadAll photos={photos} token={token} zips={delivery.zips} />
+          </div>
+        </section>
+
+        {/* Rows aim at --row-height; each photo keeps its own proportions. */}
+        <ul className="entrega-photos" data-delivered-photos>
+          {photos.map((photo, index) => (
+            <PhotoTile
+              key={photo.id}
+              onOpen={() => setOpen(index)}
+              photo={photo}
+              token={token}
+            />
+          ))}
+          {/* Takes the rest of the last row, so its photos are not stretched
+              (on a phone they fill it). */}
+          <li
+            aria-hidden="true"
+            className="hidden h-0 grow-[99999] basis-0 md:block"
+          />
+        </ul>
+      </div>
+
+      <footer className="entrega-foot">
+        <DeliveryStudio logoUrl={brand.logoUrl} name={studioName} />
+        <p>Gracias por confiar en nosotros</p>
+        {write("entrega-only-phone")}
+      </footer>
 
       {open === null ? null : (
         <PhotoViewer
@@ -155,11 +182,12 @@ export const ClientDeliveryView = ({
 
             return current ? (
               <a
-                className="flex h-12 items-center gap-2 rounded-full bg-signal px-6 font-bold font-mono text-primary-foreground text-xs uppercase tracking-[0.14em]"
+                className="entrega-button"
+                data-solid
                 href={downloadUrl(token, current)}
               >
-                <DownloadIcon className="size-5" />
-                Descargar · {formatBytes(current.bytes)}
+                <DownloadIcon />
+                Descargar ({formatBytes(current.bytes)})
               </a>
             ) : null;
           }}

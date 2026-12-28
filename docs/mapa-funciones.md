@@ -223,6 +223,8 @@ Tareas). Antes de v0.26.0 eran «Campañas» y «Seguimientos» por separado;
 | Recordatorio cuando quedan 7 días y no ha descargado | `GET /api/cron/campaigns` | `CRON_SECRET` | `lib/delivery-notify.tsx` (`sendDeliveryReminders`) | 🧪 `delivery-reminders.test.ts`, `delivery-emails.test.tsx` |
 | Los correos de etapa llevan el enlace de la entrega abierta | — | — | `lib/notify.tsx`, `openDeliveryUrlForCard` | `entrega-cliente` |
 | Borrar las fotos 7 días después de caducar | `GET /api/cron/purge` | `CRON_SECRET` | `purgeDeliveries` (`lib/delivery-data.ts`), RPC `purge_delivery_photos` | `entrega-cliente` |
+| Temas de la página del cliente (Marfil, Rosa empolvado, Salvia, Cielo, Noche; colores fijos, con el logo) | `/ajustes/entregas` (todas), `/entregas/<id>` (una) | `settings.manage` / `deliveries.manage` | `lib/delivery-themes.ts`, `components/delivery.css`, `delivery-cover.tsx`, `delivery-fonts.ts`, `delivery-theme-picker.tsx`; `updateDeliveryTheme`, `updateDeliveryLook` | `entrega-temas` · 🧪 `delivery-themes.test.ts` |
+| Portada: foto elegida y parte que siempre se ve, con vista previa de ordenador y móvil | `/entregas/<id>` | `deliveries.manage` | `entregas/[deliveryId]/components/delivery-look.tsx`, `components/delivery-preview.tsx` | `entrega-temas` |
 | Días para descargar (30, 90 o 365) | `/ajustes/entregas` | `settings.manage` | `ajustes/entregas/` | `entregas` |
 | Borrado diario de subidas sin terminar | `GET /api/cron/purge` | `CRON_SECRET` | `lib/delivery-data.ts` | `entregas` |
 

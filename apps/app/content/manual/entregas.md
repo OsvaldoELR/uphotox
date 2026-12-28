@@ -29,6 +29,20 @@ Cosas que conviene saber:
 - Una foto que ya está subida se salta. Si corriges una, súbela con el mismo nombre y sustituye a la anterior.
 - Puedes quitar o añadir fotos también después de enviarla.
 
+## Tema y portada
+
+La entrega se abre con una portada: una foto grande, el nombre de la sesión, su fecha y el botón «Ver mis fotos». En la entrega, el apartado «Tema y portada» te la enseña tal como se verá en un ordenador y en un móvil, y ahí eliges:
+
+- **Foto de portada**: toca la que quieras. Si no eliges ninguna, es la primera.
+- **Parte que siempre se ve**: toca lo más importante de la foto, por ejemplo la cara. Cada pantalla recorta la foto alrededor de ese punto.
+- **Tema**: los colores, la letra y la forma de la página. Hay cinco: Marfil, Rosa empolvado, Salvia, Cielo y Noche.
+
+Pulsa «Guardar tema y portada» para que el cliente lo vea. Puedes cambiarlo también después de enviarla.
+
+El tema de todas tus entregas se elige en [Ajustes → Entregas](/ajustes/entregas); Marfil es el de partida. El de una entrega concreta manda sobre el del estudio. Los colores de cada tema son fijos: sale tu logo, pero no el color de tu marca.
+
+El nombre de la portada es el de la tarjeta, y la fecha, la de su sesión. Si la tarjeta no tiene fecha, no sale ninguna.
+
 ## Enviar al cliente
 
 En la entrega, pulsa «Enviar al cliente» y confirma. Entonces:
@@ -41,7 +55,7 @@ Si el cliente no tiene correo, usa «Copiar enlace» o «WhatsApp» para mandár
 
 ## Qué ve el cliente
 
-Una página con tu logo y tu color, donde puede:
+Una página con tu logo, la portada y el tema que elegiste, donde puede:
 
 - Ver cada foto en grande y descargarla con su nombre original.
 - **En el ordenador**, pulsar «Descargar todas»: baja un archivo ZIP con todas las fotos. Si pesan más de 2 GB, sale en varias partes.
@@ -75,5 +89,7 @@ Tu plan incluye **100 GB** para entregas, y 5 GB durante la prueba gratis. La ba
 **¿Puedo seguir usando Google Fotos?** Sí. El campo «Álbum de entrega» de la tarjeta sigue ahí. Si la tarjeta tiene una entrega enviada, los correos al cliente llevan ese enlace en lugar del álbum.
 
 **El cliente dice que el enlace no funciona.** Seguramente caducó. Abre la entrega y pulsa «Alargar el plazo»: el mismo enlace vuelve a funcionar, siempre que las fotos no se hayan borrado ya.
+
+**¿Puedo poner otro nombre en la portada?** Cambia el nombre de la tarjeta en su tablero: la portada usa ese.
 
 **¿Se pueden entregar videos?** Todavía no, solo fotos en JPG.

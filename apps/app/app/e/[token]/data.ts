@@ -5,10 +5,17 @@ import { deliveryPhotoKeys } from "@repo/storage/delivery";
 import { cache } from "react";
 import { type StudioBrand, studioBrand } from "@/lib/brand-assets";
 import { safeTimeZone } from "@/lib/dates";
-import type { DeliveryState } from "@/lib/delivery";
+import { type DeliveryState, sessionDateLabel } from "@/lib/delivery";
 import { zipParts } from "@/lib/delivery-download";
 import { isZipConfigured, loadDeliveredFiles } from "@/lib/delivery-files";
 import { deliveryByToken } from "@/lib/delivery-link";
+import {
+  coverFocus,
+  coverPhoto,
+  type DeliveryThemeKey,
+  deliveryTheme,
+  focusPosition,
+} from "@/lib/delivery-themes";
 import { baseName } from "@/lib/gallery";
 import { whatsappUrl } from "@/lib/whatsapp";
 
@@ -27,10 +34,18 @@ export interface DeliveredPhoto {
 export interface ClientDelivery {
   readonly brand: StudioBrand;
   readonly cardTitle: string;
+  readonly cover: {
+    readonly photo: DeliveredPhoto;
+    /** CSS object-position. */
+    readonly position: string;
+  } | null;
   readonly expiresAt: string | null;
   readonly photos: DeliveredPhoto[];
+  /** «14 de noviembre de 2026», or null when the card has no firm date. */
+  readonly sessionDate: string | null;
   readonly state: DeliveryState | "paused";
   readonly studioName: string;
+  readonly theme: DeliveryThemeKey;
   readonly timeZone: string;
   readonly token: string;
   readonly whatsappUrl: string | null;
@@ -80,6 +95,13 @@ export const loadClientDelivery = cache(
       state === "open" && isStorageConfigured()
         ? await loadPhotos(delivery.studio_id, delivery.id)
         : [];
+    const timeZone = safeTimeZone(studio.timezone);
+    const choice = {
+      photoId: delivery.cover_photo_id,
+      x: delivery.cover_x,
+      y: delivery.cover_y,
+    };
+    const cover = coverPhoto(photos, choice.photoId);
 
     return {
       token,
@@ -88,7 +110,12 @@ export const loadClientDelivery = cache(
       studioName: studio.name,
       brand: studioBrand(studio),
       expiresAt: delivery.expires_at,
-      timeZone: safeTimeZone(studio.timezone),
+      timeZone,
+      theme: deliveryTheme(delivery.theme, studio.delivery_theme),
+      cover: cover
+        ? { photo: cover, position: focusPosition(coverFocus(cover, choice)) }
+        : null,
+      sessionDate: sessionDateLabel(card, timeZone),
       photos,
       // One photo needs no ZIP: it has its own button.
       zips:

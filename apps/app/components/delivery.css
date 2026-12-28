@@ -1,0 +1,730 @@
+/* The client's delivery page in its five themes (lib/delivery-themes.ts).
+   Colours, fonts and corners arrive as custom properties; here, what each
+   theme does with them. Sizes answer to the container and not to the window,
+   so the studio's previews (components/delivery-cover.tsx) are the same
+   cover, only smaller. */
+
+.entrega {
+  font-family: var(--font-geist-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--foreground);
+  background: var(--background);
+}
+
+/* ── Buttons (also inside dialogs, outside .entrega) ─────────── */
+
+.entrega-button {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 8px 26px;
+  font-family: var(--font-geist-sans);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--signal);
+  text-align: center;
+  border: 1px solid var(--signal);
+  border-radius: var(--entrega-button-radius);
+  transition:
+    background-color 160ms ease,
+    opacity 160ms ease;
+}
+
+.entrega-button:hover {
+  background: color-mix(in oklab, var(--signal) 10%, transparent);
+}
+
+.entrega-button[data-solid] {
+  color: var(--primary-foreground);
+  background: var(--signal);
+}
+
+.entrega-button[data-solid]:hover {
+  background: color-mix(in oklab, var(--signal) 88%, var(--foreground));
+}
+
+.entrega-button:disabled {
+  opacity: 0.5;
+}
+
+.entrega-button:focus-visible,
+.entrega-chip:focus-visible,
+.entrega-photo:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 3px;
+}
+
+.entrega-button svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.5;
+}
+
+/* ── Studio name or logo ─────────────────────────────────────── */
+
+.entrega-studio {
+  font-family: var(--entrega-display);
+  font-size: 22px;
+  line-height: 1.2;
+}
+
+.entrega-studio img {
+  display: block;
+  width: auto;
+  max-width: 200px;
+  height: 52px;
+  object-fit: contain;
+}
+
+/* Logos are drawn for light paper. */
+.entrega[data-theme="noche"] .entrega-studio:has(img) {
+  padding: 10px 14px;
+  background: var(--foreground);
+}
+
+.entrega[data-theme="rosa"] .entrega-studio {
+  font-family: var(--font-geist-sans);
+  font-size: 19px;
+}
+
+/* ── Cover ───────────────────────────────────────────────────── */
+
+.entrega-cover {
+  container: entrega-cover / inline-size;
+}
+
+.entrega-cover-frame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.entrega-cover-photo {
+  overflow: hidden;
+  background: var(--secondary);
+}
+
+.entrega-cover-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.entrega-cover-words {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  align-items: inherit;
+}
+
+.entrega-cover-name {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: inherit;
+}
+
+/* --title-size: as drawn for a short name. --title-room: width there is for
+   it. --title-letter: average width of a letter, in em. */
+.entrega-title {
+  font-family: var(--entrega-display);
+  font-size: min(
+    calc(var(--title-size) * var(--title-scale)),
+    calc(var(--title-room) / (var(--title-word) * var(--title-letter)))
+  );
+  font-weight: 400;
+  line-height: 1.06;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+.entrega-date {
+  font-size: 17px;
+  color: var(--muted-foreground);
+}
+
+/* The photo comes first in the page; these two show the studio above it. */
+.entrega:is([data-theme="marfil"], [data-theme="rosa"]) .entrega-cover-frame
+  > .entrega-studio {
+  order: -1;
+}
+
+/* Marfil: a print on a mat. */
+.entrega[data-theme="marfil"] .entrega-cover-frame {
+  gap: 28px;
+  padding: 28px 20px 52px;
+}
+
+.entrega[data-theme="marfil"] .entrega-cover-photo {
+  width: 100%;
+  height: 456px;
+  padding: 12px;
+  background: var(--card);
+  border: 1px solid #d9cdb6;
+}
+
+.entrega[data-theme="marfil"] .entrega-title {
+  --title-size: 64px;
+  --title-room: calc(100cqw - 40px);
+  --title-letter: 0.5;
+}
+
+@container entrega-cover (min-width: 760px) {
+  .entrega[data-theme="marfil"] .entrega-cover-frame {
+    gap: 36px;
+    padding: 36px 64px 76px;
+  }
+
+  .entrega[data-theme="marfil"] .entrega-cover-photo {
+    max-width: 880px;
+    height: 514px;
+    padding: 20px;
+  }
+
+  .entrega[data-theme="marfil"] .entrega-title {
+    --title-size: 113px;
+    --title-room: calc(100cqw - 128px);
+  }
+}
+
+/* Rosa: an arch and a handwritten name. */
+.entrega[data-theme="rosa"] .entrega-cover-frame {
+  gap: 24px;
+  padding: 28px 20px 48px;
+}
+
+.entrega[data-theme="rosa"] .entrega-cover-photo {
+  width: 306px;
+  max-width: 100%;
+  height: 420px;
+  border-radius: 153px 153px 0 0;
+}
+
+.entrega[data-theme="rosa"] .entrega-cover-name {
+  gap: 4px;
+}
+
+.entrega[data-theme="rosa"] .entrega-title {
+  --title-size: 92px;
+  --title-room: calc(100cqw - 48px);
+  --title-letter: 0.42;
+
+  line-height: 1.1;
+}
+
+@container entrega-cover (min-width: 760px) {
+  .entrega[data-theme="rosa"] .entrega-cover-frame {
+    display: grid;
+    grid-template: auto 1fr / repeat(2, minmax(0, 1fr));
+    gap: 40px;
+    align-items: end;
+    justify-items: start;
+    min-height: 780px;
+    padding: 40px 72px 0;
+    text-align: left;
+  }
+
+  .entrega[data-theme="rosa"] .entrega-studio {
+    align-self: start;
+  }
+
+  .entrega[data-theme="rosa"] .entrega-cover-photo {
+    grid-area: 1 / 2 / span 2;
+    width: 100%;
+    height: 740px;
+    border-radius: 280px 280px 0 0;
+  }
+
+  .entrega[data-theme="rosa"] .entrega-cover-words {
+    align-items: flex-start;
+    padding-bottom: 96px;
+  }
+
+  .entrega[data-theme="rosa"] .entrega-title {
+    --title-size: 184px;
+    --title-room: calc(50cqw - 100px);
+  }
+}
+
+/* Salvia: half photo, half name. */
+.entrega[data-theme="salvia"] .entrega-cover-frame {
+  align-items: stretch;
+  text-align: left;
+}
+
+.entrega[data-theme="salvia"] .entrega-cover-photo {
+  width: 100%;
+  height: 480px;
+}
+
+.entrega[data-theme="salvia"] .entrega-studio {
+  padding: 28px 20px 0;
+}
+
+.entrega[data-theme="salvia"] .entrega-cover-words {
+  align-items: flex-start;
+  padding: 36px 20px 48px;
+}
+
+.entrega[data-theme="salvia"] .entrega-title {
+  --title-size: 84px;
+  --title-room: calc(100cqw - 40px);
+  --title-letter: 0.58;
+
+  letter-spacing: -0.03em;
+}
+
+@container entrega-cover (min-width: 760px) {
+  .entrega[data-theme="salvia"] .entrega-cover-frame {
+    display: grid;
+    grid-template: auto 1fr / repeat(2, minmax(0, 1fr));
+    min-height: 760px;
+  }
+
+  .entrega[data-theme="salvia"] .entrega-cover-photo {
+    position: relative;
+    grid-area: 1 / 1 / span 2;
+    height: 100%;
+  }
+
+  .entrega[data-theme="salvia"] .entrega-cover-photo img {
+    position: absolute;
+    inset: 0;
+  }
+
+  .entrega[data-theme="salvia"] .entrega-studio {
+    grid-column: 2;
+    padding: 48px 64px 0;
+  }
+
+  .entrega[data-theme="salvia"] .entrega-cover-words {
+    grid-column: 2;
+    align-self: end;
+    padding: 40px 64px 64px;
+  }
+
+  .entrega[data-theme="salvia"] .entrega-title {
+    --title-size: 148px;
+    --title-room: calc(50cqw - 128px);
+  }
+}
+
+/* Cielo: a white card over the photo. */
+.entrega[data-theme="cielo"] .entrega-cover-frame {
+  padding: 20px 20px 44px;
+}
+
+.entrega[data-theme="cielo"] .entrega-cover-photo {
+  width: 100%;
+  height: 500px;
+  border-radius: 22px;
+}
+
+.entrega[data-theme="cielo"] .entrega-cover-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  align-items: center;
+  width: calc(100% - 28px);
+  padding: 30px 20px 28px;
+  margin-top: -72px;
+  background: var(--card);
+  border-radius: 22px;
+}
+
+.entrega[data-theme="cielo"] .entrega-cover-words,
+.entrega[data-theme="cielo"] .entrega-cover-name {
+  gap: 18px;
+}
+
+.entrega[data-theme="cielo"] .entrega-studio {
+  font-size: 19px;
+  color: var(--muted-foreground);
+}
+
+.entrega[data-theme="cielo"] .entrega-title {
+  --title-size: 54px;
+  --title-room: calc(100cqw - 108px);
+  --title-letter: 0.52;
+
+  font-weight: 300;
+  letter-spacing: -0.03em;
+}
+
+@container entrega-cover (min-width: 760px) {
+  .entrega[data-theme="cielo"] .entrega-cover-frame {
+    padding: 28px 28px 72px;
+  }
+
+  .entrega[data-theme="cielo"] .entrega-cover-photo {
+    height: 640px;
+    border-radius: 32px;
+  }
+
+  .entrega[data-theme="cielo"] .entrega-cover-card {
+    gap: 22px;
+    width: min(760px, calc(100% - 56px));
+    padding: 44px 56px;
+    margin-top: -104px;
+    border-radius: 32px;
+  }
+
+  .entrega[data-theme="cielo"] .entrega-title {
+    --title-size: 88px;
+    --title-room: 640px;
+  }
+}
+
+/* Noche: the photo fills everything and the name comes out of the dark. */
+.entrega[data-theme="noche"] .entrega-cover-frame {
+  gap: 40px;
+  align-items: flex-start;
+  justify-content: space-between;
+  height: min(780px, var(--cover-screen, 780px));
+  min-height: 560px;
+  padding: 26px 20px 36px;
+  text-align: left;
+}
+
+.entrega[data-theme="noche"] .entrega-cover-photo {
+  position: absolute;
+  inset: 0;
+}
+
+.entrega[data-theme="noche"] .entrega-cover-photo::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: linear-gradient(
+    180deg,
+    rgb(35 29 38 / 55%) 0%,
+    rgb(35 29 38 / 0%) 24%,
+    rgb(35 29 38 / 18%) 46%,
+    rgb(35 29 38 / 90%) 72%,
+    #231d26 100%
+  );
+}
+
+.entrega[data-theme="noche"] .entrega-studio,
+.entrega[data-theme="noche"] .entrega-cover-words {
+  position: relative;
+}
+
+.entrega[data-theme="noche"] .entrega-date {
+  color: var(--foreground);
+}
+
+.entrega[data-theme="noche"] .entrega-title {
+  --title-size: 77px;
+  --title-room: calc(100cqw - 40px);
+  --title-letter: 0.56;
+  font-variation-settings: "opsz" 28;
+
+  color: var(--signal);
+  letter-spacing: -0.025em;
+}
+
+@container entrega-cover (min-width: 760px) {
+  .entrega[data-theme="noche"] .entrega-cover-frame {
+    height: 800px;
+    padding: 40px 56px 56px;
+  }
+
+  .entrega[data-theme="noche"] .entrega-title {
+    --title-size: 159px;
+    --title-room: calc(100cqw - 112px);
+  }
+}
+
+/* ── Photos ──────────────────────────────────────────────────── */
+
+.entrega-body {
+  --side: 20px;
+  --gap: 12px;
+  --row-height: 190px;
+  --mat: 0px;
+
+  width: 100%;
+  max-width: 1840px;
+  margin-inline: auto;
+}
+
+.entrega-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 28px max(var(--side), 20px);
+  scroll-margin-top: 12px;
+}
+
+.entrega-bar h2 {
+  font-family: var(--entrega-display);
+  font-size: 26px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.entrega[data-theme="rosa"] .entrega-bar h2 {
+  font-family: var(--font-geist-sans);
+}
+
+.entrega-bar p {
+  margin-top: 6px;
+  color: var(--muted-foreground);
+}
+
+.entrega-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.entrega-photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap);
+  padding-inline: var(--side);
+}
+
+/* content-box: the mat does not change the height of a row. */
+.entrega-tile {
+  position: relative;
+  box-sizing: content-box;
+  padding: var(--mat);
+}
+
+.entrega-photo {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  background: var(--secondary);
+  border-radius: min(var(--entrega-photo-radius), 18px);
+}
+
+/* A 44 px target around a smaller mark on phones. */
+.entrega-chip {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  color: var(--signal);
+}
+
+.entrega-chip span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  background: color-mix(in oklab, var(--card) 92%, transparent);
+  border-radius: var(--entrega-button-radius);
+  transition: background-color 160ms ease;
+}
+
+.entrega-chip:hover span {
+  background: var(--card);
+}
+
+.entrega-chip svg {
+  width: 17px;
+  height: 17px;
+  stroke-width: 1.5;
+}
+
+.entrega[data-theme="marfil"] .entrega-body {
+  --gap: 14px;
+  --mat: 7px;
+}
+
+.entrega[data-theme="marfil"] .entrega-tile {
+  background: var(--card);
+  border: 1px solid #d9cdb6;
+}
+
+.entrega[data-theme="salvia"] .entrega-body {
+  --gap: 10px;
+}
+
+.entrega[data-theme="noche"] .entrega-body {
+  --side: 0px;
+  --gap: 3px;
+
+  max-width: none;
+}
+
+.entrega-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  align-items: center;
+  padding: 44px 20px 52px;
+  color: var(--muted-foreground);
+  text-align: center;
+}
+
+.entrega-foot .entrega-studio {
+  font-size: 26px;
+  color: var(--foreground);
+}
+
+@media (max-width: 767px) {
+  .entrega:is([data-theme="marfil"], [data-theme="rosa"], [data-theme="cielo"])
+    .entrega-bar {
+    text-align: center;
+  }
+
+  .entrega-only-wide {
+    display: none;
+  }
+}
+
+@media (min-width: 768px) {
+  .entrega-only-phone {
+    display: none;
+  }
+
+  .entrega-bar {
+    flex-flow: row wrap;
+    gap: 24px 32px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 40px max(var(--side), 40px);
+  }
+
+  .entrega-bar h2 {
+    font-size: 32px;
+  }
+
+  .entrega-actions {
+    flex-flow: row wrap;
+  }
+
+  .entrega-photo {
+    border-radius: var(--entrega-photo-radius);
+  }
+
+  .entrega-chip {
+    right: calc(var(--mat) + 12px);
+    bottom: calc(var(--mat) + 12px);
+  }
+
+  .entrega-chip span {
+    width: 44px;
+    height: 44px;
+  }
+
+  .entrega-chip svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .entrega-body {
+    --row-height: 260px;
+    --side: 40px;
+  }
+
+  .entrega-foot {
+    padding: 64px 56px 72px;
+  }
+
+  .entrega-foot .entrega-studio {
+    font-size: 32px;
+  }
+
+  .entrega[data-theme="marfil"] .entrega-body {
+    --gap: 28px;
+    --mat: 12px;
+  }
+
+  .entrega[data-theme="rosa"] .entrega-body {
+    --gap: 20px;
+  }
+
+  .entrega[data-theme="salvia"] .entrega-body {
+    --gap: 16px;
+  }
+
+  .entrega[data-theme="cielo"] .entrega-body {
+    --gap: 24px;
+  }
+
+  .entrega[data-theme="noche"] .entrega-body {
+    --gap: 4px;
+  }
+
+  /* In line with the cover's words: the photos go edge to edge. */
+  .entrega[data-theme="noche"] .entrega-bar {
+    padding-inline: 56px;
+  }
+}
+
+@media (min-width: 1200px) {
+  .entrega-body {
+    --row-height: 340px;
+    --side: 72px;
+  }
+
+  .entrega[data-theme="marfil"] .entrega-body {
+    --row-height: 310px;
+    --side: 96px;
+  }
+}
+
+/* ── Closed link ─────────────────────────────────────────────── */
+
+.entrega-closed {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  align-items: center;
+  justify-content: center;
+  min-height: 100dvh;
+  padding: 32px 24px;
+  text-align: center;
+}
+
+.entrega-closed h1 {
+  max-width: 18em;
+  font-family: var(--entrega-display);
+  font-size: 32px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.entrega[data-theme="rosa"].entrega-closed h1 {
+  font-family: var(--font-geist-sans);
+}
+
+.entrega-closed p {
+  max-width: 26em;
+  color: var(--muted-foreground);
+}
+
+/* ── Studio's previews ───────────────────────────────────────── */
+
+.entrega-preview {
+  position: relative;
+  overflow: hidden;
+  background: var(--background);
+}
+
+.entrega-preview > .entrega {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  transform-origin: 0 0;
+}

@@ -23,6 +23,13 @@ y el cliente las ve y las descarga en alta, con la marca del estudio.
 - **100 GB incluidos** en los $19 y **+100 GB por $5 al mes**.
 - **Prueba gratis: tope de 5 GB.**
 
+**Decidido el 28 dic 2026: temas y portada** (hecho). La página del cliente
+tiene cinco temas de colores fijos (Marfil, el de partida; Rosa empolvado,
+Salvia, Cielo y Noche): sale el logo del estudio, no su color de marca. Se
+abre con una portada: la foto y la parte que siempre se ve las elige el
+estudio. Muestra aprobada:
+https://claude.ai/artifact/RxCCifBo2oqx5r7iPAgFcU (privada).
+
 ## 3. Lo que verá cada uno
 
 | Quién | Dónde | Qué |
@@ -137,8 +144,10 @@ la 1, la 2 y la 3.
    caducidad y borrado diario, y las guías de primera vez.
 3. **Descargar todas** (hecha): Worker del ZIP y «Guardar en mis fotos» en el móvil.
    Con ella, el tema del manual.
+   **Temas y portada** (hecho el 28 dic, después de la 3): un tema para todo
+   el estudio (Ajustes → Entregas) y, si se quiere, otro por entrega.
 4. **Espacio extra**: avisos de 80 % / 100 % y compra con Stripe.
-5. **Después**: video, y mandar a la entrega las fotos aprobadas en el Editor.
+5. **Después**: los mismos temas en la galería de selección (`/g`), video, y mandar a la entrega las fotos aprobadas en el Editor.
 
 Con cada fase: mapa de funciones, manual, guía de primera vez, esqueleto de
 carga, prueba del navegador y registro para videos, como pide `CLAUDE.md`.

@@ -997,6 +997,9 @@ export type Database = {
       deliveries: {
         Row: {
           card_id: number
+          cover_photo_id: number | null
+          cover_x: number | null
+          cover_y: number | null
           created_at: string
           created_by: string | null
           downloaded_at: string | null
@@ -1008,12 +1011,16 @@ export type Database = {
           sent_at: string | null
           status: string
           studio_id: number
+          theme: string | null
           token: string
           updated_at: string
         }
         ComputedFields: never
         Insert: {
           card_id: number
+          cover_photo_id?: number | null
+          cover_x?: number | null
+          cover_y?: number | null
           created_at?: string
           created_by?: string | null
           downloaded_at?: string | null
@@ -1025,11 +1032,15 @@ export type Database = {
           sent_at?: string | null
           status?: string
           studio_id: number
+          theme?: string | null
           token: string
           updated_at?: string
         }
         Update: {
           card_id?: number
+          cover_photo_id?: number | null
+          cover_x?: number | null
+          cover_y?: number | null
           created_at?: string
           created_by?: string | null
           downloaded_at?: string | null
@@ -1041,6 +1052,7 @@ export type Database = {
           sent_at?: string | null
           status?: string
           studio_id?: number
+          theme?: string | null
           token?: string
           updated_at?: string
         }
@@ -2699,6 +2711,7 @@ export type Database = {
           created_at: string
           current_period_end: string | null
           delivery_days: number
+          delivery_theme: string
           deposit_amount: number | null
           deposit_mode: string
           editor_framing: boolean
@@ -2755,6 +2768,7 @@ export type Database = {
           created_at?: string
           current_period_end?: string | null
           delivery_days?: number
+          delivery_theme?: string
           deposit_amount?: number | null
           deposit_mode?: string
           editor_framing?: boolean
@@ -2810,6 +2824,7 @@ export type Database = {
           created_at?: string
           current_period_end?: string | null
           delivery_days?: number
+          delivery_theme?: string
           deposit_amount?: number | null
           deposit_mode?: string
           editor_framing?: boolean

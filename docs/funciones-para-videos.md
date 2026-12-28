@@ -264,5 +264,10 @@ Por orden del plan (`docs/plan-lanzamiento.md`, `docs/plan-pagos.md`):
 4. **Entregas**: subir las fotos finales en alta y que el cliente las descargue
    sin Google Fotos. Hecho pero apagado para todos: sube, envía, y
    el cliente descarga todo en un ZIP o lo guarda en su galería del móvil.
+   La página se abre con una portada y tiene cinco temas (Marfil, Rosa
+   empolvado, Salvia, Cielo, Noche) con el logo del estudio.
+   **Dolor que quita:** «entrego un trabajo de cientos de dólares en una
+   carpeta de Google». **Cómo enseñarlo:** en la entrega, «Tema y portada»,
+   tocar los cinco temas y ver cambiar la portada en ordenador y móvil.
    Falta ponerlo en marcha; no prometer todavía.
 4. Mensajes por WhatsApp, Instagram y Messenger; SMS.

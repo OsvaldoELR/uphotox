@@ -21,6 +21,7 @@ import {
 } from "@/lib/delivery";
 import { loadStudioStorage } from "@/lib/delivery-data";
 import { emailDeliveryReady } from "@/lib/delivery-notify";
+import { DELIVERY_THEME_KEYS } from "@/lib/delivery-themes";
 import { isEmailEnabled } from "@/lib/email";
 import { isJpegName, MAX_PREVIEW_BYTES } from "@/lib/gallery";
 import { scheduleStorageCleanup } from "@/lib/storage-cleanup";
@@ -587,6 +588,83 @@ export const extendDelivery = async (
   return { ok: true };
 };
 
+// --- Look ----------------------------------------------------------------------
+
+const percent = z.number().int().min(0).max(100);
+
+const lookSchema = z.object({
+  /** Null = the studio's theme. */
+  theme: z.enum(DELIVERY_THEME_KEYS).nullable(),
+  /** Null = the first photo, wherever it looks best. */
+  cover: z.object({ photoId: id, x: percent, y: percent }).nullable(),
+});
+
+export type DeliveryLook = z.infer<typeof lookSchema>;
+
+/**
+ * Theme and cover of one delivery. Written with the service role (members
+ * have no update grant on deliveries), after reading it through RLS.
+ */
+export const updateDeliveryLook = async (
+  deliveryId: number,
+  look: DeliveryLook
+): Promise<ActionResult> => {
+  const context = await requireManager();
+
+  if (!context) {
+    return { error: NO_ACCESS };
+  }
+
+  const parsed = lookSchema.safeParse(look);
+
+  if (!parsed.success) {
+    return { error: "Revisa el tema y la portada." };
+  }
+
+  const delivery = await readDelivery(deliveryId);
+
+  if (!delivery) {
+    return { error: NOT_FOUND };
+  }
+
+  const admin = createAdminClient();
+  const { cover, theme } = parsed.data;
+
+  if (cover) {
+    const { data: photo } = await admin
+      .from("delivery_photos")
+      .select("id")
+      .eq("id", cover.photoId)
+      .eq("delivery_id", delivery.id)
+      .eq("studio_id", context.studio.id)
+      .not("uploaded_at", "is", null)
+      .maybeSingle();
+
+    if (!photo) {
+      return { error: "Esa foto ya no está en la entrega. Elige otra." };
+    }
+  }
+
+  const { data, error } = await admin
+    .from("deliveries")
+    .update({
+      theme,
+      cover_photo_id: cover?.photoId ?? null,
+      cover_x: cover?.x ?? null,
+      cover_y: cover?.y ?? null,
+    })
+    .eq("id", delivery.id)
+    .eq("studio_id", context.studio.id)
+    .select("id");
+
+  if (error || !data.length) {
+    return { error: "No se pudo guardar el aspecto de la entrega." };
+  }
+
+  revalidateDelivery(delivery.id);
+  return { ok: true };
+};
+
 // --- Delete --------------------------------------------------------------------
 
 /** Removes some photos, or all of them when photoIds is "all". */
@@ -656,8 +734,9 @@ export const deleteDelivery = async (
 
 // --- Settings (Ajustes → Entregas) -----------------------------------------------
 
-export const updateDeliveryDays = async (
-  days: number
+/** Saves one of the studio's delivery settings (RLS and column grants). */
+const updateStudioDeliveries = async (
+  values: { delivery_days: number } | { delivery_theme: string }
 ): Promise<ActionResult> => {
   const context = await requireStudio();
 
@@ -670,16 +749,10 @@ export const updateDeliveryDays = async (
     return { error: "No tienes permiso para cambiar los ajustes del estudio." };
   }
 
-  const parsed = z.literal(DELIVERY_DAYS).safeParse(days);
-
-  if (!parsed.success) {
-    return { error: "Elige 30, 90 o 365 días." };
-  }
-
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("studios")
-    .update({ delivery_days: parsed.data })
+    .update(values)
     .eq("id", context.studio.id)
     .select("id");
 
@@ -690,4 +763,25 @@ export const updateDeliveryDays = async (
   revalidatePath("/ajustes", "layout");
   revalidatePath("/entregas", "layout");
   return { ok: true };
+};
+
+export const updateDeliveryDays = async (
+  days: number
+): Promise<ActionResult> => {
+  const parsed = z.literal(DELIVERY_DAYS).safeParse(days);
+
+  return parsed.success
+    ? await updateStudioDeliveries({ delivery_days: parsed.data })
+    : { error: "Elige 30, 90 o 365 días." };
+};
+
+/** Theme of every delivery that has not one of its own. */
+export const updateDeliveryTheme = async (
+  theme: string
+): Promise<ActionResult> => {
+  const parsed = z.enum(DELIVERY_THEME_KEYS).safeParse(theme);
+
+  return parsed.success
+    ? await updateStudioDeliveries({ delivery_theme: parsed.data })
+    : { error: "Elige uno de los temas." };
 };

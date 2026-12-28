@@ -347,6 +347,11 @@ export const TOURS = [
       title: "Las fotos",
       text: "Lo que recibirá el cliente. Puedes quitar o añadir fotos también después de enviarla.",
     },
+    {
+      target: "delivery-look",
+      title: "Tema y portada",
+      text: "Elige la foto con la que se abre la entrega, la parte que siempre se ve y uno de los cinco temas. Lo ves al momento, en ordenador y en móvil, y se guarda con «Guardar tema y portada».",
+    },
   ]),
   tour("agenda", "Agenda", [
     {
