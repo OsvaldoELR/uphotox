@@ -423,6 +423,9 @@ editar, paquetes y pagos.
 - **Al terminar:** borrar la tarjeta y apagar el módulo en ese estudio.
 - **Idea de Osvaldo, sin decidir:** temas para la página del cliente (tonos
   pastel, letras elegantes) y una portada que se elige.
+  Muestra de cinco temas en ordenador y móvil (Marfil, Rosa empolvado, Salvia,
+  Cielo y Noche), sin programar nada:
+  https://claude.ai/artifact/RxCCifBo2oqx5r7iPAgFcU (privada). Falta que elija.
 
 ### 28 dic 2026 · Pruebas del navegador: ya no dejan perfiles de Chrome en la carpeta temporal
 
