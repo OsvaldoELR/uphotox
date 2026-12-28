@@ -411,6 +411,19 @@ editar, paquetes y pagos.
 
 ## Historial
 
+### 28 dic 2026 · Entrega de prueba para teléfonos reales en «Tu Estudio»
+
+- El módulo Entregas está encendido solo en el estudio demo «Tu Estudio»
+  (629), con la tarjeta «Prueba de entrega en el móvil» (1727, sin cliente:
+  no sale ningún correo) y la entrega 37: 36 fotos numeradas de unos 10 MB
+  (366 MB), abierta hasta el 27 de enero.
+- **Comprobado en producción** con un iPhone simulado: las 36 fotos en 4
+  grupos (10, 10, 9 y 7), a tamaño completo; el ZIP trae las 36 idénticas.
+  Falta la prueba en teléfonos de verdad.
+- **Al terminar:** borrar la tarjeta y apagar el módulo en ese estudio.
+- **Idea de Osvaldo, sin decidir:** temas para la página del cliente (tonos
+  pastel, letras elegantes) y una portada que se elige.
+
 ### 28 dic 2026 · Pruebas del navegador: ya no dejan perfiles de Chrome en la carpeta temporal
 
 **Qué hace.** Cada Chrome de las pruebas abre su perfil en la carpeta
