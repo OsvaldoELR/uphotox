@@ -121,8 +121,25 @@ try {
   check("three automations saved and on", automations?.length === 3 && automations.every((a) => a.enabled), JSON.stringify(automations?.map((a) => a.trigger)));
   const aviso = automations.find((a) => !a.send_email);
   check("task-only automation: no email, a task for the owner", aviso?.subject === null && aviso.task_title?.includes("{hijo}") && aviso.task_assignee === owner.id, JSON.stringify(aviso));
+  // 27 dec 2026: with the fake Resend, this run marked two real studios' tip
+  // as sent and they never got it. The job must leave real studios alone.
+  const { data: everyone } = await admin.from("studios").select("id, owner:profiles!studios_owner_id_fkey(email)");
+  const real = everyone.filter((s) => !s.owner?.email?.endsWith("@resend.dev")).map((s) => s.id);
+  const realMarks = async () => {
+    const [tips, notices, sends] = await Promise.all([
+      admin.from("platform_tip_sends").select("tip_id, studio_id").in("studio_id", real).order("id"),
+      admin.from("studios").select("id, billing_notice").in("id", real).order("id"),
+      admin.from("email_campaign_sends").select("id", { count: "exact", head: true }).in("studio_id", real).eq("status", "sent"),
+    ]);
+    return JSON.stringify([tips.data, notices.data, sends.count]);
+  };
+  const marksBefore = await realMarks();
   const cron1 = await runCron();
   check("daily job runs", typeof cron1.emails === "number" && typeof cron1.tasks === "number", JSON.stringify(cron1));
+  if (/localhost|127\.0\.0\.1/.test(APP)) {
+    const marksAfter = await realMarks();
+    check("with the fake Resend, no real studio is marked as written to", marksAfter === marksBefore && cron1.tips === 0, `${marksBefore}\n${marksAfter}`);
+  }
   const autoSends = (await admin.from("email_campaign_sends").select("client_id, occurrence, status, subject, vars").in("campaign_id", automations.map((a) => a.id))).data;
   const teo = autoSends.find((r) => r.client_id === ana.id);
   const luna = autoSends.find((r) => r.client_id === bea.id);

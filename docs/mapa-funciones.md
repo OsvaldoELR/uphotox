@@ -43,7 +43,9 @@ Desde `tools/pruebas-navegador/` (la primera vez, `npm install`):
 **Correos:** el plan gratis de Resend da 100 correos al día, compartidos
 con los correos reales de los estudios. Por eso `servidor.mjs` pone
 `RESEND_BASE_URL` en un Resend falso local que contesta como el de verdad
-y guarda cada correo en `capturas/correos.jsonl` (destinatario, asunto):
+y guarda cada correo en `capturas/correos.jsonl` (destinatario, asunto); con
+él, los trabajos diarios solo escriben a estudios de prueba
+(`lib/daily-reach.ts`):
 la app funciona igual (envíos «enviados», avisos registrados) pero nada
 sale. `correr.mjs` no corre contra localhost sin ese servidor, ni contra
 producción sin `--con-correo`; `recuperar-contrasena` (ese correo lo manda

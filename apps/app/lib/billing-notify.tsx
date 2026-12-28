@@ -5,6 +5,7 @@ import { TrialNoticeTemplate } from "@repo/email/templates/trial-notice";
 import { log } from "@repo/observability/log";
 import { env } from "@/env";
 import { priceText, trialNoticeDue } from "./billing";
+import { dailyReaches } from "./daily-reach";
 import { formatInZone, safeTimeZone } from "./dates";
 import { sendEmail } from "./email";
 
@@ -36,7 +37,7 @@ export const sendTrialNotices = async (admin: Admin, now = Date.now()) => {
     const due = trialNoticeDue(studio, now);
     const email = studio.owner?.email;
 
-    if (!(due && email && studio.trial_ends_at)) {
+    if (!(due && email && studio.trial_ends_at && dailyReaches(email))) {
       continue;
     }
 

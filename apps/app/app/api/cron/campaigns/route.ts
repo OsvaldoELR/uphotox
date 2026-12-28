@@ -7,6 +7,7 @@ import {
   processPending,
   queueAutomations,
 } from "@/lib/campaign-send";
+import { dailyReaches } from "@/lib/daily-reach";
 import { dayKey, safeTimeZone } from "@/lib/dates";
 import { sendDeliveryReminders } from "@/lib/delivery-notify";
 import { moduleAvailable } from "@/lib/permissions";
@@ -34,7 +35,7 @@ export const GET = async (request: Request) => {
   const { data: studios, error } = await admin
     .from("studios")
     .select(
-      "id, name, owner_id, timezone, modules, suspended_at, billing_status, trial_ends_at, current_period_end, email_campaigns_enabled, postal_address"
+      "id, name, owner_id, timezone, modules, suspended_at, billing_status, trial_ends_at, current_period_end, email_campaigns_enabled, postal_address, owner:profiles!studios_owner_id_fkey(email)"
     )
     .contains("modules", ["campaigns"])
     .is("suspended_at", null);
@@ -44,11 +45,13 @@ export const GET = async (request: Request) => {
     return new Response(error.message, { status: 500 });
   }
 
+  // Every studio, except in the browser tests (lib/daily-reach.ts).
+  const reached = studios.filter((studio) => dailyReaches(studio.owner?.email));
   const now = new Date();
   let emails = 0;
   let tasks = 0;
 
-  for (const studio of studios) {
+  for (const studio of reached) {
     if (!moduleAvailable(studio, "campaigns")) {
       continue;
     }
@@ -81,7 +84,12 @@ export const GET = async (request: Request) => {
   }
 
   const result = canSend
-    ? await processPending(admin, { limit: 5000 })
+    ? await processPending(admin, {
+        limit: 5000,
+        studioIds: env.RESEND_BASE_URL
+          ? reached.map((studio) => studio.id)
+          : undefined,
+      })
     : { skipped: "email not configured" };
   const deliveryReminders = await sendDeliveryReminders(admin, now).catch(
     (reminderError) => {

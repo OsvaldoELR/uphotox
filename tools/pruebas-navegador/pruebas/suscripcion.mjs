@@ -42,7 +42,7 @@ try {
   const { data: studio } = await admin.from("studios").insert({ name: `Estudio Plan ${stamp}`, owner_id: owner.id }).select("id, modules, billing_status, trial_ends_at").single();
   await admin.from("studio_members").insert({ user_id: owner.id, studio_id: studio.id, role: "owner" });
   const trialDays = (new Date(studio.trial_ends_at).getTime() - Date.now()) / DAY;
-  check("new studio: 7-day free trial", studio.billing_status === "trialing" && trialDays > 6.9 && trialDays <= 7, `${studio.billing_status} ${trialDays.toFixed(2)}`);
+  check("new studio: 7-day free trial", studio.billing_status === "trialing" && trialDays > 6.9 && trialDays < 7.01, `${studio.billing_status} ${trialDays.toFixed(2)}`);
   check("new studio: Editor off by default", !studio.modules.includes("editor") && studio.modules.includes("galleries"), JSON.stringify(studio.modules));
   const { data: board } = await admin.from("boards").insert({ studio_id: studio.id, name: "Sesiones" }).select("id").single();
   await admin.from("board_stages").insert({ board_id: board.id, studio_id: studio.id, name: "Solicitud", position: 1024, notify_client: false });

@@ -387,7 +387,7 @@ export const sendBroadcast = async (
   });
 
   after(async () => {
-    await processPending(admin, { studioId, limit: 5000 });
+    await processPending(admin, { studioIds: [studioId], limit: 5000 });
     revalidateCampaigns(id);
   });
 

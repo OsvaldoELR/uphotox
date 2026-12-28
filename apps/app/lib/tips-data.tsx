@@ -5,6 +5,7 @@ import { PlatformNoteTemplate } from "@repo/email/templates/platform-note";
 import { log } from "@repo/observability/log";
 import { env } from "@/env";
 import { daysLeft } from "./billing";
+import { dailyReaches } from "./daily-reach";
 import { dayKey, safeTimeZone } from "./dates";
 import { sendEmail } from "./email";
 import { SITE } from "./site";
@@ -399,7 +400,8 @@ export const sendDueTips = async (
   for (const studio of studios) {
     if (
       !(studio.gets && studio.ownerEmail) ||
-      (!options.studioId && isTestAddress(studio.ownerEmail))
+      (!options.studioId &&
+        (isTestAddress(studio.ownerEmail) || !dailyReaches(studio.ownerEmail)))
     ) {
       continue;
     }

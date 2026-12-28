@@ -426,7 +426,11 @@ const QUOTA_ERRORS = /quota|rate_limit|daily|too many/i;
 const PENDING_COLUMNS =
   "id, campaign_id, email, vars, client:clients!email_campaign_sends_client_id_studio_id_fkey(full_name, email_token, unsubscribed_at), campaign:email_campaigns!email_campaign_sends_campaign_id_studio_id_fkey(kind, enabled, send_email, subject, heading, body, button_label, button_url), studio:studios(name, whatsapp, postal_address, brand_logo_path, email_campaigns_enabled, modules, suspended_at, billing_status, trial_ends_at, current_period_end)";
 
-const loadPending = async (admin: Admin, limit: number, studioId?: number) => {
+const loadPending = async (
+  admin: Admin,
+  limit: number,
+  studioIds?: readonly number[]
+) => {
   let query = admin
     .from("email_campaign_sends")
     .select(PENDING_COLUMNS)
@@ -434,8 +438,8 @@ const loadPending = async (admin: Admin, limit: number, studioId?: number) => {
     .order("id")
     .limit(limit);
 
-  if (studioId) {
-    query = query.eq("studio_id", studioId);
+  if (studioIds) {
+    query = query.in("studio_id", studioIds);
   }
 
   const { data, error } = await query;
@@ -604,13 +608,16 @@ const skipRows = async (admin: Admin, ids: number[], reason: string) => {
 };
 
 /**
- * Sends queued emails (oldest first), at most `limit`, optionally of one
- * studio. A client who unsubscribed meanwhile, or a studio whose channel or
+ * Sends queued emails (oldest first), at most `limit`, optionally of some
+ * studios. A client who unsubscribed meanwhile, or a studio whose channel or
  * module is off, is skipped, not sent.
  */
 export const processPending = async (
   admin: Admin,
-  { limit = 1000, studioId }: { limit?: number; studioId?: number } = {}
+  {
+    limit = 1000,
+    studioIds,
+  }: { limit?: number; studioIds?: readonly number[] } = {}
 ): Promise<ProcessResult> => {
   const result = { sent: 0, failed: 0, skipped: 0, limited: false };
 
@@ -618,7 +625,7 @@ export const processPending = async (
     return result;
   }
 
-  const rows = await loadPending(admin, limit, studioId);
+  const rows = await loadPending(admin, limit, studioIds);
   const ready: ReadyEmail[] = [];
   const skipped = new Map<string, number[]>();
 

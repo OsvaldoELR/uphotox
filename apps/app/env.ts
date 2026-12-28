@@ -41,6 +41,9 @@ export const env = createEnv({
     // fake one in tools/pruebas-navegador/servidor.mjs, so tests spend no
     // AI). Unset = Google's API.
     GEMINI_ASSISTANT_URL: z.url().optional(),
+    // Only the browser tests' server sets it (a fake Resend): the daily jobs
+    // then leave the real studios alone (lib/daily-reach.ts).
+    RESEND_BASE_URL: z.url().optional(),
     // Uphotox's subscription, in Upgradix's Stripe account (a restricted
     // key, rk_…; a sandbox one while developing). Without them «Elegir
     // plan» says payments are not ready.
@@ -80,6 +83,7 @@ export const env = createEnv({
     TURNSTILE_SECRET_KEY: process.env.TURNSTILE_SECRET_KEY,
     GEMINI_API_KEY: process.env.GEMINI_API_KEY,
     GEMINI_ASSISTANT_URL: process.env.GEMINI_ASSISTANT_URL,
+    RESEND_BASE_URL: process.env.RESEND_BASE_URL,
     STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY,
     STRIPE_WEBHOOK_SECRET: process.env.STRIPE_WEBHOOK_SECRET,
     STRIPE_CONNECT_WEBHOOK_SECRET: process.env.STRIPE_CONNECT_WEBHOOK_SECRET,

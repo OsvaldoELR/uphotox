@@ -4,6 +4,7 @@ import { createAdminClient } from "@repo/database/admin";
 import { DeliveryReadyTemplate } from "@repo/email/templates/delivery-ready";
 import { log } from "@repo/observability/log";
 import { brandAssetUrl } from "./brand-assets";
+import { dailyReaches } from "./daily-reach";
 import { safeTimeZone } from "./dates";
 import {
   DELIVERY_REMINDER_DAYS,
@@ -146,7 +147,7 @@ export const sendDeliveryReminders = async (
   const { data, error } = await admin
     .from("deliveries")
     .select(
-      "id, status, sent_at, expires_at, purged_at, downloaded_at, reminded_at, studio:studios(modules, suspended_at, billing_status, trial_ends_at, current_period_end)"
+      "id, status, sent_at, expires_at, purged_at, downloaded_at, reminded_at, studio:studios(modules, suspended_at, billing_status, trial_ends_at, current_period_end, owner:profiles!studios_owner_id_fkey(email))"
     )
     .eq("status", "sent")
     .is("purged_at", null)
@@ -178,7 +179,13 @@ export const sendDeliveryReminders = async (
       now
     );
 
-    if (!(due && moduleAvailable(delivery.studio, "deliveries", "public"))) {
+    if (
+      !(
+        due &&
+        moduleAvailable(delivery.studio, "deliveries", "public") &&
+        dailyReaches(delivery.studio.owner?.email)
+      )
+    ) {
       continue;
     }
 

@@ -80,10 +80,6 @@ De desarrollo:
       en mis fotos» en un iPhone y un Android reales, con 30 o 40 fotos grandes; encender el
       módulo a Lente Libre y medir 2 o 3 entregas reales. Después, fase 4
       (avisos de espacio y +100 GB con Stripe).
-- [ ] **`galeria-borrado` llama al trabajo diario**, que también manda los
-      avisos de fin de prueba de los estudios reales. Con el Resend falso se
-      darían por enviados sin salir. `entregas` ya lo evita; falta ponerle la
-      misma protección (y mirar `suscripcion`).
 - [ ] **Acompañamiento · lo que te toca** (v0.38.0): (1) leer los 10
       consejos en `/admin/acompanamiento` con Eliza y cambiar lo que no
       suene a ella (los números de Lente Libre son reales, del 27 dic; los
@@ -95,8 +91,9 @@ De desarrollo:
       ofrezcan tus horas ocupadas; (3) revisar tu horario de llamadas
       (lunes a viernes 10:00–17:00, hora del Este, por defecto) y, si
       quieres, un enlace fijo de Google Meet; (4) Clau y Estudio Manolito
-      (prueba alargada al 3 ene) recibirán mañana a las 9:00 «¿lo dejamos
-      listo juntos?»; si quieres que también les llegue «Te regalamos N días
+      (prueba alargada al 3 ene) recibirán el 29 dic a las 9:00 «¿lo dejamos
+      listo juntos?», si siguen sin terminar «Primeros pasos» o llevan 2 días
+      sin entrar; si quieres que también les llegue «Te regalamos N días
       más», vuelve a guardar su prueba con «avisarle por correo».
 - [ ] **Pagos · lo que te toca para cobrar de verdad** (v0.42.0): los
       cinco pasos de «Para cobrar de verdad» en `docs/plan-pagos.md` (clave
@@ -412,6 +409,28 @@ editar, paquetes y pagos.
 ---
 
 ## Historial
+
+### 28 dic 2026 · Las pruebas ya no marcan correos de estudios reales
+
+**Qué pasó.** El 27 dic, la prueba `campanas` lanzó en el PC el trabajo diario
+con el Resend falso. Como la base de datos es la de verdad, el consejo «¿lo
+dejamos listo juntos?» quedó marcado como enviado a Clau y a Estudio Manolito
+sin haberles llegado, y no se habría repetido.
+
+**Qué se hizo.**
+- Con el Resend falso (`RESEND_BASE_URL`, solo lo pone `servidor.mjs`), los
+  trabajos diarios solo escriben a los estudios de las pruebas (dueño
+  `…@resend.dev`): consejos, avisos de fin de prueba, campañas y
+  recordatorios de entregas. Regla en `apps/app/lib/daily-reach.ts` (con
+  test). En producción no cambia nada.
+- `campanas` comprueba que ningún estudio real cambia de estado.
+- Quitadas las dos marcas falsas (con permiso de Osvaldo).
+
+**Correos a estudios desde Gmail.** Los 7 del 28 dic salieron con un enlace
+largo de `google.com/url` en la firma: el conector de Gmail cambia cualquier
+dominio suelto del texto. Se envían solo con `htmlBody` y
+`uphotox<span>.com</span>`, que llega como «uphotox.com». La tanda del 29 ya
+va así.
 
 ### 28 dic 2026 · v0.44.0 · Entregas: cinco temas y portada en la página del cliente
 
