@@ -7,6 +7,19 @@ en `docs/bitacora.md`.
 Numeración: el primer número cambia con cambios grandes que rompen la forma de
 trabajar, el segundo con funciones nuevas y el tercero con arreglos.
 
+## [0.43.0] · 28 dic 2026 · Entregas: descargar todas las fotos (apagado)
+
+**Nuevo**
+- Módulo **Entregas**, fase 3 (sigue apagado hasta poner en marcha el
+  servicio del ZIP y probarlo en teléfonos reales):
+  - «Descargar todas»: un ZIP con los originales y sus nombres, en partes si
+    pesan más de 2 GB;
+  - «Guardar en mis fotos» en el móvil: directas a la galería del teléfono,
+    por grupos de hasta 15;
+  - servicio nuevo en Cloudflare, `services/entregas`. Hasta desplegarlo y
+    poner `ENTREGAS_URL` y `ENTREGAS_TOKEN`, el botón del ZIP no sale.
+- Manual: tema **Entregas**.
+
 ## [0.42.0] · 27 dic 2026 · Pagos: pedir y apuntar pagos desde la tarjeta (apagado)
 
 **Nuevo**

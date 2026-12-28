@@ -27,7 +27,7 @@ Documentos relacionados:
 
 ## Estado actual (27 dic 2026 · versión 0.42.0)
 
-Versión publicada: **v0.42.0** (historial de versiones en `CHANGELOG.md`).
+Versión publicada: **v0.43.0** (historial de versiones en `CHANGELOG.md`).
 
 | Módulo | Estado | Dónde |
 | --- | --- | --- |
@@ -412,7 +412,7 @@ editar, paquetes y pagos.
 
 ## Historial
 
-### 27 dic 2026 · Entregas, fase 3: descargar todas las fotos
+### 28 dic 2026 · v0.43.0 · Entregas, fase 3: descargar todas las fotos
 
 Qué se hizo (módulo todavía apagado para todos):
 - **«Descargar todas»** en la página del cliente: un ZIP con los originales y
