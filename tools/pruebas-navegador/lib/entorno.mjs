@@ -6,7 +6,8 @@
 // at the end. They run against APP_URL (default http://localhost:3000) and
 // the Supabase project in apps/app/.env.local.
 import { spawn } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { rm } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
@@ -67,6 +68,47 @@ export const signInAs = async (B, email, base = APP) => {
 };
 
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// --- Temporary folders ------------------------------------------------------------
+// Each Chrome gets its own profile in the system temp folder (tens of MB once
+// it has loaded the app), and some tests a downloads folder. They go when the
+// browser closes and, for whatever is still open, when the test exits: after
+// finish(), an uncaught error or Ctrl+C. Folders left by a run that was killed
+// outright are swept when the next test starts.
+/** These folders, plus share-dl-* from before tempDir() existed. */
+const TEMP = /^(uphotox-.+|share-dl)-[A-Za-z0-9]{6}$/;
+/** Longer than any test, so a test running alongside keeps its folders. */
+const STALE_MS = 2 * 60 * 60 * 1000;
+/** Folder → the Chrome using it (null for plain folders). */
+const temps = new Map();
+const RM = { recursive: true, force: true, maxRetries: 10, retryDelay: 100 };
+
+/** A temporary folder for this test (uphotox-<name>-XXXXXX), deleted when it ends. */
+export const tempDir = (name) => {
+  const dir = mkdtempSync(join(tmpdir(), `uphotox-${name}-`));
+  temps.set(dir, null);
+  return dir;
+};
+
+process.on("exit", () => {
+  for (const [dir, proc] of temps) {
+    if (proc && !proc.killed) proc.kill();
+    try {
+      rmSync(dir, RM);
+    } catch {}
+  }
+});
+// Without these, Ctrl+C ends the process without the "exit" event.
+process.once("SIGINT", () => process.exit(130));
+process.once("SIGTERM", () => process.exit(143));
+
+for (const name of readdirSync(tmpdir())) {
+  if (!TEMP.test(name)) continue;
+  const dir = join(tmpdir(), name);
+  try {
+    if (Date.now() - statSync(dir).mtimeMs > STALE_MS) rmSync(dir, RM);
+  } catch {}
+}
 
 /** Polls until fn returns something truthy (or the time runs out). */
 export const waitFor = async (fn, ms = 20_000) => {
@@ -140,7 +182,9 @@ export const browser = async (
 ) => {
   const port = 9300 + Math.floor(Math.random() * 600);
   const flags = isolation ? [] : ["--disable-site-isolation-trials", "--disable-features=IsolateOrigins,site-per-process"];
-  const proc = spawn(CHROME, ["--headless=new", "--disable-gpu", ...flags, `--remote-debugging-port=${port}`, `--user-data-dir=${mkdtempSync(join(tmpdir(), `uphotox-${name}-`))}`, "about:blank"]);
+  const profile = tempDir(name);
+  const proc = spawn(CHROME, ["--headless=new", "--disable-gpu", ...flags, `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, "about:blank"]);
+  temps.set(profile, proc);
   let target;
   for (let i = 0; i < 200 && !target; i++) {
     await sleep(200);
@@ -268,8 +312,10 @@ export const browser = async (
       const r = await send("Page.captureScreenshot", { format: "png", captureBeyondViewport: false });
       writeFileSync(join(out, file), Buffer.from(r.result.data, "base64"));
     },
+    /** Closes Chrome and deletes its profile once it has exited. */
     close: () => {
       ws.close();
+      proc.once("exit", () => rm(profile, RM).then(() => temps.delete(profile), () => {}));
       proc.kill();
     },
   };

@@ -2,15 +2,14 @@
 // decoded), embed code pasted into another site (iframe allowed, grows with
 // the form, scrolls the host page, a whole booking made inside it), and the
 // headers. Temporary studio, deleted at the end.
-import { mkdtempSync, readdirSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { createRequire } from "node:module";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { sharp, APP, admin, sleep, check, fail, finish, logs, browser, signInAs } from "../lib/entorno.mjs";
+import { sharp, APP, admin, sleep, check, fail, finish, logs, browser, signInAs, tempDir } from "../lib/entorno.mjs";
 
 const jsQR = createRequire(import.meta.url)("jsqr");
-const downloads = mkdtempSync(join(tmpdir(), "share-dl-"));
+const downloads = tempDir("descargas");
 
 const decodePng = async (buffer) => {
   const { data, info } = await sharp(buffer).ensureAlpha().raw().toBuffer({ resolveWithObject: true });

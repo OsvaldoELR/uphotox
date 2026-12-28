@@ -412,6 +412,22 @@ editar, paquetes y pagos.
 
 ## Historial
 
+### 28 dic 2026 · Pruebas del navegador: ya no dejan perfiles de Chrome en la carpeta temporal
+
+**Qué hace.** Cada Chrome de las pruebas abre su perfil en la carpeta
+temporal del sistema (decenas de MB cada uno) y se quedaban ahí: había 70.
+Ahora `lib/entorno.mjs` tiene `tempDir(nombre)` (carpeta `uphotox-<nombre>-XXXXXX`
+que se borra al terminar la prueba); el perfil se borra al cerrar Chrome y lo
+que siga abierto al salir (fin, error o Ctrl+C). Al empezar una prueba se
+barren las carpetas de esas formas con más de 2 horas (de ejecuciones
+cortadas de golpe), sin tocar las de una prueba que corra a la vez.
+`compartir` usa `tempDir` para sus descargas.
+
+**Cómo se probó.** `compartir` 30, `tableros` 38, `entrega-cliente` 35 y
+`cobros` 47, bien; de 70 carpetas temporales quedan 0. Ojo: `entrega-cliente`
+necesita el puerto 3000 (el CORS de R2 solo admite `localhost:3000`).
+
+
 ### 28 dic 2026 · v0.43.0 · Entregas, fase 3: descargar todas las fotos
 
 Qué se hizo (módulo todavía apagado para todos):
