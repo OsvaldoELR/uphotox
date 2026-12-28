@@ -129,7 +129,7 @@ Cada tarjeta se marca hecha según el estado de la cuenta.
 | --- | --- | --- |
 | **5a** ✅ v0.40.0 (27 dic, módulo apagado por defecto) | Comprobaciones del sandbox hechas (punto 6). módulo `payments`, **Ajustes → Pagos** con el alta incrustada, y la pantalla **Pagos** (saldo, transferencias, pagos, devoluciones, disputas, documentos) | Sin cuenta conectada no hay nada que cobrar |
 | **5b** ✅ v0.42.0 (27 dic, módulo apagado) | **«Pedir un pago»** desde la tarjeta (enlace por WhatsApp o correo), **«Apuntar un pago»** de fuera, estado en tarjeta, tablero y ficha; depósito configurable (estudio y tipo de sesión) y formas de pago de fuera en Ajustes → Pagos; webhook de Connect | Sirve desde el primer día, sin tocar el formulario; es lo que el estudio hace hoy a mano |
-| **5c** | **Depósito en el formulario** con el hueco retenido 30 min; reserva sin pagar → disparador | Necesita 5b (pagos y webhook) |
+| **5c** ✅ v0.45.0 (28 dic, apagado) | **Depósito al reservar en dos pasos** (decidido por Osvaldo el 28 dic): primero la prereserva con los datos del cliente y la hora guardada (24 h por defecto; 2, 48 o 72), después el depósito, ahí mismo o desde el correo; recordatorio, política de cancelación y automatización «Prereserva sin pagar» | Pedir el pago dentro del formulario haría perder clientes |
 | **5d** | **Pagar en la galería** las fotos extra y la galería completa | Reutiliza el enlace de pago |
 | **5e** | **Plazos** (calendario de pagos con recordatorio automático), «Cobrado este mes» | Lo pide un estudio con paquetes caros; informes del paso 7 |
 
@@ -269,7 +269,7 @@ Cada tarjeta se marca hecha según el estado de la cuenta.
 - `stripe_events`: ids ya procesados (idempotencia).
 - Permisos nuevos: `payments.view` (ver pagos) y `payments.manage` (pedir y
   apuntar pagos). Conectar la cuenta y el banco: **solo la dueña**.
-- **Hueco retenido** (5c): `cards.session_hold_until`. `freeSlots` y
+- **Hueco retenido** (5c, hecho como `cards.hold_until`; null = firme): `cards.session_hold_until`. `freeSlots` y
   `submit_booking` cuentan la reserva mientras no caduque o esté pagada, con
   el mismo bloqueo por estudio que hoy (`pg_advisory_xact_lock`). Si no paga,
   la tarjeta se queda como «Reserva sin pagar» (para el seguimiento) y el
@@ -344,7 +344,8 @@ Cada tarjeta se marca hecha según el estado de la cuenta.
 
   Reglas en `lib/payments.ts`: el porcentaje se calcula sobre el paquete y
   sus extras, redondeado a dólares, y nunca supera el total.
-- **Sin pagar en 30 min**: recomendado liberar el hueco y dejar la tarjeta
+- **Sin pagar a tiempo**: **decidido (28 dic)**: 24 horas por defecto (no 30 minutos), porque el pago va aparte; al vencer se libera la hora y el cliente y la tarjeta se quedan. Lo anterior:
+  **Sin pagar en 30 min**: recomendado liberar el hueco y dejar la tarjeta
   como «Reserva sin pagar» con su disparador de seguimiento.
 - **Devoluciones**: ya no hace falta decidirlo. Con la versión ligera se
   devuelve desde Uphotox (pieza de pagos de Stripe) desde 5a.

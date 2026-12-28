@@ -7,6 +7,21 @@ en `docs/bitacora.md`.
 Numeración: el primer número cambia con cambios grandes que rompen la forma de
 trabajar, el segundo con funciones nuevas y el tercero con arreglos.
 
+## [0.45.0] · 28 dic 2026 · Depósito al reservar, en dos pasos (apagado)
+
+**Nuevo**
+- El formulario de reserva puede pedir un **depósito después de reservar**
+  (apagado por defecto y solo con Pagos):
+  - primero se guardan el cliente y su tarjeta, sin pagar nada, y su fecha
+    queda apartada (24 horas; o 2, 48 o 72);
+  - después paga el depósito ahí mismo o desde el enlace que le llega por
+    correo, y la reserva se confirma sola;
+  - si no paga a tiempo, la hora queda libre y el cliente se queda; si paga
+    tarde y su hora ya no está, elige otra antes de pagar;
+  - un recordatorio por la mañana y la política de cancelación del estudio.
+- En la tarjeta: «Confirmar sin depósito» y «Darle 24 horas más».
+- En Marketing, la automatización **«Prereserva sin pagar»**.
+
 ## [0.44.1] · 28 dic 2026 · Elegir un cliente que ya tienes
 
 **Arreglado**

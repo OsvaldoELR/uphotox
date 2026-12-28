@@ -44,6 +44,7 @@ import {
   type Audience,
   FAMILY_FILTERS,
   MAX_SESSION_DAYS,
+  MAX_UNPAID_DAYS,
   MERGE_FIELDS,
   MILESTONE_SETS,
   type MilestoneSet,
@@ -73,6 +74,8 @@ export interface CampaignDraft {
 
 export interface EditorOptions {
   readonly bookingUrl: string | null;
+  /** Module Pagos: bookings may wait for a deposit. */
+  readonly payments: boolean;
   readonly sessionTypes: readonly { id: number; name: string }[];
   readonly stages: readonly { id: number; label: string }[];
   readonly tags: readonly string[];
@@ -276,7 +279,21 @@ const TRIGGER_TYPES: { id: Trigger["type"]; label: string }[] = [
   { id: "due", label: "Fecha prevista de parto (bebé en camino)" },
   { id: "stage", label: "Días después de entrar en una etapa" },
   { id: "session", label: "Días antes de la sesión (recordatorio)" },
+  { id: "unpaid", label: "Prereserva sin pagar (depósito)" },
 ];
+
+const FAMILY_NOTE =
+  "Las fechas salen de las fechas importantes de cada cliente (en su ficha; las rellena el formulario de reserva).";
+
+const TRIGGER_NOTES: Record<Trigger["type"], string> = {
+  milestone: FAMILY_NOTE,
+  due: FAMILY_NOTE,
+  stage: "Cuenta desde el día en que la tarjeta entró en la etapa.",
+  session:
+    "La fecha es la de la sesión en la tarjeta; si cambia, el recordatorio vuelve a salir para la nueva.",
+  unpaid:
+    "Cuenta desde que venció el plazo para pagar el depósito del formulario de reserva. Si pagó o confirmaste la reserva, no sale.",
+};
 
 const defaultTrigger = (
   type: Trigger["type"],
@@ -294,6 +311,10 @@ const defaultTrigger = (
     return { type, daysBefore: 2 };
   }
 
+  if (type === "unpaid") {
+    return { type, daysAfter: 1 };
+  }
+
   const first = stages[0];
   return first ? { type, stageId: first.id, daysAfter: 7 } : null;
 };
@@ -302,12 +323,14 @@ const TriggerEditor = ({
   enabled,
   onChange,
   onEnabled,
+  payments,
   stages,
   trigger,
 }: {
   readonly enabled: boolean;
   readonly onChange: (trigger: Trigger | null) => void;
   readonly onEnabled: (enabled: boolean) => void;
+  readonly payments: boolean;
   readonly stages: EditorOptions["stages"];
   readonly trigger: Trigger | null;
 }) => {
@@ -328,7 +351,10 @@ const TriggerEditor = ({
             <SelectValue placeholder="Elige" />
           </SelectTrigger>
           <SelectContent>
-            {TRIGGER_TYPES.map((type) => (
+            {TRIGGER_TYPES.filter(
+              (type) =>
+                type.id !== "unpaid" || payments || trigger?.type === "unpaid"
+            ).map((type) => (
               <SelectItem key={type.id} value={type.id}>
                 {type.label}
               </SelectItem>
@@ -438,6 +464,28 @@ const TriggerEditor = ({
         </div>
       )}
 
+      {trigger?.type === "unpaid" && (
+        <div className="grid gap-2 sm:max-w-[8rem]">
+          <Label htmlFor="trigger-days">Días después</Label>
+          <Input
+            id="trigger-days"
+            max={MAX_UNPAID_DAYS}
+            min={1}
+            onChange={(event) =>
+              onChange({
+                ...trigger,
+                daysAfter: Math.min(
+                  MAX_UNPAID_DAYS,
+                  Math.max(1, days(event.target.value))
+                ),
+              })
+            }
+            type="number"
+            value={trigger.daysAfter}
+          />
+        </div>
+      )}
+
       {(trigger?.type === "stage" || !trigger) &&
         (stages.length === 0 ? (
           <p className="text-muted-foreground text-sm">
@@ -500,9 +548,7 @@ const TriggerEditor = ({
       <p className="text-muted-foreground text-xs">
         Sale cada mañana (sobre las 9 o 10, hora del Este) a quien le toque ese
         día; a cada cliente, una sola vez por fecha.{" "}
-        {trigger?.type === "session"
-          ? "La fecha es la de la sesión en la tarjeta; si cambia, el recordatorio vuelve a salir para la nueva."
-          : "Las fechas salen de las fechas importantes de cada cliente (en su ficha; las rellena el formulario de reserva)."}
+        {TRIGGER_NOTES[trigger?.type ?? "stage"]}
       </p>
       <div className="flex items-center justify-between gap-3 border p-3">
         <Label className="cursor-pointer" htmlFor="campaign-enabled">
@@ -819,6 +865,7 @@ export const CampaignEditor = ({
             enabled={draft.enabled}
             onChange={(trigger) => set("trigger", trigger)}
             onEnabled={(enabled) => set("enabled", enabled)}
+            payments={options.payments}
             stages={options.stages}
             trigger={draft.trigger}
           />

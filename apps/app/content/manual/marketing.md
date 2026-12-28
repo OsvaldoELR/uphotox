@@ -50,6 +50,7 @@ En «Se envía según» eliges el disparador:
 - **Meses y cumpleaños del niño/a**: «Días antes» y «De qué fechas»: «3, 6, 9 meses y cada cumpleaños», «Solo 3, 6 y 9 meses» o «Solo cumpleaños».
 - **Fecha prevista de parto (bebé en camino)**: «Días» y «Respecto a la fecha prevista»: «Antes del parto» o «Después del parto».
 - **Días después de entrar en una etapa**: «Días después» y «De entrar en la etapa». Solo sale si la tarjeta sigue en esa etapa ese día.
+- **Prereserva sin pagar (depósito)**: «Días después», de 1 a 30, contando desde que venció el plazo para pagar el depósito del formulario. Si pagó o confirmaste la reserva, no sale. Aparece si tu estudio tiene Pagos.
 - **Días antes de la sesión (recordatorio)**: «Días antes», hasta 60. 0 es el mismo día. Si la fecha de la sesión cambia, el recordatorio vuelve a salir para la nueva. Una fecha «por confirmar» no recibe recordatorio hasta que la confirmas.
 
 Los cumpleaños, meses y fechas de parto salen de las «Fechas importantes» de cada cliente, en su ficha. Las rellena el formulario de reserva si sus preguntas lo piden, o las pones tú a mano.

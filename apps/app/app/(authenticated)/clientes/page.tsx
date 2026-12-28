@@ -1,6 +1,7 @@
 import { createClient } from "@repo/database/server";
 import { HudLabel } from "@repo/design-system/components/hud/hud-label";
 import type { Metadata } from "next";
+import { firmSessionAt } from "@/lib/booking-deposit";
 import { clientStatus } from "@/lib/crm";
 import { requirePermission } from "@/lib/studio";
 import { Header } from "../components/header";
@@ -21,7 +22,7 @@ const ClientsPage = async () => {
   const { data } = await supabase
     .from("clients")
     .select(
-      "id, full_name, email, phone, notes, created_at, tags:client_tags(name), people:client_people(name), cards(id, title, session_at, board_id, created_at, boards(name), board_stages!cards_stage_id_board_id_fkey(name))"
+      "id, full_name, email, phone, notes, created_at, tags:client_tags(name), people:client_people(name), cards(id, title, session_at, hold_until, board_id, created_at, boards(name), board_stages!cards_stage_id_board_id_fkey(name))"
     )
     .order("created_at", { ascending: false })
     .limit(LIMIT);
@@ -38,10 +39,7 @@ const ClientsPage = async () => {
       .map((tag) => tag.name)
       .sort((a, b) => a.localeCompare(b, "es")),
     peopleNames: client.people.map((person) => person.name),
-    status: clientStatus(
-      client.cards.map((card) => card.session_at),
-      now
-    ),
+    status: clientStatus(client.cards.map(firmSessionAt), now),
     sessions: [...client.cards]
       .sort((a, b) => b.created_at.localeCompare(a.created_at))
       .map((card) => ({

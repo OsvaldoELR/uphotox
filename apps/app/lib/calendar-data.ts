@@ -52,7 +52,7 @@ export const loadAgendaSettings = async (
 };
 
 const SESSION_COLUMNS =
-  "id, title, session_at, session_pending, board_id, assigned_to, client:clients(full_name, phone), board:boards(name), stage:board_stages!cards_stage_id_board_id_fkey(name), session_type:session_types!cards_session_type_fkey(name, duration_minutes, booking_dates)";
+  "id, title, session_at, session_pending, hold_until, board_id, assigned_to, client:clients(full_name, phone), board:boards(name), stage:board_stages!cards_stage_id_board_id_fkey(name), session_type:session_types!cards_session_type_fkey(name, duration_minutes, booking_dates)";
 
 /** Most entries read for one view (a busy month has a few hundred). */
 const MAX_ROWS = 2000;
@@ -82,6 +82,8 @@ export const loadAgenda = async (
     .select(SESSION_COLUMNS)
     .gte("session_at", earlier)
     .lt("session_at", end)
+    // A booking not paid in time is not a session: its time is free.
+    .or(`hold_until.is.null,hold_until.gt.${new Date().toISOString()}`)
     .order("session_at")
     .limit(MAX_ROWS);
   let eventQuery = supabase
@@ -122,7 +124,8 @@ export const loadAgenda = async (
         ),
         // Mini sessions go back to back: no buffer after them.
         ...(card.session_type?.booking_dates ? { bufferMinutes: 0 } : {}),
-        pending: card.session_pending,
+        pending: card.session_pending || Boolean(card.hold_until),
+        holdUntil: card.hold_until ?? undefined,
         clientName: card.client?.full_name ?? undefined,
         clientPhone: card.client?.phone ?? undefined,
         boardName: card.board?.name ?? undefined,

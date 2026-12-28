@@ -21,6 +21,8 @@ export interface CampaignPerson {
 }
 
 export interface CampaignCard {
+  /** A booking waiting for its deposit: until when (ISO); null = firm. */
+  readonly holdUntil?: string | null;
   readonly id: number;
   readonly sessionAt: string | null;
   /** Proposed by the client and not confirmed: no reminder yet. */
@@ -192,6 +194,11 @@ export type Trigger =
       /** 0 = the day of the session. */
       readonly daysBefore: number;
       readonly type: "session";
+    }
+  | {
+      /** Days after the time to pay a booking's deposit ran out. */
+      readonly daysAfter: number;
+      readonly type: "unpaid";
     };
 
 export const MILESTONE_SETS: readonly { id: MilestoneSet; label: string }[] = [
@@ -203,6 +210,9 @@ export const MILESTONE_SETS: readonly { id: MilestoneSet; label: string }[] = [
 export const MAX_TRIGGER_DAYS = 365;
 /** A reminder goes at most this many days before the session. */
 export const MAX_SESSION_DAYS = 60;
+
+/** A follow-up of an unpaid booking goes at most this many days later. */
+export const MAX_UNPAID_DAYS = 30;
 
 const clampDays = (value: unknown, min: number, max: number) => {
   const number = Number(value);
@@ -235,6 +245,12 @@ export const toTrigger = (value: unknown): Trigger | null => {
   if (raw.type === "session") {
     const daysBefore = clampDays(raw.daysBefore, 0, MAX_SESSION_DAYS);
     return daysBefore === null ? null : { type: "session", daysBefore };
+  }
+
+  if (raw.type === "unpaid") {
+    // From the next day: on the day itself they may still have time.
+    const daysAfter = clampDays(raw.daysAfter, 1, MAX_UNPAID_DAYS);
+    return daysAfter === null ? null : { type: "unpaid", daysAfter };
   }
 
   if (raw.type === "stage") {
@@ -320,6 +336,31 @@ const sessionOccurrences = (
       : [];
   });
 
+/** Bookings whose deposit never came: `daysAfter` days past their deadline. */
+const unpaidOccurrences = (
+  daysAfter: number,
+  client: CampaignClient,
+  today: string,
+  timeZone: string
+): Occurrence[] =>
+  client.cards.flatMap((card) => {
+    if (!card.holdUntil) {
+      return [];
+    }
+
+    const day = dayKey(card.holdUntil, timeZone);
+
+    return day < today && inWindow(addDays(day, daysAfter), today)
+      ? [
+          {
+            key: `u:${card.id}:${day}`,
+            cardId: card.id,
+            vars: { sesion: card.title },
+          },
+        ]
+      : [];
+  });
+
 /**
  * What the trigger picks for this client today (and the last
  * CATCH_UP_DAYS days): one occurrence per child, baby or card.
@@ -382,6 +423,10 @@ export const occurrences = (
     return sessionOccurrences(trigger.daysBefore, client, today, timeZone);
   }
 
+  if (trigger.type === "unpaid") {
+    return unpaidOccurrences(trigger.daysAfter, client, today, timeZone);
+  }
+
   return client.cards.flatMap((card) => {
     if (card.stageId !== trigger.stageId) {
       return [];
@@ -430,6 +475,10 @@ export const describeTrigger = (
     return trigger.daysBefore === 0
       ? "El día de la sesión"
       : `${days(trigger.daysBefore)} antes de la sesión`;
+  }
+
+  if (trigger.type === "unpaid") {
+    return `${days(trigger.daysAfter)} después de una prereserva sin pagar`;
   }
 
   return trigger.daysAfter === 0

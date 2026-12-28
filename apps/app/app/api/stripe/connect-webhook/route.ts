@@ -3,7 +3,7 @@ import { log } from "@repo/observability/log";
 import { after } from "next/server";
 import type Stripe from "stripe";
 import { env } from "@/env";
-import { notifyPaymentReceived } from "@/lib/payment-notify";
+import { afterPayment } from "@/lib/payment-notify";
 import {
   applyCheckoutSession,
   applyDispute,
@@ -60,10 +60,10 @@ export const POST = async (request: Request) => {
     switch (event.type) {
       case "checkout.session.completed":
       case "checkout.session.async_payment_succeeded": {
-        const paid = await applyCheckoutSession(event.data.object, account);
+        const received = await applyCheckoutSession(event.data.object, account);
 
-        if (paid) {
-          after(() => notifyPaymentReceived(paid));
+        if (received) {
+          after(() => afterPayment(received));
         }
         break;
       }

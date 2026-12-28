@@ -1,6 +1,6 @@
 Con los cobros activados, tu estudio recibe pagos con tarjeta, Apple Pay y Google Pay. El dinero va directo a tu banco y Uphotox no se queda nada. Por debajo funciona con Stripe, pero no tienes que entrar en Stripe ni aprender a usarlo: el alta, el saldo y los cobros se ven dentro de Uphotox. Pagos es un módulo: si no aparece en tu menú ni en Ajustes, no está activo para tu estudio y puedes pedir a soporte que lo active.
 
-Puedes pedir pagos a tus clientes desde la tarjeta de cada sesión, con un enlace que les mandas por WhatsApp o por correo, y apuntar lo que te pagan en efectivo o por Zelle. Muy pronto podrás cobrar el depósito al reservar en el formulario y cobrar las fotos extra de la galería.
+Puedes pedir pagos a tus clientes desde la tarjeta de cada sesión, con un enlace que les mandas por WhatsApp o por correo, y apuntar lo que te pagan en efectivo o por Zelle. También puedes pedir el depósito al reservar en tu formulario. Muy pronto podrás cobrar las fotos extra de la galería.
 
 ## Activar los cobros
 
@@ -63,7 +63,7 @@ En [Ajustes → Pagos](/ajustes/pagos), en **Depósito**, elige:
 
 Si un tipo de sesión necesita otro depósito, cámbialo en «Por tipo de sesión»: el del estudio, sin depósito, una cantidad fija o un porcentaje. El depósito nunca es más que el total del paquete.
 
-Con el depósito puesto, «Pedir un pago» te lo ofrece primero en cada tarjeta, ya calculado.
+Con el depósito puesto, «Pedir un pago» te lo ofrece primero en cada tarjeta, ya calculado. Para que el cliente lo pague al reservar, enciende «Pedir un depósito al reservar» en [Ajustes → Formulario de reserva](/ajustes/formulario).
 
 ## Apuntar un pago de fuera
 

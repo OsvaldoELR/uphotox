@@ -346,3 +346,38 @@ describe("session trigger and pending dates", () => {
     ).toEqual([]);
   });
 });
+
+describe("unpaid bookings (deposit)", () => {
+  const trigger = { type: "unpaid", daysAfter: 1 } as const;
+  const waiting = (holdUntil: string | null) =>
+    client({ cards: [card({ id: 31, title: "Newborn de Leo", holdUntil })] });
+  // 4 dic 2026, 17:00 in New York.
+  const until = "2026-12-04T22:00:00Z";
+
+  test("the day after the deadline, once per booking", () => {
+    expect(occurrences(trigger, waiting(until), "2026-12-04", ZONE)).toEqual(
+      []
+    );
+    expect(occurrences(trigger, waiting(until), "2026-12-05", ZONE)).toEqual([
+      {
+        key: "u:31:2026-12-04",
+        cardId: 31,
+        vars: { sesion: "Newborn de Leo" },
+      },
+    ]);
+    expect(occurrences(trigger, waiting(until), "2026-12-08", ZONE)).toEqual(
+      []
+    );
+  });
+
+  test("not for paid or confirmed bookings", () => {
+    expect(occurrences(trigger, waiting(null), "2026-12-05", ZONE)).toEqual([]);
+  });
+
+  test("never on the day itself", () => {
+    expect(toTrigger({ type: "unpaid", daysAfter: 0 })).toEqual(trigger);
+    expect(describeTrigger(trigger, String)).toBe(
+      "1 día después de una prereserva sin pagar"
+    );
+  });
+});

@@ -24,6 +24,8 @@ pantallas y textos exactos están en el manual
 
 | Versión | Fecha | Función | Estado |
 | --- | --- | --- | --- |
+| 0.45.0 | 28 dic 2026 | Depósito al reservar: primero se guarda la reserva y luego se pide el depósito; la fecha queda apartada unas horas | 🟡 apagado hasta probar los cobros con un estudio |
+| 0.44.1 | 28 dic 2026 | Elegir un cliente que ya tienes al crear una sesión en la Agenda o en un tablero | ✅ |
 | 0.42.0 | 27 dic 2026 | Pagos: «Pedir un pago» desde la tarjeta (enlace por WhatsApp o correo), apuntar Zelle o efectivo, «Falta $245» en el tablero, depósito configurable | 🟡 apagado hasta probarlo con un estudio |
 | 0.40.0 | 27 dic 2026 | Pagos: activar los cobros con Stripe dentro de Uphotox (saldo, transferencias, cobros) | 🟡 apagado; aún no cobra a clientes |
 | 0.39.0 | 27 dic 2026 | Carteles de Uphotox en el Panel (encuesta «¿qué te gustaría?», ideas) | interna, no es tema de video |
@@ -237,7 +239,7 @@ pantallas y textos exactos están en el manual
 | Función | Por qué |
 | --- | --- |
 | 🟡 Editor con IA (limpieza de fondos) | Apagado por defecto; sale cuando se ofrezca a todos |
-| 🟡 Pagos: activar los cobros, saldo y transferencias (v0.40.0); pedir y apuntar pagos (v0.42.0) | Apagado por defecto hasta probarlo con un estudio real (Lente Libre). Ya se puede grabar con el estudio demo y el Stripe falso de `servidor.mjs`: «Ten a mano» + el alta (`/ajustes/pagos`); en la tarjeta, «Pedir un pago» → «Enviar por WhatsApp» → la página `/pagar/…` del cliente con la marca del estudio → «Pagado» y la marca «Falta $245» en el tablero; «Apuntar un pago» por Zelle. **Dolor que quita:** «llevo los depósitos de memoria y por WhatsApp; nunca sé quién me debe». **Se puede prometer** cuando pase a ✅ |
+| 🟡 Pagos: activar los cobros, saldo y transferencias (v0.40.0); pedir y apuntar pagos (v0.42.0) | Apagado por defecto hasta probarlo con un estudio real (Lente Libre). Ya se puede grabar con el estudio demo y el Stripe falso de `servidor.mjs`: «Ten a mano» + el alta (`/ajustes/pagos`); en la tarjeta, «Pedir un pago» → «Enviar por WhatsApp» → la página `/pagar/…` del cliente con la marca del estudio → «Pagado» y la marca «Falta $245» en el tablero; «Apuntar un pago» por Zelle. **Dolor que quita:** «llevo los depósitos de memoria y por WhatsApp; nunca sé quién me debe». **Depósito al reservar (v0.45.0):** el cliente reserva sin pagar nada → «¡Ya tenemos tu solicitud!» → paga el depósito ahí o desde el correo → «Tu reserva está confirmada». **Dolor que quita:** «me apartan la fecha y luego no aparecen» y «si pido el pago antes, se van sin dejar sus datos». **Se puede prometer** cuando pase a ✅ |
 | Panel de superadmin, anuncios de la plataforma, módulos | Internos de Upgradix |
 | Carga de pantallas, aviso de versión, borrado de fotos, seguridad | No son algo que el estudio «use» (como mucho, una frase: «tus fotos se borran solas a los 60 días») |
 | Entrada por webhook (Make, Zapier) | Técnico; solo para un video para estudios avanzados |

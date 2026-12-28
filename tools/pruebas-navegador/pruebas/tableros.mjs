@@ -108,7 +108,8 @@ try {
   await T.go(`${APP}/tableros/${board.id}`, 8000);
   check("teammate sees the board without «Nueva etapa»", (await T.evaluate(`Boolean(${column("Escogidas")}) && ![...document.querySelectorAll("button")].some((b) => b.textContent.includes("Nueva etapa"))`)) === true);
   check("teammate: «Mover a…» → Escogidas", (await menu(T, `document.querySelector('[aria-label="Mover ${title} a otra etapa"]')`, "Escogidas")) === "ok");
-  check("owner emailed «tarjeta movida»", (await emailed("Escogidas"))?.includes(`Dueña ${owner.email}`));
+  // The client's own email may be logged first: wait for the owner's.
+  check("owner emailed «tarjeta movida»", Boolean(await waitFor(async () => (await emailed("Escogidas"))?.includes(`Dueña ${owner.email}`))));
   check("teammate cannot edit the card", (await T.evaluate(`(() => { document.querySelector('[aria-label="Abrir ${title}"]').click(); return true; })()`)) && (await sleep(1500), await T.evaluate(`![...(${dialog}?.querySelectorAll("button") ?? [])].some((b) => b.textContent.trim() === "Guardar")`)) === true);
 
   // 7. Edit, history, delete.

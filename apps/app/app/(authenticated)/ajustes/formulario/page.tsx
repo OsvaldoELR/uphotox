@@ -36,7 +36,7 @@ const BookingFormPage = async () => {
     // Deactivated types too: their questions stay editable for next season.
     supabase
       .from("session_types")
-      .select("id, name, archived_at")
+      .select("id, name, archived_at, deposit_mode")
       .order("position")
       .order("id"),
     supabase
@@ -46,7 +46,9 @@ const BookingFormPage = async () => {
       .order("id"),
     supabase
       .from("studios")
-      .select("brand_color, brand_logo_path")
+      .select(
+        "brand_color, brand_logo_path, stripe_account_id, payments_status, deposit_mode"
+      )
       .eq("id", context.studio.id)
       .maybeSingle(),
   ]);
@@ -97,6 +99,19 @@ const BookingFormPage = async () => {
           boards={boards}
           brand={{ ...studioBrand(studio), studioName: context.studio.name }}
           calendar={context.studio.modules.includes("calendar")}
+          deposit={
+            context.studio.modules.includes("payments")
+              ? {
+                  // Without an amount anywhere there is nothing to ask for.
+                  amount:
+                    studio?.deposit_mode !== "off" ||
+                    (typeRows ?? []).some((type) =>
+                      ["fixed", "percent"].includes(type.deposit_mode)
+                    ),
+                  charging: studio?.payments_status === "active",
+                }
+              : null
+          }
           form={form}
           types={types}
         />

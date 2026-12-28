@@ -1,3 +1,4 @@
+import type { CardHold } from "@/lib/booking-deposit";
 import type { BadgeTone } from "@/lib/payments";
 import type { Role } from "@/lib/permissions";
 
@@ -26,6 +27,8 @@ export interface BoardCard {
   /** Extras from the catalog sold with the session. */
   readonly extra_ids: readonly number[];
   readonly gallery_url: string | null;
+  /** A booking waiting for its deposit (or not paid in time). */
+  readonly hold: CardHold | null;
   readonly id: number;
   readonly notes: string | null;
   readonly package_id: number | null;

@@ -17,6 +17,7 @@ import {
   slugProblem,
   templateQuestions,
 } from "@/lib/booking";
+import { MAX_DEPOSIT_POLICY, toHoldHours } from "@/lib/booking-deposit";
 import {
   currentForm,
   insertBookingForm,
@@ -125,6 +126,26 @@ const formSchema = z.object({
   emailRequired: z.boolean(),
   /** «Fecha y hora»: off, direct booking or request (needs the Agenda). */
   scheduleMode: z.enum(["off", "direct", "request"]).default("off"),
+  /** «Depósito al reservar» (needs Pagos). */
+  deposit: z.object({
+    enabled: z.boolean(),
+    holdHours: z.number().int(),
+    reminder: z.boolean(),
+    policy: z
+      .string()
+      .trim()
+      .max(
+        MAX_DEPOSIT_POLICY,
+        `La política admite hasta ${MAX_DEPOSIT_POLICY} caracteres.`
+      ),
+  }),
+});
+
+const depositColumns = (deposit: z.output<typeof formSchema>["deposit"]) => ({
+  deposit_enabled: deposit.enabled,
+  deposit_hold_hours: toHoldHours(deposit.holdHours),
+  deposit_reminder: deposit.reminder,
+  deposit_policy: deposit.policy || null,
 });
 
 export const updateBookingForm = async (
@@ -188,6 +209,9 @@ export const updateBookingForm = async (
       schedule_mode: context.studio.modules.includes("calendar")
         ? values.scheduleMode
         : "off",
+      // Left as it was while the studio has no Pagos.
+      ...(context.studio.modules.includes("payments") &&
+        depositColumns(values.deposit)),
     })
     .eq("id", form.id);
 

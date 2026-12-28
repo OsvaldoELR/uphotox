@@ -231,14 +231,15 @@ Tareas). Antes de v0.26.0 eran «Campañas» y «Seguimientos» por separado;
 | Días para descargar (30, 90 o 365) | `/ajustes/entregas` | `settings.manage` | `ajustes/entregas/` | `entregas` |
 | Borrado diario de subidas sin terminar | `GET /api/cron/purge` | `CRON_SECRET` | `lib/delivery-data.ts` | `entregas` |
 
-## Pagos (módulo `payments`, apagado: fases 5a y 5b de `docs/plan-pagos.md`)
+## Pagos (módulo `payments`, apagado: fases 5a a 5c de `docs/plan-pagos.md`)
 
 Cada estudio tiene su cuenta de Stripe (Connect, cuentas v2 sin panel de
 Stripe; Stripe cobra sus comisiones y responde por las pérdidas). El alta, el
 saldo, las transferencias, los cobros y las disputas son componentes
 incrustados de Stripe dentro de Uphotox. Desde 5b el estudio pide pagos
 desde la tarjeta (enlace `/pagar/<token>`, cobro directo en su cuenta con
-Stripe Checkout) y apunta los de fuera; el depósito al reservar llega en 5c.
+Stripe Checkout) y apunta los de fuera. Desde 5c el formulario de reserva puede pedir el
+depósito como segundo paso (prereserva con la hora guardada).
 
 | Función | Dónde | Quién | Archivos | Prueba |
 | --- | --- | --- | --- | --- |
@@ -255,6 +256,12 @@ Stripe Checkout) y apunta los de fuera; el depósito al reservar llega en 5c.
 | Marca en el tablero: «Sin pagar», «Falta $245», «Pagado», «En disputa» | tablero | `payments.view` | `loadBoardPaymentBadges`, `paymentBadge`, `components/payment-chips.tsx` | `cobros` · 🧪 `payment-requests.test.ts` |
 | Pagos del cliente en su ficha (total pagado de todas sus sesiones) | `/clientes/<id>` | `payments.view` | `clientes/[clientId]/components/client-payments.tsx` | `cobros` |
 | Página de pago del cliente: marca del estudio, qué y cuánto, «Pagar» → Stripe Checkout en la cuenta del estudio (una página abierta a la vez, 31 min); al volver lee el pago aunque no haya llegado el aviso | `/pagar/<token>` (pública) | el cliente, sin cuenta | `app/pagar/[token]`, `app/actions/pay.ts`, `checkoutForPayment` | `cobros` |
+| Depósito al reservar (apagado por defecto): interruptor, horas que se guarda la fecha (2/24/48/72), recordatorio y política | `/ajustes/formulario` | `settings.manage` | `booking-form-editor.tsx` (`DepositField`), `updateBookingForm`, `lib/booking-deposit.ts` | `deposito` |
+| Prereserva: el formulario guarda cliente y tarjeta, aparta la hora (`cards.hold_until`) y ofrece pagar el depósito ahí o desde el correo | `/reservar/<dirección>` | el cliente | `app/actions/booking.ts` (`depositEntry`), RPC `submit_booking` / `booking_slot_free`, `DepositCard` | `deposito` · 🧪 `booking-deposit.test.ts` |
+| Plazo vencido: hora libre, la tarjeta se queda; pagar tarde recupera la hora o elige otra | `/pagar/<token>` | el cliente | `payWithNewTime` (`app/actions/pay.ts`), RPC `hold_booking`, `date-step.tsx` | `deposito-plazos` |
+| «Confirmar sin depósito», «Darle 24 horas más» | ficha de la tarjeta | `cards.edit` | `hold-notice.tsx`, `confirmCardSession`, `extendCardHold` | `deposito-plazos` |
+| Recordatorio del depósito (una vez, por la mañana) y «Reserva confirmada» | cron `/api/cron/campaigns` | — | `sendDepositReminders`, `emailBookingConfirmed` (`lib/payment-notify.tsx`) | `deposito`, `deposito-plazos` |
+| Automatización «Prereserva sin pagar» | `/campanas` | `campaigns.manage` | `lib/campaigns.ts` (`unpaid`), `campaign-presets.ts` | `deposito-plazos` · 🧪 `campaigns.test.ts` |
 | Webhook de Connect: pagado, devuelto, disputa; cada evento una vez (`stripe_events`); «Pago recibido» a la dueña y la responsable | `POST /api/stripe/connect-webhook` | firma `STRIPE_CONNECT_WEBHOOK_SECRET` | `app/api/stripe/connect-webhook/route.ts`, `applyCheckoutSession`, `applyRefund`, `applyDispute`, plantilla `payment-received` | `cobros` (Stripe falso de `servidor.mjs`) |
 
 ## Editor con IA (módulo `editor`)

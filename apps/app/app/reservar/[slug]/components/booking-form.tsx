@@ -7,7 +7,7 @@ import { Input } from "@repo/design-system/components/ui/input";
 import { Label } from "@repo/design-system/components/ui/label";
 import { Textarea } from "@repo/design-system/components/ui/textarea";
 import { cn } from "@repo/design-system/lib/utils";
-import { CalendarDaysIcon, CheckIcon, ChevronLeftIcon } from "lucide-react";
+import { CheckIcon, ChevronLeftIcon, LockIcon } from "lucide-react";
 import Image from "next/image";
 import {
   type RefObject,
@@ -17,11 +17,7 @@ import {
   useState,
   useTransition,
 } from "react";
-import {
-  type BookingSlotsResult,
-  loadBookingSlots,
-  submitBooking,
-} from "@/app/actions/booking";
+import { type DepositOffer, submitBooking } from "@/app/actions/booking";
 import { StudioMark } from "@/components/studio-brand";
 import {
   type Answer,
@@ -35,18 +31,23 @@ import {
   typeExtras,
   typePackages,
 } from "@/lib/booking";
+import {
+  bookingDepositCents,
+  type FormDeposit,
+  momentText,
+} from "@/lib/booking-deposit";
 import { EMBED_MESSAGES } from "@/lib/booking-share";
-import { longDay, timeText } from "@/lib/calendar";
 import {
   type Catalog,
   type CatalogExtra,
   type CatalogPackage,
   choiceTotal,
 } from "@/lib/catalog";
-import { addDays, dayKey } from "@/lib/dates";
 import { formatMoney } from "@/lib/gallery";
 import { productName } from "@/lib/gallery-products";
+import { formatMoney as formatCents } from "@/lib/payments";
 import { whatsappUrl } from "@/lib/whatsapp";
+import { DateStep, slotText } from "./date-step";
 
 export interface BookingFormData {
   /** Studio logo and cover photo (Ajustes → Marca); its colour is a page stylesheet. */
@@ -56,6 +57,8 @@ export interface BookingFormData {
   };
   readonly catalog: Catalog;
   readonly countryCode: string;
+  /** The deposit asked once the booking is saved, or null. */
+  readonly deposit: FormDeposit | null;
   readonly emailRequired: boolean;
   readonly intro: string | null;
   readonly questions: readonly BookingQuestion[];
@@ -609,11 +612,14 @@ interface Contact {
 
 const ContactStep = ({
   contact,
+  depositNote,
   emailRequired,
   onChange,
   problems,
 }: {
   readonly contact: Contact;
+  /** Nothing is paid now; the deposit comes after sending. */
+  readonly depositNote: string | null;
   readonly emailRequired: boolean;
   readonly onChange: (field: keyof Contact, value: string) => void;
   readonly problems: Problems;
@@ -670,150 +676,16 @@ const ContactStep = ({
       />
       <Problem text={problems.email} />
     </div>
+    {depositNote ? (
+      <p
+        className="border border-signal-ink/30 bg-signal/5 px-4 py-3 text-sm"
+        data-deposit-note
+      >
+        {depositNote}
+      </p>
+    ) : null}
   </div>
 );
-
-// --- Date and time -------------------------------------------------------------------------
-
-/** Days of free times asked for at a time (lib/booking-slots.ts). */
-const SLOT_PAGE_DAYS = 14;
-
-type SlotDays = readonly {
-  readonly day: string;
-  readonly starts: readonly number[];
-}[];
-
-/** «sábado, 20 de diciembre · 10:00». */
-const slotText = (start: number, timeZone: string) =>
-  `${longDay(dayKey(start, timeZone))} · ${timeText(start, timeZone)}`;
-
-const DateStep = ({
-  form,
-  onPick,
-  problems,
-  selected,
-  sessionTypeId,
-}: {
-  readonly form: BookingFormData;
-  readonly onPick: (start: number) => void;
-  readonly problems: Problems;
-  readonly selected: number | null;
-  readonly sessionTypeId: number | null;
-}) => {
-  const [days, setDays] = useState<SlotDays>([]);
-  const [next, setNext] = useState(form.today);
-  const [mini, setMini] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [loading, startLoading] = useTransition();
-
-  const load = (from: string, append: boolean) => {
-    if (!sessionTypeId) {
-      return;
-    }
-    startLoading(async () => {
-      let result: BookingSlotsResult;
-      try {
-        result = await loadBookingSlots({
-          slug: form.slug,
-          sessionTypeId,
-          from,
-        });
-      } catch {
-        result = { error: OFFLINE };
-      }
-      if ("error" in result) {
-        setError(result.error);
-        return;
-      }
-      setError(null);
-      setMini(result.mini);
-      setDays((current) =>
-        append ? [...current, ...result.days] : result.days
-      );
-      setNext(addDays(from, SLOT_PAGE_DAYS));
-    });
-  };
-
-  // A new session type: its own times, from today.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: load only when the type changes.
-  useEffect(() => {
-    setDays([]);
-    load(form.today, false);
-  }, [sessionTypeId]);
-
-  return (
-    <section className="flex flex-col gap-5" data-booking-step="date">
-      <div className="flex flex-col gap-1">
-        <h2 className="font-bold font-mono text-lg uppercase tracking-wide">
-          {form.schedule === "request"
-            ? "¿Qué día y hora prefieres?"
-            : "Elige el día y la hora"}
-        </h2>
-        <p className="text-muted-foreground text-sm">
-          {form.schedule === "request"
-            ? "Elige la que mejor te venga; el estudio te la confirma."
-            : "Son las horas libres del estudio. La tuya queda reservada al enviar."}
-        </p>
-      </div>
-      <Problem text={problems.slot} />
-      {error ? <p className="text-destructive text-sm">{error}</p> : null}
-      {days.length === 0 && !loading && !error ? (
-        <p className="flex items-center gap-2 border border-dashed p-4 text-muted-foreground text-sm">
-          <CalendarDaysIcon className="size-4 shrink-0" />
-          {mini
-            ? "Ya no quedan horas libres para esta sesión."
-            : "No quedan horas libres en estas fechas. Mira las siguientes."}
-        </p>
-      ) : null}
-      {days.map((group) => (
-        <div
-          className="flex flex-col gap-2"
-          data-slot-day={group.day}
-          key={group.day}
-        >
-          <h3 className="font-mono font-semibold text-[11px] text-muted-foreground uppercase tracking-[0.16em] first-letter:uppercase">
-            {longDay(group.day)}
-          </h3>
-          <div className="flex flex-wrap gap-2">
-            {group.starts.map((start) => {
-              const time = timeText(start, form.timeZone);
-              return (
-                <button
-                  aria-pressed={selected === start}
-                  className={cn(
-                    "min-w-[4.5rem] border px-3 py-2 font-mono text-sm tabular-nums transition-colors",
-                    selected === start
-                      ? "border-signal-ink bg-signal text-foreground"
-                      : "border-border bg-background hover:border-signal-ink/60"
-                  )}
-                  data-slot={time}
-                  key={start}
-                  onClick={() => onPick(start)}
-                  type="button"
-                >
-                  {time}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      ))}
-      {loading ? (
-        <p className="text-muted-foreground text-sm">Buscando horas libres…</p>
-      ) : null}
-      {!(mini || loading) && sessionTypeId ? (
-        <Button
-          className="self-start"
-          onClick={() => load(next, true)}
-          type="button"
-          variant="outline"
-        >
-          Ver más fechas
-        </Button>
-      ) : null}
-    </section>
-  );
-};
 
 // --- Thanks ------------------------------------------------------------------------------
 
@@ -848,20 +720,98 @@ const slotLine = (form: BookingFormData, slot: number | null) => {
   return `${slotText(slot, form.timeZone)}${pending}`;
 };
 
+/**
+ * Step two, on its own: the booking is already saved. Whoever wants pays
+ * here; the rest has the link in their email and pays later.
+ */
+const DepositCard = ({
+  embedded,
+  name,
+  offer,
+  policy,
+  timeZone,
+  when,
+  withEmail,
+}: {
+  readonly embedded: boolean;
+  readonly name: string;
+  readonly offer: DepositOffer;
+  readonly policy: string | null;
+  readonly timeZone: string;
+  readonly when: string | null;
+  readonly withEmail: boolean;
+}) => {
+  const amount = formatCents(offer.amountCents);
+  const until = momentText(offer.heldUntil, timeZone);
+
+  return (
+    <section
+      className="grid w-full max-w-md gap-4 border border-signal-ink/50 bg-signal/5 p-5 text-left"
+      data-deposit-offer
+    >
+      <div className="grid gap-1">
+        <h2 className="font-semibold text-lg">
+          Asegura tu {when ? "fecha" : "reserva"} con el depósito
+        </h2>
+        <p className="text-muted-foreground text-sm">
+          {when
+            ? `${name}, te guardamos el ${when} hasta el ${until}. Con el depósito queda confirmada.`
+            : `${name}, tienes hasta el ${until} para pagarlo. Con el depósito tu reserva queda confirmada.`}
+        </p>
+      </div>
+      <p className="font-black font-mono text-4xl tabular-nums">{amount}</p>
+      <Button asChild className="h-12 text-base" size="lg">
+        {/* Stripe's page can't open inside another site's iframe. */}
+        <a
+          href={offer.url}
+          rel="noopener"
+          target={embedded ? "_blank" : undefined}
+        >
+          Pagar el depósito
+        </a>
+      </Button>
+      <p className="text-muted-foreground text-sm">
+        {withEmail
+          ? "¿Prefieres hacerlo luego? Te enviamos este enlace por correo."
+          : "¿Prefieres hacerlo luego? Guarda este enlace:"}
+        {withEmail ? null : (
+          <span className="mt-1 block break-all font-mono text-xs">
+            {offer.url}
+          </span>
+        )}
+      </p>
+      <p className="flex items-center gap-1.5 text-muted-foreground text-xs">
+        <LockIcon aria-hidden className="size-3.5 shrink-0" />
+        Pago seguro con Stripe: tarjeta, Apple Pay o Google Pay.
+      </p>
+      {policy ? (
+        <p className="whitespace-pre-line border-t pt-3 text-muted-foreground text-xs">
+          {policy}
+        </p>
+      ) : null}
+    </section>
+  );
+};
+
 const Thanks = ({
   embedded,
   form,
   lines,
   name,
+  offer,
   slot,
   whatsapp,
+  withEmail,
 }: {
   readonly embedded: boolean;
   readonly form: BookingFormData;
   readonly lines: readonly string[];
   readonly name: string;
+  /** The deposit that makes the booking firm (its own step), or null. */
+  readonly offer: DepositOffer | null;
   readonly slot: number | null;
   readonly whatsapp: string | null;
+  readonly withEmail: boolean;
 }) => (
   <main
     className={cn(
@@ -874,11 +824,25 @@ const Thanks = ({
       <CheckIcon className="size-7 text-signal-ink" />
     </span>
     <h1 className="font-black font-mono text-2xl uppercase tracking-wide">
-      ¡Reserva recibida!
+      {offer ? "¡Ya tenemos tu solicitud!" : "¡Reserva recibida!"}
     </h1>
-    <p className="max-w-md whitespace-pre-line text-muted-foreground">
-      {form.thanks ?? thanksText(form, name, slot)}
-    </p>
+    {/* With a deposit the date is held, not booked: say that instead. */}
+    {offer && !form.thanks ? null : (
+      <p className="max-w-md whitespace-pre-line text-muted-foreground">
+        {form.thanks ?? thanksText(form, name, slot)}
+      </p>
+    )}
+    {offer ? (
+      <DepositCard
+        embedded={embedded}
+        name={name}
+        offer={offer}
+        policy={form.deposit?.policy ?? null}
+        timeZone={form.timeZone}
+        when={slot ? momentText(slot, form.timeZone) : null}
+        withEmail={withEmail}
+      />
+    ) : null}
     {lines.length > 0 ? (
       <ul className="w-full max-w-sm border border-border p-4 text-left text-sm">
         {lines.map((line) => (
@@ -905,6 +869,7 @@ const StepBody = ({
   asked,
   catalog,
   contact,
+  depositNote,
   emailRequired,
   extraIds,
   extras,
@@ -929,6 +894,7 @@ const StepBody = ({
   readonly asked: readonly BookingQuestion[];
   readonly catalog: Catalog;
   readonly contact: Contact;
+  readonly depositNote: string | null;
   readonly emailRequired: boolean;
   readonly extraIds: readonly number[];
   readonly extras: readonly CatalogExtra[];
@@ -970,7 +936,7 @@ const StepBody = ({
         <DateStep
           form={form}
           onPick={onPickSlot}
-          problems={problems}
+          problem={problems.slot}
           selected={slot}
           sessionTypeId={sessionTypeId}
         />
@@ -988,6 +954,7 @@ const StepBody = ({
       return (
         <ContactStep
           contact={contact}
+          depositNote={depositNote}
           emailRequired={emailRequired}
           onChange={onContact}
           problems={problems}
@@ -1195,6 +1162,7 @@ export const BookingFormView = ({
   const [token, setToken] = useState<string | null>(null);
   const [widgetKey, setWidgetKey] = useState(0);
   const [sent, setSent] = useState(false);
+  const [offer, setOffer] = useState<DepositOffer | null>(null);
   const [pending, startTransition] = useTransition();
   const { frame, toTop } = useEmbedFrame(form.slug, embedded);
 
@@ -1244,6 +1212,11 @@ export const BookingFormView = ({
       return rest;
     });
 
+  const depositCents = bookingDepositCents(form.deposit, catalog, {
+    sessionTypeId,
+    packageId,
+    extraIds,
+  });
   const index = steps.indexOf(step);
   const type = catalog.sessionTypes.find((t) => t.id === sessionTypeId);
   const pkg = packages.find((p) => p.id === packageId) ?? null;
@@ -1313,6 +1286,7 @@ export const BookingFormView = ({
         });
 
         if (result.ok) {
+          setOffer(result.deposit ?? null);
           setSent(true);
           toTop();
           return;
@@ -1368,6 +1342,7 @@ export const BookingFormView = ({
             ...chosenExtras.map((e) => `+ ${e.name} · ${formatMoney(e.price)}`),
           ].filter(Boolean)}
           name={name}
+          offer={offer}
           slot={slot}
           whatsapp={
             form.studioWhatsapp
@@ -1382,6 +1357,7 @@ export const BookingFormView = ({
                 )
               : null
           }
+          withEmail={Boolean(contact.email.trim())}
         />
       </div>
     );
@@ -1394,6 +1370,11 @@ export const BookingFormView = ({
       asked={asked}
       catalog={catalog}
       contact={contact}
+      depositNote={
+        depositCents
+          ? `Ahora no pagas nada. Al enviar guardamos tu solicitud y después podrás asegurarla con un depósito de ${formatCents(depositCents)}.`
+          : null
+      }
       emailRequired={form.emailRequired}
       extraIds={extraIds}
       extras={extras}

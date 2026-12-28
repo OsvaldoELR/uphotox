@@ -2,6 +2,7 @@ import { createClient } from "@repo/database/server";
 import { isStorageConfigured } from "@repo/storage";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { cardHold } from "@/lib/booking-deposit";
 import { loadCatalog } from "@/lib/catalog-data";
 import { isEmailEnabled } from "@/lib/email";
 import { loadBoardPaymentBadges } from "@/lib/payment-requests";
@@ -43,7 +44,7 @@ const BoardPage = async ({ params, searchParams }: BoardPageProperties) => {
     supabase
       .from("cards")
       .select(
-        "id, title, stage_id, position, session_at, session_pending, gallery_url, notes, assigned_to, stage_entered_at, cover_path, session_type_id, package_id, extras:card_extras(extra_id), client:clients(id, full_name, email, phone)"
+        "id, title, stage_id, position, session_at, session_pending, hold_until, gallery_url, notes, assigned_to, stage_entered_at, cover_path, session_type_id, package_id, extras:card_extras(extra_id), client:clients(id, full_name, email, phone)"
       )
       .eq("board_id", boardId)
       .order("position"),
@@ -76,8 +77,9 @@ const BoardPage = async ({ params, searchParams }: BoardPageProperties) => {
     (signed ?? []).map((entry) => [entry.path, entry.signedUrl])
   );
   const boardCards: BoardCard[] = (cards.data ?? []).map(
-    ({ extras, ...card }) => ({
+    ({ extras, hold_until, ...card }) => ({
       ...card,
+      hold: cardHold(hold_until, context.studio.timeZone, Date.now()),
       payment_badge: badges?.get(card.id) ?? null,
       extra_ids: extras.map((row) => row.extra_id),
       cover_url: card.cover_path

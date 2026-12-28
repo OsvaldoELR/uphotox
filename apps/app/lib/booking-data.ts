@@ -10,10 +10,12 @@ import {
   isQuestionKind,
   slugProblem,
 } from "./booking";
+import { type FormDeposit, toHoldHours } from "./booking-deposit";
 import { brandAssetUrl, type StudioBrand, studioBrand } from "./brand-assets";
 import type { Catalog } from "./catalog";
 import { loadCatalog } from "./catalog-data";
 import { safeTimeZone } from "./dates";
+import { depositSettingFor, toDepositMode } from "./payments";
 import { moduleAvailable } from "./permissions";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
@@ -77,6 +79,13 @@ export interface StudioBookingForm {
   readonly boardId: number | null;
   /** Cover photo (public URL), or null. */
   readonly coverUrl: string | null;
+  /** «Depósito al reservar» (module Pagos; off by default). */
+  readonly deposit: {
+    readonly enabled: boolean;
+    readonly holdHours: number;
+    readonly policy: string | null;
+    readonly reminder: boolean;
+  };
   readonly emailRequired: boolean;
   readonly enabled: boolean;
   readonly id: number;
@@ -97,7 +106,7 @@ export const loadStudioBookingForm = async (
   const { data } = await supabase
     .from("booking_forms")
     .select(
-      "id, slug, enabled, board_id, stage_id, title, intro, thanks, email_required, last_received_at, cover_path, schedule_mode"
+      "id, slug, enabled, board_id, stage_id, title, intro, thanks, email_required, last_received_at, cover_path, schedule_mode, deposit_enabled, deposit_hold_hours, deposit_reminder, deposit_policy"
     )
     .maybeSingle();
 
@@ -116,6 +125,12 @@ export const loadStudioBookingForm = async (
     thanks: data.thanks,
     emailRequired: data.email_required,
     scheduleMode: toScheduleMode(data.schedule_mode),
+    deposit: {
+      enabled: data.deposit_enabled,
+      holdHours: toHoldHours(data.deposit_hold_hours),
+      policy: data.deposit_policy,
+      reminder: data.deposit_reminder,
+    },
     lastReceivedAt: data.last_received_at,
     coverUrl: brandAssetUrl(data.cover_path),
     questions: await loadQuestions(supabase, data.id),
@@ -132,6 +147,8 @@ export interface PublicBookingForm {
   readonly countryCode: string;
   /** The form's cover photo (public URL), or null. */
   readonly coverUrl: string | null;
+  /** The deposit asked after booking, or null (off, or it can't be charged). */
+  readonly deposit: FormDeposit | null;
   readonly emailRequired: boolean;
   readonly formId: number;
   readonly intro: string | null;
@@ -149,6 +166,35 @@ export interface PublicBookingForm {
   readonly timeZone: string;
   readonly title: string;
 }
+
+/** Each type's deposit: its own or the studio's. */
+const loadDepositSettings = async (
+  admin: AdminClient,
+  studioId: number,
+  studio: {
+    readonly deposit_amount: number | null;
+    readonly deposit_mode: string;
+  }
+): Promise<FormDeposit["settings"]> => {
+  const { data } = await admin
+    .from("session_types")
+    .select("id, deposit_mode, deposit_amount")
+    .eq("studio_id", studioId);
+  const base = {
+    mode: toDepositMode(studio.deposit_mode),
+    amount: studio.deposit_amount,
+  };
+
+  return Object.fromEntries(
+    (data ?? []).map((type) => [
+      type.id,
+      depositSettingFor(base, {
+        mode: type.deposit_mode,
+        amount: type.deposit_amount,
+      }),
+    ])
+  );
+};
 
 const activeOnly = (catalog: Catalog): Catalog => {
   const types = catalog.sessionTypes.filter((type) => !type.archived);
@@ -182,7 +228,7 @@ export const loadPublicBookingForm = cache(
     const { data: form } = await admin
       .from("booking_forms")
       .select(
-        "id, studio_id, slug, enabled, board_id, title, intro, thanks, email_required, cover_path, schedule_mode, studio:studios(name, whatsapp, timezone, modules, suspended_at, billing_status, trial_ends_at, current_period_end, brand_color, brand_logo_path)"
+        "id, studio_id, slug, enabled, board_id, title, intro, thanks, email_required, cover_path, schedule_mode, deposit_enabled, deposit_hold_hours, deposit_policy, studio:studios(name, whatsapp, timezone, modules, suspended_at, billing_status, trial_ends_at, current_period_end, brand_color, brand_logo_path, stripe_account_id, payments_status, deposit_mode, deposit_amount)"
       )
       .eq("slug", slug)
       .maybeSingle();
@@ -191,9 +237,23 @@ export const loadPublicBookingForm = cache(
       return null;
     }
 
-    const [catalog, questions] = await Promise.all([
+    const schedule = moduleAvailable(form.studio, "calendar", "public")
+      ? toScheduleMode(form.schedule_mode)
+      : "off";
+    // Only while it can really be paid. With «Solicitud» the studio agrees
+    // the date first, and then asks for the deposit from the card.
+    const asksDeposit =
+      form.deposit_enabled &&
+      schedule !== "request" &&
+      moduleAvailable(form.studio, "payments", "public") &&
+      Boolean(form.studio.stripe_account_id) &&
+      form.studio.payments_status === "active";
+    const [catalog, questions, depositSettings] = await Promise.all([
       loadCatalog(admin, form.studio_id),
       loadQuestions(admin, form.id),
+      asksDeposit
+        ? loadDepositSettings(admin, form.studio_id, form.studio)
+        : null,
     ]);
 
     return {
@@ -210,9 +270,12 @@ export const loadPublicBookingForm = cache(
       intro: form.intro,
       thanks: form.thanks,
       emailRequired: form.email_required,
-      schedule: moduleAvailable(form.studio, "calendar", "public")
-        ? toScheduleMode(form.schedule_mode)
-        : "off",
+      schedule,
+      deposit: depositSettings && {
+        holdHours: toHoldHours(form.deposit_hold_hours),
+        policy: form.deposit_policy,
+        settings: depositSettings,
+      },
       studioName: form.studio.name,
       brand: studioBrand(form.studio),
       coverUrl: brandAssetUrl(form.cover_path),

@@ -7,10 +7,14 @@ import { after } from "next/server";
 import { z } from "zod";
 import { type Answer, type Answers, checkBooking } from "@/lib/booking";
 import { loadPublicBookingForm } from "@/lib/booking-data";
+import { bookingDepositCents } from "@/lib/booking-deposit";
 import { notifyBookingReceived } from "@/lib/booking-notify";
 import { saveBookingPeople } from "@/lib/booking-people";
 import { bookingSlots, checkSlot, SLOT_PAGE_DAYS } from "@/lib/booking-slots";
 import { dayKey } from "@/lib/dates";
+import { emailPaymentLink } from "@/lib/payment-notify";
+import { newPaymentToken, paymentUrl } from "@/lib/payment-requests";
+import { paymentDescription } from "@/lib/payments";
 import { passesTurnstile } from "@/lib/turnstile";
 
 /**
@@ -19,8 +23,17 @@ import { passesTurnstile } from "@/lib/turnstile";
  * through the service role, scoped to that form's studio (public.submit_booking).
  */
 
+/** The second step: the booking is saved, and this deposit makes it firm. */
+export interface DepositOffer {
+  readonly amountCents: number;
+  /** Until when its time is held (ISO). */
+  readonly heldUntil: string;
+  /** /pagar/<token>. */
+  readonly url: string;
+}
+
 export type SubmitBookingResult =
-  | { readonly ok: true }
+  | { readonly ok: true; readonly deposit?: DepositOffer }
   | {
       readonly ok: false;
       readonly error: string;
@@ -144,6 +157,57 @@ const rpcFailure = (
   };
 };
 
+type Admin = ReturnType<typeof createAdminClient>;
+
+/** The deposit submit_booking asks for with the booking, or null. */
+const depositEntry = (
+  form: PublicForm,
+  booking: {
+    readonly extraIds: readonly number[];
+    readonly packageId: number | null;
+    readonly sessionTypeId: number;
+  }
+) => {
+  const amount = bookingDepositCents(form.deposit, form.catalog, booking);
+  const type = form.catalog.sessionTypes.find(
+    (entry) => entry.id === booking.sessionTypeId
+  );
+
+  return form.deposit && amount
+    ? {
+        amount_cents: amount,
+        description: paymentDescription("deposit", type?.name ?? null),
+        hold_hours: form.deposit.holdHours,
+        token: newPaymentToken(),
+      }
+    : null;
+};
+
+/** The deposit a booking waits for (also when it was sent twice). */
+const pendingDeposit = async (admin: Admin, cardId: number) => {
+  const { data } = await admin
+    .from("payments")
+    .select(
+      "id, amount_cents, token, card:cards!payments_card_id_studio_id_fkey(hold_until)"
+    )
+    .eq("card_id", cardId)
+    .eq("kind", "deposit")
+    .eq("status", "pending")
+    .limit(1)
+    .maybeSingle();
+
+  return data?.token && data.card?.hold_until
+    ? {
+        id: data.id,
+        offer: {
+          amountCents: data.amount_cents,
+          heldUntil: data.card.hold_until,
+          url: paymentUrl(data.token),
+        },
+      }
+    : null;
+};
+
 const toAnswers = (record: Record<string, Answer>): Answers =>
   Object.fromEntries(
     Object.entries(record).map(([key, value]) => [Number(key), value])
@@ -255,6 +319,7 @@ export const submitBooking = async (
     return slotRefusal(slot);
   }
 
+  const deposit = depositEntry(form, booking);
   const { data, error } = await admin.rpc("submit_booking", {
     target_form_id: form.formId,
     entry: {
@@ -268,6 +333,7 @@ export const submitBooking = async (
       package_id: booking.packageId,
       extra_ids: [...booking.extraIds],
       answers: booking.answers.map((answer) => ({ ...answer })),
+      ...(deposit ? { deposit } : {}),
       ...(slot
         ? {
             session_at: new Date(slot.start).toISOString(),
@@ -283,6 +349,8 @@ export const submitBooking = async (
   }
 
   const result = data as { card_id: number; duplicate: boolean } | null;
+  const asked =
+    deposit && result ? await pendingDeposit(admin, result.card_id) : null;
 
   if (result && !result.duplicate) {
     const cardId = result.card_id;
@@ -293,11 +361,14 @@ export const submitBooking = async (
         people: booking.people,
         studioId: form.studioId,
       });
-      await notifyBookingReceived({ answers: booking.answers, cardId });
+      await Promise.all([
+        notifyBookingReceived({ answers: booking.answers, cardId }),
+        asked ? emailPaymentLink(asked.id, "booking") : null,
+      ]);
     });
   }
 
-  return { ok: true };
+  return asked ? { ok: true, deposit: asked.offer } : { ok: true };
 };
 
 // --- «Fecha y hora» ------------------------------------------------------------------

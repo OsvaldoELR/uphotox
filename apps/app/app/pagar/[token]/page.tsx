@@ -1,3 +1,4 @@
+import { createAdminClient } from "@repo/database/admin";
 import { log } from "@repo/observability/log";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -5,18 +6,20 @@ import { after } from "next/server";
 import { GalleryUnavailable } from "@/app/g/[token]/components/gallery-unavailable";
 import { BrandStyle } from "@/components/studio-brand";
 import { UpdateNotice } from "@/components/update-notice";
+import { holdState, momentText } from "@/lib/booking-deposit";
 import { studioBrand } from "@/lib/brand-assets";
-import { formatInZone, safeTimeZone } from "@/lib/dates";
-import { notifyPaymentReceived } from "@/lib/payment-notify";
+import { dayKey, formatInZone, safeTimeZone } from "@/lib/dates";
+import { afterPayment } from "@/lib/payment-notify";
 import {
   applyCheckoutSession,
   type PaymentByToken,
   paymentByToken,
+  studioFormOf,
 } from "@/lib/payment-requests";
 import { formatMoney } from "@/lib/payments";
 import { getStripe } from "@/lib/stripe";
 import { whatsappUrl } from "@/lib/whatsapp";
-import { PayView } from "./pay-view";
+import { type PayBooking, PayView } from "./pay-view";
 
 // Never cached: the state changes when the client pays.
 export const dynamic = "force-dynamic";
@@ -68,10 +71,10 @@ const syncReturn = async (payment: PaymentByToken, sessionId: string) => {
       {},
       { stripeAccount: account }
     );
-    const paid = await applyCheckoutSession(session, account);
+    const received = await applyCheckoutSession(session, account);
 
-    if (paid) {
-      after(() => notifyPaymentReceived(paid));
+    if (received) {
+      after(() => afterPayment(received));
       return true;
     }
   } catch (error) {
@@ -82,6 +85,43 @@ const syncReturn = async (payment: PaymentByToken, sessionId: string) => {
   }
 
   return false;
+};
+
+/**
+ * A deposit of a booking: its date, whether its time is still held, the
+ * policy, and what is needed to pick another time if it was taken.
+ */
+const bookingOf = async (
+  payment: PaymentByToken,
+  timeZone: string
+): Promise<PayBooking | null> => {
+  const { card } = payment;
+
+  if (!card || payment.kind !== "deposit") {
+    return null;
+  }
+
+  const state = holdState(card.hold_until, Date.now());
+  const form = await studioFormOf(createAdminClient(), payment.studio_id);
+
+  return {
+    policy: form?.deposit_policy ?? null,
+    state,
+    until: card.hold_until ? momentText(card.hold_until, timeZone) : null,
+    when: card.session_at ? momentText(card.session_at, timeZone) : null,
+    repick:
+      form && state !== "none" && card.session_type_id
+        ? {
+            form: {
+              schedule: "direct",
+              slug: form.slug,
+              timeZone,
+              today: dayKey(new Date(), timeZone),
+            },
+            sessionTypeId: card.session_type_id,
+          }
+        : null,
+  };
 };
 
 const PayPage = async ({ params, searchParams }: PayPageProperties) => {
@@ -147,6 +187,7 @@ const PayPage = async ({ params, searchParams }: PayPageProperties) => {
       <BrandStyle color={brand.color} />
       <PayView
         amount={formatMoney(payment.amount_cents)}
+        booking={await bookingOf(payment, timeZone)}
         clientName={clientName}
         description={payment.description}
         logoUrl={brand.logoUrl}
@@ -159,6 +200,7 @@ const PayPage = async ({ params, searchParams }: PayPageProperties) => {
               })
             : null
         }
+        receipt={Boolean(payment.client?.email)}
         returning={Boolean(pago)}
         sessionTitle={payment.card?.title ?? null}
         studioName={studio.name}

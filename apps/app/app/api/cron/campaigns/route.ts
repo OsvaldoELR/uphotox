@@ -10,6 +10,7 @@ import {
 import { dailyReaches } from "@/lib/daily-reach";
 import { dayKey, safeTimeZone } from "@/lib/dates";
 import { sendDeliveryReminders } from "@/lib/delivery-notify";
+import { sendDepositReminders } from "@/lib/payment-notify";
 import { moduleAvailable } from "@/lib/permissions";
 import { sendDueTips } from "@/lib/tips-data";
 
@@ -21,7 +22,8 @@ export const maxDuration = 300;
  * while its email channel is on, and tasks. Then sends everything queued,
  * including one-off emails that hit the Resend limit yesterday. Then the
  * reminders of final photos not downloaded whose link closes soon
- * (lib/delivery-notify.tsx). Last, Uphotox's own onboarding tip of the day to each new studio (lib/tips-data.tsx; at
+ * (lib/delivery-notify.tsx) and of booking deposits not paid while their
+ * time is held (lib/payment-notify.tsx). Last, Uphotox's own onboarding tip of the day to each new studio (lib/tips-data.tsx; at
  * 14:00 UTC they arrive in the morning in the Americas). Public route
  * (proxy.ts): Vercel sends CRON_SECRET as a Bearer token.
  */
@@ -99,6 +101,14 @@ export const GET = async (request: Request) => {
       return "failed";
     }
   );
+  const depositReminders = await sendDepositReminders(admin, now).catch(
+    (reminderError) => {
+      log.error("Payments: deposit reminders failed", {
+        error: String(reminderError),
+      });
+      return "failed";
+    }
+  );
   const tips = await sendDueTips(admin, { now: now.getTime() }).catch(
     (tipsError) => {
       log.error("Tips: daily run failed", { error: String(tipsError) });
@@ -109,6 +119,7 @@ export const GET = async (request: Request) => {
     emails,
     tasks,
     deliveryReminders,
+    depositReminders,
     tips,
     ...result,
   });
@@ -116,6 +127,7 @@ export const GET = async (request: Request) => {
     emails,
     tasks,
     deliveryReminders,
+    depositReminders,
     tips,
     ...result,
   });

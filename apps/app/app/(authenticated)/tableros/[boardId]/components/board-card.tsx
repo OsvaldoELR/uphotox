@@ -149,6 +149,16 @@ export const BoardCard = ({
                 {client.full_name}
               </p>
             )}
+            {card.hold && (
+              <p
+                className="mt-1.5 text-flare text-xs"
+                data-card-hold={card.hold.state}
+              >
+                {card.hold.state === "held"
+                  ? `Prereserva · hasta el ${card.hold.until}`
+                  : "Prereserva sin pagar · fecha libre"}
+              </p>
+            )}
             {card.payment_badge && (
               <PaymentBadge
                 className="mt-1.5 inline-block w-fit"

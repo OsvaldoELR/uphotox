@@ -128,6 +128,7 @@ const BookingPage = async ({ params, searchParams }: BookingPageProperties) => {
           brand: { coverUrl: form.coverUrl, logoUrl: form.brand.logoUrl },
           catalog: form.catalog,
           countryCode: form.countryCode,
+          deposit: form.deposit,
           emailRequired: form.emailRequired,
           intro: form.intro,
           questions: form.questions,

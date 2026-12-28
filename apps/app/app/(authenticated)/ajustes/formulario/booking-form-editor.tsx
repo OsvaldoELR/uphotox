@@ -91,6 +91,7 @@ import {
   slugProblem,
 } from "@/lib/booking";
 import type { ScheduleMode, StudioBookingForm } from "@/lib/booking-data";
+import { HOLD_HOURS, MAX_DEPOSIT_POLICY } from "@/lib/booking-deposit";
 import { formatInZone } from "@/lib/dates";
 import { ShareForm } from "./share-form";
 
@@ -353,15 +354,146 @@ const ScheduleField = ({
   </fieldset>
 );
 
+/** What asking for a deposit still needs (null = no module Pagos). */
+export interface DepositReadiness {
+  /** A deposit is set in Ajustes → Pagos (studio or some session type). */
+  readonly amount: boolean;
+  /** The studio can charge cards. */
+  readonly charging: boolean;
+}
+
+interface DepositValue {
+  readonly enabled: boolean;
+  readonly holdHours: number;
+  readonly policy: string;
+  readonly reminder: boolean;
+}
+
+/** «Depósito al reservar»: a second step after the booking is saved. */
+const DepositField = ({
+  onChange,
+  ready,
+  request,
+  value,
+}: {
+  readonly onChange: (value: DepositValue) => void;
+  readonly ready: DepositReadiness;
+  /** The form takes proposals: the deposit is asked from the card. */
+  readonly request: boolean;
+  readonly value: DepositValue;
+}) => {
+  const missing = !(ready.charging && ready.amount);
+
+  return (
+    <section className="grid gap-4 border p-3" data-booking-deposit>
+      <div className="flex items-start justify-between gap-4">
+        <div className="grid gap-1">
+          <Label htmlFor="booking-deposit">Pedir un depósito al reservar</Label>
+          <p className="text-muted-foreground text-sm">
+            El cliente envía el formulario como siempre y tú ya tienes sus
+            datos. Después ve el depósito para asegurar su fecha: lo paga ahí
+            mismo o más tarde, desde el enlace que le llega por correo.
+          </p>
+        </div>
+        <Switch
+          checked={value.enabled}
+          disabled={missing && !value.enabled}
+          id="booking-deposit"
+          onCheckedChange={(enabled) => onChange({ ...value, enabled })}
+        />
+      </div>
+      {missing ? (
+        <p className="border border-flare/40 bg-flare/10 px-3 py-2 text-sm">
+          {ready.charging
+            ? "Primero elige cuánto pides de depósito en "
+            : "Primero activa los cobros con tarjeta en "}
+          <Link className="underline underline-offset-4" href="/ajustes/pagos">
+            Ajustes → Pagos
+          </Link>
+          .
+        </p>
+      ) : null}
+      {value.enabled && request ? (
+        <p className="border border-flare/40 bg-flare/10 px-3 py-2 text-sm">
+          Con «Solicitud», el depósito no se pide en el formulario: confirma
+          primero la fecha y pídelo desde la tarjeta con «Pedir un pago».
+        </p>
+      ) : null}
+      {value.enabled ? (
+        <>
+          <div className="grid gap-2">
+            <Label htmlFor="booking-hold">
+              ¿Cuánto tiempo guardas la fecha sin pagar?
+            </Label>
+            <select
+              className="h-9 w-fit border border-input bg-transparent px-3 text-sm shadow-xs focus-visible:outline-2 focus-visible:outline-ring"
+              id="booking-hold"
+              onChange={(event) =>
+                onChange({ ...value, holdHours: Number(event.target.value) })
+              }
+              value={value.holdHours}
+            >
+              {HOLD_HOURS.map((hours) => (
+                <option key={hours} value={hours}>
+                  {hours} horas
+                </option>
+              ))}
+            </select>
+            <p className="text-muted-foreground text-xs">
+              Si no paga a tiempo, la hora vuelve a quedar libre. El cliente y
+              su tarjeta se quedan, para que le escribas.
+            </p>
+          </div>
+          <div className="flex items-start justify-between gap-4">
+            <div className="grid gap-1">
+              <Label htmlFor="booking-deposit-reminder">Recordárselo</Label>
+              <p className="text-muted-foreground text-sm">
+                Un correo por la mañana (sobre las 9 o 10, hora del Este) si aún
+                no pagó y su fecha sigue guardada. Con 2 horas casi nunca llega
+                a salir.
+              </p>
+            </div>
+            <Switch
+              checked={value.reminder}
+              id="booking-deposit-reminder"
+              onCheckedChange={(reminder) => onChange({ ...value, reminder })}
+            />
+          </div>
+          <div className="grid gap-2">
+            <Label htmlFor="booking-policy">
+              Política de cancelación (opcional)
+            </Label>
+            <Textarea
+              id="booking-policy"
+              maxLength={MAX_DEPOSIT_POLICY}
+              onChange={(event) =>
+                onChange({ ...value, policy: event.target.value })
+              }
+              placeholder="Ej.: el depósito no se devuelve si cancelas con menos de 48 horas. Puedes cambiar la fecha una vez sin costo."
+              rows={3}
+              value={value.policy}
+            />
+            <p className="text-muted-foreground text-xs">
+              El cliente la lee junto al depósito y en sus correos.
+            </p>
+          </div>
+        </>
+      ) : null}
+    </section>
+  );
+};
+
 const FormSettings = ({
   appUrl,
   boards,
   calendar,
+  deposit: depositReady,
   form,
 }: {
   readonly appUrl: string;
   readonly boards: readonly FormBoard[];
   readonly calendar: boolean;
+  readonly deposit: DepositReadiness | null;
   readonly form: StudioBookingForm;
 }) => {
   const timeZone = useTimeZone();
@@ -375,6 +507,10 @@ const FormSettings = ({
   const [thanks, setThanks] = useState(form.thanks ?? "");
   const [emailRequired, setEmailRequired] = useState(form.emailRequired);
   const [scheduleMode, setScheduleMode] = useState(form.scheduleMode);
+  const [deposit, setDeposit] = useState({
+    ...form.deposit,
+    policy: form.deposit.policy ?? "",
+  });
 
   const url = `${appUrl}/reservar/${form.slug}`;
   const values = (on: boolean) => ({
@@ -387,6 +523,7 @@ const FormSettings = ({
     thanks,
     emailRequired,
     scheduleMode,
+    deposit,
   });
 
   const save = (event: FormEvent) => {
@@ -551,6 +688,15 @@ const FormSettings = ({
 
       {calendar ? (
         <ScheduleField onChange={setScheduleMode} value={scheduleMode} />
+      ) : null}
+
+      {depositReady ? (
+        <DepositField
+          onChange={setDeposit}
+          ready={depositReady}
+          request={calendar && scheduleMode === "request"}
+          value={deposit}
+        />
       ) : null}
 
       <Button
@@ -1228,12 +1374,14 @@ export const BookingFormEditor = ({
   boards,
   brand,
   calendar,
+  deposit,
   form,
   types,
 }: {
   readonly appUrl: string;
   /** The Agenda module is on: the form can ask for a date and time. */
   readonly calendar: boolean;
+  readonly deposit: DepositReadiness | null;
   /** Studio logo and colour, for the appearance sketch. */
   readonly brand: PreviewBrand;
   readonly boards: readonly FormBoard[];
@@ -1252,6 +1400,7 @@ export const BookingFormEditor = ({
           appUrl={appUrl}
           boards={boards}
           calendar={calendar}
+          deposit={deposit}
           form={form}
         />
       </Panel>

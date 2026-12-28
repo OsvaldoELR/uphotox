@@ -205,7 +205,7 @@ export const paymentByToken = async (token: string) => {
   const { data } = await createAdminClient()
     .from("payments")
     .select(
-      "id, studio_id, card_id, kind, description, amount_cents, status, paid_at, refunded_cents, checkout_session_id, checkout_expires_at, token, studio:studios(name, whatsapp, timezone, modules, suspended_at, billing_status, trial_ends_at, current_period_end, brand_color, brand_logo_path, stripe_account_id, payments_status), client:clients!payments_client_id_studio_id_fkey(full_name, email), card:cards!payments_card_id_studio_id_fkey(title)"
+      "id, studio_id, card_id, kind, description, amount_cents, status, paid_at, refunded_cents, checkout_session_id, checkout_expires_at, token, studio:studios(name, whatsapp, timezone, modules, suspended_at, billing_status, trial_ends_at, current_period_end, brand_color, brand_logo_path, stripe_account_id, payments_status), client:clients!payments_client_id_studio_id_fkey(full_name, email), card:cards!payments_card_id_studio_id_fkey(id, title, session_at, hold_until, session_type_id)"
     )
     .eq("token", token)
     .eq("method", "stripe")
@@ -215,11 +215,11 @@ export const paymentByToken = async (token: string) => {
     return null;
   }
 
-  // «paused»: the studio has no Pagos now (switched off, closed by Uphotox,
-  // or no Stripe account), so nobody can pay the link.
+  // Closed: the studio has no Pagos now (switched off, closed by Uphotox,
+  // or no Stripe account), or it deleted the session, so nobody can pay.
   const open =
     moduleAvailable(data.studio, "payments", "public") &&
-    Boolean(data.studio.stripe_account_id);
+    Boolean(data.studio.stripe_account_id && data.card);
 
   return { ...data, studio: data.studio, open } as const;
 };
@@ -231,7 +231,19 @@ export type PaymentByToken = NonNullable<
 const NOT_READY =
   "El estudio todavía no puede cobrar con tarjeta. Escríbele por WhatsApp.";
 
-type CheckoutResult = { url: string } | { paid: true } | { error: string };
+/** A payment that has just come in: whom to tell (lib/payment-notify). */
+export interface ReceivedPayment {
+  /** It was the deposit a booking was waiting for: now it is firm. */
+  readonly confirmedCard: number | null;
+  readonly id: number;
+}
+
+type CheckoutResult =
+  | { url: string }
+  | { paid: true; received?: ReceivedPayment | null }
+  /** The booking's time went to someone else: choose another first. */
+  | { taken: true }
+  | { error: string };
 interface StripeOptions {
   readonly stripeAccount: string;
 }
@@ -273,9 +285,9 @@ const previousCheckout = async (
     return null;
   }
 
-  await applyCheckoutSession(old, options.stripeAccount);
+  const received = await applyCheckoutSession(old, options.stripeAccount);
   return old.payment_status === "paid"
-    ? { paid: true }
+    ? { paid: true, received }
     : { error: "Tu pago se está procesando. Te llegará el recibo." };
 };
 
@@ -286,6 +298,7 @@ const newCheckout = async (
   options: StripeOptions
 ): Promise<CheckoutResult> => {
   const url = paymentUrl(payment.token as string);
+  const email = payment.client?.email ?? undefined;
   const metadata = {
     payment_id: String(payment.id),
     studio_id: String(payment.studio_id),
@@ -303,14 +316,20 @@ const newCheckout = async (
           },
         },
       ],
-      customer_email: payment.client?.email ?? undefined,
+      customer_email: email,
       client_reference_id: String(payment.id),
       locale: "es",
       expires_at: Math.floor(Date.now() / 1000) + CHECKOUT_MINUTES * 60,
       success_url: `${url}?pago={CHECKOUT_SESSION_ID}`,
       cancel_url: url,
       metadata,
-      payment_intent_data: { description: payment.description, metadata },
+      // The receipt always goes to the client's email, whatever the
+      // studio's account has set.
+      payment_intent_data: {
+        description: payment.description,
+        metadata,
+        receipt_email: email,
+      },
       integration_identifier: INTEGRATION_ID,
     },
     options
@@ -338,6 +357,49 @@ const newCheckout = async (
   }
 
   return { url: session.url };
+};
+
+/** Longer than the Stripe page stays open, so a paid time is never gone. */
+const PAYING_MINUTES = CHECKOUT_MINUTES + 4;
+
+/**
+ * Keeps the time of a booking that waits for its deposit while the client
+ * pays (hold_booking checks under the studio's lock), or moves it to
+ * another one. False when that time is taken or past.
+ */
+export const keepBookingTime = async (
+  cardId: number,
+  options: {
+    readonly minutes?: number;
+    readonly slot?: { readonly end: number; readonly start: number };
+  } = {}
+) => {
+  const { data, error } = await createAdminClient().rpc("hold_booking", {
+    target_card: cardId,
+    hold_minutes: options.minutes ?? PAYING_MINUTES,
+    ...(options.slot
+      ? {
+          new_start: new Date(options.slot.start).toISOString(),
+          new_end: new Date(options.slot.end).toISOString(),
+        }
+      : {}),
+  });
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  return data;
+};
+
+/** The studio's booking form (one per studio): address and deposit texts. */
+export const studioFormOf = async (admin: Admin, studioId: number) => {
+  const { data } = await admin
+    .from("booking_forms")
+    .select("slug, deposit_policy, deposit_reminder")
+    .eq("studio_id", studioId)
+    .maybeSingle();
+  return data;
 };
 
 /** Whether the studio can take cards now (read again from Stripe if not). */
@@ -370,6 +432,10 @@ export const checkoutForPayment = async (
     return { error: NOT_READY };
   }
 
+  if (payment.card?.hold_until && !(await keepBookingTime(payment.card.id))) {
+    return { taken: true };
+  }
+
   const options = { stripeAccount: account };
   return (
     (await previousCheckout(stripe, payment, options)) ??
@@ -400,11 +466,52 @@ const paymentOfSession = async (
   return data;
 };
 
+/**
+ * Any payment makes a waiting booking firm. True when it was waiting (only
+ * the first call), so the client is told once.
+ */
+export const confirmHeldCard = async (admin: Admin, cardId: number) => {
+  const { data } = await admin
+    .from("cards")
+    .update({ hold_until: null })
+    .eq("id", cardId)
+    .not("hold_until", "is", null)
+    .select("id");
+  return Boolean(data?.length);
+};
+
+/** Cancels a pending request and closes its Stripe page. False if not pending. */
+export const cancelRequest = async (
+  admin: Admin,
+  payment: {
+    readonly checkout_session_id: string | null;
+    readonly id: number;
+  },
+  account: string | null
+) => {
+  const { data } = await admin
+    .from("payments")
+    .update({ status: "canceled" })
+    .eq("id", payment.id)
+    .eq("status", "pending")
+    .select("id")
+    .maybeSingle();
+  const stripe = getStripe();
+
+  if (data && stripe && payment.checkout_session_id && account) {
+    await stripe.checkout.sessions
+      .expire(payment.checkout_session_id, {}, { stripeAccount: account })
+      .catch(() => null);
+  }
+
+  return Boolean(data);
+};
+
 /** Marks the payment paid once Stripe says the money is in. */
 export const applyCheckoutSession = async (
   session: Stripe.Checkout.Session,
   account: string
-) => {
+): Promise<ReceivedPayment | null> => {
   if (session.payment_status !== "paid") {
     return null;
   }
@@ -446,7 +553,10 @@ export const applyCheckoutSession = async (
     });
   }
 
-  return data.id;
+  const confirmed = data.card_id
+    ? await confirmHeldCard(admin, data.card_id)
+    : false;
+  return { id: data.id, confirmedCard: confirmed ? data.card_id : null };
 };
 
 /** Payment of a charge (refunds and disputes), on this account. */

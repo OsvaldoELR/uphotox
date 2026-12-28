@@ -90,6 +90,7 @@ const sessionEvents = async (
     .eq("studio_id", feed.studioId)
     .gte("session_at", range.from)
     .lt("session_at", range.to)
+    .or(`hold_until.is.null,hold_until.gt.${new Date().toISOString()}`)
     .order("session_at")
     .limit(MAX_ROWS);
 

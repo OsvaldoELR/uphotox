@@ -181,10 +181,12 @@ export interface AgendaItem extends CalendarEntry {
   readonly boardName?: string;
   readonly clientName?: string;
   readonly clientPhone?: string;
+  /** A booking waiting for its deposit: held until then (ISO). */
+  readonly holdUntil?: string;
   /** Sessions: where the card opens. */
   readonly href?: string;
   readonly notes?: string;
-  /** A date the client proposed in the booking form, not confirmed yet. */
+  /** Proposed in the booking form or waiting for the deposit: not firm. */
   readonly pending?: boolean;
   readonly stageName?: string;
   readonly typeName?: string;

@@ -4,10 +4,13 @@ import { createAdminClient } from "@repo/database/admin";
 import { createClient } from "@repo/database/server";
 import { log } from "@repo/observability/log";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { zonedTimeToIso } from "@/lib/dates";
-import { emailPaymentLink } from "@/lib/payment-notify";
+import { emailBookingConfirmed, emailPaymentLink } from "@/lib/payment-notify";
 import {
+  cancelRequest,
   cardDepositCents,
+  confirmHeldCard,
   loadCardMoney,
   newPaymentToken,
   paymentUrl,
@@ -343,34 +346,16 @@ export const cancelPaymentRequest = async (
     return { error: "Ese pago ya no está pendiente." };
   }
 
-  const admin = createAdminClient();
-  const { data } = await admin
-    .from("payments")
-    .update({ status: "canceled" })
-    .eq("id", payment.id)
-    .eq("status", "pending")
-    .select("id")
-    .maybeSingle();
+  const studio = await loadStudio(context?.studio.id ?? 0);
 
-  if (!data) {
+  if (
+    !(await cancelRequest(
+      createAdminClient(),
+      payment,
+      studio?.stripe_account_id ?? null
+    ))
+  ) {
     return { error: "Ese pago ya no está pendiente." };
-  }
-
-  const stripe = getStripe();
-
-  if (stripe && payment.checkout_session_id) {
-    const { data: studio } = await admin
-      .from("studios")
-      .select("stripe_account_id")
-      .eq("id", context?.studio.id ?? 0)
-      .single();
-    await stripe.checkout.sessions
-      .expire(
-        payment.checkout_session_id,
-        {},
-        { stripeAccount: studio?.stripe_account_id ?? undefined }
-      )
-      .catch(() => null);
   }
 
   revalidate(payment.card?.board_id ?? null);
@@ -464,15 +449,31 @@ export const recordPayment = async (input: {
     return { error: "No se pudo apuntar el pago." };
   }
 
-  await createAdminClient()
-    .from("card_events")
-    .insert({
-      studio_id: context.studio.id,
-      card_id: money.card.id,
-      actor_id: context.userId,
-      kind: "payment_received",
-      detail: `${known} · ${description}`.slice(0, 500),
-    });
+  const admin = createAdminClient();
+  await admin.from("card_events").insert({
+    studio_id: context.studio.id,
+    card_id: money.card.id,
+    actor_id: context.userId,
+    kind: "payment_received",
+    detail: `${known} · ${description}`.slice(0, 500),
+  });
+
+  // A booking waiting for its deposit: paid another way, so it is firm and
+  // its link must not take the money again.
+  if (await confirmHeldCard(admin, money.card.id)) {
+    const { data: asked } = await admin
+      .from("payments")
+      .select("id, checkout_session_id")
+      .eq("card_id", money.card.id)
+      .eq("kind", "deposit")
+      .eq("status", "pending");
+    await Promise.all(
+      (asked ?? []).map((row) =>
+        cancelRequest(admin, row, studio.stripe_account_id)
+      )
+    );
+    after(() => emailBookingConfirmed(money.card.id));
+  }
 
   revalidate(money.card.board_id);
   return { ok: true };

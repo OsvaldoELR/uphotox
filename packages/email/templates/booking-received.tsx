@@ -13,6 +13,8 @@ interface BookingReceivedTemplateProps {
   readonly clientPhone: string | null;
   /** «Decoración personalizada · $200», one per extra. */
   readonly extras: readonly string[];
+  /** Waiting for its deposit: how much and until when its time is held. */
+  readonly hold?: { readonly amount: string; readonly until: string } | null;
   /** «12 fotos + libro 6x6 · $485», or null when the type has no packages. */
   readonly packageLine: string | null;
   /** The client proposed it (request mode): to confirm. */
@@ -61,6 +63,7 @@ export const BookingReceivedTemplate = ({
   clientName,
   clientPhone,
   extras,
+  hold = null,
   packageLine,
   sessionPending = false,
   sessionType,
@@ -75,18 +78,39 @@ export const BookingReceivedTemplate = ({
     preview={`${clientName} reservó ${sessionType} desde tu formulario`}
     studioName={studioName}
   >
-    <Eyebrow>Nueva reserva</Eyebrow>
+    <Eyebrow>{hold ? "Nueva prereserva" : "Nueva reserva"}</Eyebrow>
     <Heading>{cardTitle}</Heading>
     <Text className="m-0 mb-4 text-[15px]" style={{ color: colors.ink }}>
-      {introText(clientName, sessionType, sessionWhen, sessionPending)}
+      {hold
+        ? `${clientName} hizo una prereserva de ${sessionType} desde tu formulario. Ya tienes sus datos; la reserva se confirma sola cuando pague el depósito.`
+        : introText(clientName, sessionType, sessionWhen, sessionPending)}
     </Text>
+    {hold ? (
+      <Section
+        className="mb-4 px-4 py-3"
+        style={{ border: `1px solid ${colors.border}` }}
+      >
+        <Text className="m-0 mb-1 text-[11px] uppercase" style={label}>
+          Depósito pendiente
+        </Text>
+        <Text className="m-0 font-bold text-[15px] leading-relaxed">
+          {hold.amount}
+        </Text>
+        <Text className="m-0 text-[13px] leading-relaxed">
+          {sessionWhen
+            ? `Su fecha está guardada hasta el ${hold.until}. Después queda libre y la tarjeta se queda para que le escribas.`
+            : `Tiene hasta el ${hold.until} para pagarlo.`}
+        </Text>
+      </Section>
+    ) : null}
     {sessionWhen ? (
       <Section
         className="mb-4 px-4 py-3"
         style={{ border: `1px solid ${colors.border}` }}
       >
         <Text className="m-0 mb-1 text-[11px] uppercase" style={label}>
-          {sessionPending ? "Fecha propuesta" : "Fecha reservada"}
+          {(hold && "Fecha guardada") ||
+            (sessionPending ? "Fecha propuesta" : "Fecha reservada")}
         </Text>
         <Text className="m-0 font-bold text-[15px] leading-relaxed">
           {sessionWhen}

@@ -29,6 +29,7 @@ import { deleteCalendarEvent, saveCalendarEvent } from "@/app/actions/calendar";
 import { confirmCardSession, createCard } from "@/app/actions/cards";
 import { ClientField } from "@/components/client-field";
 import { useTimeZone } from "@/components/time-zone";
+import { momentText } from "@/lib/booking-deposit";
 import {
   type AgendaBoard,
   type AgendaItem,
@@ -121,6 +122,14 @@ export const EntryDialog = ({
 
 // --- Read only (sessions, others' entries) --------------------------------------------
 
+const entryState = (item: AgendaItem, timeZone: string) => {
+  if (item.holdUntil) {
+    return `Prereserva: espera el depósito hasta el ${momentText(item.holdUntil, timeZone)}`;
+  }
+
+  return item.pending ? "Propuesta por el cliente, por confirmar" : undefined;
+};
+
 const EntryDetails = ({
   canConfirm,
   item,
@@ -139,10 +148,7 @@ const EntryDetails = ({
       "Cuándo",
       `${longDay(dayKey(item.start, timeZone))} · ${entryTimeText(item, timeZone)}`,
     ],
-    [
-      "Estado",
-      item.pending ? "Propuesta por el cliente, por confirmar" : undefined,
-    ],
+    ["Estado", entryState(item, timeZone)],
     ["Cliente", item.clientName],
     [
       "Tablero",
@@ -191,7 +197,13 @@ const EntryDetails = ({
           <span />
         )}
         {item.pending && canConfirm ? (
-          <ConfirmSession cardId={item.id} onDone={onClose} />
+          <ConfirmSession
+            cardId={item.id}
+            label={
+              item.holdUntil ? "Confirmar sin depósito" : "Confirmar fecha"
+            }
+            onDone={onClose}
+          />
         ) : null}
         {item.href ? (
           <Button asChild>
@@ -212,9 +224,11 @@ const EntryDetails = ({
 
 const ConfirmSession = ({
   cardId,
+  label: text,
   onDone,
 }: {
   readonly cardId: number;
+  readonly label: string;
   readonly onDone: () => void;
 }) => {
   const { pending, run } = useSave(onDone);
@@ -224,7 +238,7 @@ const ConfirmSession = ({
       onClick={() => run(() => confirmCardSession(cardId), "Fecha confirmada")}
       variant="outline"
     >
-      Confirmar fecha
+      {text}
     </Button>
   );
 };

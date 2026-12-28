@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { z } from "zod";
 import { POSITION_STEP } from "@/lib/board-templates";
+import { holdState } from "@/lib/booking-deposit";
 import {
   CARD_EVENT_COLUMNS,
   type CardHistoryEntry,
@@ -13,6 +14,7 @@ import {
 import { type CardCatalogChoice, choiceProblem } from "@/lib/catalog";
 import { loadCatalog } from "@/lib/catalog-data";
 import { notifyStageEntry } from "@/lib/notify";
+import { keepBookingTime } from "@/lib/payment-requests";
 import { scheduleStorageCleanup } from "@/lib/storage-cleanup";
 import { requireStudio } from "@/lib/studio";
 import type { ActionResult } from "./boards";
@@ -329,6 +331,18 @@ const syncCardExtras = async (
   return !(removeError || addError);
 };
 
+/** The deposit never came and the studio agreed another date: it is firm. */
+const agreedAnotherDate = (
+  card: {
+    readonly hold_until: string | null;
+    readonly session_at: string | null;
+  },
+  sessionAt: string | null | undefined
+) =>
+  holdState(card.hold_until, Date.now()) === "expired" &&
+  Boolean(sessionAt) &&
+  Date.parse(sessionAt as string) !== Date.parse(card.session_at ?? "");
+
 export const updateCard = async (
   cardId: number,
   input: UpdateCardInput
@@ -349,7 +363,7 @@ export const updateCard = async (
   const supabase = await createClient();
   const { data: card } = await supabase
     .from("cards")
-    .select("board_id, client_id")
+    .select("board_id, client_id, session_at, hold_until")
     .eq("id", cardId)
     .maybeSingle();
 
@@ -406,6 +420,7 @@ export const updateCard = async (
   const { data, error } = await supabase
     .from("cards")
     .update({
+      ...(agreedAnotherDate(card, values.sessionAt) && { hold_until: null }),
       title: values.title,
       client_id: clientId,
       session_at: values.sessionAt,
@@ -458,7 +473,7 @@ export const confirmCardSession = async (
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("cards")
-    .update({ session_pending: false })
+    .update({ session_pending: false, hold_until: null })
     .eq("id", cardId)
     .select("board_id");
 
@@ -469,6 +484,42 @@ export const confirmCardSession = async (
   }
 
   revalidateBoard(boardId);
+  return { ok: true };
+};
+
+/** A booking waiting for its deposit: 24 more hours for its time. */
+export const extendCardHold = async (cardId: number): Promise<ActionResult> => {
+  const context = await requireStudio();
+
+  if (!context.can("cards.edit")) {
+    return { error: "No tienes permiso para editar tarjetas." };
+  }
+
+  // RLS: a card they cannot see is not found.
+  const { data: card } = await (await createClient())
+    .from("cards")
+    .select("id, board_id, hold_until")
+    .eq("id", cardId)
+    .maybeSingle();
+
+  if (!card?.hold_until) {
+    return { error: "Esa reserva ya no espera un depósito." };
+  }
+
+  const kept = await keepBookingTime(card.id, { minutes: 24 * 60 }).catch(
+    () => null
+  );
+
+  if (!kept) {
+    return {
+      error:
+        kept === false
+          ? "Esa hora ya está ocupada o ya pasó. Cambia la fecha de la tarjeta."
+          : "No se pudo guardar la fecha. Inténtalo de nuevo.",
+    };
+  }
+
+  revalidateBoard(card.board_id);
   return { ok: true };
 };
 

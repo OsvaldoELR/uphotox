@@ -108,7 +108,9 @@ const AutomationsPage = async () => {
         <PresetGrid
           label="Nueva automatización"
           presets={CAMPAIGN_PRESETS.filter(
-            (preset) => preset.kind === "automation"
+            (preset) =>
+              preset.kind === "automation" &&
+              (!preset.module || context.studio.modules.includes(preset.module))
           )}
         />
 

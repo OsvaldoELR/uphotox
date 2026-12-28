@@ -80,6 +80,39 @@ Para una mini sesión (por ejemplo, la de Navidad solo dos sábados), ve a [Ajus
 
 Con «Solicitud», la tarjeta entra con la fecha «por confirmar». La ves así en la tarjeta del tablero y con borde discontinuo en la agenda. Abre la tarjeta y pulsa «Confirmar fecha» cuando la confirmes con el cliente. Mientras está por confirmar, no sale el recordatorio de la sesión.
 
+## Pedir un depósito al reservar
+
+Si tu estudio tiene Pagos activo, puedes pedir un depósito **después** de la reserva. Viene apagado. El cliente nunca se encuentra un cobro antes de dejar sus datos:
+
+1. Rellena y envía el formulario como siempre. Tú ya tienes su nombre, su WhatsApp y su tarjeta: es una **prereserva**.
+2. Ve «¡Ya tenemos tu solicitud!» y el depósito para asegurar su fecha. Lo paga ahí mismo o más tarde, desde el enlace que le llega por correo.
+3. Cuando paga, la reserva queda **confirmada** sola y los dos reciben un correo.
+
+Para encenderlo:
+
+1. En [Ajustes → Pagos](/ajustes/pagos), activa los cobros con tarjeta y elige cuánto pides de **Depósito**.
+2. En [Ajustes → Formulario de reserva](/ajustes/formulario), enciende «Pedir un depósito al reservar».
+3. Elige cuánto tiempo guardas la fecha sin pagar: 2, 24, 48 o 72 horas. Si tienes fechas muy pedidas, como las mini sesiones, 2 horas evita que alguien las aparte sin pagar.
+4. Decide si quieres **recordárselo**. Sale un correo por la mañana, sobre las 9 o 10 (hora del Este), si aún no pagó y su fecha sigue guardada.
+5. Si quieres, escribe tu **política de cancelación**. El cliente la lee junto al depósito y en sus correos.
+6. Pulsa «Guardar».
+
+### Si no paga a tiempo
+
+La hora vuelve a quedar libre y deja de verse en tu [Agenda](/agenda). El cliente y su tarjeta se quedan en el tablero como «Prereserva sin pagar». En la tarjeta puedes:
+
+- pulsar «Darle 24 horas más»;
+- pulsar «Confirmar sin depósito»;
+- cambiar la fecha, si acuerdan otra: al guardar queda confirmada.
+
+Su enlace sigue sirviendo. Si lo abre tarde y su hora sigue libre, la recupera al pagar. Si ya la reservó otra persona, elige otra antes de pagar.
+
+Si te paga en efectivo o por Zelle, pulsa «Apuntar un pago» en la tarjeta: la reserva se confirma y el enlace deja de cobrar.
+
+Para escribirles solo, usa la automatización «Prereserva sin pagar» de [Marketing](/campanas).
+
+Con «Solicitud» el depósito no se pide en el formulario: confirma primero la fecha y pídelo desde la tarjeta con «Pedir un pago».
+
 ## Las preguntas
 
 En el panel «Preguntas» hay una lista por cada tipo de sesión y otra, «Para todas las sesiones».

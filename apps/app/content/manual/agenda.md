@@ -6,7 +6,7 @@ Ve a [Agenda](/agenda). Necesitas el permiso «Ver la agenda del estudio».
 
 - **Sesiones**: son las tarjetas de tus tableros que tienen fecha. Cada una tiene el color de su tablero. Duran lo que diga su tipo de sesión, o la duración por defecto del estudio.
 - **Sesiones de solo el día**: las tarjetas con la hora 00:00 salen arriba, en la fila «Día», como algo de día entero.
-- **Fechas por confirmar**: las que el cliente propuso en el formulario y aún no confirmaste salen con borde discontinuo.
+- **Fechas por confirmar**: las que el cliente propuso en el formulario y aún no confirmaste, y las prereservas que esperan el depósito, salen con borde discontinuo. Si el depósito no llega a tiempo, la hora queda libre y deja de salir.
 - **Bloqueos**: vacaciones, días cerrados u horas ocupadas.
 - **Eventos**: lo que no es una sesión, como una reunión o una entrega.
 - **Horas cerradas y días bloqueados**: salen rayados.

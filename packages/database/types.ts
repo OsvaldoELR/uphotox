@@ -200,6 +200,10 @@ export type Database = {
           board_id: number | null
           cover_path: string | null
           created_at: string
+          deposit_enabled: boolean
+          deposit_hold_hours: number
+          deposit_policy: string | null
+          deposit_reminder: boolean
           email_required: boolean
           enabled: boolean
           id: number
@@ -218,6 +222,10 @@ export type Database = {
           board_id?: number | null
           cover_path?: string | null
           created_at?: string
+          deposit_enabled?: boolean
+          deposit_hold_hours?: number
+          deposit_policy?: string | null
+          deposit_reminder?: boolean
           email_required?: boolean
           enabled?: boolean
           id?: never
@@ -235,6 +243,10 @@ export type Database = {
           board_id?: number | null
           cover_path?: string | null
           created_at?: string
+          deposit_enabled?: boolean
+          deposit_hold_hours?: number
+          deposit_policy?: string | null
+          deposit_reminder?: boolean
           email_required?: boolean
           enabled?: boolean
           id?: never
@@ -626,6 +638,7 @@ export type Database = {
           created_by: string | null
           external_id: string | null
           gallery_url: string | null
+          hold_until: string | null
           id: number
           notes: string | null
           package_id: number | null
@@ -650,6 +663,7 @@ export type Database = {
           created_by?: string | null
           external_id?: string | null
           gallery_url?: string | null
+          hold_until?: string | null
           id?: never
           notes?: string | null
           package_id?: number | null
@@ -673,6 +687,7 @@ export type Database = {
           created_by?: string | null
           external_id?: string | null
           gallery_url?: string | null
+          hold_until?: string | null
           id?: never
           notes?: string | null
           package_id?: number | null
@@ -1836,6 +1851,7 @@ export type Database = {
           paid_at: string | null
           payment_intent_id: string | null
           refunded_cents: number
+          reminded_at: string | null
           status: string
           studio_id: number
           token: string | null
@@ -1861,6 +1877,7 @@ export type Database = {
           paid_at?: string | null
           payment_intent_id?: string | null
           refunded_cents?: number
+          reminded_at?: string | null
           status?: string
           studio_id: number
           token?: string | null
@@ -1885,6 +1902,7 @@ export type Database = {
           paid_at?: string | null
           payment_intent_id?: string | null
           refunded_cents?: number
+          reminded_at?: string | null
           status?: string
           studio_id?: number
           token?: string | null
@@ -3000,6 +3018,15 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      booking_slot_free: {
+        Args: {
+          except_card?: number
+          slot_end: string
+          slot_start: string
+          target_studio: number
+        }
+        Returns: boolean
+      }
       confirm_delivery_photos: {
         Args: {
           photo_ids: number[]
@@ -3012,6 +3039,15 @@ export type Database = {
       delivery_storage_used: {
         Args: { target_studio: number }
         Returns: number
+      }
+      hold_booking: {
+        Args: {
+          hold_minutes: number
+          new_end?: string
+          new_start?: string
+          target_card: number
+        }
+        Returns: boolean
       }
       import_cards: {
         Args: {

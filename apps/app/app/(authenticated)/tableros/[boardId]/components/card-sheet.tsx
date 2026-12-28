@@ -55,6 +55,7 @@ import {
   timeInStage,
   toLocalInput,
 } from "./format";
+import { HoldNotice } from "./hold-notice";
 import type { BoardAccess, BoardCard, BoardMember, BoardStage } from "./types";
 
 const UNASSIGNED = "none";
@@ -341,6 +342,8 @@ export const CardSheet = ({
                     />
                   </div>
                 )}
+
+                <HoldNotice card={card} readOnly={readOnly} />
 
                 {card.session_pending && card.session_at ? (
                   <div

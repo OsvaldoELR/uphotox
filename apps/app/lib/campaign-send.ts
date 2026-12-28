@@ -8,6 +8,7 @@ import { CampaignTemplate } from "@repo/email/templates/campaign";
 import { log } from "@repo/observability/log";
 import { createElement } from "react";
 import { env } from "@/env";
+import { firmSessionAt } from "./booking-deposit";
 import { brandAssetUrl } from "./brand-assets";
 import {
   type Audience,
@@ -54,7 +55,7 @@ export const loadCampaignClients = async (
     const { data, error } = await admin
       .from("clients")
       .select(
-        "id, full_name, email, unsubscribed_at, email_token, tags:client_tags(name), people:client_people(id, name, relation, birth_date), cards(id, title, stage_id, session_type_id, session_at, session_pending, stage_entered_at)"
+        "id, full_name, email, unsubscribed_at, email_token, tags:client_tags(name), people:client_people(id, name, relation, birth_date), cards(id, title, stage_id, session_type_id, session_at, session_pending, hold_until, stage_entered_at)"
       )
       .eq("studio_id", studioId)
       .order("id")
@@ -83,7 +84,8 @@ export const loadCampaignClients = async (
           title: card.title,
           stageId: card.stage_id,
           sessionTypeId: card.session_type_id,
-          sessionAt: card.session_at,
+          sessionAt: firmSessionAt(card),
+          holdUntil: card.hold_until,
           sessionPending: card.session_pending,
           stageEnteredAt: card.stage_entered_at,
         })),

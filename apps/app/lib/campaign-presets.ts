@@ -15,6 +15,8 @@ export interface CampaignPreset {
   readonly heading: string;
   readonly id: string;
   readonly kind: "broadcast" | "automation";
+  /** Only for studios with this module. */
+  readonly module?: "payments";
   readonly name: string;
   /** Automations: false = it only creates the task. */
   readonly sendEmail: boolean;
@@ -95,6 +97,21 @@ export const CAMPAIGN_PRESETS: readonly CampaignPreset[] = [
     button: { label: "", link: "none" },
     sendEmail: false,
     task: "Escribir a {nombre}: vestuario e ideas para {sesion} ({fecha})",
+  },
+  {
+    id: "prereserva-sin-pagar",
+    kind: "automation",
+    module: "payments",
+    name: "Prereserva sin pagar",
+    description:
+      "Al día siguiente de que venza el plazo del depósito: un correo para retomarla y una tarea para escribirle.",
+    trigger: { type: "unpaid", daysAfter: 1 },
+    subject: "¿Te ayudamos a terminar tu reserva?",
+    heading: "Todavía estás a tiempo",
+    body: "Hola {nombre},\n\nVimos que empezaste a reservar {sesion} y se quedó a medias. La fecha que elegiste volvió a quedar libre, pero todavía puedes reservar esa u otra.\n\nSi tienes alguna duda, escríbenos por WhatsApp y te ayudamos.",
+    button: { label: "Reservar mi sesión", link: "booking" },
+    sendEmail: true,
+    task: "Escribir a {nombre}: no terminó su reserva de {sesion}",
   },
   {
     id: "resena",

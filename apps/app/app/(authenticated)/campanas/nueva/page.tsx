@@ -83,7 +83,11 @@ const NewCampaignPage = async ({ searchParams }: NewCampaignPageProperties) => {
             taskAssignee: context.userId,
           }}
           memberEmail={context.member.email}
-          options={{ ...options, team }}
+          options={{
+            ...options,
+            payments: context.studio.modules.includes("payments"),
+            team,
+          }}
         />
       </div>
     </>

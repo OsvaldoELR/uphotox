@@ -25,13 +25,13 @@ Documentos relacionados:
 
 ---
 
-## Estado actual (27 dic 2026 · versión 0.44.1)
+## Estado actual (27 dic 2026 · versión 0.45.0)
 
-Versión publicada: **v0.44.1** (historial de versiones en `CHANGELOG.md`).
+Versión publicada: **v0.45.0** (historial de versiones en `CHANGELOG.md`).
 
 | Módulo | Estado | Dónde |
 | --- | --- | --- |
-| Pagos (módulo `payments`, apagado) | v0.40.0, fase 5a de `docs/plan-pagos.md`: la dueña activa los cobros en Ajustes → Pagos (qué tener a mano, cuatro tarjetas que se marcan solas, alta de Stripe dentro de Uphotox) y ve saldo, transferencias, cobros, disputas y documentos en Pagos. Cuenta v2 de Stripe sin panel; Stripe cobra sus comisiones y responde por las pérdidas. v0.42.0, fase 5b: «Pedir un pago» desde la tarjeta (enlace `/pagar/…` por WhatsApp o correo, cobro directo en la cuenta del estudio), «Apuntar un pago» de fuera, marca en el tablero, pagos en la ficha del cliente, depósito configurable. Falta la parte real de Stripe para cobrar de verdad (`docs/plan-pagos.md`, «Para cobrar de verdad») | `/ajustes/pagos`, `/pagos`, `/pagar/<código>`, `lib/payment-requests.ts` |
+| Pagos (módulo `payments`, apagado) | v0.40.0, fase 5a de `docs/plan-pagos.md`: la dueña activa los cobros en Ajustes → Pagos (qué tener a mano, cuatro tarjetas que se marcan solas, alta de Stripe dentro de Uphotox) y ve saldo, transferencias, cobros, disputas y documentos en Pagos. Cuenta v2 de Stripe sin panel; Stripe cobra sus comisiones y responde por las pérdidas. v0.42.0, fase 5b: «Pedir un pago» desde la tarjeta (enlace `/pagar/…` por WhatsApp o correo, cobro directo en la cuenta del estudio), «Apuntar un pago» de fuera, marca en el tablero, pagos en la ficha del cliente, depósito configurable. v0.45.0, fase 5c: depósito al reservar en dos pasos (prereserva con la hora guardada y pago aparte). Falta la parte real de Stripe para cobrar de verdad (`docs/plan-pagos.md`, «Para cobrar de verdad») | `/ajustes/pagos`, `/pagos`, `/pagar/<código>`, `lib/payment-requests.ts` |
 | Login, registro y onboarding | Hecho | `/sign-in`, `/sign-up`, `/onboarding` |
 | Carga de pantallas | v0.37.0: al pulsar un enlace, barra arriba e icono del menú girando; cada pantalla principal enseña su forma en gris (esqueleto) mientras llegan los datos; en el móvil el menú se cierra al tocar | toda la app, `components/navigation-progress.tsx`, `loading.tsx` |
 | Aviso de versión nueva | v0.36.0: si una pestaña abierta tiene una versión vieja, sale «Hay una versión nueva de Uphotox» con las novedades (`LATEST_NEWS` en `lib/app-version.ts`, se reescribe en cada versión) y «Actualizar»; en la galería del cliente, un aviso sin novedades | toda la app, `/g/<token>` |
@@ -101,10 +101,10 @@ De desarrollo:
       restringida, destino de eventos de cuentas conectadas con su secreto
       `STRIPE_CONNECT_WEBHOOK_SECRET`, «confirmar la integración», y un pago
       de $1 con Lente Libre devuelto desde Pagos).
-- [ ] **Siguiente en Pagos: la fase 5c** (depósito en el formulario de
-      reserva, con el hueco retenido 30 min) y después 5d (extras de la
-      galería) y 5e (plazos), en `docs/plan-pagos.md`. El asistente de ayuda tiene hecha la fase 1 (v0.33.0); las
-      fases 2 (hace cosas) y 3 (avisa solo) están en `docs/plan-asistente.md`.
+- [ ] **Siguiente en Pagos: la fase 5d** (cobrar las fotos extra y la
+      galería completa desde la galería) y la 5e (plazos), en
+      `docs/plan-pagos.md`. Antes conviene la parte real de Stripe y la
+      prueba con Lente Libre.
 - [ ] **Ayuda · probarla** (v0.33.0): abrir «Ayuda» en el menú y hacerle
       unas preguntas reales de la dueña; leer el centro de ayuda
       (`/ayuda`) y decir qué falta o qué no se entiende. Cada función nueva
@@ -409,6 +409,52 @@ editar, paquetes y pagos.
 ---
 
 ## Historial
+
+### 28 dic 2026 · v0.45.0 · Pagos, fase 5c: depósito al reservar en dos pasos
+
+**La decisión (Osvaldo).** El plan ponía el pago dentro del formulario. Osvaldo
+vio que eso frena a la gente: quien no quiere pagar en ese momento se va sin
+dejar sus datos. Así que son **dos pasos**: primero la **prereserva** (cliente,
+tarjeta y fecha apartada) y después el depósito. Configurable y apagado por
+defecto; la fecha se guarda 24 horas.
+
+**Qué hace.**
+- **Formulario**: igual que siempre; avisa de que «Ahora no pagas nada». Al
+  enviar, «¡Ya tenemos tu solicitud!» con el depósito: «Pagar el depósito» o
+  más tarde, desde el correo (sin correo, el enlace sale en la pantalla).
+- **Al pagar** (o al apuntar un Zelle) la reserva queda firme; correos
+  «Tu reserva está confirmada» y «Pago recibido».
+- **Si vence el plazo**, la hora queda libre sin que corra ninguna tarea; la
+  tarjeta se queda. Si paga tarde: recupera su hora si sigue libre; si no,
+  elige otra en `/pagar` antes de pagar.
+- **Tarjeta**: aviso con «Confirmar sin depósito» y «Darle 24 horas más»;
+  poner otra fecha a una vencida la confirma.
+- **Ajustes → Formulario**: interruptor, horas (2/24/48/72), recordatorio y
+  política de cancelación. **Marketing**: disparador «Prereserva sin pagar».
+
+**Decisiones técnicas.**
+- Una sola columna: `cards.hold_until` (null = firme). Agenda, huecos libres,
+  iCal, estado del cliente y recordatorios de sesión no cuentan una
+  prereserva vencida.
+- La hora se vuelve a guardar al abrir el pago (35 min; la página de Stripe
+  dura 31), con el mismo candado que las reservas: nadie paga una hora que
+  ya es de otro.
+- El recordatorio sale en el cron de las 14:00 UTC: Vercel Hobby solo deja
+  tareas diarias. Con 2 horas casi nunca llega; Ajustes lo dice.
+- Con «Solicitud» no se pide: la fecha aún no está acordada.
+- De paso: el recibo de Stripe va siempre al correo del cliente
+  (`receipt_email`), y un enlace de pago de una tarjeta borrada ya no cobra.
+
+**Dónde está.** Migración `20261228200000_booking_deposit.sql` (aplicada),
+`lib/booking-deposit.ts`, `lib/payment-requests.ts`, `lib/payment-notify.tsx`,
+`app/actions/booking.ts` y `pay.ts`, `date-step.tsx`, `hold-notice.tsx`.
+
+**Cómo se probó.** Pruebas nuevas `deposito` (21) y `deposito-plazos` (14) con
+el Stripe falso, 539 unitarias, y de nuevo `reserva`, `reserva-fecha`,
+`campanas`, `cobros`, `compartir`, `agenda`, `crm`, `tableros`, `ajustes`,
+`preguntas-por-paquete`, `tipos-de-sesion` y `entrega-cliente`. Sin probar: un
+pago real en la cuenta de un estudio.
+
 
 ### 28 dic 2026 · v0.44.1 · Elegir un cliente que ya existe en la Agenda y en los tableros
 
