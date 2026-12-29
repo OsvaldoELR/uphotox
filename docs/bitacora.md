@@ -442,6 +442,7 @@ del Panel; manual de Entregas y Primeros pasos.
 **Cómo se probó.** Unitarias y, en local, `entregas` 32 (sube, se llena y
 vuelve a 0 en el menú), `entrega-cliente` 35, `carga` 67, `modulos` 22 y
 `guias` 34. A mano, el menú en un móvil simulado, claro y oscuro.
+En producción (v0.46.0): el menú en un móvil simulado y la entrega de prueba.
 
 ### 29 dic 2026 · v0.45.2 · Guías en todas las pantallas
 
