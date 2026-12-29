@@ -18,7 +18,7 @@ Documentos relacionados:
 - `docs/plan-formularios.md`: plan de formularios de reserva propios (fase 2 en marcha).
 - `docs/plan-marketing.md`: Instagram, contenido y anuncios de Uphotox.
 - `docs/plan-asistente.md`: asistente de ayuda con IA (fase 1 hecha en v0.33.0).
-- `docs/plan-entrega.md`: entrega de las fotos finales (módulo Entregas, fases 1 a 3 hechas y el servicio del ZIP desplegado; módulo apagado).
+- `docs/plan-entrega.md`: entrega de las fotos finales (módulo Entregas, fases 1 a 3 hechas y el servicio del ZIP desplegado; se enciende por estudio).
 - `docs/plan-pagos.md`: cobros del estudio a sus clientes con Stripe Connect (paso 5).
 - `docs/funciones-para-videos.md`: qué se puede enseñar en los videos y cómo.
 - `.interface-design/system.md`: estilo visual y patrones de pantalla.
@@ -76,9 +76,11 @@ Configuración:
 De desarrollo:
 - [ ] **Entregas, temas**: publicados en v0.44.0; si gustan, los mismos en la
       galería de selección (`/g`).
-- [ ] **Entregas** (`docs/plan-entrega.md`): probar «Guardar
-      en mis fotos» en un iPhone y un Android reales, con 30 o 40 fotos grandes; encender el
-      módulo a Lente Libre y medir 2 o 3 entregas reales. Después, fase 4
+- [ ] **Entregas** (`docs/plan-entrega.md`): encendido por
+      Osvaldo el 29 dic en Lente Libre y Estudio Manolito (falta Memories by
+      Lis y Clau, y decidir si los estudios nuevos lo traen); medir las
+      primeras 2 o 3 entregas reales, sobre todo «Guardar en mis fotos» en
+      iPhone y Android. Después, fase 4
       (avisos de espacio y +100 GB con Stripe).
 - [ ] **Acompañamiento · lo que te toca** (v0.38.0): (1) leer los 10
       consejos en `/admin/acompanamiento` con Eliza y cambiar lo que no
@@ -409,6 +411,37 @@ editar, paquetes y pagos.
 ---
 
 ## Historial
+
+### 29 dic 2026 · «Espacio» en el menú (sin publicar todavía)
+
+**Qué pidió Osvaldo.** Ver el almacenamiento total del estudio donde lo ponen
+otras aplicaciones: abajo en el menú, junto al nombre y «Ayuda». También
+encendió Entregas en algunos estudios: hoy la tienen Lente Libre, Estudio
+Manolito y «Tu Estudio».
+
+**Qué hace.** Encima de «Ayuda», una barra con lo usado y el total («8 MB de
+5 GB»), en todas las pantallas y en el móvil. Al tocarla abre Entregas. Con el
+80 % cambia de color y dice «Queda poco espacio»; llena, «Sin espacio para más
+fotos». Se actualiza sola al subir o borrar. La ve quien puede crear entregas
+y solo con el módulo encendido.
+
+**Decisión.** Cuenta lo mismo que el tope: las fotos de las entregas. Las
+galerías de selección siguen sin contar.
+
+**De paso.**
+- La portada de una entrega no enseña la fecha de una reserva que aún espera
+  su depósito (`sessionDateLabel` usa `firmSessionAt`).
+- `entregas` y `entrega-cliente` ya no se saltan el trabajo diario: los
+  trabajos no escriben a estudios reales en las pruebas.
+
+**Dónde está.** `SidebarStorage` (`components/storage-meter.tsx`), el menú
+(`components/sidebar.tsx`), el `layout.tsx` de la app y `studioStorage`
+(`lib/delivery-data.ts`, una sola lectura por pantalla). Paso nuevo en la guía
+del Panel; manual de Entregas y Primeros pasos.
+
+**Cómo se probó.** Unitarias y, en local, `entregas` 32 (sube, se llena y
+vuelve a 0 en el menú), `entrega-cliente` 35, `carga` 67, `modulos` 22 y
+`guias` 34. A mano, el menú en un móvil simulado, claro y oscuro.
 
 ### 29 dic 2026 · v0.45.2 · Guías en todas las pantallas
 

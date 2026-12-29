@@ -13,6 +13,7 @@ import {
   GB,
   isReminderDue,
   matchesDeliveryFilter,
+  sessionDateLabel,
   storageLevel,
   storageLimit,
 } from "@/lib/delivery";
@@ -150,5 +151,22 @@ describe("the downloaded file's name", () => {
     expect(nasty).toContain('filename="a___b: c_.jpg"');
     expect(nasty).not.toMatch(LINE_BREAK);
     expect(() => attachmentDisposition("a\ud83d.jpg")).not.toThrow();
+  });
+});
+
+describe("the session's date on the cover", () => {
+  const card = {
+    hold_until: null,
+    session_at: "2026-11-14T15:00:00Z",
+    session_pending: false,
+  };
+  const label = (change: Partial<Record<keyof typeof card, unknown>> = {}) =>
+    sessionDateLabel({ ...card, ...change } as never, "America/New_York");
+
+  test("only a firm one: not to confirm, nor held for its deposit", () => {
+    expect(label()).toBe("14 de noviembre de 2026");
+    expect(label({ session_at: null })).toBeNull();
+    expect(label({ session_pending: true })).toBeNull();
+    expect(label({ hold_until: "2026-11-01T00:00:00Z" })).toBeNull();
   });
 });

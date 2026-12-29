@@ -82,7 +82,7 @@ Uphotox no es tu copia de seguridad: guarda siempre los originales en tu disco.
 
 ## Tu espacio
 
-Tu plan incluye **100 GB** para entregas, y 5 GB durante la prueba gratis. La barra «Espacio» dice cuánto llevas usado. Cuando se llena no se borra nada, pero no puedes subir más hasta que borres entregas o caduquen las antiguas. Las galerías de selección no cuentan.
+Tu plan incluye **100 GB** para entregas, y 5 GB durante la prueba gratis. La barra «Espacio», abajo en el menú, encima de «Ayuda», dice en todo momento cuánto llevas usado y cuánto tienes; púlsala para ir a tus entregas. La ve quien puede crear entregas. Cambia de color cuando llevas el 80 %. Cuando se llena no se borra nada, pero no puedes subir más hasta que borres entregas o caduquen las antiguas. Las galerías de selección no cuentan.
 
 ## Preguntas frecuentes
 

@@ -1,6 +1,7 @@
 // Entregas (docs/plan-entrega.md): the final photos of a card. Pure rules,
 // shared by the server, the pages and the tests.
 
+import { firmSessionAt } from "./booking-deposit";
 import { formatInZone } from "./dates";
 
 /** Decimal gigabytes, as Cloudflare bills them. */
@@ -81,21 +82,28 @@ export const deadlineLabel = (
       : {}),
   });
 
-/** «14 de noviembre de 2026» for the cover; a date to confirm is no date. */
+/**
+ * «14 de noviembre de 2026» for the cover; a date to confirm, or held until
+ * its deposit is paid, is no date.
+ */
 export const sessionDateLabel = (
   card: {
+    readonly hold_until: string | null;
     readonly session_at: string | null;
     readonly session_pending: boolean;
   },
   timeZone: string
-) =>
-  card.session_at && !card.session_pending
-    ? formatInZone(card.session_at, timeZone, {
+) => {
+  const at = card.session_pending ? null : firmSessionAt(card);
+
+  return at
+    ? formatInZone(at, timeZone, {
         day: "numeric",
         month: "long",
         year: "numeric",
       })
     : null;
+};
 
 /** When the files of a sent delivery leave the storage. */
 export const deliveryDeleteDate = (expiresAt: string | null) =>

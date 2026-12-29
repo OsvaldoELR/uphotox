@@ -44,6 +44,7 @@ import { AssistantSheet } from "@/components/assistant-sheet";
 import { BrandLogo } from "@/components/brand-logo";
 import { HelpBubble, OPENED_KEY } from "@/components/help-bubble";
 import { LinkStatusIcon } from "@/components/navigation-progress";
+import { SidebarStorage } from "@/components/storage-meter";
 import type { Permission } from "@/lib/permissions";
 import { settingsSections } from "@/lib/settings-sections";
 import { Search } from "./search";
@@ -60,6 +61,8 @@ interface GlobalSidebarProperties {
   /** Studio modules on (some Ajustes sections depend on them). */
   readonly modules: readonly string[];
   readonly permissions: Permission[];
+  /** Space used by the deliveries; null for who does not manage them. */
+  readonly storage: { readonly limit: number; readonly used: number } | null;
   readonly studioName: string;
   readonly user: {
     name: string | null;
@@ -267,6 +270,29 @@ const NavGroup = ({
   );
 };
 
+/** «Espacio»: always in view above «Ayuda»; opens the deliveries. */
+const StorageButton = ({
+  storage,
+}: {
+  readonly storage: NonNullable<GlobalSidebarProperties["storage"]>;
+}) => {
+  const closeOnPhone = useCloseOnPhone();
+  return (
+    <SidebarMenuItem>
+      <SidebarMenuButton
+        asChild
+        className="h-auto py-2"
+        data-tour="storage"
+        tooltip="Espacio de tus entregas"
+      >
+        <Link href="/entregas" onClick={closeOnPhone}>
+          <SidebarStorage {...storage} />
+        </Link>
+      </SidebarMenuButton>
+    </SidebarMenuItem>
+  );
+};
+
 /** «Ayuda»: the assistant's chat, or the help center when it is off. */
 const HelpButton = ({
   assistant,
@@ -339,6 +365,7 @@ export const GlobalSidebar = ({
   dueTasks,
   modules,
   permissions,
+  storage,
   studioName,
   user,
 }: GlobalSidebarProperties) => {
@@ -421,6 +448,7 @@ export const GlobalSidebar = ({
         </SidebarContent>
         <SidebarFooter>
           <SidebarMenu>
+            {storage && <StorageButton storage={storage} />}
             <HelpButton assistant={assistant} onOpen={() => openHelp(true)} />
             <SidebarMenuItem className="flex items-center gap-2">
               <UserButton

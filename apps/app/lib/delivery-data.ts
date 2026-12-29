@@ -2,6 +2,7 @@ import "server-only";
 
 import { createAdminClient } from "@repo/database/admin";
 import { log } from "@repo/observability/log";
+import { cache } from "react";
 import { DELIVERY_GRACE_DAYS, storageLimit } from "./delivery";
 
 type Admin = ReturnType<typeof createAdminClient>;
@@ -38,6 +39,9 @@ export const loadStudioStorage = async (
 
   return { limit: storageLimit(studio), used: Number(used) };
 };
+
+/** The same for screens: read once, for the menu and the page. */
+export const studioStorage = cache(loadStudioStorage);
 
 const DAY_MS = 86_400_000;
 const CHUNK = 200;

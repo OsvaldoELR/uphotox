@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { DELIVERY_THEME_FONTS } from "@/components/delivery-fonts";
 import { StorageMeter } from "@/components/storage-meter";
 import { studioBrand } from "@/lib/brand-assets";
-import { loadStudioStorage } from "@/lib/delivery-data";
+import { studioStorage } from "@/lib/delivery-data";
 import { deliveryTheme } from "@/lib/delivery-themes";
 import { requireModule } from "@/lib/studio";
 import { SectionShell } from "../section-shell";
@@ -25,7 +25,7 @@ const DeliverySettingsPage = async () => {
       .select("name, delivery_days, delivery_theme, brand_logo_path")
       .eq("id", context.studio.id)
       .maybeSingle(),
-    loadStudioStorage(context.studio.id),
+    studioStorage(context.studio.id),
   ]);
 
   return (

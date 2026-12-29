@@ -9,6 +9,7 @@ import { TourProvider } from "@/components/tour/tour-provider";
 import { UpdateNotice } from "@/components/update-notice";
 import { env } from "@/env";
 import { countDueTasks } from "@/lib/crm-data";
+import { studioStorage } from "@/lib/delivery-data";
 import { SITE } from "@/lib/site";
 import { requireStudio } from "@/lib/studio";
 import { BillingBanner } from "./components/billing-banner";
@@ -33,7 +34,7 @@ const AppLayout = async ({ children }: AppLayoutProperties) => {
   const context = await requireStudio();
   // Tasks live in Marketing (module «campaigns»).
   const supabase = await createClient();
-  const [dueTasks, toursSeen] = await Promise.all([
+  const [dueTasks, toursSeen, storage] = await Promise.all([
     context.studio.modules.includes("campaigns")
       ? countDueTasks(supabase, context.userId, context.studio.timeZone)
       : 0,
@@ -42,6 +43,9 @@ const AppLayout = async ({ children }: AppLayoutProperties) => {
       .from("tours_seen")
       .select("tour")
       .then(({ data }) => (data ?? []).map((row) => row.tour)),
+    // «Espacio» in the menu, for who fills it (the permission already needs
+    // the module on).
+    context.can("deliveries.manage") ? studioStorage(context.studio.id) : null,
   ]);
 
   return (
@@ -58,6 +62,7 @@ const AppLayout = async ({ children }: AppLayoutProperties) => {
         dueTasks={dueTasks}
         modules={context.studio.modules}
         permissions={context.permissions}
+        storage={storage}
         studioName={context.studio.name}
         user={{
           name: context.member.fullName,

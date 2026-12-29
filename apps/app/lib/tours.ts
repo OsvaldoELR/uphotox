@@ -82,6 +82,12 @@ export const TOURS = [
       text: "Cuántas sesiones hay en cada etapa. Toca un tablero para abrirlo.",
     },
     {
+      target: "storage",
+      title: "Tu espacio",
+      text: "Cuánto ocupan las fotos finales de tus entregas y cuánto tienes en total. Tócalo para ver tus entregas.",
+      side: "right",
+    },
+    {
       target: "help",
       title: "Ayuda",
       text: "¿Una duda? Pregúntala aquí como se la harías a una persona: te explica cómo se hace y te lleva a la pantalla.",

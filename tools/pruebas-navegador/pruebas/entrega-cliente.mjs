@@ -176,25 +176,17 @@ try {
   await S.go(`${APP}/entregas/${delivery.id}`, 5000);
   check("the studio is told when the files go", (await S.text()).includes("7 días después de caducar"));
 
-  // A week after expiring. The same job sends the trial emails of every
-  // studio: against the fake Resend a real one's would be marked as sent
-  // without leaving, so it only runs when none is due.
-  const { data: trials } = await admin.from("studios").select("id, trial_ends_at, billing_notice").eq("billing_status", "trialing").lt("trial_ends_at", new Date(Date.now() + 2.1 * DAY).toISOString());
-  const waiting = trials.filter((s) => s.id !== studio.id && s.billing_notice !== (Date.parse(s.trial_ends_at) > Date.now() ? "ending" : "ended"));
-  if (waiting.length) {
-    console.log(`SKIP  the daily job: ${waiting.length} studio(s) with a trial email due`);
-  } else {
-    const runPurge = async () => (await fetch(`${APP}/api/cron/purge`, { headers: { authorization: `Bearer ${env.CRON_SECRET}` } })).json();
-    await runPurge();
-    check("one day after expiring the files are still there", !(await read()).purged_at && (await exists(wide.key)));
-    await admin.from("deliveries").update({ expires_at: new Date(Date.now() - 8 * DAY).toISOString() }).eq("id", delivery.id);
-    const job = await runPurge();
-    check("a week later the daily job removes them", job.deliveries >= 1 && Boolean((await read()).purged_at) && !(await exists(wide.key)), JSON.stringify(job));
-    const { data: used } = await admin.rpc("delivery_storage_used", { target_studio: studio.id });
-    check("and they no longer use space", Number(used) < wide.original.length + 100_000 && (await exists(foreign.key)), String(used));
-    await S.go(`${APP}/entregas/${delivery.id}`, 5000);
-    check("the studio sees them as removed", /ya se borraron/i.test(await S.text()));
-  }
+  // A week after expiring.
+  const runPurge = async () => (await fetch(`${APP}/api/cron/purge`, { headers: { authorization: `Bearer ${env.CRON_SECRET}` } })).json();
+  await runPurge();
+  check("one day after expiring the files are still there", !(await read()).purged_at && (await exists(wide.key)));
+  await admin.from("deliveries").update({ expires_at: new Date(Date.now() - 8 * DAY).toISOString() }).eq("id", delivery.id);
+  const job = await runPurge();
+  check("a week later the daily job removes them", job.deliveries >= 1 && Boolean((await read()).purged_at) && !(await exists(wide.key)), JSON.stringify(job));
+  const { data: used } = await admin.rpc("delivery_storage_used", { target_studio: studio.id });
+  check("and they no longer use space", Number(used) < wide.original.length + 100_000 && (await exists(foreign.key)), String(used));
+  await S.go(`${APP}/entregas/${delivery.id}`, 5000);
+  check("the studio sees them as removed", /ya se borraron/i.test(await S.text()));
   // `next dev` warns about the theme's script on every not-found page (the
   // gallery's too); anything else counts.
   const errors = logs.filter((line) => !(line.includes("/e/zzz") && line.includes("Encountered a script tag")));

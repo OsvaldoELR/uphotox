@@ -98,6 +98,8 @@ En «Administración» están:
 - **Equipo**: los usuarios del estudio y sus permisos.
 - **Ajustes**: la configuración del estudio. Cuando estás en Ajustes, el menú muestra debajo sus apartados (Estudio, Marca, Ofertas, Formulario de reserva…).
 
+Abajo, encima de «Ayuda», está **Espacio**: cuánto ocupan las fotos de tus entregas y cuánto tienes en total. Solo sale si tu estudio tiene Entregas activa y puedes crear entregas.
+
 Cada persona ve solo lo que su rol le permite. Por ejemplo, sin el permiso «Cambiar los ajustes del estudio» no aparece «Ajustes».
 
 **¿Por qué no veo Agenda, Marketing, Galerías, Entregas o Editor?** Puede ser por tus permisos o porque esa parte no está activa en tu estudio. Algunas partes de Uphotox se activan por estudio (el Editor y Entregas vienen apagados en los estudios nuevos). Si no está en el menú de la dueña, no está activa: pide a soporte que la active.

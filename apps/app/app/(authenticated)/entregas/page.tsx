@@ -14,7 +14,7 @@ import {
   isDeliveryExpiringSoon,
   isDeliveryFilter,
 } from "@/lib/delivery";
-import { loadStudioStorage } from "@/lib/delivery-data";
+import { studioStorage } from "@/lib/delivery-data";
 import { searchKey } from "@/lib/gallery-list";
 import { requireStudio } from "@/lib/studio";
 import { Header } from "../components/header";
@@ -54,7 +54,7 @@ const DeliveriesPage = async ({ searchParams }: DeliveriesPageProperties) => {
       .not("photos.uploaded_at", "is", null)
       .order("created_at", { ascending: false })
       .limit(500),
-    canManage ? loadStudioStorage(context.studio.id) : null,
+    canManage ? studioStorage(context.studio.id) : null,
   ]);
   const date = (value: string | Date) =>
     formatInZone(value, context.studio.timeZone, SHORT_DATE);

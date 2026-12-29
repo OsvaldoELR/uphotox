@@ -58,6 +58,8 @@ const choose = async (B, files) => {
   await B.send("DOM.setFileInputFiles", { nodeId: result.nodeId, files });
   return "ok";
 };
+/** «Espacio» in the menu: label, use and limit. */
+const menuSpace = (B) => B.evaluate(`document.querySelector("[data-sidebar-storage]")?.textContent ?? null`);
 /** Waits for the toast that ends an upload. */
 const toast = (B, text, ms = 60_000) => waitFor(() => B.evaluate(`[...document.querySelectorAll("[data-sonner-toast]")].map((t) => t.textContent).find((t) => t.includes(${JSON.stringify(text)})) ?? null`), ms);
 
@@ -69,7 +71,7 @@ try {
   S = await browser("entregas", { width: 1280 });
   await signInAs(S, email);
   await S.go(`${APP}/entregas`, 5000);
-  check("module off: /entregas is a 404 and not in the menu", !(await S.evaluate(`Boolean(document.querySelector('[data-sidebar="menu-button"][href="/entregas"]') || document.querySelector("[data-storage-meter]"))`)));
+  check("module off: /entregas is a 404 and not in the menu", !(await S.evaluate(`Boolean(document.querySelector('[data-sidebar="menu-button"][href="/entregas"]') || document.querySelector("[data-storage-meter], [data-sidebar-storage]"))`)));
   await admin.from("studios").update({ modules: [...studio.modules, "deliveries"] }).eq("id", studio.id);
 
   // From the card.
@@ -83,6 +85,7 @@ try {
   const deliveryId = Number(path.split("/")[2]);
   await waitFor(() => S.evaluate(`Boolean(document.querySelector("[data-delivery-files]"))`));
   check("the trial's storage: 5 GB", (await S.evaluate(`document.querySelector("[data-storage-meter]").textContent`)).includes("0 MB de 5 GB"));
+  check("and at the foot of the menu, above «Ayuda»", (await menuSpace(S))?.startsWith("Espacio0 MB de 5 GB") && (await S.evaluate(`document.querySelector("[data-sidebar-storage]").getBoundingClientRect().bottom <= document.querySelector("[data-assistant-open]").getBoundingClientRect().top`)), String(await menuSpace(S)));
 
   // Upload: two photos and a file that is not one.
   const big = await photo("DSC_0010.jpg", 4000, 3000);
@@ -106,6 +109,9 @@ try {
   check("both show on the screen, in file order", shown.ok === shown.total && (await S.evaluate(`[...document.querySelectorAll("[data-delivery-photos] img")].filter((i) => i.naturalWidth > 0).length`)) === 2 && (await S.evaluate(`[...document.querySelectorAll("[data-delivery-photos] img")].map((i) => i.alt).join()`)) === "DSC_0002.jpg,DSC_0010.jpg", JSON.stringify(shown));
   await S.shot("entregas-estudio.png");
 
+  const megabytes = `${Math.ceil(rows.reduce((sum, row) => sum + row.bytes + row.preview_bytes + row.thumbnail_bytes, 0) / 1e6)} MB`;
+  check("the menu's space grows without reloading", Boolean(await waitFor(async () => (await menuSpace(S)).includes(`Espacio${megabytes} de`))), `${megabytes} · ${await menuSpace(S)}`);
+
   // The same file again, then a corrected version of it.
   await choose(S, [small.path]);
   check("the same photo again is skipped", Boolean(await toast(S, "1 ya estaba")));
@@ -125,22 +131,17 @@ try {
   await choose(S, [extra.path]);
   const refused = await waitFor(() => S.evaluate(`(document.querySelector("[data-upload-problems]")?.textContent ?? "").includes("No queda espacio") ? document.querySelector("[data-upload-problems]").textContent : null`), 40_000);
   check("over the limit: refused, saying why", Boolean(refused) && refused.includes("5 GB"), String(refused));
+  await S.go(`${APP}/tableros`, 4000);
+  const fullLevel = await S.evaluate(`document.querySelector("[data-sidebar-storage]").dataset.level`);
+  check("full: the menu says so on every screen", fullLevel === "full" && (await menuSpace(S)).includes("Sin espacio para más fotos"), `${fullLevel} · ${await menuSpace(S)}`);
+  await S.shot("entregas-menu-lleno.png");
+  check("it opens the deliveries", (await S.click("[data-sidebar-storage]")) === "ok" && Boolean(await waitFor(async () => (await S.path()) === "/entregas")));
   check("and nothing was registered", !(await rowsOf()).some((row) => row.file_name === extra.name));
 
   // The daily job: an upload that never finished goes after a day.
   await admin.from("delivery_photos").update({ created_at: new Date(Date.now() - 2 * 86_400_000).toISOString() }).eq("id", filler.id);
-  // The same job sends the trial emails of every studio: against the fake
-  // Resend a real studio's would be marked as sent without leaving, so the
-  // job only runs when no real one is due.
-  const { data: trials } = await admin.from("studios").select("id, trial_ends_at, billing_notice").eq("billing_status", "trialing").lt("trial_ends_at", new Date(Date.now() + 2.1 * 86_400_000).toISOString());
-  const waiting = trials.filter((s) => !studios.includes(s.id) && s.billing_notice !== (Date.parse(s.trial_ends_at) > Date.now() ? "ending" : "ended"));
-  if (waiting.length) {
-    console.log(`SKIP  the daily job: ${waiting.length} real studio(s) with a trial email due`);
-    await admin.from("delivery_photos").delete().eq("id", filler.id);
-  } else {
-    const cron = await (await fetch(`${APP}/api/cron/purge`, { headers: { authorization: `Bearer ${env.CRON_SECRET}` } })).json();
-    check("the daily job drops it and keeps the finished ones", cron.deliveryUploads >= 1 && (await rowsOf()).length === 2, JSON.stringify(cron));
-  }
+  const cron = await (await fetch(`${APP}/api/cron/purge`, { headers: { authorization: `Bearer ${env.CRON_SECRET}` } })).json();
+  check("the daily job drops it and keeps the finished ones", cron.deliveryUploads >= 1 && (await rowsOf()).length === 2, JSON.stringify(cron));
 
   // Settings.
   await S.go(`${APP}/ajustes/entregas`, 5000);
@@ -174,6 +175,7 @@ try {
   await sleep(800);
   await S.exact("Eliminar", `document.querySelector('[role="alertdialog"]')`);
   check("the delivery is deleted and we are back on the list", Boolean(await waitFor(async () => (await S.path()) === "/entregas")));
+  check("and the menu's space goes back to 0", Boolean(await waitFor(async () => (await menuSpace(S)) === "Espacio0 MB de 5 GB")), String(await menuSpace(S)));
   check("its files left R2", Boolean(await waitFor(async () => (await Promise.all(keysOf(fixedRow.id).map(exists))).every((there) => !there))));
 
   // A member who may only see the boards.

@@ -10,7 +10,7 @@ import {
   MAX_DELIVERY_PHOTOS,
   sessionDateLabel,
 } from "@/lib/delivery";
-import { loadStudioStorage } from "@/lib/delivery-data";
+import { studioStorage } from "@/lib/delivery-data";
 import { clientDeliveryUrl } from "@/lib/delivery-link";
 import { deliveryTheme, isDeliveryTheme } from "@/lib/delivery-themes";
 import { isEmailEnabled } from "@/lib/email";
@@ -48,7 +48,7 @@ const DeliveryPage = async ({ params }: DeliveryPageProperties) => {
     supabase
       .from("deliveries")
       .select(
-        "id, studio_id, token, status, expires_at, first_viewed_at, downloaded_at, purged_at, theme, cover_photo_id, cover_x, cover_y, studio:studios(name, delivery_days, delivery_theme, brand_logo_path), card:cards!deliveries_card_id_studio_id_fkey(id, title, board_id, session_at, session_pending, client:clients(full_name, email, phone))"
+        "id, studio_id, token, status, expires_at, first_viewed_at, downloaded_at, purged_at, theme, cover_photo_id, cover_x, cover_y, studio:studios(name, delivery_days, delivery_theme, brand_logo_path), card:cards!deliveries_card_id_studio_id_fkey(id, title, board_id, session_at, session_pending, hold_until, client:clients(full_name, email, phone))"
       )
       .eq("id", deliveryId)
       .maybeSingle(),
@@ -58,7 +58,7 @@ const DeliveryPage = async ({ params }: DeliveryPageProperties) => {
       .eq("delivery_id", deliveryId)
       .not("uploaded_at", "is", null)
       .limit(MAX_DELIVERY_PHOTOS),
-    canManage ? loadStudioStorage(context.studio.id) : null,
+    canManage ? studioStorage(context.studio.id) : null,
   ]);
 
   // RLS hides deliveries of other studios and of cards the member can't see.
