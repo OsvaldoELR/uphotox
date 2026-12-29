@@ -193,6 +193,10 @@ De marketing (`docs/plan-marketing.md`):
       embajadores (el permiso para nombrarlos ya está, 27 dic).
 - [ ] TikTok: fijar arriba el reel `v4` cuando salga (mar 29 dic, 7 p. m.) y
       comprobar que salen `v3` (4 ene) y `v2` (11 ene).
+- [ ] Osvaldo: ver el reel `v12` (de la reserva a la reseña) y dar el sí
+      para programarlo el jue 7 ene, 7 p. m. Con su sí, borrar también el
+      estudio de prueba 875 (`D:/reels/uphotox/v/v12/demo/borrar.mjs`).
+- [ ] Osvaldo: aprobar o cambiar los guiones `v8` a `v11` (escritos, sin voz).
 - [ ] Osvaldo: ver el reel `v5` (Lightroom) y dar el sí para programarlo el
       vie 15 ene, 7 p. m. El primer comentario de cada reel se pone a mano.
 - [ ] «Crear con IA» en el teléfono: el botón «Añadir 2 tipos de sesión…» se
@@ -411,6 +415,31 @@ editar, paquetes y pagos.
 ---
 
 ## Historial
+
+### 29 dic 2026 · Marketing: reel del flujo completo (v12) y guiones directos
+
+Qué se hizo (pedido: «hazme el de las reservas en línea, pero con el flujo
+completo de un estudio con Uphotox, hasta la entrega, los correos y las
+reseñas»):
+
+- **v12 · De la reserva a la reseña, paso por paso** (71 s, vertical): siete
+  pasos numerados (reserva, recordatorio, sesión, selección, edición, entrega y
+  reseña) con las pantallas y los correos del producto y la voz del clon.
+  Termina en «Comenta «agenda»». Está en `Downloads/uphotox-videos/` con su
+  `.txt` (descripción, hashtags y primer comentario). **Sin programar.**
+- **Guiones directos** (decisión de Osvaldo): a quién le interesa, qué hace, un
+  «Ojo» y una palabra para comentar. Sin historias ni preguntas retóricas. Así
+  están escritos `v8` a `v11`, por aprobar; el de mini sesiones (`v6`) se
+  descartó y `v7` queda dentro de `v12`.
+- **Lo que no promete:** el módulo «Entregas» no sale, porque se enciende por
+  estudio (el video enseña el enlace del álbum); el cliente no recibe correo al
+  reservar; el recordatorio y la reseña hay que activarlos.
+- **Cómo se comprobó:** un revisor independiente miró el video y encontró que la
+  galería llevaba fecha anterior a la sesión; se recapturó con fechas que
+  cuadran, y se corrigieron cinco cambios de pantalla y un nombre real a la vista.
+- **Dónde está:** `D:/reels/uphotox/v/v12`. Las capturas salen de un estudio de
+  prueba en producción (875), con las automatizaciones apagadas; no se envió
+  ningún correo.
 
 ### 29 dic 2026 · v0.46.0 · Entregas: «Espacio» en el menú
 
