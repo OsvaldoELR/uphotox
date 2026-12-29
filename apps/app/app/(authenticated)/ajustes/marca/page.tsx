@@ -26,6 +26,7 @@ const BrandSettingsPage = async () => {
     <SectionShell
       intro="Cómo ven tu estudio tus clientes: el logo sale en tu formulario de reserva, en la galería donde eligen sus fotos y en los correos que les llegan; el color, en el formulario y la galería."
       title="Marca"
+      tour="ajustes-marca"
     >
       <BrandEditor
         brand={studioBrand(studio)}

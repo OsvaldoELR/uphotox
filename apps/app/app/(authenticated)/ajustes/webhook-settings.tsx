@@ -173,6 +173,7 @@ export const WebhookSettings = ({
         </p>
         <Button
           className="w-fit"
+          data-tour="inbound-activate"
           disabled={pending}
           onClick={() => run(enableWebhook, "Entrada de clientes activada")}
         >
@@ -204,7 +205,7 @@ export const WebhookSettings = ({
         />
       </div>
 
-      <div className="grid gap-2">
+      <div className="grid gap-2" data-tour="inbound-url">
         <Label htmlFor="webhook-url">URL del webhook</Label>
         {url ? (
           <div className="flex gap-2">
@@ -238,7 +239,10 @@ export const WebhookSettings = ({
         </p>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div
+        className="grid gap-3 sm:grid-cols-2"
+        data-tour="inbound-destination"
+      >
         <div className="grid gap-2">
           <Label htmlFor="webhook-board">Tablero de destino</Label>
           <Select
@@ -309,7 +313,9 @@ export const WebhookSettings = ({
         </p>
       )}
 
-      <MakeSteps />
+      <div data-tour="inbound-steps">
+        <MakeSteps />
+      </div>
 
       <div className="flex flex-wrap gap-2 border-t pt-4">
         <AlertDialog>

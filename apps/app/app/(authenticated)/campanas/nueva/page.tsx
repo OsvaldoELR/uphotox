@@ -43,6 +43,7 @@ const NewCampaignPage = async ({ searchParams }: NewCampaignPageProperties) => {
     <>
       <Header
         page={preset.name}
+        tour="campana"
         trail={[
           { label: "Panel", href: "/" },
           {

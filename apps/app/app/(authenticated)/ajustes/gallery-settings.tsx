@@ -69,7 +69,7 @@ export const GallerySettingsForm = ({
 
   return (
     <form className="grid gap-6" onSubmit={save}>
-      <div className="grid gap-2">
+      <div className="grid gap-2" data-tour="gallery-extra">
         <Label htmlFor="extra-photo-price">Precio por foto extra</Label>
         <div className="flex items-center gap-2">
           <span className="text-muted-foreground text-sm">$</span>
@@ -87,7 +87,7 @@ export const GallerySettingsForm = ({
         </p>
       </div>
 
-      <div className="grid gap-4 border p-4">
+      <div className="grid gap-4 border p-4" data-tour="gallery-full">
         <div className="flex items-start justify-between gap-4">
           <div className="grid gap-1">
             <Label htmlFor="full-gallery">
@@ -177,7 +177,7 @@ export const BookFormatsEditor = ({
   };
 
   return (
-    <div className="grid gap-4">
+    <div className="grid gap-4" data-tour="gallery-books">
       <p className="text-muted-foreground text-sm">
         El cliente elige la contraportada solo en los libros que la llevan. Las
         medidas que no estén en la lista llevan contraportada. Los cambios se

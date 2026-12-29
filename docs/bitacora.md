@@ -25,9 +25,9 @@ Documentos relacionados:
 
 ---
 
-## Estado actual (29 dic 2026 · versión 0.45.1)
+## Estado actual (29 dic 2026 · versión 0.45.2)
 
-Versión publicada: **v0.45.1** (historial de versiones en `CHANGELOG.md`).
+Versión publicada: **v0.45.2** (historial de versiones en `CHANGELOG.md`).
 
 | Módulo | Estado | Dónde |
 | --- | --- | --- |
@@ -409,6 +409,24 @@ editar, paquetes y pagos.
 ---
 
 ## Historial
+
+### 29 dic 2026 · v0.45.2 · Guías en todas las pantallas
+
+**Qué pidió Osvaldo.** Que las pantallas sin «Guía» la tengan, como las demás.
+
+**Qué hace.** Doce guías nuevas: Ajustes (el índice), Estudio, Marca, Agenda,
+Canales, Entrada de clientes, Galerías y Editor; escribir en Marketing (vale
+para envíos y automatizaciones: se saltan los pasos que no tocan), Importar
+clientes, Editor y limpieza de fondos. Salen solas la primera vez, una vez por
+persona. Sin guía a propósito: el buscador, la llamada y «Tu opinión».
+`tours.test.ts` falla ahora si una pantalla nueva sale sin guía.
+
+**De paso.** Ajustes → Canales decía «Campañas»; el menú se llama Marketing.
+
+**Cómo se probó.** Prueba nueva `guias-ajustes` (ordenador y móvil: empieza
+sola, todos sus pasos, caben en la ventana y se guarda), `guias`, `ajustes`,
+`campanas` y las unitarias.
+
 
 ### 29 dic 2026 · v0.45.1 · Agenda: elegir quién hace la sesión
 

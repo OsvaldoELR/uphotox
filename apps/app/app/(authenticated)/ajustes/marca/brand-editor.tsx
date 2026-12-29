@@ -95,7 +95,7 @@ const ColorField = ({
     });
 
   return (
-    <section className="grid gap-3">
+    <section className="grid gap-3" data-tour="brand-color">
       <span className={sectionLabel}>Color</span>
       <div className="flex flex-wrap gap-2">
         <Swatch
@@ -196,14 +196,16 @@ export const BrandEditor = ({
   return (
     <div className="grid max-w-5xl gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
       <Panel className="flex flex-col gap-8 p-6">
-        <BrandImageField
-          hint="Mejor un PNG con fondo transparente. Sin logo se muestra el nombre del estudio."
-          kind="logo"
-          label="Logo"
-          onRemove={removeStudioLogo}
-          onUpload={uploadStudioLogo}
-          url={brand.logoUrl}
-        />
+        <div data-tour="brand-logo">
+          <BrandImageField
+            hint="Mejor un PNG con fondo transparente. Sin logo se muestra el nombre del estudio."
+            kind="logo"
+            label="Logo"
+            onRemove={removeStudioLogo}
+            onUpload={uploadStudioLogo}
+            url={brand.logoUrl}
+          />
+        </div>
         <ColorField onChange={setColor} saved={brand.color} value={color} />
         <p className="border-t pt-5 text-muted-foreground text-sm">
           La foto de portada es de cada formulario: se pone en{" "}
@@ -216,7 +218,10 @@ export const BrandEditor = ({
           .
         </p>
       </Panel>
-      <div className="grid content-start gap-5 lg:sticky lg:top-4">
+      <div
+        className="grid content-start gap-5 lg:sticky lg:top-4"
+        data-tour="brand-preview"
+      >
         <span className={sectionLabel}>Así lo verán tus clientes</span>
         <FormPreview
           brand={preview}

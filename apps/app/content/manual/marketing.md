@@ -14,7 +14,7 @@ Mientras el canal de correo está apagado no sale ningún correo de Marketing. L
 
 1. Ve a [Ajustes → Canales](/ajustes/canales) (necesitas el permiso «Cambiar los ajustes del estudio»).
 2. En la tarjeta «Correo», escribe la «Dirección postal del estudio». La ley de EE. UU. (CAN-SPAM) pide que vaya al pie de cada campaña.
-3. Enciende «Enviar campañas por correo» y pulsa «Guardar».
+3. Enciende «Enviar los correos de Marketing» y pulsa «Guardar».
 
 Sin dirección postal no te deja encenderlo. En la misma tarjeta ves el «Remitente»: los correos salen con el nombre de tu estudio.
 

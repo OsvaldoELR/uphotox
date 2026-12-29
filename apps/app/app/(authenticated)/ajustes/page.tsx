@@ -114,7 +114,11 @@ const SettingsPage = async () => {
 
   return (
     <>
-      <Header page="Ajustes" trail={[{ label: "Panel", href: "/" }]} />
+      <Header
+        page="Ajustes"
+        tour="ajustes"
+        trail={[{ label: "Panel", href: "/" }]}
+      />
       <div className="flex flex-1 flex-col gap-6 px-4 pt-4 pb-12 md:px-10">
         <div className="flex flex-col gap-2">
           <HudLabel align="start">Ajustes</HudLabel>
@@ -122,7 +126,10 @@ const SettingsPage = async () => {
             Elige qué quieres ajustar.
           </p>
         </div>
-        <ul className="grid max-w-5xl gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul
+          className="grid max-w-5xl gap-4 sm:grid-cols-2 lg:grid-cols-3"
+          data-tour="settings-list"
+        >
           {settingsSections(context.studio.modules).map((section) => (
             <li key={section.href}>
               <Link className="group block h-full" href={section.href}>

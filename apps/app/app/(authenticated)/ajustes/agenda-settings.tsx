@@ -106,7 +106,7 @@ export const AgendaSettingsForm = ({
 
   return (
     <form className="grid gap-6" data-agenda-settings onSubmit={save}>
-      <fieldset className="grid gap-2">
+      <fieldset className="grid gap-2" data-tour="agenda-hours">
         <legend className="mb-2 font-bold font-mono text-sm uppercase tracking-[0.12em]">
           Horario
         </legend>
@@ -219,7 +219,10 @@ export const AgendaSettingsForm = ({
         })}
       </fieldset>
 
-      <fieldset className="grid gap-4 sm:grid-cols-2">
+      <fieldset
+        className="grid gap-4 sm:grid-cols-2"
+        data-tour="agenda-sessions"
+      >
         <legend className="mb-2 font-bold font-mono text-sm uppercase tracking-[0.12em]">
           Sesiones
         </legend>
@@ -237,7 +240,7 @@ export const AgendaSettingsForm = ({
         })}
       </fieldset>
 
-      <fieldset className="grid gap-4 sm:grid-cols-2">
+      <fieldset className="grid gap-4 sm:grid-cols-2" data-tour="agenda-slots">
         <legend className="mb-1 font-bold font-mono text-sm uppercase tracking-[0.12em]">
           Huecos libres
         </legend>

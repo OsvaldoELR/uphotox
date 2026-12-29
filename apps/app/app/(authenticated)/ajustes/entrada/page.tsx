@@ -55,6 +55,7 @@ const InboundSettingsPage = async () => {
     <SectionShell
       intro="Cada reserva que llega desde un formulario de fuera (Typeform, Google Forms…) se convierte en un cliente con su tarjeta, con todas las respuestas en las notas."
       title="Entrada de clientes"
+      tour="ajustes-entrada"
     >
       <Panel className="max-w-3xl p-6">
         <WebhookSettings

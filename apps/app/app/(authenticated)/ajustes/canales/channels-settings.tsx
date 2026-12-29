@@ -89,7 +89,7 @@ const EmailChannel = ({
   };
 
   return (
-    <Panel className="grid gap-4 p-5">
+    <Panel className="grid gap-4 p-5" data-tour="channel-email">
       <ChannelHeader
         icon={MailIcon}
         status={email.enabled ? "Encendido" : "Apagado"}
@@ -97,14 +97,14 @@ const EmailChannel = ({
         tone={email.enabled ? "on" : "off"}
       />
       <p className="text-muted-foreground text-sm">
-        Campañas a tus clientes desde «Campañas». Los avisos de cada etapa y de
+        Los correos que mandas desde «Marketing». Los avisos de cada etapa y de
         las galerías salen siempre, con este canal encendido o no.
       </p>
       {email.ready ? (
         <form className="grid gap-4" onSubmit={submit}>
           <div className="flex items-center justify-between gap-3 border p-3">
             <Label className="cursor-pointer" htmlFor="email-enabled">
-              Enviar campañas por correo
+              Enviar los correos de Marketing
             </Label>
             <Switch
               checked={enabled}
@@ -112,7 +112,7 @@ const EmailChannel = ({
               onCheckedChange={setEnabled}
             />
           </div>
-          <div className="grid gap-2">
+          <div className="grid gap-2" data-tour="channel-address">
             <Label htmlFor="postal-address">Dirección postal del estudio</Label>
             <Textarea
               className="min-h-16"
@@ -123,8 +123,9 @@ const EmailChannel = ({
               placeholder="123 Main St, Suite 4, Miami, FL 33101"
             />
             <p className="text-muted-foreground text-xs">
-              Sale al pie de cada campaña: la ley de EE. UU. (CAN-SPAM) lo pide,
-              junto con el enlace para darse de baja, que Uphotox pone solo.
+              Sale al pie de cada correo de Marketing: la ley de EE. UU.
+              (CAN-SPAM) lo pide, junto con el enlace para darse de baja, que
+              Uphotox pone solo.
             </p>
           </div>
           {email.sender && (
@@ -174,7 +175,7 @@ export const ChannelsSettings = ({
 }: ChannelsSettingsProperties) => (
   <div className="grid max-w-5xl items-start gap-4 lg:grid-cols-2">
     <EmailChannel email={email} />
-    <div className="grid gap-4">
+    <div className="grid gap-4" data-tour="channel-soon">
       {SOON.map((channel) => (
         <Panel className="grid gap-3 p-5" key={channel.title}>
           <ChannelHeader

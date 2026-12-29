@@ -75,7 +75,7 @@ export const EditorSettingsForm = ({
 
   return (
     <form className="grid gap-6" onSubmit={save}>
-      <div className="grid gap-2">
+      <div className="grid gap-2" data-tour="editor-defaults">
         <p className="text-muted-foreground text-xs">
           Lo que viene marcado al subir fotos; se puede cambiar en cada envío y
           al rehacer una foto.
@@ -101,7 +101,7 @@ export const EditorSettingsForm = ({
         onChange={setFraming}
       />
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="grid gap-2">
+        <div className="grid gap-2" data-tour="editor-limit">
           <Label htmlFor="editor-limit">Límite de gasto al mes (USD)</Label>
           <Input
             id="editor-limit"
@@ -124,7 +124,7 @@ export const EditorSettingsForm = ({
             </p>
           )}
         </div>
-        <div className="grid gap-2">
+        <div className="grid gap-2" data-tour="editor-keep">
           <Label htmlFor="editor-keep">Días que se guardan las fotos</Label>
           <Input
             id="editor-keep"

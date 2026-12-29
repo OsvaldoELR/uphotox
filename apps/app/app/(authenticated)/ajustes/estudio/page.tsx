@@ -17,6 +17,7 @@ const StudioSettingsPage = async () => {
     <SectionShell
       intro="Cómo se presenta tu estudio en los avisos que reciben tus clientes, y la hora con la que se muestran todas las fechas."
       title="Estudio"
+      tour="ajustes-estudio"
     >
       <Panel className="max-w-xl p-6">
         <SettingsForm

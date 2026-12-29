@@ -36,6 +36,7 @@ const GallerySettingsPage = async () => {
     <SectionShell
       intro="Lo que ve el cliente al elegir sus fotos: el precio de las extras, la galería completa sin editar y qué libros llevan contraportada."
       title="Galerías"
+      tour="ajustes-galerias"
     >
       <div className="grid max-w-5xl gap-4 lg:grid-cols-2">
         <Panel className="p-6">

@@ -550,6 +550,244 @@ export const TOURS = [
       text: "Abre el alta de Stripe aquí mismo. Cuando termines, verás «Listo para cobrar».",
     },
   ]),
+  tour("ajustes", "Ajustes", [
+    {
+      title: "Los ajustes de tu estudio",
+      text: "Todo lo que se configura una vez y luego trabaja solo. Lo que cambies aquí vale para todo el equipo.",
+    },
+    {
+      target: "settings-list",
+      title: "Un apartado por tema",
+      text: "Cada tarjeta abre su página, y abajo te dice cómo está ahora. También los tienes en el menú, debajo de «Ajustes».",
+    },
+    {
+      title: "¿Por dónde empiezo?",
+      text: "Por «Estudio» (nombre y WhatsApp), «Marca» (logo y color) y «Ofertas» (tus sesiones y precios). Con eso ya puedes recibir reservas.",
+    },
+  ]),
+  tour("ajustes-estudio", "Ajustes · Estudio", [
+    {
+      target: "studio-name",
+      title: "Nombre del estudio",
+      text: "Así firmas los correos que reciben tus clientes.",
+    },
+    {
+      target: "studio-whatsapp",
+      title: "Tu WhatsApp",
+      text: "Con el código de país. Cada correo al cliente lleva un botón para escribirte por ahí, con el mensaje ya empezado.",
+    },
+    {
+      target: "studio-timezone",
+      title: "Zona horaria",
+      text: "La hora con la que se ven tus sesiones, tus galerías y tus correos, estés donde estés.",
+    },
+  ]),
+  tour("ajustes-marca", "Ajustes · Marca", [
+    {
+      target: "brand-logo",
+      title: "Tu logo",
+      text: "Sale en el formulario de reserva, en la galería y en los correos. Mejor un PNG con el fondo transparente.",
+    },
+    {
+      target: "brand-color",
+      title: "Tu color",
+      text: "El de los botones y lo que marca el cliente. Elige uno o escribe el tuyo, y pulsa «Guardar color».",
+    },
+    {
+      target: "brand-preview",
+      title: "Así lo verán",
+      text: "El formulario, la galería y el correo con tu marca. Cambia al momento, antes de guardar.",
+    },
+  ]),
+  tour("ajustes-agenda", "Ajustes · Agenda", [
+    {
+      target: "agenda-hours",
+      title: "Tu horario",
+      text: "Qué días abres y a qué horas. Fuera de ellas no se ofrecen citas en tu formulario ni en «Buscar hueco».",
+    },
+    {
+      target: "agenda-sessions",
+      title: "Cómo son tus sesiones",
+      text: "Cuánto duran si no dices otra cosa, el margen para preparar la siguiente y cuántas puedes hacer a la vez.",
+    },
+    {
+      target: "agenda-slots",
+      title: "Qué huecos ofreces",
+      text: "Con cuánta antelación se puede reservar y hasta cuántos días por delante.",
+    },
+    {
+      target: "agenda-lengths",
+      title: "Duración de cada sesión",
+      text: "Un newborn no dura lo mismo que un retrato. Aquí pones también las mini sesiones, que solo se ofrecen en sus fechas.",
+    },
+  ]),
+  tour("ajustes-canales", "Ajustes · Canales", [
+    {
+      target: "channel-email",
+      title: "El correo",
+      text: "Enciéndelo para que salgan los correos de Marketing. Los avisos de cada etapa y de las galerías salen siempre, esté encendido o no.",
+    },
+    {
+      target: "channel-address",
+      title: "Tu dirección postal",
+      text: "La ley de Estados Unidos obliga a ponerla al pie de los correos de Marketing. Sin ella no se puede encender.",
+    },
+    {
+      target: "channel-soon",
+      title: "Lo que viene",
+      text: "WhatsApp, Instagram y Messenger, para contestar a tus clientes sin salir de Uphotox. Todavía no están.",
+    },
+  ]),
+  tour("ajustes-entrada", "Ajustes · Entrada de clientes", [
+    {
+      title: "¿Usas otro formulario?",
+      text: "Si tus clientes reservan en Typeform o Google Forms, aquí los conectas y entran solos. Si usas el formulario de Uphotox, no necesitas esto.",
+    },
+    {
+      target: "inbound-activate",
+      title: "Actívalo",
+      text: "Al activarlo te damos una dirección secreta para tu formulario.",
+    },
+    {
+      target: "inbound-url",
+      title: "Tu dirección secreta",
+      text: "Es la que pegas en Make o Zapier. No la compartas: quien la tenga puede crear clientes en tu estudio.",
+    },
+    {
+      target: "inbound-destination",
+      title: "Dónde entran",
+      text: "El tablero y la etapa donde aparece la tarjeta de cada cliente nuevo.",
+    },
+    {
+      target: "inbound-steps",
+      title: "Cómo conectarlo",
+      text: "Los pasos para dejarlo funcionando. Pruébalo con una respuesta tuya antes de usarlo con clientes.",
+    },
+  ]),
+  tour("ajustes-galerias", "Ajustes · Galerías", [
+    {
+      target: "gallery-extra",
+      title: "Precio por foto extra",
+      text: "Lo que paga el cliente por cada foto que elige de más. Vale para las galerías que crees desde ahora.",
+    },
+    {
+      target: "gallery-full",
+      title: "La galería completa",
+      text: "Si la ofreces, el cliente la ve al confirmar su selección y puede pedírtela. Tú pones el precio y qué incluye.",
+    },
+    {
+      target: "gallery-books",
+      title: "Tus libros",
+      text: "Las medidas que vendes y si llevan contraportada, para que el cliente elija bien sus fotos.",
+    },
+  ]),
+  tour("ajustes-editor", "Ajustes · Editor", [
+    {
+      target: "editor-defaults",
+      title: "Cómo edita la IA",
+      text: "Qué limpia, con cuánta exigencia y con qué modelo. Es lo que viene marcado; en cada galería puedes cambiarlo.",
+    },
+    {
+      target: "editor-limit",
+      title: "Límite de gasto",
+      text: "Cuánto quieres gastar como mucho al mes. Te avisa al llegar al 80 % y se para al llegar al límite.",
+    },
+    {
+      target: "editor-keep",
+      title: "Cuánto se guardan",
+      text: "Pasados estos días, las fotos del editor se borran de la nube. Descárgalas antes.",
+    },
+  ]),
+  tour("campana", "Escribir en Marketing", [
+    {
+      target: "campaign-audience",
+      title: "Para quién",
+      text: "Filtra por etapa, etiqueta, estado o tipo de sesión. Abajo ves a cuántos clientes les llega.",
+    },
+    {
+      target: "campaign-trigger",
+      title: "Cuándo sale",
+      text: "El motivo (un cumpleaños, una etapa, la fecha de la sesión) y cuántos días antes o después. No sale nada hasta que la enciendas.",
+    },
+    {
+      target: "campaign-actions",
+      title: "Qué hace",
+      text: "Escribir al cliente, crear una tarea para alguien del equipo, o las dos cosas.",
+    },
+    {
+      target: "campaign-email",
+      title: "El correo",
+      text: "Cambia el texto a tu gusto. Los campos entre llaves se rellenan solos: {nombre} pasa a ser el nombre de cada cliente.",
+    },
+    {
+      target: "campaign-preview",
+      title: "Cómo queda",
+      text: "El correo tal como llega, con datos de ejemplo.",
+    },
+    {
+      target: "campaign-save",
+      title: "Prueba y guarda",
+      text: "«Enviarme una prueba» te lo manda solo a ti. Míralo en el móvil antes de usarlo con clientes.",
+    },
+  ]),
+  tour("importar", "Importar clientes", [
+    {
+      title: "Trae los clientes que ya tienes",
+      text: "Desde una hoja de Excel o Google Sheets. Cada fila se convierte en un cliente con su tarjeta. No se les envía ningún correo.",
+    },
+    {
+      target: "import-file",
+      title: "Tu archivo",
+      text: "Guárdalo como CSV y arrástralo aquí. Solo hace falta el nombre; el teléfono, el correo y la fecha ayudan mucho.",
+    },
+    {
+      target: "import-template",
+      title: "¿No sabes cómo prepararlo?",
+      text: "Descarga la plantilla, rellénala y súbela.",
+    },
+    {
+      title: "Lo revisas antes de guardar",
+      text: "Después de subirlo dices qué es cada columna, eliges la etapa y ves cómo queda. Si importas dos veces, no se duplican.",
+    },
+  ]),
+  tour("editor", "Editor", [
+    {
+      title: "Limpieza de fondos con IA",
+      text: "Deja limpios el fondo y el suelo de las fotos que eligió cada cliente, sin tocar a las personas.",
+    },
+    {
+      target: "editor-usage",
+      title: "Lo que llevas gastado",
+      text: "Las fotos y el costo de este mes y del pasado. El límite lo pones en Ajustes → Editor.",
+    },
+    {
+      target: "editor-waiting",
+      title: "Listas para limpiar",
+      text: "Las galerías con la selección ya confirmada. Entra en una para subir sus fotos.",
+    },
+    {
+      target: "editor-galleries",
+      title: "Tus galerías en el editor",
+      text: "Las que ya empezaste, con cuántas fotos están listas y cuántas te toca revisar.",
+    },
+  ]),
+  tour("limpieza", "Limpieza de fondos", [
+    {
+      target: "cleanup-usage",
+      title: "Esta galería",
+      text: "Cuántas fotos eligió el cliente, cuántas están limpias y cuánto llevas gastado.",
+    },
+    {
+      target: "cleanup-upload",
+      title: "Sube las elegidas",
+      text: "Expórtalas de Lightroom a tamaño completo y con su nombre original. Uphotox las empareja solo con las que eligió el cliente.",
+    },
+    {
+      target: "cleanup-photos",
+      title: "Revisa cada foto",
+      text: "Mantén pulsada una para ver la original. Apruébala, pide que la repita con una nota o descártala. Después descargas las aprobadas.",
+    },
+  ]),
 ] as const satisfies readonly Tour[];
 
 export type TourId = (typeof TOURS)[number]["id"];

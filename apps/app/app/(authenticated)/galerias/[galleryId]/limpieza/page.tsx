@@ -257,6 +257,7 @@ const CleanupPage = async ({ params }: CleanupPageProperties) => {
     <>
       <Header
         page="Limpieza de fondos"
+        tour="limpieza"
         trail={[
           { label: "Panel", href: "/" },
           { label: "Galerías", href: "/galerias" },
@@ -282,7 +283,10 @@ const CleanupPage = async ({ params }: CleanupPageProperties) => {
               <Link href={`/galerias/${galleryId}`}>Volver a la galería</Link>
             </Button>
           </div>
-          <dl className="grid grid-cols-2 gap-px border bg-border sm:grid-cols-4">
+          <dl
+            className="grid grid-cols-2 gap-px border bg-border sm:grid-cols-4"
+            data-tour="cleanup-usage"
+          >
             <Stat label="Elegidas" value={String(pickList.length)} />
             <Stat label="Limpias" value={`${finished} / ${pickList.length}`} />
             <Stat
@@ -314,7 +318,7 @@ const CleanupPage = async ({ params }: CleanupPageProperties) => {
         )}
 
         {pickList.length > 0 && ready && !gallery.purged_at && (
-          <section className="grid gap-3">
+          <section className="grid gap-3" data-tour="cleanup-upload">
             <h2 className={sectionLabel}>
               <span className="text-signal-ink">01</span> Subir las elegidas
             </h2>
@@ -348,7 +352,7 @@ const CleanupPage = async ({ params }: CleanupPageProperties) => {
           </section>
         )}
 
-        <section className="grid gap-3">
+        <section className="grid gap-3" data-tour="cleanup-photos">
           <h2 className={sectionLabel}>
             <span className="text-signal-ink">
               {pickList.length > 0 && ready ? "02" : "01"}

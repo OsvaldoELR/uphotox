@@ -7,6 +7,14 @@ en `docs/bitacora.md`.
 Numeración: el primer número cambia con cambios grandes que rompen la forma de
 trabajar, el segundo con funciones nuevas y el tercero con arreglos.
 
+## [0.45.2] · 29 dic 2026 · Guías en todas las pantallas
+
+**Mejorado**
+- Tienen su **«Guía»** las pantallas que faltaban: Ajustes y todos sus
+  apartados, escribir un correo o una automatización en Marketing, Importar
+  clientes, el Editor y la limpieza de fondos.
+- En **Ajustes → Canales** los textos dicen «Marketing», como el menú.
+
 ## [0.45.1] · 29 dic 2026 · Agenda: quién hace cada sesión
 
 **Mejorado**

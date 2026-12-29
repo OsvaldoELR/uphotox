@@ -46,7 +46,7 @@ export const SettingsForm = ({
 
   return (
     <form action={formAction} className="grid gap-5">
-      <div className="grid gap-2">
+      <div className="grid gap-2" data-tour="studio-name">
         <Label htmlFor="studio-name">Nombre del estudio</Label>
         <Input
           defaultValue={state.name}
@@ -59,7 +59,7 @@ export const SettingsForm = ({
           Aparece como remitente y encabezado de los correos a tus clientes.
         </p>
       </div>
-      <div className="grid gap-2">
+      <div className="grid gap-2" data-tour="studio-whatsapp">
         <Label htmlFor="studio-whatsapp">WhatsApp del estudio</Label>
         <Input
           autoComplete="tel"
@@ -88,7 +88,7 @@ export const SettingsForm = ({
           </a>
         )}
       </div>
-      <div className="grid gap-2">
+      <div className="grid gap-2" data-tour="studio-timezone">
         <Label htmlFor="studio-timezone">Zona horaria</Label>
         <Select defaultValue={state.timeZone ?? timeZone} name="timezone">
           <SelectTrigger className="w-full" id="studio-timezone">

@@ -30,6 +30,7 @@ const AgendaSettingsPage = async () => {
     <SectionShell
       intro="Cuándo abre el estudio y cuánto dura cada sesión. La agenda sombrea las horas cerradas y «Buscar hueco» propone solo horas libres."
       title="Agenda"
+      tour="ajustes-agenda"
     >
       <div className="grid max-w-5xl gap-4 lg:grid-cols-[3fr_2fr]">
         <Panel className="p-6">
@@ -39,7 +40,7 @@ const AgendaSettingsPage = async () => {
           />
         </Panel>
         {catalog && (
-          <Panel className="self-start p-6">
+          <Panel className="self-start p-6" data-tour="agenda-lengths">
             <h3 className="mb-1 font-bold font-mono text-sm uppercase tracking-[0.12em]">
               Duración por sesión
             </h3>

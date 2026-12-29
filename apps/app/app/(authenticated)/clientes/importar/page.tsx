@@ -36,6 +36,7 @@ const ImportPage = async () => {
     <>
       <Header
         page="Importar"
+        tour="importar"
         trail={[
           { label: "Panel", href: "/" },
           { label: "Clientes", href: "/clientes" },

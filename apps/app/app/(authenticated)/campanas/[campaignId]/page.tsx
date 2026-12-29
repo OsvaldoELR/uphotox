@@ -64,6 +64,8 @@ const CampaignPage = async ({ params }: CampaignPageProperties) => {
     <>
       <Header
         page={campaign.name}
+        // Once sent there is nothing to edit: only its report.
+        tour={sentOnce ? undefined : "campana"}
         trail={[
           { label: "Panel", href: "/" },
           {

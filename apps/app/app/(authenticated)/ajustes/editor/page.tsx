@@ -35,6 +35,7 @@ const EditorSettingsPage = async () => {
     <SectionShell
       intro="Cómo trabaja la edición con IA de las fotos que elige cada cliente: qué se edita, con cuánta exigencia y con qué modelo."
       title="Editor"
+      tour="ajustes-editor"
     >
       <Panel className="max-w-3xl p-6">
         <EditorSettingsForm

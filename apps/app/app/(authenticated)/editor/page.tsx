@@ -153,7 +153,11 @@ const EditorPage = async () => {
 
   return (
     <>
-      <Header page="Editor" trail={[{ label: "Panel", href: "/" }]} />
+      <Header
+        page="Editor"
+        tour="editor"
+        trail={[{ label: "Panel", href: "/" }]}
+      />
       <div className="flex flex-1 flex-col gap-10 px-4 pt-4 pb-12 md:px-10">
         <section className="flex flex-col gap-4">
           <HudLabel align="start">Editor</HudLabel>
@@ -167,7 +171,10 @@ const EditorPage = async () => {
               la selección recibida.
             </p>
           </div>
-          <dl className="grid grid-cols-2 gap-px border bg-border sm:grid-cols-4">
+          <dl
+            className="grid grid-cols-2 gap-px border bg-border sm:grid-cols-4"
+            data-tour="editor-usage"
+          >
             <Stat
               label="Fotos este mes"
               value={String(months.current.photos)}
@@ -195,7 +202,7 @@ const EditorPage = async () => {
         </section>
 
         {waiting.length > 0 && (
-          <section className="grid gap-3">
+          <section className="grid gap-3" data-tour="editor-waiting">
             <h2 className={sectionLabel}>
               <span className="text-signal-ink">01</span> Selecciones por
               limpiar
@@ -220,7 +227,7 @@ const EditorPage = async () => {
           </section>
         )}
 
-        <section className="grid gap-3">
+        <section className="grid gap-3" data-tour="editor-galleries">
           <h2 className={sectionLabel}>
             <span className="text-signal-ink">
               {waiting.length > 0 ? "02" : "01"}

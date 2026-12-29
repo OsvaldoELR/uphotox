@@ -354,6 +354,7 @@ export const ClientImporter = ({
               "flex w-full flex-col items-center justify-center gap-2 border border-dashed px-6 py-12 text-center transition-colors hover:border-signal-ink/40",
               dragging && "border-signal-ink bg-signal/10"
             )}
+            data-tour="import-file"
             onClick={() => inputRef.current?.click()}
             onDragLeave={() => setDragging(false)}
             onDragOver={(event) => {
@@ -380,6 +381,7 @@ export const ClientImporter = ({
           </span>
           <Button
             className="h-auto p-0 text-xs"
+            data-tour="import-template"
             onClick={downloadTemplate}
             type="button"
             variant="link"

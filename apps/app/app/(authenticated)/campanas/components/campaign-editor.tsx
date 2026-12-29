@@ -124,7 +124,7 @@ const AudienceEditor = ({
   }, [audience]);
 
   return (
-    <section className="grid gap-4">
+    <section className="grid gap-4" data-tour="campaign-audience">
       <span className={sectionLabel}>Para quién</span>
       <p className="text-muted-foreground text-xs">
         Sin marcar nada, a todos tus clientes con correo. Si marcas varias
@@ -337,7 +337,7 @@ const TriggerEditor = ({
   const days = (value: string) => Math.max(0, Math.round(Number(value) || 0));
 
   return (
-    <section className="grid gap-4">
+    <section className="grid gap-4" data-tour="campaign-trigger">
       <span className={sectionLabel}>Cuándo sale</span>
       <div className="grid gap-2">
         <Label htmlFor="trigger-type">Se envía según</Label>
@@ -577,7 +577,7 @@ const ActionsEditor = ({
   readonly onChange: (changes: Partial<CampaignDraft>) => void;
   readonly team: EditorOptions["team"];
 }) => (
-  <section className="grid gap-4">
+  <section className="grid gap-4" data-tour="campaign-actions">
     <span className={sectionLabel}>Qué hace</span>
     <div className="flex items-center justify-between gap-3 border p-3">
       <div className="grid gap-0.5">
@@ -881,7 +881,10 @@ export const CampaignEditor = ({
           />
         )}
 
-        <section className={cn("grid gap-4", !emailOn && "hidden")}>
+        <section
+          className={cn("grid gap-4", !emailOn && "hidden")}
+          data-tour="campaign-email"
+        >
           <span className={sectionLabel}>El correo</span>
           <div className="grid gap-2">
             <Label htmlFor="campaign-subject">Asunto</Label>
@@ -995,7 +998,7 @@ export const CampaignEditor = ({
               </AlertDialogContent>
             </AlertDialog>
           )}
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2" data-tour="campaign-save">
             <Button
               className={cn(!emailOn && "hidden")}
               disabled={pending || !memberEmail}
@@ -1058,6 +1061,7 @@ export const CampaignEditor = ({
       )}
       <div
         className={cn("grid gap-2 xl:sticky xl:top-4", !emailOn && "hidden")}
+        data-tour="campaign-preview"
       >
         <div className="flex items-center justify-between gap-2">
           <span className={sectionLabel}>

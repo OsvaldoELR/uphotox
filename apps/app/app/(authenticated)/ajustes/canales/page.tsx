@@ -21,8 +21,9 @@ const ChannelsPage = async () => {
 
   return (
     <SectionShell
-      intro="Enciende los canales por los que tu estudio habla con sus clientes. Con el correo encendido puedes mandar campañas desde «Campañas»: envíos a quien elijas y correos automáticos por cumpleaños, fecha de parto o etapa."
+      intro="Enciende los canales por los que tu estudio habla con sus clientes. Con el correo encendido puedes escribirles desde «Marketing»: envíos a quien elijas y correos automáticos por cumpleaños, fecha de parto o etapa."
       title="Canales"
+      tour="ajustes-canales"
     >
       <ChannelsSettings
         email={{

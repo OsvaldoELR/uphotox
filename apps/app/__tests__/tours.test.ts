@@ -36,6 +36,20 @@ const sources = (dir: string): string[] =>
     return SOURCE.test(entry.name) ? [readFileSync(path, "utf8")] : [];
   });
 
+/** Screens on purpose without a guide: one box to fill in, or results. */
+const NO_GUIDE = ["llamada", "opinion", "search"];
+const HAS_HEADER = /<(Header|SectionShell)\b/;
+const HAS_TOUR = /\btour=/;
+
+/** page.tsx files under a folder, as paths from it. */
+const pages = (dir: string, from = ""): string[] =>
+  readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    if (entry.isDirectory()) {
+      return pages(join(dir, entry.name), `${from}${entry.name}/`);
+    }
+    return entry.name === "page.tsx" ? [from] : [];
+  });
+
 const code = sources(appDir).join("\n");
 const marks = new Set([...code.matchAll(DATA_TOUR)].map((match) => match[1]));
 const tourProps = new Set(
@@ -79,6 +93,15 @@ describe("first-visit guides", () => {
       }
     });
   }
+
+  test("every screen has a guide", () => {
+    const root = join(appDir, "app", "(authenticated)");
+    const without = pages(root).filter((path) => {
+      const source = readFileSync(join(root, path, "page.tsx"), "utf8");
+      return HAS_HEADER.test(source) && !HAS_TOUR.test(source);
+    });
+    expect(without.map((path) => path.slice(0, -1)).sort()).toEqual(NO_GUIDE);
+  });
 
   test("every guide ends on its «Guía» button", () => {
     for (const tour of TOURS) {
