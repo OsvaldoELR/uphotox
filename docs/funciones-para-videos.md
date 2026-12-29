@@ -24,6 +24,7 @@ pantallas y textos exactos están en el manual
 
 | Versión | Fecha | Función | Estado |
 | --- | --- | --- | --- |
+| 0.46.0 | 29 dic 2026 | Entregas: subir las fotos finales sin comprimir y que el cliente las descargue todas; cinco temas con portada; «Espacio» siempre a la vista en el menú | 🟡 se enciende por estudio |
 | 0.45.1 | 29 dic 2026 | Agenda: eliges quién hace la sesión al crearla, avisa si esa fotógrafa ya está ocupada y su nombre sale en cada cita | ✅ |
 | 0.45.0 | 28 dic 2026 | Depósito al reservar: primero se guarda la reserva y luego se pide el depósito; la fecha queda apartada unas horas | 🟡 apagado hasta probar los cobros con un estudio |
 | 0.44.1 | 28 dic 2026 | Elegir un cliente que ya tienes al crear una sesión en la Agenda o en un tablero | ✅ |
@@ -265,12 +266,12 @@ Por orden del plan (`docs/plan-lanzamiento.md`, `docs/plan-pagos.md`):
 2. Google Calendar de ida y vuelta.
 3. Contrato con firma, informes.
 4. **Entregas**: subir las fotos finales en alta y que el cliente las descargue
-   sin Google Fotos. Hecho pero apagado para todos: sube, envía, y
+   sin Google Fotos. Hecho y encendido en algunos estudios: sube, envía, y
    el cliente descarga todo en un ZIP o lo guarda en su galería del móvil.
    La página se abre con una portada y tiene cinco temas (Marfil, Rosa
    empolvado, Salvia, Cielo, Noche) con el logo del estudio.
    **Dolor que quita:** «entrego un trabajo de cientos de dólares en una
    carpeta de Google». **Cómo enseñarlo:** en la entrega, «Tema y portada»,
    tocar los cinco temas y ver cambiar la portada en ordenador y móvil.
-   Falta ponerlo en marcha; no prometer todavía.
+   Se enciende por estudio; no prometer a todos todavía.
 4. Mensajes por WhatsApp, Instagram y Messenger; SMS.

@@ -25,9 +25,9 @@ Documentos relacionados:
 
 ---
 
-## Estado actual (29 dic 2026 · versión 0.45.2)
+## Estado actual (29 dic 2026 · versión 0.46.0)
 
-Versión publicada: **v0.45.2** (historial de versiones en `CHANGELOG.md`).
+Versión publicada: **v0.46.0** (historial de versiones en `CHANGELOG.md`).
 
 | Módulo | Estado | Dónde |
 | --- | --- | --- |
@@ -412,7 +412,7 @@ editar, paquetes y pagos.
 
 ## Historial
 
-### 29 dic 2026 · «Espacio» en el menú (sin publicar todavía)
+### 29 dic 2026 · v0.46.0 · Entregas: «Espacio» en el menú
 
 **Qué pidió Osvaldo.** Ver el almacenamiento total del estudio donde lo ponen
 otras aplicaciones: abajo en el menú, junto al nombre y «Ayuda». También

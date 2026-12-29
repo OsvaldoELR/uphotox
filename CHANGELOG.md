@@ -7,6 +7,18 @@ en `docs/bitacora.md`.
 Numeración: el primer número cambia con cambios grandes que rompen la forma de
 trabajar, el segundo con funciones nuevas y el tercero con arreglos.
 
+## [0.46.0] · 29 dic 2026 · Entregas: el espacio, siempre a la vista
+
+**Nuevo**
+- Abajo en el menú, encima de «Ayuda», la barra **«Espacio»** dice cuánto
+  llevas usado en tus entregas y cuánto tienes. Al tocarla abre Entregas.
+  Avisa cuando queda poco y cuando está lleno. La ve quien puede crear
+  entregas, en los estudios con Entregas encendida.
+
+**Arreglado**
+- La portada de una entrega ya no enseña la fecha de una reserva que todavía
+  espera su depósito.
+
 ## [0.45.2] · 29 dic 2026 · Guías en todas las pantallas
 
 **Mejorado**
