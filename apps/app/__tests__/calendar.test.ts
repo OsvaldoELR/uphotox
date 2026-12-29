@@ -2,7 +2,9 @@ import { describe, expect, test } from "vitest";
 import {
   agendaStatus,
   busyTimes,
+  byPhotographer,
   type CalendarEntry,
+  clashesAt,
   DEFAULT_HOURS,
   entriesOnDay,
   entryTimeText,
@@ -380,5 +382,60 @@ describe("mini sessions", () => {
 
   test("the booked time ends after the session and its buffer", () => {
     expect(slotEnd(0, 60, 15)).toBe(75 * 60_000);
+  });
+});
+
+describe("who does the session", () => {
+  const at = (time: string) => Date.parse(`2027-01-07T${time}:00Z`);
+  const entry = (over: Partial<Parameters<typeof clashesAt>[0][number]>) => ({
+    allDay: false,
+    boardId: 1,
+    end: at("12:00"),
+    id: 1,
+    kind: "session" as const,
+    memberId: "ana",
+    start: at("11:00"),
+    title: "Newborn de Leo",
+    ...over,
+  });
+
+  test("only what overlaps; one after another is fine", () => {
+    const list = [entry({})];
+    expect(clashesAt(list, at("11:30"), at("12:30"))).toHaveLength(1);
+    expect(clashesAt(list, at("12:00"), at("13:00"))).toEqual([]);
+    expect(clashesAt(list, at("10:00"), at("11:00"))).toEqual([]);
+  });
+
+  test("blocks count, also the studio's; loose sessions and day-only do not", () => {
+    const list = [
+      entry({
+        kind: "block",
+        memberId: "eva",
+        allDay: true,
+        title: "Vacaciones",
+      }),
+      entry({ kind: "block", memberId: null, title: "Cerrado" }),
+      entry({ kind: "event", memberId: null, title: "Reunión" }),
+      entry({ memberId: null, title: "Sin nadie" }),
+      entry({ allDay: true, title: "Solo el día" }),
+    ];
+    expect(
+      clashesAt(list, at("11:00"), at("12:00")).map((clash) => clash.title)
+    ).toEqual(["Vacaciones", "Cerrado"]);
+  });
+
+  test("photographers first", () => {
+    const team = [
+      { name: "Zoe", role: "assistant" },
+      { name: "Lis", role: "owner" },
+      { name: "Eva", role: "photographer" },
+      { name: "Ana", role: "photographer" },
+    ];
+    expect(byPhotographer(team).map((member) => member.name)).toEqual([
+      "Ana",
+      "Eva",
+      "Lis",
+      "Zoe",
+    ]);
   });
 });

@@ -21,9 +21,10 @@ export interface ReleaseNews {
  * the notice then says only that there is a new version.
  */
 export const LATEST_NEWS: ReleaseNews = {
-  release: "0.44.1",
+  release: "0.45.1",
   items: [
-    "Al crear una sesión en la Agenda o en un tablero, escribe el nombre, el teléfono o el correo y elige un cliente que ya tienes, sin volver a poner sus datos.",
+    "Al crear una sesión en la Agenda eliges quién la hace. Si esa persona ya está ocupada a esa hora, te avisa, y su nombre sale en cada cita.",
+    "Escribe el nombre, el teléfono o el correo y elige un cliente que ya tienes, sin volver a poner sus datos.",
   ],
 };
 

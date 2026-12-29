@@ -9,9 +9,12 @@ export interface AgendaAccess {
   readonly onlyAssigned: boolean;
   /** settings.manage: may change the hours in Ajustes → Agenda. */
   readonly settings: boolean;
+  /** team.manage: may add people in Equipo. */
+  readonly team: boolean;
 }
 
 export interface TeamMember {
   readonly id: string;
   readonly name: string;
+  readonly role: string;
 }

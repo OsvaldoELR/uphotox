@@ -62,6 +62,7 @@ const BroadcastsPage = async () => {
     <>
       <Header
         page="Envíos"
+        tour="envios"
         trail={[
           { label: "Panel", href: "/" },
           { label: "Marketing", href: "/campanas" },
@@ -89,7 +90,7 @@ const BroadcastsPage = async () => {
           )}
         />
 
-        <section className="grid gap-3">
+        <section className="grid gap-3" data-tour="broadcasts-list">
           <span className={sectionLabel}>
             Tus envíos · {String(broadcasts.length).padStart(2, "0")}
           </span>

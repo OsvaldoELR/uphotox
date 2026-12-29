@@ -43,6 +43,7 @@ import {
 import type { ClientMatch } from "@/lib/client-search";
 import { addDays, dayKey, zonedTimeToIso } from "@/lib/dates";
 import type { AgendaAccess, TeamMember } from "./types";
+import { WhoPicker } from "./who-picker";
 
 /** What the dialog opens on: an entry, or a new one at a day and time. */
 export type Draft =
@@ -78,14 +79,20 @@ export const EntryDialog = ({
   access,
   boards,
   draft,
+  minutes,
   onClose,
+  person,
   team,
   userId,
 }: {
   readonly access: AgendaAccess;
   readonly boards: readonly AgendaBoard[];
   readonly draft: Draft;
+  /** How long sessions last by default (Ajustes → Agenda). */
+  readonly minutes: number;
   readonly onClose: () => void;
+  /** The person the agenda is filtered by. */
+  readonly person: string | null;
   readonly team: readonly TeamMember[];
   readonly userId: string;
 }) => {
@@ -110,7 +117,9 @@ export const EntryDialog = ({
             access={access}
             boards={boards}
             draft={draft}
+            minutes={minutes}
             onClose={onClose}
+            person={person}
             team={team}
             userId={userId}
           />
@@ -158,7 +167,7 @@ const EntryDetails = ({
     ],
     ["Sesión", item.typeName],
     [
-      item.kind === "session" ? "Responsable" : "Para",
+      item.kind === "session" ? "La hace" : "Para",
       who ?? (item.kind === "session" ? "Sin asignar" : "Todo el estudio"),
     ],
     ["Notas", item.notes],
@@ -288,14 +297,18 @@ const EntryForm = ({
   access,
   boards,
   draft,
+  minutes,
   onClose,
+  person,
   team,
   userId,
 }: {
   readonly access: AgendaAccess;
   readonly boards: readonly AgendaBoard[];
   readonly draft: Draft;
+  readonly minutes: number;
   readonly onClose: () => void;
+  readonly person: string | null;
   readonly team: readonly TeamMember[];
   readonly userId: string;
 }) => {
@@ -337,7 +350,9 @@ const EntryForm = ({
           access={access}
           boards={boards}
           day={draft.new?.day ?? ""}
+          minutes={minutes}
           onClose={onClose}
+          person={person}
           team={team}
           time={draft.new?.time ?? "10:00"}
           userId={userId}
@@ -362,7 +377,9 @@ const SessionForm = ({
   access,
   boards,
   day,
+  minutes,
   onClose,
+  person,
   team,
   time,
   userId,
@@ -370,7 +387,11 @@ const SessionForm = ({
   readonly access: AgendaAccess;
   readonly boards: readonly AgendaBoard[];
   readonly day: string;
+  /** How long sessions last by default. */
+  readonly minutes: number;
   readonly onClose: () => void;
+  /** The person the agenda is filtered by. */
+  readonly person: string | null;
   readonly team: readonly TeamMember[];
   readonly time: string;
   readonly userId: string;
@@ -383,7 +404,10 @@ const SessionForm = ({
   const [boardId, setBoardId] = useState(boards[0]?.id ?? 0);
   const board = boards.find((entry) => entry.id === boardId);
   const [stageId, setStageId] = useState(board?.stages[0]?.id ?? 0);
-  const [assignee, setAssignee] = useState(access.onlyAssigned ? userId : "");
+  // Looking at one person's agenda: the session is most likely theirs.
+  const [assignee, setAssignee] = useState(
+    access.onlyAssigned ? userId : (person ?? "")
+  );
   const { pending, run } = useSave(onClose);
 
   const submit = (event: FormEvent) => {
@@ -443,6 +467,17 @@ const SessionForm = ({
             />
           </div>
         </div>
+      )}
+      {access.onlyAssigned ? null : (
+        <WhoPicker
+          canAddPeople={access.team}
+          minutes={minutes}
+          onChange={setAssignee}
+          team={team}
+          userId={userId}
+          value={assignee}
+          when={when}
+        />
       )}
       <div className="grid gap-2">
         <Label htmlFor="agenda-title">Título de la tarjeta</Label>
@@ -518,29 +553,6 @@ const SessionForm = ({
           />
         </div>
       </div>
-      {!access.onlyAssigned && team.length > 1 && (
-        <div className="grid gap-2">
-          <Label htmlFor="agenda-assignee">Responsable</Label>
-          <Select
-            onValueChange={(value) =>
-              setAssignee(value === "nadie" ? "" : value)
-            }
-            value={assignee || "nadie"}
-          >
-            <SelectTrigger className="w-full" id="agenda-assignee">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="nadie">Sin asignar</SelectItem>
-              {team.map((member) => (
-                <SelectItem key={member.id} value={member.id}>
-                  {member.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-      )}
       <DialogFooter>
         <Button disabled={pending} type="submit">
           Crear sesión

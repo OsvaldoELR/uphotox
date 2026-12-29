@@ -5,6 +5,8 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import {
   busyTimes,
+  type Clash,
+  clashesAt,
   freeSlots,
   MAX_BOOKING_DATES,
   MAX_RANGES,
@@ -14,7 +16,7 @@ import {
   WEEKDAYS,
 } from "@/lib/calendar";
 import { loadAgenda, loadAgendaSettings } from "@/lib/calendar-data";
-import { addDays, dayStart, zonedTimeToIso } from "@/lib/dates";
+import { addDays, dayKey, dayStart, zonedTimeToIso } from "@/lib/dates";
 import { IMPORT_CHUNK, MAX_NOTES, MAX_TITLE, MAX_UID } from "@/lib/ics-import";
 import { requireStudio } from "@/lib/studio";
 import type { ActionResult } from "./boards";
@@ -506,6 +508,43 @@ export const findFreeSlots = async (
       timeZone,
     }),
   };
+};
+
+const clashSchema = z.object({
+  minutes: z.number().int().min(5).max(600),
+  start: z.iso.datetime({ offset: true }),
+});
+
+/**
+ * What each person already has at a time, for «¿Quién hace la sesión?».
+ * Only for who sees the whole agenda; it warns, it never blocks.
+ */
+export const teamClashes = async (
+  input: z.input<typeof clashSchema>
+): Promise<Clash[]> => {
+  const context = await requireStudio();
+  const parsed = clashSchema.safeParse(input);
+
+  if (
+    !(parsed.success && context.can("calendar.view")) ||
+    context.member.onlyAssigned
+  ) {
+    return [];
+  }
+
+  const { timeZone } = context.studio;
+  const start = Date.parse(parsed.data.start);
+  const end = start + parsed.data.minutes * 60_000;
+  const supabase = await createClient();
+  const settings = await loadAgendaSettings(supabase, context.studio.id);
+  const items = await loadAgenda(supabase, {
+    from: dayKey(start, timeZone),
+    to: addDays(dayKey(end, timeZone), 1),
+    timeZone,
+    sessionMinutes: settings.sessionMinutes,
+  });
+
+  return clashesAt(items, start, end);
 };
 
 // --- Mini sessions (Ajustes → Agenda) ---------------------------------------------------

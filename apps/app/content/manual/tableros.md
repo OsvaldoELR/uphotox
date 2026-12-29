@@ -120,7 +120,7 @@ Pulsa una tarjeta para abrir su ficha a la derecha. Arriba ves el título, la et
 - **Título** de la tarjeta.
 - **Cliente**: **Nombre**, **Correo** y **Teléfono**. Si falta el correo verás «Sin correo, el cliente no recibirá los avisos de cada etapa.». Estos datos son los del cliente: cambian también en su ficha de [Clientes](/clientes).
 - **Fecha de la sesión**: día y hora en la zona horaria del estudio. Si solo sabes el día, pon la hora 00:00: la sesión cuenta como «solo el día», sin hora, y en la agenda sale en la fila del día entero.
-- **Responsable**: quién lleva la sesión, o «Sin asignar».
+- **Quién la hace**: la fotógrafa o el fotógrafo de la sesión, o «Sin asignar».
 - **Álbum de entrega**: el enlace del álbum compartido de Google Fotos. Se incluye en los correos al cliente con el botón «Ver mi álbum».
 - **Notas**: todo lo demás. Las tarjetas del formulario de reserva y de la importación traen aquí las respuestas.
 

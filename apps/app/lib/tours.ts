@@ -411,6 +411,23 @@ export const TOURS = [
       text: "Cada mañana miran a quién le toca y le mandan su correo o crean una tarea, una sola vez por fecha. Enciéndelas o apágalas aquí.",
     },
   ]),
+  tour("envios", "Envíos", [
+    {
+      target: "marketing-tabs",
+      title: "Envíos",
+      text: "Un correo que mandas una vez a muchos clientes: mini sesiones, una promoción, un aviso. Para lo que se repite solo, usa Automatizaciones.",
+    },
+    {
+      target: "marketing-presets",
+      title: "Nuevo envío",
+      text: "Elige una plantilla o empieza en blanco. Después escribes el texto y eliges a quién le llega: por etapa, etiqueta, estado o tipo de sesión.",
+    },
+    {
+      target: "broadcasts-list",
+      title: "Tus envíos",
+      text: "Los borradores y los que ya mandaste, con cuántos correos salieron. Quien se dio de baja nunca los recibe.",
+    },
+  ]),
   tour("tareas", "Tareas", [
     {
       target: "tasks-new",

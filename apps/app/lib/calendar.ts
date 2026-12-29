@@ -185,6 +185,8 @@ export interface AgendaItem extends CalendarEntry {
   readonly holdUntil?: string;
   /** Sessions: where the card opens. */
   readonly href?: string;
+  /** Whose it is, in a studio of several people. */
+  readonly memberName?: string;
   readonly notes?: string;
   /** Proposed in the booking form or waiting for the deposit: not firm. */
   readonly pending?: boolean;
@@ -494,6 +496,57 @@ export const agendaStatus = (hours: WeekHours, sessionMinutes: number) => {
       : `Abierto ${open} ${open === 1 ? "día" : "días"}`;
   return `${days} · sesiones de ${sessionMinutes} min`;
 };
+
+// --- Who does it -------------------------------------------------------------------
+
+/** What someone already has at a time. */
+export interface Clash {
+  readonly allDay: boolean;
+  readonly end: number;
+  /** Null = a block of the whole studio. */
+  readonly memberId: string | null;
+  readonly start: number;
+  readonly title: string;
+}
+
+/**
+ * What the team already has between two instants: each person's sessions,
+ * blocks and events, and the studio's blocks. Not day-only sessions (their
+ * time is not known), sessions nobody has, nor studio events.
+ */
+export const clashesAt = (
+  entries: readonly CalendarEntry[],
+  start: number,
+  end: number
+): Clash[] =>
+  entries
+    .filter((entry) =>
+      entry.kind === "session"
+        ? !entry.allDay && entry.memberId !== null
+        : entry.kind === "block" || entry.memberId !== null
+    )
+    .filter((entry) => entry.start < end && entry.end > start)
+    .map(({ allDay, end: until, memberId, start: from, title }) => ({
+      allDay,
+      end: until,
+      memberId,
+      start: from,
+      title,
+    }));
+
+const ROLE_ORDER = ["photographer", "owner", "editor", "assistant"];
+
+/** Who takes the photos goes first; the same role, by name. */
+export const byPhotographer = <
+  T extends { readonly name: string; readonly role: string },
+>(
+  team: readonly T[]
+) =>
+  [...team].sort(
+    (a, b) =>
+      ROLE_ORDER.indexOf(a.role) - ROLE_ORDER.indexOf(b.role) ||
+      a.name.localeCompare(b.name, "es")
+  );
 
 // --- Free slots ---------------------------------------------------------------------
 

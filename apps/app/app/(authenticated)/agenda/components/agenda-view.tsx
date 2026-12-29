@@ -97,7 +97,16 @@ export const AgendaView = ({
     return `/agenda?${params.toString()}`;
   };
 
-  const shown = useMemo(() => forMember(items, person), [items, person]);
+  // Whose each entry is shows on it when there is more than one person.
+  const shown = useMemo(() => {
+    const names = new Map(
+      team.length > 1 ? team.map((member) => [member.id, member.name]) : []
+    );
+    return forMember(items, person).map((item) => ({
+      ...item,
+      memberName: item.memberId ? names.get(item.memberId) : undefined,
+    }));
+  }, [items, person, team]);
   const sessions = shown.filter((item) => item.kind === "session").length;
   const boardIds = boards.map((board) => board.id);
 
@@ -274,7 +283,9 @@ export const AgendaView = ({
           access={access}
           boards={boards}
           draft={draft}
+          minutes={sessionMinutes}
           onClose={() => setDraft(null)}
+          person={person}
           team={team}
           userId={userId}
         />

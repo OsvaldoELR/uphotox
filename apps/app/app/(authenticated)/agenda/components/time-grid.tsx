@@ -18,7 +18,13 @@ import {
   type WeekHours,
 } from "@/lib/calendar";
 import { dayKey, dayStart, weekdayOf } from "@/lib/dates";
-import { EntryChip, entryClass, entryStyle, HATCH } from "./entry-chip";
+import {
+  EntryChip,
+  entryClass,
+  entryStyle,
+  firstWord,
+  HATCH,
+} from "./entry-chip";
 
 /** One hour on the grid: the 48 px of the studio backdrop's own grid. */
 const HOUR = 48;
@@ -300,6 +306,11 @@ const DayColumn = ({
                   : ""}
               </span>
             )}
+            {size >= 40 && item.memberName ? (
+              <span className="truncate text-[10px] opacity-80" data-entry-who>
+                {firstWord(item.memberName)}
+              </span>
+            ) : null}
           </button>
         );
       })}

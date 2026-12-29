@@ -24,6 +24,7 @@ pantallas y textos exactos están en el manual
 
 | Versión | Fecha | Función | Estado |
 | --- | --- | --- | --- |
+| 0.45.1 | 29 dic 2026 | Agenda: eliges quién hace la sesión al crearla, avisa si esa fotógrafa ya está ocupada y su nombre sale en cada cita | ✅ |
 | 0.45.0 | 28 dic 2026 | Depósito al reservar: primero se guarda la reserva y luego se pide el depósito; la fecha queda apartada unas horas | 🟡 apagado hasta probar los cobros con un estudio |
 | 0.44.1 | 28 dic 2026 | Elegir un cliente que ya tienes al crear una sesión en la Agenda o en un tablero | ✅ |
 | 0.42.0 | 27 dic 2026 | Pagos: «Pedir un pago» desde la tarjeta (enlace por WhatsApp o correo), apuntar Zelle o efectivo, «Falta $245» en el tablero, depósito configurable | 🟡 apagado hasta probarlo con un estudio |

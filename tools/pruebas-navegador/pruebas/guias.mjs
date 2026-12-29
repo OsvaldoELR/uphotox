@@ -106,6 +106,13 @@ try {
   check("Card: the sheet is still open at the end", (await S.evaluate(`Boolean(document.querySelector('[role="dialog"]'))`)) === true);
   await S.shot("guias-tarjeta.png");
 
+  // 2b. Marketing → Envíos: its own guide (it had none until v0.45.1).
+  await S.go(`${APP}/campanas/envios`, 4000);
+  check("Envíos: its guide starts", Boolean(await waitFor(async () => (await S.evaluate(title())) === "Envíos" || null, 15_000)), await S.evaluate(title()));
+  const sendTitles = await walk(S);
+  check("Envíos: templates and the list", ["Nuevo envío", "Tus envíos"].every((t) => sendTitles.includes(t)), sendTitles.join(" | "));
+  await S.shot("guias-envios.png");
+
   // 3. Same account on a phone: the Panel guide was seen on the computer.
   P = await browser("duena-movil", { width: 390, height: 844, mobile: true, touch: true, guides: true, userAgent: IPHONE });
   await signInAs(P, owner.email);

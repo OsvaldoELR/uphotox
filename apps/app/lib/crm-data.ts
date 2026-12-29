@@ -16,18 +16,20 @@ type Supabase = Awaited<ReturnType<typeof createClient>>;
 export interface TeamMember {
   readonly id: string;
   readonly name: string;
+  readonly role: string;
 }
 
 export const loadTeam = async (supabase: Supabase): Promise<TeamMember[]> => {
   const { data } = await supabase
     .from("studio_members")
-    .select("user_id, profiles(full_name, email)");
+    .select("user_id, role, profiles(full_name, email)");
 
   return (data ?? [])
     .map((member) => ({
       id: member.user_id,
       name:
         member.profiles?.full_name ?? member.profiles?.email ?? "Sin nombre",
+      role: member.role,
     }))
     .sort((a, b) => a.name.localeCompare(b.name, "es"));
 };

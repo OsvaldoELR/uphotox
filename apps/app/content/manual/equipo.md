@@ -91,7 +91,7 @@ Con «Solo datos asignados»:
 - En Clientes ve solo a los clientes de sus tarjetas.
 - En la Agenda ve solo sus sesiones, no tiene «Buscar hueco» ni el filtro por persona, y su enlace de calendario muestra solo sus citas.
 
-Para que vea una tarjeta, ponla a su nombre en **Responsable**, en la ficha de la tarjeta.
+Para que vea una tarjeta, ponla a su nombre en **Quién la hace**, en la ficha de la tarjeta.
 
 ## Crear un usuario
 

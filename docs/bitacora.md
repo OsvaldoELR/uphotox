@@ -25,9 +25,9 @@ Documentos relacionados:
 
 ---
 
-## Estado actual (27 dic 2026 · versión 0.45.0)
+## Estado actual (29 dic 2026 · versión 0.45.1)
 
-Versión publicada: **v0.45.0** (historial de versiones en `CHANGELOG.md`).
+Versión publicada: **v0.45.1** (historial de versiones en `CHANGELOG.md`).
 
 | Módulo | Estado | Dónde |
 | --- | --- | --- |
@@ -409,6 +409,34 @@ editar, paquetes y pagos.
 ---
 
 ## Historial
+
+### 29 dic 2026 · v0.45.1 · Agenda: elegir quién hace la sesión
+
+**Qué pidió Osvaldo.** Al meter algo a mano en la agenda, poder escoger con
+qué fotógrafa es. El campo existía, pero se llamaba «Responsable», estaba al
+final del formulario y no salía con una sola persona en el equipo.
+
+**Qué hace ahora.** «¿Quién hace la sesión?» va debajo del cliente, con un
+botón por persona (primero quien tiene rol de fotógrafo) y «Sin asignar». Si
+a esa hora ya tiene una sesión, un bloqueo o un evento, sale «Ocupada» y se
+dice cuál; avisa también si el estudio está bloqueado. **Avisa, no impide.**
+Si la agenda está filtrada por alguien, viene elegida esa persona. El nombre
+sale en cada cita (mes, semana y día; en la lista ya salía). Con una sola
+persona, explica que las demás se añaden en Equipo. En la tarjeta,
+«Responsable» pasa a «Quién la hace».
+
+**De paso (lo vio Osvaldo).** Marketing → Envíos no tenía «Guía»: ya la tiene
+(`envios` en `lib/tours.ts`). Siguen sin guía los apartados de Ajustes
+menos Pagos y Formulario, el editor de campañas, Importar clientes y el
+Editor.
+
+**Dónde está.** `agenda/components/who-picker.tsx`, `teamClashes`
+(`app/actions/calendar.ts`), `clashesAt` y `byPhotographer`
+(`lib/calendar.ts`).
+
+**Cómo se probó.** Prueba nueva `agenda-fotografa`, `agenda`, `tableros`,
+`equipo` y `campanas` en el navegador, y las unitarias.
+
 
 ### 28 dic 2026 · v0.45.0 · Pagos, fase 5c: depósito al reservar en dos pasos
 

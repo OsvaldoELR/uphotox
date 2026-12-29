@@ -7,6 +7,15 @@ en `docs/bitacora.md`.
 Numeración: el primer número cambia con cambios grandes que rompen la forma de
 trabajar, el segundo con funciones nuevas y el tercero con arreglos.
 
+## [0.45.1] · 29 dic 2026 · Agenda: quién hace cada sesión
+
+**Mejorado**
+- Al crear una sesión en la **Agenda** eliges **quién la hace**, justo debajo
+  del cliente (antes era «Responsable», al final, y no salía si solo había
+  una persona en el equipo). Si esa persona ya tiene algo a esa hora, avisa.
+- El nombre de quien la hace sale en cada cita de la agenda.
+- **Marketing → Envíos** ya tiene su «Guía», como las demás pantallas.
+
 ## [0.45.0] · 28 dic 2026 · Depósito al reservar, en dos pasos (apagado)
 
 **Nuevo**

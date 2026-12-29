@@ -22,7 +22,9 @@ Todas las horas se muestran en la zona horaria del estudio, que se cambia en [Aj
 
 ## Ver solo a una persona
 
-Si el estudio tiene más de una persona, el desplegable de persona («Todo el equipo») deja ver solo las sesiones, bloqueos y eventos de alguien. Las sesiones cuentan para la persona que es su responsable.
+Si el estudio tiene más de una persona, el desplegable de persona («Todo el equipo») deja ver solo las sesiones, bloqueos y eventos de alguien. Las sesiones cuentan para quien las hace, y su nombre sale en cada cita. Si creas una sesión mientras miras la agenda de alguien, queda a su nombre.
+
+Para que alguien salga en la lista, añádelo en [Equipo](/equipo).
 
 ## Añadir una sesión
 
@@ -31,10 +33,11 @@ Necesitas los permisos «Añadir clientes a un tablero» y «Ver tableros y tarj
 1. Pulsa «Nueva», o pulsa una hora libre en la vista de semana o de día (en la vista de mes, pulsa el día).
 2. Elige «Sesión».
 3. En **Cliente**, escribe el nombre, el teléfono o el correo. Si ya es cliente tuyo, sale en la lista: elígelo y no hace falta escribir nada más. Si es nuevo, sigue escribiendo y añade su **Teléfono** y su **Correo** si los tienes.
-4. Si quieres, escribe el **Título de la tarjeta**. Si lo dejas vacío, se usa el nombre del cliente.
-5. Elige el **Tablero** y la **Etapa** donde entra la tarjeta.
-6. Revisa el **Día** y la **Hora**, y elige el **Responsable** (o «Sin asignar»).
-7. Pulsa «Crear sesión».
+4. En **¿Quién hace la sesión?**, elige a la fotógrafa o al fotógrafo, o déjala «Sin asignar» y ponla después en la tarjeta. Si a esa hora ya tiene otra cita, sale «Ocupada» y te decimos cuál; puedes crearla igualmente.
+5. Si quieres, escribe el **Título de la tarjeta**. Si lo dejas vacío, se usa el nombre del cliente.
+6. Elige el **Tablero** y la **Etapa** donde entra la tarjeta.
+7. Revisa el **Día** y la **Hora**.
+8. Pulsa «Crear sesión».
 
 La sesión es una tarjeta nueva en ese tablero. Si la etapa elegida tiene «Avisar al cliente» y el cliente tiene correo, le llega el correo de esa etapa. Después, la fecha y los demás datos se cambian en la ficha de la tarjeta, en [Tableros](/tableros).
 

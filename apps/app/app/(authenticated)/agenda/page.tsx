@@ -79,6 +79,7 @@ const AgendaPage = async ({ searchParams }: AgendaPageProperties) => {
           manage: context.can("calendar.manage"),
           onlyAssigned: context.member.onlyAssigned,
           settings: context.can("settings.manage"),
+          team: context.can("team.manage"),
         }}
         boards={boards}
         day={day}

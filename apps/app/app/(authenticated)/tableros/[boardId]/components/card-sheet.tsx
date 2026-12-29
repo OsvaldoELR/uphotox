@@ -391,7 +391,7 @@ export const CardSheet = ({
                     />
                   </div>
                   <div className="grid gap-2">
-                    <Label htmlFor="card-assignee">Responsable</Label>
+                    <Label htmlFor="card-assignee">Quién la hace</Label>
                     <Select
                       disabled={readOnly}
                       onValueChange={setAssignee}

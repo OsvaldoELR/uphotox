@@ -14,6 +14,11 @@ import {
 export const HATCH =
   "repeating-linear-gradient(135deg, color-mix(in oklab, var(--foreground) 9%, transparent) 0 5px, transparent 5px 11px)";
 
+const NAME_SPLIT = /\s+/;
+
+/** «Ana» for «Ana María Pérez»: enough in the small boxes. */
+export const firstWord = (name: string) => name.trim().split(NAME_SPLIT)[0];
+
 export const entryStyle = (
   item: AgendaItem,
   boardIds: readonly number[]
@@ -64,7 +69,9 @@ export const EntryChip = ({
         ...entryStyle(item, boardIds),
         ...(item.kind === "block" ? { backgroundImage: HATCH } : {}),
       }}
-      title={`${item.title} · ${entryTimeText(item, timeZone)}`}
+      title={[item.title, entryTimeText(item, timeZone), item.memberName]
+        .filter(Boolean)
+        .join(" · ")}
       type="button"
     >
       {showTime && !item.allDay && (
@@ -73,6 +80,14 @@ export const EntryChip = ({
         </span>
       )}
       <span className="truncate font-medium">{item.title}</span>
+      {item.memberName ? (
+        <span
+          className="ml-auto max-w-[45%] shrink-0 truncate opacity-75"
+          data-entry-who
+        >
+          {firstWord(item.memberName)}
+        </span>
+      ) : null}
     </button>
   );
 };
